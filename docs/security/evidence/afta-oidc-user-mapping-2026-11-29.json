@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29",
+  "scope": "Selected source rows 46 FPT_FLS.1.1 and 48 FPT_TDC.1.1: interactive OIDC login validates configuration and a post-Spring nonblank string before local lookup, with fixed mapping failure descriptions and diagnostics excluding mapping/token values; full requirements remain open",
+  "baseline_core_commit": "7fee907475240aef02ad1a604212591f635e5c35",
+  "implementation_commit": "50205759d7ea48b1ed55f76ecb73e0d6759b9800",
+  "selected_source_rows": [
+    {
+      "row": 46,
+      "requirement": "FPT_FLS.1.1",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 48,
+      "requirement": "FPT_TDC.1.1",
+      "status": "Gap / evidence not established"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcUserService.java": "10c55dd226ca97142efb6975fc9b319b7453f6ee568523a4f4c81d3153bfa3c4",
+    ".github/workflows/cc-audit-regression.yml": "f4f98bc3735b12add851c6738669168ecff0ce407021c1037c09bd7deb99874c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcUser.java": "43879bcaae6e7ca1b6624458ba4f49c1d07fb40d8a703fd7362d8a60a32f544b",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/OidcUserMappingPolicyTest.java": "737d6dc4560e312ae1ee85869dd840e5f373416e4f4cf0db6135cae9271d5a94",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/provider/GenericOidcProviderBuilderTest.java": "929967147562197da067d6d97d7c3c7263088a1b9d8238818a5c292dbf800997",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/GenericOidcProviderBuilderConfigParserTest.java": "370f947330bf315dd380acd65867ba25542c520eff189f18feba35dccabfd6e8"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.oidc.OidcUserMappingPolicyTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.oidc.provider.GenericOidcProviderBuilderTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.oidc.GenericOidcProviderBuilderConfigParserTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.oidc.OidcUserMappingPolicyTest.xml": "e4100a255e4e8c28138b3c1b91bcd8bf3fd1b1816f28430b7a1fbf06d1721041",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.oidc.provider.GenericOidcProviderBuilderTest.xml": "ab4b142b2ec4a7950977f4fc83ffb3d4c00a447f3ee851f3940a1309816dad42",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.oidc.GenericOidcProviderBuilderConfigParserTest.xml": "a490ede5da1e2c2696bdf5f0e39dc979d5722c66b7430848a447302d24109e4f"
+  },
+  "baseline": {
+    "tests": 29,
+    "failures": 23,
+    "errors": 0,
+    "skipped": 0,
+    "scope": "Malformed custom claims from ID token/userinfo, invalid/missing mapping configuration, missing/non-external account messages and successful-login debug privacy fail the new expectations. Six existing valid-identity/account-state/framework-precedence/subject controls pass. Not every failing case was an authentication acceptance; some rejected with uncontrolled exceptions or claim-bearing diagnostics.",
+    "log_sha256": "afa68dc61663b4b9b33d2236125ba28e001322eda5559e80419076fb878aa27f",
+    "report_sha256": "82b9f6eda30eff3b210b4f48ae3092b6fb47875eff8f9347ebbc101d97d403ee"
+  },
+  "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=OidcUserMappingPolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "execution_log_sha256": "14bf318d83fe9d4c9ec9b79ea1477ee8c9b3e5ecdee75d020a4490e4155118a0",
+  "limitations": [
+    "Tests construct OidcUserRequest/ID tokens directly; token signature validation belongs to the upstream caller and is not established by these tests.",
+    "Spring real userinfo conversion, subject matching and claim merge are exercised, with only the remote userinfo transport replaced by a local delegate. No live IdP, HTTP callback, browser login or full token exchange is established.",
+    "The value guard runs after Spring claim conversion/merge. Raw IdP JSON type enforcement is not established for values normalized upstream; malformed-type fixtures use a custom claim key.",
+    "Diagnostic checks capture the DhisOidcUserService logger at DEBUG; other framework/provider logs, linked-account selection, identity lifecycle and concurrent-state guarantees remain outside this change.",
+    "Rows 46 and 48 retain Partial and Gap respectively; no complete AFTA failure or trusted-peer/schema policy is established."
+  ]
+}

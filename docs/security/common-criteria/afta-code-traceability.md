@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **29 November 2026**. Branch: `work`. Reviewed code snapshot:
-`5e603c0a1c`. Subsequent documentation-only commits do not change that code.
+`50205759d7`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the thirty-seven recent implementation fixes to selected checklist
+This guide traces the thirty-eight recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -84,6 +84,7 @@ does not close every acceptance condition in those rows.
 | 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 28 November: reject conflicting authorization security extras while retaining generated fields and provider hints; statuses unchanged | [be26248818](https://github.com/PardasHealth/dhis2-core/commit/be2624881835aff359ded8877c1e29326f00cf46) | [Parameter-policy trace](afta-oidc-authorization-parameters.md), [execution record](../evidence/afta-oidc-authorization-parameters-2026-11-28.json) |
 | 36: `FIA_UAU.5.2`; 59: `FTA_TSE.1.1` (related bearer admission) | Applied 29 November: reject mapped disabled/expired JWT accounts and recheck each request; full session policy remains open | [8ba0cab106](https://github.com/PardasHealth/dhis2-core/commit/8ba0cab106df3c4fd1024132183b2d34a59fb136) | [Account-state trace](afta-jwt-account-state.md), [execution record](../evidence/afta-jwt-account-state-2026-11-29.json) |
 | 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 29 November: validate JWT mapping key/string before lookup and reject with fixed messages excluding claim values; statuses unchanged | [5e603c0a1c](https://github.com/PardasHealth/dhis2-core/commit/5e603c0a1c429b9260b5e3237d45995eb0f50352) | [Mapping-claim trace](afta-jwt-mapping-claims.md), [execution record](../evidence/afta-jwt-mapping-claims-2026-11-29.json) |
+| 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 29 November: validate interactive OIDC mapping after Spring processing and use fixed failure/debug diagnostics; statuses unchanged | [50205759d7](https://github.com/PardasHealth/dhis2-core/commit/50205759d7ea48b1ed55f76ecb73e0d6759b9800) | [OIDC mapping trace](afta-oidc-user-mapping.md), [execution record](../evidence/afta-oidc-user-mapping-2026-11-29.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -475,3 +476,7 @@ AFTA row without its remaining acceptance work.
 ## 37. JWT mapping claims and rejection messages
 
 **Selected source rows: 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`).** Require a supported key and nonblank string before user lookup, preserving exact valid identities and removing claim values from controlled rejection messages. [Code, 69 passing unit/H2 API checks and compatibility](afta-jwt-mapping-claims.md) are recorded. Statuses remain Partial and Gap.
+
+## 38. Interactive OIDC user mapping
+
+**Selected source rows: 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`).** Reject invalid mapping configuration/post-Spring values before local lookup and exclude claim/token values from local mapping diagnostics. [Code, 39 passing checks and framework/deployment limits](afta-oidc-user-mapping.md) are recorded. Statuses remain Partial and Gap.
