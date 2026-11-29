@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **28 November 2026**. Branch: `work`. Reviewed code snapshot:
-`be26248818`. Subsequent documentation-only commits do not change that code.
+Updated: **29 November 2026**. Branch: `work`. Reviewed code snapshot:
+`8ba0cab106`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the thirty-five recent implementation fixes to selected checklist
+This guide traces the thirty-six recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -82,6 +82,7 @@ does not close every acceptance condition in those rows.
 | 20: `FDP_RIP.2.1` | Applied 23 November: clear email-code/secure-token wrapper-owned random characters, retaining returned strings and caller character ownership; full residual protection remains Gap | [e98b283c8b](https://github.com/PardasHealth/dhis2-core/commit/e98b283c8be740d62e39bad3b87152b3532da930) | [Generated character trace](afta-generated-secret-characters.md), [execution record](../evidence/afta-generated-secret-characters-2026-11-23.json) |
 | 20: `FDP_RIP.2.1`; 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 23 November: fail generated PKCE requests on S256 downgrade, reject reserved extra overrides and clear owned verifier bytes; statuses unchanged | [e3d4f49dd2](https://github.com/PardasHealth/dhis2-core/commit/e3d4f49dd2158875c8caae9add912d30326e2c7a) | [PKCE failure trace](afta-pkce-failure-policy.md), [execution record](../evidence/afta-pkce-failure-policy-2026-11-23.json) |
 | 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 28 November: reject conflicting authorization security extras while retaining generated fields and provider hints; statuses unchanged | [be26248818](https://github.com/PardasHealth/dhis2-core/commit/be2624881835aff359ded8877c1e29326f00cf46) | [Parameter-policy trace](afta-oidc-authorization-parameters.md), [execution record](../evidence/afta-oidc-authorization-parameters-2026-11-28.json) |
+| 36: `FIA_UAU.5.2`; 59: `FTA_TSE.1.1` (related bearer admission) | Applied 29 November: reject mapped disabled/expired JWT accounts and recheck each request; full session policy remains open | [8ba0cab106](https://github.com/PardasHealth/dhis2-core/commit/8ba0cab106df3c4fd1024132183b2d34a59fb136) | [Account-state trace](afta-jwt-account-state.md), [execution record](../evidence/afta-jwt-account-state-2026-11-29.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -465,3 +466,7 @@ AFTA row without its remaining acceptance work.
 ## 35. OIDC authorization security parameters
 
 **Selected source rows: 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`).** Reject six conflicting extra fields before emitting an authorization request, preserving normal hints and client/correlation fields. [Code, 78 passing checks and deployment compatibility](afta-oidc-authorization-parameters.md) are recorded. Statuses remain Partial and Gap.
+
+## 36. JWT local account admission
+
+**Selected source rows: 36 (`FIA_UAU.5.2`), 59 (`FTA_TSE.1.1`, related bearer-admission boundary).** Reject mapped disabled/expired accounts before constructing a bearer principal, preserving signature/audience checks and rechecking through cached managers. [Code, 33 passing unit/H2 API checks and deployment limits](afta-jwt-account-state.md) are recorded. Statuses remain Partial and Gap.

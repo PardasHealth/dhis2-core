@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-29",
+  "scope": "Selected source row 36 FIA_UAU.5.2 and related row 59 FTA_TSE.1.1: reject JWT bearer authentication when its mapped local account is disabled or expired; stateless bearer admission only, not full session-policy closure",
+  "baseline_core_commit": "a2e54a6eaf3c37a867806fae1d9959e78e229918",
+  "implementation_commit": "8ba0cab106df3c4fd1024132183b2d34a59fb136",
+  "selected_source_rows": [
+    {
+      "row": 36,
+      "requirement": "FIA_UAU.5.2",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 59,
+      "requirement": "FTA_TSE.1.1",
+      "status": "Gap / evidence not established",
+      "evidence_boundary": "Related stateless bearer-admission check only; complete session-establishment restrictions remain unagreed"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java": "0fd9ed44825f8d8f90d98c5cfada8e66288c63490366597f38bca088e16a2ba4",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtAccountStatePolicyTest.java": "ebb7484550c5aacd2c8b799ad8f24c699ca4a6e54faa2dd1858a07c575d348f2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/JwtBearerTokenTest.java": "ce1f015bf970925472d75751a8990e96ca83efc9328c34af659ca9f5cdd7a8d8",
+    ".github/workflows/cc-audit-regression.yml": "7a24aa2001d6bc55e2e693989c02d6443116e0b4049644b6f790425df9f7b3a3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcUserService.java": "ab64ffe80caf4a2fc4023f3d8021addb26cf1ca1dd95c2dec3cd21785de0a743",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "f1f24aa1fae8a9066f319038742657d5e4d7ecc8ddff99197c2c3c1ec26fe7eb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "2cbf3fd6f58ebaeec99360843742af5c0a834ac74efa7bcb926e3ee4533f3b01",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/User.java": "7cedb650c343c6bf9d493cc17ad13525861710554a0299ff405bd98761448779"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.JwtBearerTokenTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest.xml": "326326da63d6510e584c227bfccbec441f635bfa5e54f52100c84d12b60e8727",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.JwtBearerTokenTest.xml": "fa180eb92c0a714e77c9740c68c53f3e87b791dc07c922c92b2a88ae2d4bc2d7"
+  },
+  "baselines": [
+    {
+      "kind": "unit",
+      "tests": 17,
+      "failures": 10,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Both username/email mappings: six disabled/expired combinations and four cached-manager account-change sequences fail the new rejection expectations. Seven valid-account, signature-failure, audience and missing-account controls pass.",
+      "report_sha256": "0c26e976fcdd2d50de0e7e6ad1e758a9d185eddfbf323ac2ccade949e47ef336",
+      "log_sha256": "8b4bdb4dbb7132bd1d46d31af80e1ab261bd58faea67fda4d7c0c5e214168de4"
+    },
+    {
+      "kind": "web",
+      "tests": 16,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Real signed tokens: disabled username-mapped accounts and expired accounts in both mappings were accepted, both initially and after an earlier successful request. Disabled email accounts were already excluded by the OpenID lookup and remain rejection controls. Ten controls pass; zero fixture errors.",
+      "report_sha256": "c7070f274e6d4e729ad54658f60c133480475fb8b6326789fc3c837dfe863138",
+      "log_sha256": "449c958243cadd8af34eedfaf8f99a01462e08ae82b3c41c76f10e25db8831a0"
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JwtAccountStatePolicyTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=JwtBearerTokenTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "unit": "ffae653dccacbd30ecf35a75a150e0d6c56fd44cc196687dc4b0a9c4599f8e5e",
+    "web": "152084e5a9e1308ffb3f9f7dfbb2c2d48d17837a956e66aab669735460c2acae"
+  },
+  "limitations": [
+    "Unit fixtures mock JWT decoding; the H2 HTTP suite uses real RSA-signed tokens and Nimbus verification, without a live IdP or external key-discovery/TLS proof.",
+    "Current account-state checks occur at lookup/authentication time; no lock or cross-node linearization across the whole request is established.",
+    "Re-enabling an account permits a still-valid token again. This does not revoke tokens, cancel earlier requests or terminate existing sessions.",
+    "No additional MFA, local credential-age, lockout or user/time/location/provider restriction is introduced by this patch.",
+    "Both selected rows retain their previous status and remaining acceptance; no full AFTA requirement is closed."
+  ]
+}

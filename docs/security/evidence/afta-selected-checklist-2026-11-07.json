@@ -643,6 +643,13 @@
       "symbol": "private static final Set<String> SECURITY_PARAMETERS =",
       "line": 82,
       "source_sha256": "ac43852d4998c3a85e0f574e3dd1a39f496386fd58b43d25b5722421c1abc3a6"
+    },
+    "jwtaccountstate": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java",
+      "symbol": "if (!currentUserDetails.isEnabled() || !currentUserDetails.isAccountNonExpired())",
+      "line": 237,
+      "source_sha256": "0fd9ed44825f8d8f90d98c5cfada8e66288c63490366597f38bca088e16a2ba4"
     }
   },
   "rows": [
@@ -1706,7 +1713,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Rules combining authentication mechanisms",
-      "observation": "Disabled or malformed enrolled factor types are rejected. Valid login proofs now also require a committed database reservation: email challenges and accepted TOTP steps cannot be reserved twice. The existing provider and OTP library are retained. Login proof consumption also checks and locks the current primary user row; stale secret/type snapshots and deleted users are rejected. The same locked primary row must now also retain the password hash, allow local login and not be disabled or expired. The legacy QR read now preserves a nonempty pending TOTP seed; explicit POST rotation remains available.",
+      "observation": "Disabled or malformed enrolled factor types are rejected. Valid login proofs now also require a committed database reservation: email challenges and accepted TOTP steps cannot be reserved twice. The existing provider and OTP library are retained. Login proof consumption also checks and locks the current primary user row; stale secret/type snapshots and deleted users are rejected. The same locked primary row must now also retain the password hash, allow local login and not be disabled or expired. The legacy QR read now preserves a nonempty pending TOTP seed; explicit POST rotation remains available. JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy.",
       "gap_and_acceptance": "Disabled-factor and login-replay subgaps have implementation changes dated 2026-11-09; factor-state consumption freshness is added on 2026-11-11. Full AFTA combination rules, cross-purpose consumption, freshness across other providers, roles and existing sessions, browser recovery, trusted time, backup/restore and deployed multi-node acceptance remain open. This row remains Partial evidence; see the remediation progress and replay record.",
       "references": [
         "factor",
@@ -1716,7 +1723,8 @@
         "provisioninguri",
         "loginemailuid",
         "loginemailprovider",
-        "tokenfailureevents"
+        "tokenfailureevents",
+        "jwtaccountstate"
       ],
       "source_key": "FIA_UAU.5.2",
       "counted": true,
@@ -1782,6 +1790,13 @@
           "trace": "afta-mfa-failure-events.md",
           "full_requirement_closed": false,
           "implementation_commit": "51eb123a81f5e639b46f5f03231cf84231206795"
+        },
+        {
+          "date": "2026-11-29",
+          "scope": "JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy.",
+          "trace": "afta-jwt-account-state.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "8ba0cab106df3c4fd1024132183b2d34a59fb136"
         }
       ]
     },
@@ -2478,18 +2493,28 @@
       "optional": false,
       "status": "Gap / evidence not established",
       "topic": "Session-establishment policy",
-      "observation": "Account/token constraints and security matchers are related controls; no complete selected session-denial policy is established. Password-based MFA consumption now rechecks current password/disabled/external-only/expiry state, but the full selected session policy is still unagreed.",
+      "observation": "Account/token constraints and security matchers are related controls; no complete selected session-denial policy is established. Password-based MFA consumption now rechecks current password/disabled/external-only/expiry state, but the full selected session policy is still unagreed. JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy.",
       "gap_and_acceptance": "Select the required user/time/location/provider conditions and prove every allowed/denied session-establishment path.",
       "references": [
         "token",
         "security",
-        "replay"
+        "replay",
+        "jwtaccountstate"
       ],
       "source_key": "FTA_TSE.1.1",
       "counted": true,
       "duplicate_of_row": null,
       "normalization_note": "",
-      "reference_role": "Related boundary/reference only; not implementation coverage"
+      "reference_role": "Related boundary/reference only; not implementation coverage",
+      "implementation_followups": [
+        {
+          "date": "2026-11-29",
+          "scope": "JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy.",
+          "trace": "afta-jwt-account-state.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "8ba0cab106df3c4fd1024132183b2d34a59fb136"
+        }
+      ]
     },
     {
       "row": 60,
@@ -2942,5 +2967,5 @@
       "reference_role": "Related boundary/reference only; not implementation coverage"
     }
   ],
-  "last_update_date": "2026-11-28"
+  "last_update_date": "2026-11-29"
 }
