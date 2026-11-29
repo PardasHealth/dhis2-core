@@ -40,6 +40,7 @@ import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 import org.hisp.dhis.http.HttpStatus;
@@ -61,6 +62,8 @@ import org.hisp.dhis.webapi.security.utils.TestJwtClaimsSets;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -208,6 +211,87 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
     assertInvalidTokenError("Invalid audience", GET("/me", JwtTokenHeader(tokenValue)));
   }
 
+  @ParameterizedTest
+  @CsvSource({"username,disabled", "username,expired", "email,disabled", "email,expired"})
+  void rejectsInactiveLocalAccountDespiteValidSignedToken(String mapping, String state) {
+    String issuer = setupMappedProvider(mapping);
+    User user = createOpenIDUser("inactivejwtuser", "inactivejwtuser@oidc.org");
+    setAccountState(user, state);
+    String token =
+        createJwt(
+                issuer,
+                CLIENT_ID_1,
+                mapping,
+                mapping.equals("username") ? user.getUsername() : user.getOpenId())
+            .getTokenValue();
+    assertInactiveTokenError(mapping, state, GET("/me", JwtTokenHeader(token)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"username,disabled", "username,expired", "email,disabled", "email,expired"})
+  void previouslyAcceptedTokenRechecksAccountAndRecoversAfterReenable(
+      String mapping, String state) {
+    String issuer = setupMappedProvider(mapping);
+    User user = createOpenIDUser("changingjwtuser", "changingjwtuser@oidc.org");
+    String token =
+        createJwt(
+                issuer,
+                CLIENT_ID_1,
+                mapping,
+                mapping.equals("username") ? user.getUsername() : user.getOpenId())
+            .getTokenValue();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+    setAccountState(user, state);
+    assertInactiveTokenError(mapping, state, GET("/me", JwtTokenHeader(token)));
+    injectAdminIntoSecurityContext();
+    user.setDisabled(false);
+    user.setAccountExpiry(null);
+    userService.updateUser(user);
+    hibernateService.flushSession();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+  }
+
+  @Test
+  void futureAccountExpiryStillPermitsValidSignedToken() {
+    setupTestingProvider(CLIENT_ID_1, TEST_PROVIDER_ONE_NAME, TEST_PROVIDER_ONE_URI);
+    User user = createOpenIDUser("futurejwtuser", "futurejwtuser@oidc.org");
+    user.setAccountExpiry(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)));
+    userService.updateUser(user);
+    String token =
+        createJwt(TEST_PROVIDER_ONE_URI, CLIENT_ID_1, "email", "futurejwtuser@oidc.org")
+            .getTokenValue();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+  }
+
+  private void setAccountState(User user, String state) {
+    injectAdminIntoSecurityContext();
+    if (state.equals("disabled")) user.setDisabled(true);
+    else user.setAccountExpiry(Date.from(Instant.now().minus(1, ChronoUnit.DAYS)));
+    userService.updateUser(user);
+    hibernateService.flushSession();
+  }
+
+  private String setupMappedProvider(String mapping) {
+    String issuer = "testprovider" + mapping + ".com";
+    setupTestingProvider(CLIENT_ID_1, "testprovider" + mapping, issuer, mapping);
+    return issuer;
+  }
+
+  private void assertInactiveTokenError(String mapping, String state, HttpResponse response) {
+    JsonError error = response.error(HttpStatus.UNAUTHORIZED);
+    assertEquals("invalid_token", error.getMessage());
+    // The OpenID lookup already excludes disabled users; retain that rejection path.
+    if (mapping.equals("username") || state.equals("expired")) {
+      assertEquals("User is disabled or account has expired", error.getDevMessage());
+    }
+  }
+
   private void assertInvalidTokenError(String expected, HttpResponse response) {
     JsonError error = response.error(HttpStatus.UNAUTHORIZED);
     assertEquals("invalid_token", error.getMessage());
@@ -216,8 +300,14 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
 
   private void setupTestingProvider(
       String clientId, String providerName, final String providerURI) {
+    setupTestingProvider(clientId, providerName, providerURI, DEFAULT_MAPPING_CLAIM);
+  }
+
+  private void setupTestingProvider(
+      String clientId, String providerName, String providerURI, String mapping) {
     Properties config = new Properties();
     config.put("oidc.provider." + providerName + ".client_id", clientId);
+    config.put("oidc.provider." + providerName + ".mapping_claim", mapping);
     config.put("oidc.provider." + providerName + ".client_secret", "secret");
     config.put("oidc.provider." + providerName + ".issuer_uri", "https://" + providerURI);
     config.put(

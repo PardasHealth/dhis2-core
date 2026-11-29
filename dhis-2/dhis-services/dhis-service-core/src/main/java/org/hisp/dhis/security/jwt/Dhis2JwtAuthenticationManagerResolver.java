@@ -92,9 +92,11 @@ import org.springframework.stereotype.Component;
  * tokens issued by the DHIS2 Authorization Server itself, against registered OAuth2 clients), then
  * resolves the DHIS2 user by reading the provider's mapping claim (currently {@code username} or
  * {@code email}) and looking up the corresponding {@link UserDetails} through {@link UserService}.
- * If no matching DHIS2 user exists, authentication is rejected with an {@link
- * InvalidBearerTokenException}. User lookup here is eager so that the authenticated principal is
- * fully populated before any non-OSIV (Open Session In View) endpoint runs.
+ * If no matching DHIS2 user exists, or the mapped account is disabled or expired, authentication is
+ * rejected with an {@link InvalidBearerTokenException}. The account is resolved and checked for
+ * each authentication, including requests using a cached manager. User lookup here is eager so that
+ * the authenticated principal is fully populated before any non-OSIV (Open Session In View)
+ * endpoint runs.
  *
  * @see org.hisp.dhis.security.oidc.DhisOidcProviderRepository
  * @see DhisJwtAuthenticationToken
@@ -228,6 +230,12 @@ public class Dhis2JwtAuthenticationManagerResolver
             String.format(
                 "Found no matching DHIS2 user for the mapping claim: '%s' with the value: '%s'",
                 mappingClaimKey, mappingValue));
+      }
+
+      // Apply the same local enabled/expiry admission rules as OIDC login before creating a
+      // bearer principal. Only managers are cached; each request resolves current account state.
+      if (!currentUserDetails.isEnabled() || !currentUserDetails.isAccountNonExpired()) {
+        throw new InvalidBearerTokenException("User is disabled or account has expired");
       }
 
       Collection<GrantedAuthority> grantedAuthorities =
