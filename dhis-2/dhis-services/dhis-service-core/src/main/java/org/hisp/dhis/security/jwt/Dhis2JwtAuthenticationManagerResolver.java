@@ -192,8 +192,9 @@ public class Dhis2JwtAuthenticationManagerResolver
   /**
    * Creates a custom Converter that converts a Jwt token into a DhisJwtAuthenticationToken.
    *
-   * <p>This implementation will look for a user mapping claim value in the token and look up the
-   * user based on this value. If a matching user is not found, an exception is thrown.
+   * <p>This implementation requires a nonblank string for a supported user mapping claim, then
+   * looks up the user with that exact value. Invalid claims and missing users are rejected with
+   * fixed messages that exclude the claim value.
    *
    * @param clientRegistration the oidc client registration (IdP) that "owning/created" the token
    * @return a Converter that converts a Jwt token into a DhisJwtAuthenticationToken
@@ -217,7 +218,13 @@ public class Dhis2JwtAuthenticationManagerResolver
       }
 
       String mappingClaimKey = clientRegistration.getMappingClaimKey();
-      String mappingValue = jwt.getClaim(mappingClaimKey);
+      if (!"username".equals(mappingClaimKey) && !"email".equals(mappingClaimKey)) {
+        throw new InvalidBearerTokenException("Invalid mapping claim");
+      }
+      Object mappingClaim = jwt.getClaims().get(mappingClaimKey);
+      if (!(mappingClaim instanceof String mappingValue) || mappingValue.isBlank()) {
+        throw new InvalidBearerTokenException("Invalid mapping claim");
+      }
       UserDetails currentUserDetails =
           switch (mappingClaimKey) {
             case "username" -> userService.createUserDetailsByUsername(mappingValue);
@@ -226,10 +233,7 @@ public class Dhis2JwtAuthenticationManagerResolver
           };
 
       if (currentUserDetails == null) {
-        throw new InvalidBearerTokenException(
-            String.format(
-                "Found no matching DHIS2 user for the mapping claim: '%s' with the value: '%s'",
-                mappingClaimKey, mappingValue));
+        throw new InvalidBearerTokenException("No matching DHIS2 user");
       }
 
       // Apply the same local enabled/expiry admission rules as OIDC login before creating a

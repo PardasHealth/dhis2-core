@@ -30,6 +30,7 @@
 package org.hisp.dhis.webapi.security;
 
 import static org.hisp.dhis.http.HttpClientAdapter.JwtTokenHeader;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -42,7 +43,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.stream.Stream;
 import org.hisp.dhis.http.HttpStatus;
 import org.hisp.dhis.security.jwt.Dhis2JwtAuthenticationManagerResolver;
 import org.hisp.dhis.security.oidc.DhisOidcProviderRepository;
@@ -63,7 +66,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -197,9 +202,7 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
     String tokenValue =
         createJwt(TEST_PROVIDER_ONE_URI, CLIENT_ID_1, DEFAULT_MAPPING_CLAIM, DEFAULT_EMAIL)
             .getTokenValue();
-    assertInvalidTokenError(
-        "Found no matching DHIS2 user for the mapping claim: 'email' with the value: 'admin@dhis2.org'",
-        GET("/me", JwtTokenHeader(tokenValue)));
+    assertInvalidTokenError("No matching DHIS2 user", GET("/me", JwtTokenHeader(tokenValue)));
   }
 
   @Test
@@ -267,6 +270,39 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
     assertEquals(
         user.getUid(),
         GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+  }
+
+  @ParameterizedTest
+  @MethodSource("invalidMappingClaims")
+  void malformedSignedMappingClaimReturnsControlledUnauthorized(String mapping, Object value) {
+    String issuer = setupMappedProvider(mapping);
+    var headers = TestJoseHeaders.joseHeader(issuer).build();
+    var claims =
+        TestJwtClaimsSets.jwtClaimsSet(issuer, CLIENT_ID_1, mapping, "synthetic-placeholder")
+            .claims(
+                values -> {
+                  if (value == null) values.remove(mapping);
+                  else values.put(mapping, value);
+                })
+            .build();
+    String token = jwsEncoder.encode(headers, claims).getTokenValue();
+    var response = assertDoesNotThrow(() -> GET("/me", JwtTokenHeader(token)));
+    assertInvalidTokenError("Invalid mapping claim", response);
+  }
+
+  private static Stream<Arguments> invalidMappingClaims() {
+    return Stream.of("username", "email")
+        .flatMap(
+            mapping ->
+                Stream.of(
+                        null,
+                        "",
+                        "  ",
+                        42,
+                        true,
+                        List.of("synthetic-value"),
+                        Map.of("name", "synthetic-value"))
+                    .map(value -> Arguments.of(mapping, value)));
   }
 
   private void setAccountState(User user, String state) {
