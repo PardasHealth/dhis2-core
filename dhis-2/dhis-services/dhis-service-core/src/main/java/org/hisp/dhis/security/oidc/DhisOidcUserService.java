@@ -59,7 +59,9 @@ import org.springframework.stereotype.Service;
  * getUserByOpenId} returns the most recently signed-in account.
  *
  * <p>On success the method returns a {@link DhisOidcUser} wrapping the DHIS2 {@code UserDetails}
- * together with the raw OIDC claims and the validated ID token.
+ * together with the raw OIDC claims and the validated ID token. The configured mapping key and its
+ * value must be nonblank strings; custom claim keys remain supported. Mapping diagnostics exclude
+ * claim values and token contents.
  *
  * @author Morten Svanæs <msvanaes@dhis2.org>
  */
@@ -90,48 +92,41 @@ public class DhisOidcUserService extends OidcUserService {
         clientRegistrationRepository.getDhisOidcClientRegistration(
             clientRegistration.getRegistrationId());
 
+    if (oidcClientRegistration == null) {
+      throw mappingFailure("INVALID_CONFIGURATION");
+    }
     String mappingClaimKey = oidcClientRegistration.getMappingClaimKey();
+    if (mappingClaimKey == null || mappingClaimKey.isBlank()) {
+      throw mappingFailure("INVALID_CONFIGURATION");
+    }
     Map<String, Object> attributes = oidcUser.getAttributes();
     Object claimValue = attributes.get(mappingClaimKey);
     OidcUserInfo userInfo = oidcUser.getUserInfo();
     if (claimValue == null && userInfo != null) {
       claimValue = userInfo.getClaim(mappingClaimKey);
     }
-
-    if (log.isDebugEnabled()) {
-      log.debug(
-          String.format(
-              "Trying to look up DHIS2 user with OidcUser mapping mappingClaimKey='%s', claim value='%s'",
-              mappingClaimKey, claimValue));
+    if (!(claimValue instanceof String mappingValue) || mappingValue.isBlank()) {
+      throw mappingFailure("INVALID_CLAIM");
     }
 
-    if (claimValue != null) {
-      User user = userService.getUserByOpenId((String) claimValue);
-      if (user != null && user.isExternalAuth()) {
-        if (user.isDisabled() || !user.isAccountNonExpired()) {
-          throw new OAuth2AuthenticationException(
-              new OAuth2Error("user_disabled"), "User is disabled");
-        }
-
-        UserDetails userDetails = userService.createUserDetails(user);
-
-        return new DhisOidcUser(
-            userDetails, attributes, IdTokenClaimNames.SUB, oidcUser.getIdToken());
-      }
+    log.debug("OIDC_USER_MAPPING action=LOOKUP");
+    User user = userService.getUserByOpenId(mappingValue);
+    if (user == null || !user.isExternalAuth()) {
+      throw mappingFailure("NO_EXTERNAL_ACCOUNT");
+    }
+    if (user.isDisabled() || !user.isAccountNonExpired()) {
+      throw new OAuth2AuthenticationException(new OAuth2Error("user_disabled"), "User is disabled");
     }
 
-    String errorMessage =
-        String.format(
-            "Failed to look up DHIS2 user with OidcUser mapping mapping; mappingClaimKey='%s', claimValue='%s'",
-            mappingClaimKey, claimValue);
+    UserDetails userDetails = userService.createUserDetails(user);
+    return new DhisOidcUser(userDetails, attributes, IdTokenClaimNames.SUB, oidcUser.getIdToken());
+  }
 
-    if (log.isDebugEnabled()) {
-      log.debug(errorMessage);
-    }
-
-    OAuth2Error oauth2Error =
-        new OAuth2Error("could_not_map_oidc_user_to_dhis2_user", errorMessage, null);
-
-    throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());
+  private static OAuth2AuthenticationException mappingFailure(String reason) {
+    log.debug("OIDC_USER_MAPPING_FAILURE reason={} action=REJECT_LOGIN", reason);
+    OAuth2Error error =
+        new OAuth2Error(
+            "could_not_map_oidc_user_to_dhis2_user", "Could not map OIDC user to DHIS2 user", null);
+    return new OAuth2AuthenticationException(error, error.getDescription());
   }
 }
