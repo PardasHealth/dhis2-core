@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-29",
+  "scope": "Selected source rows 46 FPT_FLS.1.1 and 48 FPT_TDC.1.1: validate the configured JWT mapping key and require a nonblank string before user lookup; reject malformed claims and missing accounts with fixed messages excluding claim values; full requirements remain open",
+  "baseline_core_commit": "8ce1a5fc9174eec533961fb1e5bf7fab34355e3b",
+  "implementation_commit": "5e603c0a1c429b9260b5e3237d45995eb0f50352",
+  "selected_source_rows": [
+    {
+      "row": 46,
+      "requirement": "FPT_FLS.1.1",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 48,
+      "requirement": "FPT_TDC.1.1",
+      "status": "Gap / evidence not established"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java": "e85adf89542ffdbfea477cced2e6bea39b1fe674e2eaf43d8d9f7c5560252ef9",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtMappingClaimPolicyTest.java": "b117f9547441b4b4c154985376a7fc567bd034798979ec3eb5fb737b0dead159",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtAccountStatePolicyTest.java": "ebb7484550c5aacd2c8b799ad8f24c699ca4a6e54faa2dd1858a07c575d348f2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/JwtBearerTokenTest.java": "a8a56a750c2b799cef55131c48d40f19424867fe0b822f085398396ece657c93",
+    ".github/workflows/cc-audit-regression.yml": "3dec557cccc9e264778685f7b89bca256026c0110ca5e8746e0a33d40d7c30be"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.JwtBearerTokenTest",
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest.xml": "fac1c58a3286d123a277fe81b04d319ae592c73cf058e6cf26cf7423b78b67b4",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest.xml": "10d00d5961e0bc215473482b64ae6ed1c39222b63007d765863506b4cc34d12e",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.JwtBearerTokenTest.xml": "9b6ae3b9d626e1d31b8ebacd114b87ad0ead94006bfd1e36f6651755c6fd675e"
+  },
+  "baselines": [
+    {
+      "kind": "unit",
+      "tests": 22,
+      "failures": 17,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Fourteen malformed mapping-value cases, a null configured key and two missing-account message checks fail. Five supported rejection/exact-value controls pass.",
+      "report_sha256": "bee5e0b2588c30e5b83ed9bb9ecb2054234c8b7e7abff81fe6a08e227ab50e3f",
+      "log_sha256": "1fc047a2a79ca10dcd983166112f95773a453735bcb79c28272d7e482e187ff6"
+    },
+    {
+      "kind": "web",
+      "tests": 30,
+      "failures": 15,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Eight signed non-string claims escape with unchecked casts rather than controlled rejection; six missing/blank claims fail the fixed-error expectation; the existing missing-user case echoes its value. Fifteen existing signature/audience/account-state/healthy controls pass. assertDoesNotThrow converts unchecked HTTP-adapter failures into assertion failures; these are not fixture errors.",
+      "report_sha256": "4fad170eea56862e37c667e5e38f083028345d8597ddc4d1f46d3a01f10fcce1",
+      "log_sha256": "680a0691c6faa11b294eb5b150829e977064ecb5e9c6004bf1cafdb88e5f7c6b"
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=JwtBearerTokenTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "unit": "a1689605a0001347761162470128e33773aeb9397b31c1d3de61f5c28dd186d3",
+    "web": "7d0823baa8e779e875f37478111f3bb479e263251c1bf11d2538d22cd440625c"
+  },
+  "limitations": [
+    "Unit JWT decoders are mocked. The H2 HTTP suite uses real RSA-signed tokens and Nimbus verification; live IdP/JWKS discovery/TLS is not tested.",
+    "This validates only the existing username/email mapping contract, not the complete provider or cross-system attribute schema.",
+    "Nonblank strings are passed exactly to existing lookups; issuer trust, audience, account-state, duplicate identifiers and identity lifecycle keep their existing semantics.",
+    "Only the new mapping-validation and missing-account error messages are covered; other parser/decoder/provider diagnostics are outside this change.",
+    "Rows 46 and 48 retain Partial and Gap respectively; no full AFTA requirement is closed."
+  ]
+}

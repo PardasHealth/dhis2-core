@@ -648,8 +648,15 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java",
       "symbol": "if (!currentUserDetails.isEnabled() || !currentUserDetails.isAccountNonExpired())",
-      "line": 237,
-      "source_sha256": "0fd9ed44825f8d8f90d98c5cfada8e66288c63490366597f38bca088e16a2ba4"
+      "line": 241,
+      "source_sha256": "e85adf89542ffdbfea477cced2e6bea39b1fe674e2eaf43d8d9f7c5560252ef9"
+    },
+    "jwtmappingclaim": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java",
+      "symbol": "Object mappingClaim = jwt.getClaims().get(mappingClaimKey);",
+      "line": 224,
+      "source_sha256": "e85adf89542ffdbfea477cced2e6bea39b1fe674e2eaf43d8d9f7c5560252ef9"
     }
   },
   "rows": [
@@ -2131,7 +2138,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Keep a secure state after failure",
-      "observation": "Audit failure propagation/retry is tested. The MFA login guard also refuses acceptance when replay reservation storage is unavailable or rejects a write; this is another bounded failure example, not a complete failure model. TOTP decoder/verifier exceptions now preserve proof rejection while emitting fixed failure diagnostics without attached exception objects, preventing those controlled failure paths from logging secret-bearing diagnostics. This is another bounded failure example, not a complete secure-state/fault model. QR encoder/PNG I/O failures also preserve the empty-image/E3026 response while excluding potentially secret-bearing provisioning exception objects from diagnostics. Generated PKCE authorization requests now stop on S256 unavailability instead of returning a plain fallback, including Spring-generated requests; complete failure policy remains open. Conflicting provider extra parameters for state, nonce, client identity, redirect, response type and scope now reject authorization request construction before returning a redirect. Normal hints, OAuth/OpenID, custom PKCE modes and both resolver entry points are checked; complete failure and peer/schema policies remain open.",
+      "observation": "Audit failure propagation/retry is tested. The MFA login guard also refuses acceptance when replay reservation storage is unavailable or rejects a write; this is another bounded failure example, not a complete failure model. TOTP decoder/verifier exceptions now preserve proof rejection while emitting fixed failure diagnostics without attached exception objects, preventing those controlled failure paths from logging secret-bearing diagnostics. This is another bounded failure example, not a complete secure-state/fault model. QR encoder/PNG I/O failures also preserve the empty-image/E3026 response while excluding potentially secret-bearing provisioning exception objects from diagnostics. Generated PKCE authorization requests now stop on S256 unavailability instead of returning a plain fallback, including Spring-generated requests; complete failure policy remains open. Conflicting provider extra parameters for state, nonce, client identity, redirect, response type and scope now reject authorization request construction before returning a redirect. Normal hints, OAuth/OpenID, custom PKCE modes and both resolver entry points are checked; complete failure and peer/schema policies remain open. JWT mapping requires a supported username/email key and a nonblank string before user lookup. Non-string values no longer escape through unchecked casts; malformed claims and missing users reject with fixed messages excluding claim values. Exact valid strings, account-state checks and signed-token HTTP compatibility are verified; complete failure and peer/schema policies remain open.",
       "gap_and_acceptance": "Define the complete AFTA failure set and security invariants; test authentication, storage, broker, session and multi-node failures. Audit retry is only one path.",
       "references": [
         "auditfailure",
@@ -2141,7 +2148,8 @@
         "totpqrfailure",
         "pkcepolicy",
         "pkcegeneration",
-        "oidcauthorizationparameters"
+        "oidcauthorizationparameters",
+        "jwtmappingclaim"
       ],
       "source_key": "FPT_FLS.1.1",
       "counted": true,
@@ -2176,6 +2184,13 @@
           "trace": "afta-oidc-authorization-parameters.md",
           "full_requirement_closed": false,
           "implementation_commit": "be2624881835aff359ded8877c1e29326f00cf46"
+        },
+        {
+          "date": "2026-11-29",
+          "scope": "JWT mapping requires a supported username/email key and a nonblank string before user lookup. Non-string values no longer escape through unchecked casts; malformed claims and missing users reject with fixed messages excluding claim values. Exact valid strings, account-state checks and signed-token HTTP compatibility are verified; complete failure and peer/schema policies remain open.",
+          "trace": "afta-jwt-mapping-claims.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "5e603c0a1c429b9260b5e3237d45995eb0f50352"
         }
       ]
     },
@@ -2214,14 +2229,15 @@
       "optional": false,
       "status": "Gap / evidence not established",
       "topic": "Consistent security-data interpretation",
-      "observation": "Import validation is related context; no complete cross-system interpretation contract is established. The audit consumer now rejects duplicate JSON fields and trailing tokens with a local strict reader, preventing silent selection of conflicting actor/scope values. Parser errors fail delivery without copying payload-bearing diagnostics; full trusted-peer/schema/conflict policy remains unestablished. Each of the four receiving consumers now requires the message scope to match its fixed destination scope before logging/storage. Missing scope and null records fail delivery; full publisher identity, authorization and conflict policy remain open. Audit consumers now require a non-null event type and reject numeric enum inputs, preventing ordinal-to-event/scope coercion before audit sinks. Valid named enum values remain compatible; full event schema and peer policy remain open. Reserved PKCE fields cannot be overridden by generic extra parameters for generated requests; this is one client-side consistency rule, not a complete peer/schema policy. Conflicting provider extra parameters for state, nonce, client identity, redirect, response type and scope now reject authorization request construction before returning a redirect. Normal hints, OAuth/OpenID, custom PKCE modes and both resolver entry points are checked; complete failure and peer/schema policies remain open.",
+      "observation": "Import validation is related context; no complete cross-system interpretation contract is established. The audit consumer now rejects duplicate JSON fields and trailing tokens with a local strict reader, preventing silent selection of conflicting actor/scope values. Parser errors fail delivery without copying payload-bearing diagnostics; full trusted-peer/schema/conflict policy remains unestablished. Each of the four receiving consumers now requires the message scope to match its fixed destination scope before logging/storage. Missing scope and null records fail delivery; full publisher identity, authorization and conflict policy remain open. Audit consumers now require a non-null event type and reject numeric enum inputs, preventing ordinal-to-event/scope coercion before audit sinks. Valid named enum values remain compatible; full event schema and peer policy remain open. Reserved PKCE fields cannot be overridden by generic extra parameters for generated requests; this is one client-side consistency rule, not a complete peer/schema policy. Conflicting provider extra parameters for state, nonce, client identity, redirect, response type and scope now reject authorization request construction before returning a redirect. Normal hints, OAuth/OpenID, custom PKCE modes and both resolver entry points are checked; complete failure and peer/schema policies remain open. JWT mapping requires a supported username/email key and a nonblank string before user lookup. Non-string values no longer escape through unchecked casts; malformed claims and missing users reject with fixed messages excluding claim values. Exact valid strings, account-state checks and signed-token HTTP compatibility are verified; complete failure and peer/schema policies remain open.",
       "gap_and_acceptance": "Define trusted peers, attribute schemas and conflict/precedence rules; verify contradictory and malformed security-data exchange.",
       "references": [
         "import",
         "auditmessagevalidation",
         "auditdestinationscope",
         "pkcepolicy",
-        "oidcauthorizationparameters"
+        "oidcauthorizationparameters",
+        "jwtmappingclaim"
       ],
       "source_key": "FPT_TDC.1.1",
       "counted": true,
@@ -2263,6 +2279,13 @@
           "trace": "afta-oidc-authorization-parameters.md",
           "full_requirement_closed": false,
           "implementation_commit": "be2624881835aff359ded8877c1e29326f00cf46"
+        },
+        {
+          "date": "2026-11-29",
+          "scope": "JWT mapping requires a supported username/email key and a nonblank string before user lookup. Non-string values no longer escape through unchecked casts; malformed claims and missing users reject with fixed messages excluding claim values. Exact valid strings, account-state checks and signed-token HTTP compatibility are verified; complete failure and peer/schema policies remain open.",
+          "trace": "afta-jwt-mapping-claims.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "5e603c0a1c429b9260b5e3237d45995eb0f50352"
         }
       ]
     },

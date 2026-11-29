@@ -28,3 +28,7 @@ The unchanged implementation failed **10 of 17 unit cases** and **6 of 16 signed
 No new configuration or migration is needed. After upgrade, disabled username-mapped accounts and expired mapped accounts lose JWT API admission even if their JWT remains otherwise valid. Existing disabled-email rejection behavior remains. Re-enabling an account can admit a still-valid token again; this is not permanent token revocation.
 
 Checks apply to the account state observed by the existing lookup during authentication. They do not establish atomic rejection of concurrent changes after that lookup, multi-node cache freshness, cancellation of in-flight requests, or termination of existing sessions. Live IdP/key-discovery/TLS behavior, other authentication paths, full mechanism-combination rules and selected session user/time/location/provider restrictions still need acceptance. Rows 36 and 59 retain Partial and Gap; no requirement is fully closed.
+
+## Follow-up verification
+
+The [mapping-claim follow-up](afta-jwt-mapping-claims.md) reruns all 17 account-state unit cases and expands the signed-token HTTP suite to 30 cases within its 69-case execution. Use its [dated record](../evidence/afta-jwt-mapping-claims-2026-11-29.json) for those current source/report hashes. The original 33-case execution above remains a historical record.
