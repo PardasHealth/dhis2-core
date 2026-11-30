@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-30",
+  "scope": "Selected source rows 46 FPT_FLS.1.1 and 48 FPT_TDC.1.1: fixed parser/decoder authentication errors without caught messages/causes, preserve invalid-token/service-failure classes, and reject missing/blank issuers before registry lookup; full requirements remain open",
+  "baseline_core_commit": "f79ace7e73eda2436d98d6ad3a2313a07ad66d41",
+  "implementation_commit": "8a6e590f326cfe6172118e1f58443208bdb7387a",
+  "selected_source_rows": [
+    {
+      "row": 46,
+      "requirement": "FPT_FLS.1.1",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 48,
+      "requirement": "FPT_TDC.1.1",
+      "status": "Gap / evidence not established"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java": "d3de4bcfd72e04d419300606c17be9bba637ac7208c5342aaf9f26b32de79b85",
+    ".github/workflows/cc-audit-regression.yml": "9e117d7e209db33f2c2903d3089361316e8127972c22a2c95771895a12f19139",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/DhisBearerJwtTokenAuthenticationEntryPoint.java": "b05c52e407f03fa783ab6369bcdc6735c309114360e744b7dfe56a9ca581387c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtFailureDiagnosticsTest.java": "e96c938a7ce6fd08b088a747cf7a7dcff80dc72875e7a1cb1a12c266a3b9cc68",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtRegistrationFreshnessTest.java": "b311fa1a6b9523ebe75c0e6ada8985d95945005c7b319cad99f96cb3bb2a9cbf",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtMappingClaimPolicyTest.java": "b117f9547441b4b4c154985376a7fc567bd034798979ec3eb5fb737b0dead159",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtAccountStatePolicyTest.java": "ebb7484550c5aacd2c8b799ad8f24c699ca4a6e54faa2dd1858a07c575d348f2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/JwtBearerTokenTest.java": "3e340207ddb30f7b484937ce7eadebbc4d401e0604e141a4abd1ac055aa7d6e6"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtFailureDiagnosticsTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtRegistrationFreshnessTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.JwtBearerTokenTest",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtFailureDiagnosticsTest.xml": "91d903783b1d50672ee5c1a47bc7ad4403915455ce0195857403a580f1fb82aa",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtRegistrationFreshnessTest.xml": "1080f61e4b8e5f780686872e16c1f53977dafb2d34c162cd60dccac352be63ff",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest.xml": "980fb594c9277410d73fde49ee0527e184167bfaa7f8d3e4a169865d892ec648",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest.xml": "ef9c3715312219521dd227ca7db942e3785d8848bb430d49ad35255fbf325ab9",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.JwtBearerTokenTest.xml": "650b14d2ea165c7955860d9c1948fca96c16e84a35d35009aa42bb03aaa777c1"
+  },
+  "baselines": [
+    {
+      "kind": "unit",
+      "tests": 13,
+      "failures": 10,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Parser/decoder messages and causes, direct missing bearer, blank issuer routing and malformed/non-string issuer descriptions fail the new safe-boundary expectations. Three missing-issuer/valid-token/bearer-extraction controls pass.",
+      "report_sha256": "ba84ebfa4825a56962cbd6f2819e2c5ae5650d9d0efc18ae24ba26a09a4a6de1",
+      "log_sha256": "a27f0325185181d3d0e1bcdfc47ca00e0a8b4931fa73bd4148a89d5d206ff2d2"
+    },
+    {
+      "kind": "web",
+      "tests": 38,
+      "failures": 8,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Three existing parser/expiry/signature cases fail the new fixed-message expectation; an injected decoder message exposes a private marker; four blank/non-string signed issuer cases fail the new descriptions. Thirty controls pass. Many invalid requests already rejected before this fix; the failures are diagnostic/routing-contract gaps, not eight authentication bypasses.",
+      "report_sha256": "c88fabc72a95d0c7120b9c0b864de15b963fd52110436cd362f4248a9ee3db93",
+      "log_sha256": "639ccb1eb359d1cf1850aa64b083f8ed2f79cc5c1094d0cff429e16a05ecec72"
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=JwtBearerTokenTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "unit": "a5411e80bf796d99ff3217c7b3bf2a39041790f137c9298fc4c778dcd35f72cd",
+    "web": "085537a0326091e5d99af0051cb33da5829ce574013bcc3494bd89bac135f47e"
+  },
+  "limitations": [
+    "Diagnostic guarantees cover caught parser/claim-extraction and BadJwtException/JwtException decode errors only. Decoder construction/discovery failures, other runtime errors and provider/framework logging retain their existing behavior.",
+    "Missing bearer handling is a direct resolver contract; the normal bearer filter does not invoke the resolver when no bearer token is supplied.",
+    "Blank/malformed issuer tests verify rejection before repository lookup; no new URI grammar, issuer normalization, TLS requirement or complete trusted-peer schema is selected.",
+    "Parser/decoder faults are injected in unit tests. The HTTP suite retains real RSA/Nimbus signature/expiry controls and uses signed malformed-issuer fixtures; malformed routing claims are rejected before signature decoding.",
+    "The fixed description and removed causes reduce diagnostic detail. Invalid-token/service-failure exception classes are preserved, but a full production fault/observability or live IdP/JWKS/TLS evaluation is not established.",
+    "Rows 46 and 48 retain Partial and Gap respectively; no full AFTA requirement is closed."
+  ]
+}
