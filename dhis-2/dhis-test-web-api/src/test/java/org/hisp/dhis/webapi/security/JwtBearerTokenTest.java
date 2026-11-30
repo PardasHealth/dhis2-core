@@ -305,6 +305,42 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
                     .map(value -> Arguments.of(mapping, value)));
   }
 
+  @Test
+  void removedIssuerCannotReusePreviouslyAcceptedSignedToken() {
+    String issuer = "withdrawnprovider.com";
+    setupTestingProvider(CLIENT_ID_1, "withdrawnprovider", issuer);
+    User user = createOpenIDUser("withdrawnjwtuser", "withdrawnjwtuser@oidc.org");
+    String token = createJwt(issuer, CLIENT_ID_1, "email", user.getOpenId()).getTokenValue();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+    dhisOidcProviderRepository.clear();
+    assertInvalidTokenError("Invalid issuer", GET("/me", JwtTokenHeader(token)));
+    setupTestingProvider(CLIENT_ID_1, "withdrawnprovider", issuer);
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(token)).content().as(JsonUser.class).getId());
+  }
+
+  @Test
+  void replacementIssuerRegistrationAppliesCurrentAudienceToSignedTokens() {
+    String issuer = "replacementprovider.com";
+    setupTestingProvider(CLIENT_ID_1, "replacementprovider", issuer);
+    User user = createOpenIDUser("replacementjwtuser", "replacementjwtuser@oidc.org");
+    String oldToken = createJwt(issuer, CLIENT_ID_1, "email", user.getOpenId()).getTokenValue();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(oldToken)).content().as(JsonUser.class).getId());
+    dhisOidcProviderRepository.clear();
+    setupTestingProvider("replacement-client", "replacementprovider", issuer);
+    assertInvalidTokenError("Invalid audience", GET("/me", JwtTokenHeader(oldToken)));
+    String newToken =
+        createJwt(issuer, "replacement-client", "email", user.getOpenId()).getTokenValue();
+    assertEquals(
+        user.getUid(),
+        GET("/me?fields=id", JwtTokenHeader(newToken)).content().as(JsonUser.class).getId());
+  }
+
   private void setAccountState(User user, String state) {
     injectAdminIntoSecurityContext();
     if (state.equals("disabled")) user.setDisabled(true);

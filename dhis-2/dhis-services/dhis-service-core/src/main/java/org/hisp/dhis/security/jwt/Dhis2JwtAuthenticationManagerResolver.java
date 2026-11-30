@@ -112,7 +112,7 @@ public class Dhis2JwtAuthenticationManagerResolver
   @Autowired private Dhis2OAuth2ClientService oAuth2ClientService;
   @Autowired private UserService userService;
 
-  private final Map<String, AuthenticationManager> authenticationManagers =
+  private final Map<String, CachedAuthenticationManager> authenticationManagers =
       new ConcurrentHashMap<>();
 
   private final Converter<HttpServletRequest, String> issuerConverter =
@@ -152,7 +152,9 @@ public class Dhis2JwtAuthenticationManagerResolver
 
   /**
    * Looks for a DhisOidcClientRegistration in the DhisOidcProviderRepository that matches the input
-   * JWT "issuer". It creates a new DhisJwtAuthenticationProvider if it finds a matching config.
+   * JWT "issuer" on every resolution. An unchanged registration reuses its manager; removal evicts
+   * the cached entry and replacement rebuilds the provider/decoder. A manager already returned to
+   * an in-flight request retains its registration snapshot.
    *
    * <p>The DhisJwtAuthenticationProvider is configured with a custom {@link Converter} that
    * "converts" the incoming JWT token into a {@link DhisJwtAuthenticationToken}.
@@ -164,21 +166,32 @@ public class Dhis2JwtAuthenticationManagerResolver
    * @return a DhisJwtAuthenticationProvider
    */
   private AuthenticationManager getAuthenticationManager(String issuer) {
-    return this.authenticationManagers.computeIfAbsent(
-        issuer,
-        s -> {
-          DhisOidcClientRegistration clientRegistration =
-              clientRegistrationRepository.findByIssuerUri(issuer);
-          if (clientRegistration == null) {
-            throw new InvalidBearerTokenException("Invalid issuer");
-          }
-          // Create the authentication provider
-          Converter<Jwt, DhisJwtAuthenticationToken> authConverter =
-              getTokenConverter(clientRegistration);
-          JwtDecoder decoder = getDecoder(issuer);
-          return new DhisJwtAuthenticationProvider(decoder, authConverter)::authenticate;
-        });
+    CachedAuthenticationManager resolved =
+        this.authenticationManagers.compute(
+            issuer,
+            (key, cached) -> {
+              DhisOidcClientRegistration current =
+                  clientRegistrationRepository.findByIssuerUri(key);
+              if (current == null) {
+                return null; // Evict a manager whose issuer is no longer registered.
+              }
+              if (cached != null && cached.registration() == current) {
+                return cached;
+              }
+              Converter<Jwt, DhisJwtAuthenticationToken> converter = getTokenConverter(current);
+              JwtDecoder decoder = getDecoder(key);
+              AuthenticationManager manager =
+                  new DhisJwtAuthenticationProvider(decoder, converter)::authenticate;
+              return new CachedAuthenticationManager(current, manager);
+            });
+    if (resolved == null) {
+      throw new InvalidBearerTokenException("Invalid issuer");
+    }
+    return resolved.manager();
   }
+
+  private record CachedAuthenticationManager(
+      DhisOidcClientRegistration registration, AuthenticationManager manager) {}
 
   // Get a JwtDecoder based on the issuer. If a custom decoder has been set directly, use that one.
   private JwtDecoder getDecoder(String issuer) {
