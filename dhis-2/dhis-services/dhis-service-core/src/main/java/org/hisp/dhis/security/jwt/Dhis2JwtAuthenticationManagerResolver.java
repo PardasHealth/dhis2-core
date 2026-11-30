@@ -34,6 +34,7 @@ import static org.hisp.dhis.external.conf.ConfigurationKey.OIDC_DHIS2_INTERNAL_C
 
 import com.nimbusds.jwt.JWTParser;
 import jakarta.servlet.http.HttpServletRequest;
+import java.text.ParseException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -297,9 +298,9 @@ public class Dhis2JwtAuthenticationManagerResolver
       try {
         return this.jwtDecoder.decode(token);
       } catch (BadJwtException failed) {
-        throw new InvalidBearerTokenException(failed.getMessage(), failed);
+        throw new InvalidBearerTokenException("Invalid JWT token");
       } catch (JwtException failed) {
-        throw new AuthenticationServiceException(failed.getMessage(), failed);
+        throw new AuthenticationServiceException("JWT authentication unavailable");
       }
     }
 
@@ -316,15 +317,20 @@ public class Dhis2JwtAuthenticationManagerResolver
     @Override
     public String convert(HttpServletRequest request) {
       String token = this.resolver.resolve(request);
-      try {
-        String issuer = JWTParser.parse(token).getJWTClaimsSet().getIssuer();
-        if (issuer != null) {
-          return issuer;
-        }
-      } catch (Exception ex) {
-        throw new InvalidBearerTokenException(ex.getMessage(), ex);
+      if (token == null) {
+        throw new InvalidBearerTokenException("Missing bearer token");
       }
-      throw new InvalidBearerTokenException("Missing issuer");
+      final String issuer;
+      try {
+        issuer = JWTParser.parse(token).getJWTClaimsSet().getIssuer();
+      } catch (ParseException | RuntimeException failed) {
+        // Parser/provider diagnostics may contain token material. Keep a fixed boundary error.
+        throw new InvalidBearerTokenException("Invalid JWT issuer");
+      }
+      if (issuer == null || issuer.isBlank()) {
+        throw new InvalidBearerTokenException("Missing issuer");
+      }
+      return issuer;
     }
   }
 }

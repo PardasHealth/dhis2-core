@@ -32,9 +32,15 @@ package org.hisp.dhis.webapi.security;
 import static org.hisp.dhis.http.HttpClientAdapter.JwtTokenHeader;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.JWKSource;
@@ -42,6 +48,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -71,6 +78,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
@@ -159,9 +167,7 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
 
   @Test
   void testMalformedToken() {
-    assertInvalidTokenError(
-        "Invalid JWT serialization: Missing dot delimiter(s)",
-        GET("/me", JwtTokenHeader("NOT_A_JWT_TOKEN")));
+    assertInvalidTokenError("Invalid JWT issuer", GET("/me", JwtTokenHeader("NOT_A_JWT_TOKEN")));
   }
 
   @Test
@@ -170,9 +176,7 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
     String tokenValue =
         createExpiredJwt(TEST_PROVIDER_ONE_URI, CLIENT_ID_1, DEFAULT_MAPPING_CLAIM, DEFAULT_EMAIL)
             .getTokenValue();
-    assertInvalidTokenError(
-        "An error occurred while attempting to decode the Jwt: Jwt expired at 2021-03-05T16:19:50Z",
-        GET("/me", JwtTokenHeader(tokenValue)));
+    assertInvalidTokenError("Invalid JWT token", GET("/me", JwtTokenHeader(tokenValue)));
   }
 
   /**
@@ -191,9 +195,7 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
                 TEST_PROVIDER_ONE_URI, CLIENT_ID_1, DEFAULT_MAPPING_CLAIM, DEFAULT_EMAIL)
             .build();
     String tokenValue = jwsEncoder.encode(joseHeader, jwtClaimsSet).getTokenValue();
-    assertInvalidTokenError(
-        "An error occurred while attempting to decode the Jwt: Signed JWT rejected: Another algorithm expected, or no matching key(s) found",
-        GET("/me", JwtTokenHeader(tokenValue)));
+    assertInvalidTokenError("Invalid JWT token", GET("/me", JwtTokenHeader(tokenValue)));
   }
 
   @Test
@@ -339,6 +341,46 @@ class JwtBearerTokenTest extends ControllerWithJwtTokenAuthTestBase {
     assertEquals(
         user.getUid(),
         GET("/me?fields=id", JwtTokenHeader(newToken)).content().as(JsonUser.class).getId());
+  }
+
+  @Test
+  void decoderFailureDoesNotEchoProviderDetailsInResponseOrChallenge() {
+    String issuer = "diagnosticsprovider.com";
+    setupTestingProvider(CLIENT_ID_1, "diagnosticsprovider", issuer);
+    String token = createJwt(issuer, CLIENT_ID_1, "email", DEFAULT_EMAIL).getTokenValue();
+    String privateDetails = "synthetic-private-provider-details";
+    dhis2JwtAuthenticationManagerResolver.setJwtDecoder(
+        value -> {
+          throw new BadJwtException(privateDetails);
+        });
+    try {
+      var response = GET("/me", JwtTokenHeader(token));
+      assertInvalidTokenError("Invalid JWT token", response);
+      String challenge = response.header("WWW-Authenticate");
+      assertNotNull(challenge);
+      assertFalse(challenge.contains(privateDetails));
+    } finally {
+      dhis2JwtAuthenticationManagerResolver.setJwtDecoder(jwtDecoder);
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("invalidIssuerClaims")
+  void invalidSignedIssuerReturnsFixedAuthenticationError(Object issuer) throws JOSEException {
+    Map<String, Object> claims = new HashMap<>(Map.of("sub", "subject", "aud", CLIENT_ID_1));
+    if (issuer != null) claims.put("iss", issuer);
+    var signed =
+        new JWSObject(
+            new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(RSA_KEY.getKeyID()).build(),
+            new Payload(claims));
+    signed.sign(new RSASSASigner(RSA_KEY));
+    String expected =
+        issuer == null || issuer instanceof String ? "Missing issuer" : "Invalid JWT issuer";
+    assertInvalidTokenError(expected, GET("/me", JwtTokenHeader(signed.serialize())));
+  }
+
+  private static Stream<Arguments> invalidIssuerClaims() {
+    return Stream.of(null, "", "  ", 42, List.of("private-issuer-value")).map(Arguments::of);
   }
 
   private void setAccountState(User user, String state) {
