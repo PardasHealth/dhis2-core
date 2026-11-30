@@ -45,6 +45,7 @@ import java.security.cert.CertificateException;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -343,7 +344,11 @@ public class AuthorizationServerConfig {
             config.getProperty(ConfigurationKey.OAUTH2_JWT_KEYSTORE_KEY_PASSWORD);
         char[] pin = keystoreKeyPassword != null ? keystoreKeyPassword.toCharArray() : null;
 
-        return loadJWKSetFromKeystore(keyStore, alias, pin);
+        try {
+          return loadJWKSetFromKeystore(keyStore, alias, pin);
+        } finally {
+          if (pin != null) Arrays.fill(pin, (char) 0);
+        }
 
       } catch (KeyStoreException
           | IOException

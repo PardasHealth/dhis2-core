@@ -143,14 +143,13 @@ public class GenericOidcProviderBuilder extends AbstractOidcProvider {
       return null;
     }
 
+    char[] keyPassword = null;
     try {
       KeyStore keyStore =
           KeyStoreUtil.readKeyStore(keystorePath, config.get(JWT_PRIVATE_KEY_KEYSTORE_PASSWORD));
+      keyPassword = config.get(JWT_PRIVATE_KEY_PASSWORD).toCharArray();
       RSAKey rsaKey =
-          KeyStoreUtil.loadRSAPublicKey(
-              keyStore,
-              config.get(JWT_PRIVATE_KEY_ALIAS),
-              config.get(JWT_PRIVATE_KEY_PASSWORD).toCharArray());
+          KeyStoreUtil.loadRSAPublicKey(keyStore, config.get(JWT_PRIVATE_KEY_ALIAS), keyPassword);
 
       return rsaKey.toRSAPublicKey();
     } catch (KeyStoreException
@@ -159,6 +158,8 @@ public class GenericOidcProviderBuilder extends AbstractOidcProvider {
         | CertificateException
         | JOSEException e) {
       throw new IllegalStateException("Could not load public key from keystore", e);
+    } finally {
+      if (keyPassword != null) Arrays.fill(keyPassword, (char) 0);
     }
   }
 
@@ -170,22 +171,23 @@ public class GenericOidcProviderBuilder extends AbstractOidcProvider {
                 ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue()));
 
     if (clientAuthenticationMethod.equals(ClientAuthenticationMethod.PRIVATE_KEY_JWT)) {
+      char[] keyPassword = null;
       try {
         KeyStore keyStore =
             KeyStoreUtil.readKeyStore(
                 config.get(JWT_PRIVATE_KEY_KEYSTORE_PATH),
                 config.get(JWT_PRIVATE_KEY_KEYSTORE_PASSWORD));
+        keyPassword = config.get(JWT_PRIVATE_KEY_PASSWORD).toCharArray();
 
-        return JWK.load(
-            keyStore,
-            config.get(JWT_PRIVATE_KEY_ALIAS),
-            config.get(JWT_PRIVATE_KEY_PASSWORD).toCharArray());
+        return JWK.load(keyStore, config.get(JWT_PRIVATE_KEY_ALIAS), keyPassword);
       } catch (KeyStoreException
           | JOSEException
           | CertificateException
           | IOException
           | NoSuchAlgorithmException e) {
         throw new IllegalStateException("Could not load key from keystore", e);
+      } finally {
+        if (keyPassword != null) Arrays.fill(keyPassword, (char) 0);
       }
     }
 

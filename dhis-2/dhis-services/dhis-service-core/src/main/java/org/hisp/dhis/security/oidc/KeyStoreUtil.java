@@ -39,6 +39,7 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.interfaces.RSAPublicKey;
+import java.util.Arrays;
 
 /**
  * Utility for loading RSA keys from a PKCS12 or JKS keystore on disk. Used on two sides of DHIS2's
@@ -75,7 +76,12 @@ public class KeyStoreUtil {
       throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException {
     KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
     try (InputStream is = new FileInputStream(keystorePath)) {
-      keyStore.load(is, keystorePassword.toCharArray());
+      char[] password = keystorePassword.toCharArray();
+      try {
+        keyStore.load(is, password);
+      } finally {
+        Arrays.fill(password, (char) 0);
+      }
     }
 
     return keyStore;
