@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **30 November 2026**. Branch: `work`.
 
-**51 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**52 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **30 November 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-11-30-51)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-11-30-52)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-11-30-51)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-11-30-52)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -33,6 +33,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 | --- | --- | --- |
 | 48 (`FPT_TDC.1.1`), 59 (`FTA_TSE.1.1`) | [98ef3b30e6](https://github.com/PardasHealth/dhis2-core/commit/98ef3b30e602f4756a800f77733e108ce07df76d) | [JWT issuer registration freshness at manager resolution](afta-jwt-registration-freshness.md) |
 | 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`) | [8a6e590f32](https://github.com/PardasHealth/dhis2-core/commit/8a6e590f326cfe6172118e1f58443208bdb7387a) | [JWT parser and decoder failure diagnostics](afta-jwt-failure-diagnostics.md) |
+| 20 (`FDP_RIP.2.1`) | [648b10b78b](https://github.com/PardasHealth/dhis2-core/commit/648b10b78b4b2d731ea9128c40799d17906adc51) | [Keystore-owned password character cleanup](afta-keystore-password-buffers.md) |
 
 ### Remaining gaps and acceptance
 
@@ -54,6 +55,10 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 30 November follow-up: keystore-owned password characters
+
+**Selected source row: 20 (`FDP_RIP.2.1`).** Clear four owned store/entry-password character copies on success/failure, preserving borrowed inputs and returned keys. [Code, eight baseline failures, 25 passing final unit cases and real PKCS12/RSA compatibility](afta-keystore-password-buffers.md) are recorded. Activity reaches **52 implementation commits across 28/78 primary entries**, plus one optional entry. Status stays **45 partial, 8 gaps, 25 unresolved; 0 closed**.
 
 ## 30 November follow-up: JWT failure diagnostics and issuer routing
 

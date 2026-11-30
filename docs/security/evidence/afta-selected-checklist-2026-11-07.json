@@ -213,9 +213,9 @@
     "keygen": {
       "repository": "core",
       "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthorizationServerConfig.java",
-      "line": 385,
+      "line": 390,
       "symbol": "private static @Nonnull RSAKey generateEphemeralKey(",
-      "source_sha256": "176e835151cb26c214db537f665007862669f2a00e1cf3fc9fdc1aac865f24e4"
+      "source_sha256": "b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a"
     },
     "tls": {
       "repository": "platform",
@@ -685,6 +685,34 @@
       "symbol": "if (issuer == null || issuer.isBlank())",
       "line": 330,
       "source_sha256": "d3de4bcfd72e04d419300606c17be9bba637ac7208c5342aaf9f26b32de79b85"
+    },
+    "keystorepasswordbuffer": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/KeyStoreUtil.java",
+      "symbol": "char[] password = keystorePassword.toCharArray();",
+      "line": 79,
+      "source_sha256": "166cb23c943db6e0dc9a0f67d81f4df6666c7856943f767b7e0be6e15470f8d1"
+    },
+    "oidcpublickeypassword": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/provider/GenericOidcProviderBuilder.java",
+      "symbol": "private static RSAPublicKey getPublicKey(",
+      "line": 140,
+      "source_sha256": "ebf1be18c9636e0dc35327866b57a55923cefbd5510a2af32255b8c177716fc4"
+    },
+    "oidcjwkpassword": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/provider/GenericOidcProviderBuilder.java",
+      "symbol": "private static JWK getJWK(",
+      "line": 166,
+      "source_sha256": "ebf1be18c9636e0dc35327866b57a55923cefbd5510a2af32255b8c177716fc4"
+    },
+    "authorizationkeypassword": {
+      "repository": "core",
+      "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthorizationServerConfig.java",
+      "symbol": "return loadJWKSetFromKeystore(keyStore, alias, pin);",
+      "line": 348,
+      "source_sha256": "b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a"
     }
   },
   "rows": [
@@ -1249,7 +1277,7 @@
       "optional": false,
       "status": "Gap / evidence not established",
       "topic": "Residual information after reuse",
-      "observation": "File retention, garbage collection or ordinary deletion do not demonstrate complete residual-data protection. Bounded best-effort follow-ups clear resolver-owned token characters, private checksum-validation copies, SHA/CRC encoding storage, generation components and plaintext not transferred to a successful wrapper. Caller-owned successful outputs remain available; immutable/runtime copies, physical JVM erasure and the full memory/storage/replica/backup boundary remain unproven. The TOTP validation precheck now clears its owned decoded secret array in a finally block, including invalid-length rejection. OTP-library/caller/runtime copies and full physical residual protection remain unproven. TOTP enrollment now clears its owned raw random seed after encoding or encoding failure, before user mutation/persistence. The intended encoded secret and full runtime/storage residual guarantee remain outside that array cleanup. The MFA replay fingerprint helper now clears its owned UTF-8 challenge array after hashing or failure, preserving SHA-256 output and replay reservation behavior. Immutable strings, provider/runtime copies and full residual-resource protection remain unproven. QR generation now clears its temporary UTF-8 input, current PNG backing buffer and owned bit matrix after processing/failure, retaining the returned PNG copy and prior normalization/error behavior. Earlier growth allocations and library/runtime copies remain unproven. Audit payload compression/decompression now clears its owned UTF-8, current compressed-output backing allocation and decoded byte arrays after use/failure, retaining caller payloads and codec semantics. Earlier growth/library/runtime copies remain unproven. Email challenge and shared secure-token string wrappers now clear their owned random character arrays after conversion, preserving returned strings and the public character generator ownership contract. Immutable/runtime/provider copies remain unproven. The custom PKCE hash now clears its owned ASCII verifier array after digest success/failure; immutable/framework copies remain unproven.",
+      "observation": "File retention, garbage collection or ordinary deletion do not demonstrate complete residual-data protection. Bounded best-effort follow-ups clear resolver-owned token characters, private checksum-validation copies, SHA/CRC encoding storage, generation components and plaintext not transferred to a successful wrapper. Caller-owned successful outputs remain available; immutable/runtime copies, physical JVM erasure and the full memory/storage/replica/backup boundary remain unproven. The TOTP validation precheck now clears its owned decoded secret array in a finally block, including invalid-length rejection. OTP-library/caller/runtime copies and full physical residual protection remain unproven. TOTP enrollment now clears its owned raw random seed after encoding or encoding failure, before user mutation/persistence. The intended encoded secret and full runtime/storage residual guarantee remain outside that array cleanup. The MFA replay fingerprint helper now clears its owned UTF-8 challenge array after hashing or failure, preserving SHA-256 output and replay reservation behavior. Immutable strings, provider/runtime copies and full residual-resource protection remain unproven. QR generation now clears its temporary UTF-8 input, current PNG backing buffer and owned bit matrix after processing/failure, retaining the returned PNG copy and prior normalization/error behavior. Earlier growth allocations and library/runtime copies remain unproven. Audit payload compression/decompression now clears its owned UTF-8, current compressed-output backing allocation and decoded byte arrays after use/failure, retaining caller payloads and codec semantics. Earlier growth/library/runtime copies remain unproven. Email challenge and shared secure-token string wrappers now clear their owned random character arrays after conversion, preserving returned strings and the public character generator ownership contract. Immutable/runtime/provider copies remain unproven. The custom PKCE hash now clears its owned ASCII verifier array after digest success/failure; immutable/framework copies remain unproven. Keystore loading now clears its owned store-password character copy, both generic OIDC key loaders clear owned entry-password copies, and the authorization-server JWK-source caller clears its optional owned pin on success/failure. Source strings, borrowed public-helper pins, returned keys and existing failures/defaults are preserved. This is bounded Java-array hygiene; provider copies, physical erasure and full protected-resource coverage remain unproven.",
       "gap_and_acceptance": "Define the protected resources and platform boundary; demonstrate allocation/deallocation protection for memory, files, media, replicas and backups. The linked buffer-hygiene changes do not establish complete protected-resource coverage.",
       "references": [
         "crypto",
@@ -1267,7 +1295,11 @@
         "auditcodecdecompress",
         "securetokencharacters",
         "emailcodecharacters",
-        "pkceverifierbuffer"
+        "pkceverifierbuffer",
+        "keystorepasswordbuffer",
+        "oidcpublickeypassword",
+        "oidcjwkpassword",
+        "authorizationkeypassword"
       ],
       "source_key": "FDP_RIP.2.1",
       "counted": true,
@@ -1351,6 +1383,13 @@
           "trace": "afta-pkce-failure-policy.md",
           "full_requirement_closed": false,
           "implementation_commit": "e3d4f49dd2158875c8caae9add912d30326e2c7a"
+        },
+        {
+          "date": "2026-11-30",
+          "scope": "Keystore loading now clears its owned store-password character copy, both generic OIDC key loaders clear owned entry-password copies, and the authorization-server JWK-source caller clears its optional owned pin on success/failure. Source strings, borrowed public-helper pins, returned keys and existing failures/defaults are preserved. This is bounded Java-array hygiene; provider copies, physical erasure and full protected-resource coverage remain unproven.",
+          "trace": "afta-keystore-password-buffers.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "648b10b78b4b2d731ea9128c40799d17906adc51"
         }
       ]
     },
