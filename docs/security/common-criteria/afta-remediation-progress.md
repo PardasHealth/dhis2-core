@@ -1,6 +1,6 @@
 # AFTA remediation implementation progress
 
-Updated: **29 November 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
+Updated: **30 November 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.
 
@@ -8,9 +8,9 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Current progress snapshot
 
-Latest recorded implementation: **29 November 2026**. Branch: `work`.
+Latest recorded implementation: **30 November 2026**. Branch: `work`.
 
-**49 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**50 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,21 +19,19 @@ Latest recorded implementation: **29 November 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-11-29-49)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-11-30-50)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-11-29-49)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-11-30-50)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
-### Work recorded on 29 November 2026
+### Work recorded on 30 November 2026
 
 Test totals belong to each linked execution record and overlap across fixes; do not sum them as unique tests.
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
-| 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`) | [50205759d7](https://github.com/PardasHealth/dhis2-core/commit/50205759d7ea48b1ed55f76ecb73e0d6759b9800) | [Interactive OIDC user mapping and fixed diagnostics](afta-oidc-user-mapping.md) |
-| 36 (`FIA_UAU.5.2`), 59 (`FTA_TSE.1.1`) | [8ba0cab106](https://github.com/PardasHealth/dhis2-core/commit/8ba0cab106df3c4fd1024132183b2d34a59fb136) | [JWT bearer admission follows local account state](afta-jwt-account-state.md) |
-| 46 (`FPT_FLS.1.1`), 48 (`FPT_TDC.1.1`) | [5e603c0a1c](https://github.com/PardasHealth/dhis2-core/commit/5e603c0a1c429b9260b5e3237d45995eb0f50352) | [JWT mapping-claim validation and fixed rejection messages](afta-jwt-mapping-claims.md) |
+| 48 (`FPT_TDC.1.1`), 59 (`FTA_TSE.1.1`) | [98ef3b30e6](https://github.com/PardasHealth/dhis2-core/commit/98ef3b30e602f4756a800f77733e108ce07df76d) | [JWT issuer registration freshness at manager resolution](afta-jwt-registration-freshness.md) |
 
 ### Remaining gaps and acceptance
 
@@ -55,6 +53,10 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 30 November follow-up: JWT issuer registration freshness
+
+**Selected source rows: 48 (`FPT_TDC.1.1`), 59 (`FTA_TSE.1.1`, related provider-admission boundary).** Recheck the current registration on every JWT manager resolution; evict removed issuers and rebuild for replacement objects. [Code, failing unit/signed-token baselines, 81 passing final checks and operational limits](afta-jwt-registration-freshness.md) are recorded. Activity reaches **50 implementation commits across 28/78 primary entries**, plus one optional entry. Status stays **45 partial, 8 gaps, 25 unresolved; 0 closed**.
 
 ## 29 November follow-up: interactive OIDC user mapping
 

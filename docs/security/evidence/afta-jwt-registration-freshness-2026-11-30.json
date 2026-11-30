@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-30",
+  "scope": "Selected source row 48 FPT_TDC.1.1 and related row 59 FTA_TSE.1.1: recheck the current issuer registration on every JWT manager resolution, evict removed issuers and rebuild cached providers when their registration object is replaced; related stateless bearer admission only, no complete session-policy closure",
+  "baseline_core_commit": "ffc93060fd7d3ec8b532117de2f8e76f37b1af91",
+  "implementation_commit": "98ef3b30e602f4756a800f77733e108ce07df76d",
+  "selected_source_rows": [
+    {
+      "row": 48,
+      "requirement": "FPT_TDC.1.1",
+      "status": "Gap / evidence not established"
+    },
+    {
+      "row": 59,
+      "requirement": "FTA_TSE.1.1",
+      "status": "Gap / evidence not established",
+      "evidence_boundary": "Related provider-admission boundary only; no complete session-establishment restrictions or token revocation established"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/jwt/Dhis2JwtAuthenticationManagerResolver.java": "850eb4587193a004589854027d2a5b1e5bc79fb68a52f39db04c4ed7fd109fe1",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtRegistrationFreshnessTest.java": "b311fa1a6b9523ebe75c0e6ada8985d95945005c7b319cad99f96cb3bb2a9cbf",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtMappingClaimPolicyTest.java": "b117f9547441b4b4c154985376a7fc567bd034798979ec3eb5fb737b0dead159",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/jwt/JwtAccountStatePolicyTest.java": "ebb7484550c5aacd2c8b799ad8f24c699ca4a6e54faa2dd1858a07c575d348f2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/JwtBearerTokenTest.java": "c3115610fe5c791b82d671d00ba94c95d71f02006a5a5eb2150f8fde260ee3c1",
+    ".github/workflows/cc-audit-regression.yml": "ea99b6f7768fd1c3e266ebb5ad869c0cce7bcfd7e639997feac8dd60b7112ded",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcProviderRepository.java": "551ffe7038ce2c11a9727aa5141a9c7a7832c5f6fcf677d30166e514850bc596",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcClientRegistration.java": "13cbf7910dd7beb3180a0a80080fba6856c660e8ec8d9fe8024201c55b95be6e"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtRegistrationFreshnessTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.JwtBearerTokenTest",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtRegistrationFreshnessTest.xml": "11046a57b76c9c0c58c3bd7671c8f62f0366d5fd8e40a90b80824ac0aae91497",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtMappingClaimPolicyTest.xml": "aa4259abeadb43640113528b31b2ace0c5a8df94e260da8c6d070627cee36376",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.jwt.JwtAccountStatePolicyTest.xml": "9c9ff1a83bd593bf8523f21f627f2b5d2f091084c29607947fcc005ad0f52498",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.JwtBearerTokenTest.xml": "75419c2e4bd7fc5203c67f19d96a09cd8511affed0b648342982f448855fd093"
+  },
+  "baselines": [
+    {
+      "kind": "unit",
+      "tests": 9,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Cached withdrawal, withdrawal/re-registration, replacement audience, replacement mapping and replacement decoder expectations fail. Four unknown-issuer/cache-reuse/first-wins/unrelated-provider controls pass. The final suite adds a tenth failed-rebuild/no-fallback control after this baseline.",
+      "report_sha256": "1f61337d6b54e6dac47217d411daf0fb02f262bc23a5a61b493e9826a1ee7949",
+      "log_sha256": "fd61679a72e3135b47b886fffefde76ef5c4ff00ede06e0f64586c0e1cf29f66"
+    },
+    {
+      "kind": "web",
+      "tests": 32,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Real signed tokens continue returning successful local account data after issuer removal or replacement that changes the accepted audience. The preceding thirty JWT/signature/mapping/account-state HTTP controls pass.",
+      "report_sha256": "7a48b323b83cba04522f32115d5e8df87b6848d70d6e8ae2ad04976e80649650",
+      "log_sha256": "cd0e6b176034cbdc3427fa76b180888aef218a00bf21db70eb6128277a4ae915"
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JwtRegistrationFreshnessTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=JwtBearerTokenTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "unit": "16a88a6376644a3272295c2cbd26313ae68eff1431a2f0ca0af0ace0e87f50c6",
+    "web": "e934b4f2ca7907d1b20d5ace98a746fd4591eb164b94db5687eebafc0b5440f1"
+  },
+  "limitations": [
+    "Repository changes are tested sequentially between requests. This patch adds no automatic dhis.conf reload, concurrent registry-update protocol or multi-node configuration synchronization.",
+    "Managers returned before removal/replacement retain their snapshot. This is not cancellation of in-flight requests, revocation of held manager references, session termination or permanent token revocation.",
+    "Registration identity is compared by object identity; an unchanged object retains its manager, and a replacement object rebuilds through the existing decoder-construction path. JWKS URL/algorithm policy is not redesigned.",
+    "Unit decoding/discovery is mocked. HTTP tests use real RSA signatures and Nimbus with a test-supplied decoder, not live IdP discovery/JWKS rotation or TLS.",
+    "Decoder-discovery failures propagate as before. A final added control verifies no fallback to the previous manager on repeated rebuild failures; it was not in the nine-case baseline.",
+    "Both rows remain Gap; complete trusted-peer/schema and selected user/time/location/provider session policy remain open."
+  ]
+}

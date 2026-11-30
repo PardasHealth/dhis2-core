@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can a cached JWT issuer bypass removal or changed registration rules? | [Rows 48/59: registration freshness, signed-token regressions and operational limits](afta-jwt-registration-freshness.md) |
 | How does interactive OIDC login reject malformed mapping values without exposing them? | [Rows 46/48: user mapping, fixed diagnostics and framework limits](afta-oidc-user-mapping.md) |
 | How do malformed JWT mapping values fail before account lookup? | [Rows 46/48: claim validation, fixed errors and signed-token regressions](afta-jwt-mapping-claims.md) |
 | Can a valid JWT still authenticate a disabled or expired local account? | [Rows 36/59: mapped-account admission, signed-token tests and limits](afta-jwt-account-state.md) |
