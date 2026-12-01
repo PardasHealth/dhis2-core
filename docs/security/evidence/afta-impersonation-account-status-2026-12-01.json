@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-01",
+  "scope": "Selected source rows 38 FIA_USB.1.2 and 59 FTA_TSE.1.1: restore inherited impersonation target account-status checks before creating authenticated switched subject; current configured account flags, no new policy; statuses remain Partial and Gap",
+  "baseline_core_commit": "dddef77eb00b65bdec5289e299c60c3dcd11962b",
+  "implementation_commit": "7c4cfd1a49d2af401172ff6a44692ca846715ba5",
+  "selected_source_rows": [
+    {
+      "row": 38,
+      "requirement": "FIA_USB.1.2",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 59,
+      "requirement": "FTA_TSE.1.1",
+      "status": "Gap / evidence not established"
+    }
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "8a0c3db8174f5cda3911b621dec6682b7140648b459f356370015ede7d2fddf9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/ImpersonatingUserDetailsChecker.java": "8afaeaca517c09a5ec91a41b1e61a62edb6074f260a76ebe6f61748dc3a9bb49",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/ImpersonationAccountStatusTest.java": "7d1ca6bd284a3c2eb00238bd25cd49f9fa403816b82530f14e9cc6a939f58b58",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/security/ImpersonateUserControllerTest.java": "e6376f73346b575ec7f834aee10344534557e87724977f36c561b4e43b59b745",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/ImpersonateUserController.java": "7b1fd8fd52b9a69e4f83654c2cc43d7d8f0ffa90b24f36b17aa5a65edf43f2c0"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.ImpersonationAccountStatusTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.security.ImpersonateUserControllerTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.ImpersonationAccountStatusTest.xml": "0dcb5057967ab4a26495c742a53f963debca20e7b210d8c69318a3c0491d8bdc",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.security.ImpersonateUserControllerTest.xml": "ce8a8c36c8e01b57bf58f8273ec428c0b5de96cd45e64aa3294760d5d474e0b7"
+  },
+  "baselines": [
+    {
+      "kind": "unit",
+      "tests": 9,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "58c7c68f691710d2d20c41471a55904aa188109926a442eedc30bb22fe63d7b0",
+      "log_sha256": "17016f73acbc88eb6df067b3dd0d0271ada81027de0bfea727043b5bc38977b6",
+      "scope": "Same final tests against preceding implementation: four rejected-status unit cases and two disabled/expired HTTP cases incorrectly admit the target; existing controls pass."
+    },
+    {
+      "kind": "h2",
+      "tests": 13,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "464a91fadeef21748756ad4863467ba3d230cd6bc8279a3aea9c8ebb9cb0ac6f",
+      "log_sha256": "8faf68d83dccdb90eb3b698b9ca3efc0bb887649cd8812cd6f4ef010ee30d6a3",
+      "scope": "Same final tests against preceding implementation: four rejected-status unit cases and two disabled/expired HTTP cases incorrectly admit the target; existing controls pass."
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=ImpersonationAccountStatusTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=ImpersonateUserControllerTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-impersonation-unit-fixed.log": "008438cf6c82f41f1635f537cde744bd6f654f74b1fb9d5ea0f9b10f0ac9651b",
+    "afta-impersonation-h2-fixed.log": "d004df92b10f7d2573eadd7437d02e22591ddc0dd543080c073667ee4ee98f5b"
+  },
+  "limitations": [
+    "The custom checker now delegates to the existing Spring AccountStatusUserDetailsChecker after existing acting-user/self/superuser checks. It consumes UserDetails flags; it does not select new lockout, password-age, expiry, user/time/location or role policy.",
+    "Four account-status rejection categories have unit evidence; H2 HTTP integration covers disabled and expired accounts, unchanged caller identity on rejection, recovery after reenable, normal switch/exit and existing authority/self/superuser restrictions. H2 does not establish deployed browser, PostgreSQL, cluster or lockout/password-age acceptance.",
+    "No revalidation of the original impersonator on exit or continued-session revocation is introduced. Attribute updates during the load/check/token boundary and all subject types require separate acceptance.",
+    "Row 38 remains Partial evidence and row 59 remains Gap; no full AFTA requirement is closed."
+  ],
+  "ci_static_validation": {
+    "audit_postgres_required_suites": 23,
+    "authentication_web_required_suites": 63,
+    "result": "All required report classes are selected by -Dtest within their own job. Removed three prior logout requirements from audit job; retained them in authentication-web; added impersonation suites only to authentication-web. Workflow YAML parsed; embedded Python report checks parsed with ast."
+  }
+}

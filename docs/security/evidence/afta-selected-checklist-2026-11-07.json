@@ -727,6 +727,20 @@
       "symbol": "public boolean setActiveLinkedAccountsByUid(",
       "line": 661,
       "source_sha256": "3cba0f45b81a26928fbebfa79852e987372f94d12066b55be9841b67f0e1195c"
+    },
+    "impersonationstatus": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/ImpersonatingUserDetailsChecker.java",
+      "symbol": "super.check(userToImpersonate);",
+      "line": 60,
+      "source_sha256": "8afaeaca517c09a5ec91a41b1e61a62edb6074f260a76ebe6f61748dc3a9bb49"
+    },
+    "impersonationadmission": {
+      "repository": "core",
+      "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/ImpersonateUserController.java",
+      "symbol": "this.userDetailsChecker.check(targetUser);",
+      "line": 194,
+      "source_sha256": "7b1fd8fd52b9a69e4f83654c2cc43d7d8f0ffa90b24f36b17aa5a65edf43f2c0"
     }
   },
   "rows": [
@@ -1976,7 +1990,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Initial subject-binding rules",
-      "observation": "PAT authentication validates owner existence and account state before binding the principal. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged. Linked-account logout now ignores request-supplied current usernames, binds its actor to the authenticated principal UID and checks the current persisted linked group before changing selection timestamps. Missing actors, blank OpenID identifiers and foreign targets leave selection unchanged; renamed/reused usernames cannot redirect actor lookup.",
+      "observation": "PAT authentication validates owner existence and account state before binding the principal. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged. Linked-account logout now ignores request-supplied current usernames, binds its actor to the authenticated principal UID and checks the current persisted linked group before changing selection timestamps. Missing actors, blank OpenID identifiers and foreign targets leave selection unchanged; renamed/reused usernames cannot redirect actor lookup. Impersonation admission now invokes the inherited Spring account-status checker before creating the switched authentication. Disabled, locked, account-expired and credential-expired targets reject; existing authority/self/superuser restrictions remain. H2 HTTP checks cover disabled/expired target rejection without changing the caller identity and successful selection after reenable.",
       "gap_and_acceptance": "Verify the selected initial-association rules for every authentication/provider/session path.",
       "references": [
         "token",
@@ -1990,7 +2004,9 @@
         "oidceventaccount",
         "oidcentitybookkeeping",
         "linkedlogoutuid",
-        "linkedselectionuid"
+        "linkedselectionuid",
+        "impersonationstatus",
+        "impersonationadmission"
       ],
       "source_key": "FIA_USB.1.2",
       "counted": true,
@@ -2039,6 +2055,13 @@
           "trace": "afta-linked-logout-identity.md",
           "full_requirement_closed": false,
           "implementation_commit": "6856b0b9eaa281fc423c2828d3b88241ec81e0e7"
+        },
+        {
+          "date": "2026-12-01",
+          "scope": "Apply existing Spring account-status flags before impersonation subject/token creation; preserve caller identity on rejected admission",
+          "trace": "afta-impersonation-account-status.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "7c4cfd1a49d2af401172ff6a44692ca846715ba5"
         }
       ]
     },
@@ -2665,14 +2688,16 @@
       "optional": false,
       "status": "Gap / evidence not established",
       "topic": "Session-establishment policy",
-      "observation": "Account/token constraints and security matchers are related controls; no complete selected session-denial policy is established. Password-based MFA consumption now rechecks current password/disabled/external-only/expiry state, but the full selected session policy is still unagreed. JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy. JWT manager resolution now rechecks the current issuer registration on each request, evicts removed issuers and rebuilds providers/decoders for replacement registration objects. Signed-token tests reject removed issuers and stale audiences after sequential in-memory registry changes. This is a local trust/admission boundary, not automatic configuration reload, in-flight/session revocation or complete selected peer/session policy.",
+      "observation": "Account/token constraints and security matchers are related controls; no complete selected session-denial policy is established. Password-based MFA consumption now rechecks current password/disabled/external-only/expiry state, but the full selected session policy is still unagreed. JWT bearer authentication now rejects a mapped local account when disabled or expired before creating its principal; both username/email mappings and repeated requests through cached managers are checked. The existing OpenID lookup already filters disabled email accounts. This is bounded stateless bearer-admission evidence, not complete session-establishment, provider-combination or revocation policy. JWT manager resolution now rechecks the current issuer registration on each request, evicts removed issuers and rebuilds providers/decoders for replacement registration objects. Signed-token tests reject removed issuers and stale audiences after sequential in-memory registry changes. This is a local trust/admission boundary, not automatic configuration reload, in-flight/session revocation or complete selected peer/session policy. Impersonation admission now invokes the inherited Spring account-status checker before creating the switched authentication. Disabled, locked, account-expired and credential-expired targets reject; existing authority/self/superuser restrictions remain. H2 HTTP checks cover disabled/expired target rejection without changing the caller identity and successful selection after reenable.",
       "gap_and_acceptance": "Select the required user/time/location/provider conditions and prove every allowed/denied session-establishment path.",
       "references": [
         "token",
         "security",
         "replay",
         "jwtaccountstate",
-        "jwtregistrationfreshness"
+        "jwtregistrationfreshness",
+        "impersonationstatus",
+        "impersonationadmission"
       ],
       "source_key": "FTA_TSE.1.1",
       "counted": true,
@@ -2693,6 +2718,13 @@
           "trace": "afta-jwt-registration-freshness.md",
           "full_requirement_closed": false,
           "implementation_commit": "98ef3b30e602f4756a800f77733e108ce07df76d"
+        },
+        {
+          "date": "2026-12-01",
+          "scope": "Apply existing Spring account-status flags before impersonation subject/token creation; preserve caller identity on rejected admission",
+          "trace": "afta-impersonation-account-status.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "7c4cfd1a49d2af401172ff6a44692ca846715ba5"
         }
       ]
     },

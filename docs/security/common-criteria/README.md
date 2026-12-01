@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can impersonation bypass a target account being disabled, locked or expired? | [Rows 38/59: target status admission and HTTP evidence](afta-impersonation-account-status.md) |
 | Can logout select another user through a forged or reused username? | [Rows 37–39: UID-bound linked selection and persisted membership checks](afta-linked-logout-identity.md) |
 | Are keystore password character copies cleared without corrupting callers or keys? | [Row 20: owned-password cleanup and PKCS12/RSA evidence](afta-keystore-password-buffers.md) |
 | Can JWT parser/decoder diagnostics disclose token or provider details? | [Rows 46/48: fixed errors, issuer routing and response/challenge checks](afta-jwt-failure-diagnostics.md) |
