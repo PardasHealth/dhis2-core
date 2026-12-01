@@ -902,6 +902,16 @@ public interface UserService {
   void setActiveLinkedAccounts(@Nonnull String actingUser, @Nonnull String activeUsername);
 
   /**
+   * Selects an account in the current linked group of an actor identified by stable UID. The caller
+   * must bind actingUserUid to an authenticated principal. Missing actors, blank OpenID identifiers
+   * and targets outside the current group reject without changing timestamps.
+   *
+   * @return true when selection was applied, false when the actor/target cannot be resolved
+   */
+  boolean setActiveLinkedAccountsByUid(
+      @Nonnull String actingUserUid, @Nonnull String activeUsername);
+
+  /**
    * Creates a replica of an existing user with new credentials.
    *
    * @param existingUser the user to replicate

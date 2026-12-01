@@ -254,6 +254,9 @@ public interface UserStore extends IdentifiableObjectStore<User> {
    */
   void setActiveLinkedAccounts(@Nonnull String actingUser, @Nonnull String activeUsername);
 
+  boolean setActiveLinkedAccountsByUid(
+      @Nonnull String actingUserUid, @Nonnull String activeUsername);
+
   User getUserByEmailVerificationToken(String token);
 
   User getUserByVerifiedEmail(String email);

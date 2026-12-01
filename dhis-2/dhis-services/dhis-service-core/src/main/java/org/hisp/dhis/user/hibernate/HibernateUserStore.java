@@ -653,18 +653,34 @@ public class HibernateUserStore extends HibernateIdentifiableObjectStore<User>
   public void setActiveLinkedAccounts(
       @Nonnull String actingUsername, @Nonnull String activeUsername) {
 
-    User actionUser = getUserByUsername(actingUsername);
+    updateActiveLinkedAccounts(
+        getLinkedUserAccounts(getUserByUsername(actingUsername)), activeUsername);
+  }
+
+  @Override
+  public boolean setActiveLinkedAccountsByUid(
+      @Nonnull String actingUserUid, @Nonnull String activeUsername) {
+    if (actingUserUid == null
+        || actingUserUid.isBlank()
+        || activeUsername == null
+        || activeUsername.isBlank()) return false;
+    User actor = getByUid(actingUserUid);
+    if (actor == null || actor.getOpenId() == null || actor.getOpenId().isBlank()) return false;
+    List<User> linked = getLinkedUserAccounts(actor);
+    if (linked.stream().noneMatch(user -> activeUsername.equals(user.getUsername()))) return false;
+    updateActiveLinkedAccounts(linked, activeUsername);
+    return true;
+  }
+
+  private void updateActiveLinkedAccounts(List<User> linkedUserAccounts, String activeUsername) {
     Instant now = Instant.now();
     Instant oneHourAgo = now.minus(1, ChronoUnit.HOURS);
     Instant oneHourInTheFuture = now.plus(1, ChronoUnit.HOURS);
-
-    List<User> linkedUserAccounts = getLinkedUserAccounts(actionUser);
     for (User user : linkedUserAccounts) {
       user.setLastLogin(
           user.getUsername().equals(activeUsername)
               ? Date.from(oneHourInTheFuture)
               : Date.from(oneHourAgo));
-
       update(user, new SystemUser());
     }
   }

@@ -1578,6 +1578,13 @@ public class DefaultUserService implements UserService {
     userStore.setActiveLinkedAccounts(actingUser, activeUsername);
   }
 
+  @Transactional
+  @Override
+  public boolean setActiveLinkedAccountsByUid(
+      @Nonnull String actingUserUid, @Nonnull String activeUsername) {
+    return userStore.setActiveLinkedAccountsByUid(actingUserUid, activeUsername);
+  }
+
   @Override
   @Transactional
   public User replicateUser(User existingUser, String username, String password)

@@ -46,7 +46,9 @@ import lombok.RequiredArgsConstructor;
 import org.hisp.dhis.commons.util.TextUtils;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.setting.SystemSettingsProvider;
+import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserService;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
@@ -76,8 +78,9 @@ import org.springframework.stereotype.Component;
  * accepted only if it matches the configured device-enrollment redirect allowlist, to prevent
  * open-redirect abuse. When the linked-accounts feature is active and a {@code switch} parameter is
  * present, the handler switches active linked account via {@code
- * UserService.setActiveLinkedAccounts} and redirects to {@code linked_accounts.relogin_url};
- * otherwise it redirects to {@code linked_accounts.logout_url}.
+ * UserService.setActiveLinkedAccountsByUid} using the authenticated principal's UID, and redirects
+ * to {@code linked_accounts.relogin_url} only after successful selection; otherwise it redirects to
+ * {@code linked_accounts.logout_url}.
  *
  * @author Morten Svanæs <msvanaes@dhis2.org>
  */
@@ -148,19 +151,23 @@ public class DhisOidcLogoutSuccessHandler implements LogoutSuccessHandler {
       linkedAccountsLogoutUrl = "/";
     }
 
-    if (isNullOrEmpty(usernameToSwitchTo)) {
-      // No switch parameter present: redirect to linked_accounts.logout_url
-      this.handler.setDefaultTargetUrl(linkedAccountsLogoutUrl);
-    } else {
-      // switch parameter present: switch accounts and then redirect to re-login URL
-      String currentUsername = request.getParameter("current");
-      if (!isNullOrEmpty(currentUsername)) {
-        userService.setActiveLinkedAccounts(currentUsername, usernameToSwitchTo);
-      }
-      this.handler.setDefaultTargetUrl(config.getProperty(LINKED_ACCOUNTS_RELOGIN_URL));
+    String targetUrl = linkedAccountsLogoutUrl;
+    if (!isNullOrEmpty(usernameToSwitchTo)
+        && authentication != null
+        && authentication.isAuthenticated()
+        && !(authentication instanceof AnonymousAuthenticationToken)
+        && authentication.getPrincipal() instanceof UserDetails principal
+        && principal.getUid() != null
+        && !principal.getUid().isBlank()
+        && userService.setActiveLinkedAccountsByUid(principal.getUid(), usernameToSwitchTo)) {
+      String reloginUrl = config.getProperty(LINKED_ACCOUNTS_RELOGIN_URL);
+      if (!isNullOrEmpty(reloginUrl)) targetUrl = reloginUrl;
     }
 
-    handler.onLogoutSuccess(request, response, authentication);
+    // Keep redirect selection local to this logout; the component is shared across requests.
+    SimpleUrlLogoutSuccessHandler linkedHandler = new SimpleUrlLogoutSuccessHandler();
+    linkedHandler.setDefaultTargetUrl(targetUrl);
+    linkedHandler.onLogoutSuccess(request, response, authentication);
   }
 
   /**
