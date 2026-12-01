@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-01",
+  "scope": "Selected source rows 37–39 FIA_USB.1.1/.2/.3: bind linked-account logout actor to authenticated principal UID; current persisted linked membership before selection; no username fallback or shared redirect mutation; all remain Partial evidence",
+  "baseline_core_commit": "92af94a01da1c526ecc56ef1cf75824fc71addcf",
+  "implementation_commit": "6856b0b9eaa281fc423c2828d3b88241ec81e0e7",
+  "selected_source_rows": [
+    {
+      "row": 37,
+      "requirement": "FIA_USB.1.1",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 38,
+      "requirement": "FIA_USB.1.2",
+      "status": "Partial evidence"
+    },
+    {
+      "row": 39,
+      "requirement": "FIA_USB.1.3",
+      "status": "Partial evidence"
+    }
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "1db79db0fdbd416e629e314b47a3635a58045f1fb3078cf6d9c2697ca4967b82",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserService.java": "7acea45b33db1705422326205c7c974813f1ff9891cd222122364a07dcb11bb7",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserStore.java": "390770754c6d8b69a18dbfc7a2640267a3ffeb55dedcc9afa755e5015c4a01da",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandler.java": "df40cb433e4f1571a284fa563c8a49fe9c0dd78e6bb84af7a6f51471256fcb97",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "2dad5f452fa75303203119af480e679d68a38b89312b2520254082458c7bc736",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "3cba0f45b81a26928fbebfa79852e987372f94d12066b55be9841b67f0e1195c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/OidcLinkedLogoutIdentityTest.java": "87b9ad545122018c76305449bf461ee433f8365e4b62324e501a4e31f6c90e4c",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/OidcLinkedLogoutIdentityH2Test.java": "dc53820fb1c6fbc68e96f00577d12239bc51606b7e7da41a4eeb70825b222108",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandlerTest.java": "a53c857389701f13e49f4000c35dbae5a1da22791b3019e044efba79225600bc"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.oidc.OidcLinkedLogoutIdentityTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.oidc.DhisOidcLogoutSuccessHandlerTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.OidcLinkedLogoutIdentityH2Test",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.oidc.OidcLinkedLogoutIdentityTest.xml": "cc2528507fb0ae42cc0b5d25395c15adc4b7561d089f325f85fdd9d0317b51f8",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.oidc.DhisOidcLogoutSuccessHandlerTest.xml": "84c67cd227ac95e71de9218e9985bc86f7e2c6094fb9dbc01327cfc86a2ffc01",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.OidcLinkedLogoutIdentityH2Test.xml": "2ce6fee0dc5d6587d6d1478e6f22aae85ebf87171c8f6de4e2f7c243466aa83b"
+  },
+  "baselines": [
+    {
+      "kind": "handler unit",
+      "tests": 11,
+      "failures": 10,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Original 11 cases: ten identity-binding/no-write expectations fail against previous handler; ordinary no-switch logout passes. Two typed success/rejection redirect tests were added afterward, yielding 13 final handler cases. H2 tests call the new API and were not run against the preceding implementation.",
+      "report_sha256": "2384cc4200b4ba4dd6572e2174c28ff66b851666f36458f9a147a3ceff034dc5",
+      "log_sha256": "399f3fe91b6564b6e8eb072fcb1fe3af106bb76308d629ef06acf1454508879a"
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=OidcLinkedLogoutIdentityH2Test -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-linked-logout-unit-fixed.log": "d736d1080a8f1695b2fb706dfdd8fcb1ad4872958b14cd624deb64c4c3abf9ca",
+    "afta-linked-logout-h2.log": "3c94edbebdb3693c91744fe6f75603b3b9c6a940b42d11178b81b049bf21b3a4"
+  },
+  "limitations": [
+    "H2 exercises the real handler/service/store and flushed/reloaded persisted timestamps after SecurityContext clearing, not the full HTTP LogoutFilter, browser or live IdP logout flow.",
+    "Checks cover UID binding, actor rename/name reuse, absent owner UID, foreign targets and null/empty/blank OpenID groups. The legacy username API remains for compatibility; callers of the new internal API must bind actor UID to authentication.",
+    "The existing one-hour lastLogin selection convention remains. No new account-state, role, provider, session or linked-account eligibility policy is selected.",
+    "Concurrent membership changes, PostgreSQL, cluster behavior, all subject attributes and full provider/session revocation timing remain unproven. No AFTA requirement is closed; rows 37–39 remain Partial evidence."
+  ]
+}

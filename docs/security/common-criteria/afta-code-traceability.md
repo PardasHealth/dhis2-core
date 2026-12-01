@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **30 November 2026**. Branch: `work`. Reviewed code snapshot:
-`648b10b78b`. Subsequent documentation-only commits do not change that code.
+Updated: **1 December 2026**. Branch: `work`. Reviewed code snapshot:
+`6856b0b9ea`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the forty-one recent implementation fixes to selected checklist
+This guide traces the forty-two recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -88,6 +88,7 @@ does not close every acceptance condition in those rows.
 | 48: `FPT_TDC.1.1`; 59: `FTA_TSE.1.1` (related provider admission) | Applied 30 November: recheck issuer registration per JWT resolution, evict removals and rebuild replacement providers; statuses remain Gap | [98ef3b30e6](https://github.com/PardasHealth/dhis2-core/commit/98ef3b30e602f4756a800f77733e108ce07df76d) | [Registration freshness trace](afta-jwt-registration-freshness.md), [execution record](../evidence/afta-jwt-registration-freshness-2026-11-30.json) |
 | 46: `FPT_FLS.1.1`; 48: `FPT_TDC.1.1` | Applied 30 November: fixed parser/decoder errors without caught messages/causes, preserved failure classes and early blank-issuer rejection; statuses unchanged | [8a6e590f32](https://github.com/PardasHealth/dhis2-core/commit/8a6e590f326cfe6172118e1f58443208bdb7387a) | [JWT diagnostic trace](afta-jwt-failure-diagnostics.md), [execution record](../evidence/afta-jwt-failure-diagnostics-2026-11-30.json) |
 | 20: `FDP_RIP.2.1` | Applied 30 November: clear four owned keystore/password character copies after load success/failure, retain borrowed pins and working keys; status remains Gap | [648b10b78b](https://github.com/PardasHealth/dhis2-core/commit/648b10b78b4b2d731ea9128c40799d17906adc51) | [Keystore password trace](afta-keystore-password-buffers.md), [execution record](../evidence/afta-keystore-password-buffers-2026-11-30.json) |
+| 37–39: `FIA_USB.1.1/.2/.3` | Applied 1 December: bind linked logout to authenticated UID and validate current linked-group membership before timestamp writes | [6856b0b9ea](https://github.com/PardasHealth/dhis2-core/commit/6856b0b9eaa281fc423c2828d3b88241ec81e0e7) | [Linked logout identity trace](afta-linked-logout-identity.md), [27-test execution record](../evidence/afta-linked-logout-identity-2026-12-01.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -495,3 +496,7 @@ AFTA row without its remaining acceptance work.
 ## 41. Keystore-owned password character copies
 
 **Selected source row: 20 (`FDP_RIP.2.1`).** Clear owned store/entry password arrays in core, generic OIDC loading and authorization-server JWK construction, preserving borrowed pins and key usability. [Code, 25 passing unit cases and PKCS12/RSA compatibility](afta-keystore-password-buffers.md) are recorded. Row 20 remains Gap.
+
+## 42. Linked-account logout identity binding
+
+**Selected source rows: 37 (`FIA_USB.1.1`), 38 (`FIA_USB.1.2`), 39 (`FIA_USB.1.3`).** Ignore request-supplied acting names, resolve authenticated UID in the store and validate the current linked group before writes; keep redirect selection local. [Code, 27 passing unit/H2 tests and acceptance limits](afta-linked-logout-identity.md) are recorded. All three statuses remain Partial evidence.

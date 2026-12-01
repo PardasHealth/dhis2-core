@@ -117,7 +117,7 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
       "line": 647,
       "symbol": "public void setLastLogin(",
-      "source_sha256": "f1f24aa1fae8a9066f319038742657d5e4d7ecc8ddff99197c2c3c1ec26fe7eb"
+      "source_sha256": "2dad5f452fa75303203119af480e679d68a38b89312b2520254082458c7bc736"
     },
     "factor": {
       "repository": "core",
@@ -320,7 +320,7 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
       "line": 1037,
       "symbol": "public void invalidateAllSessions()",
-      "source_sha256": "f1f24aa1fae8a9066f319038742657d5e4d7ecc8ddff99197c2c3c1ec26fe7eb"
+      "source_sha256": "2dad5f452fa75303203119af480e679d68a38b89312b2520254082458c7bc736"
     },
     "oidceventaccount": {
       "repository": "core",
@@ -334,7 +334,7 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
       "line": 1243,
       "symbol": "public void registerFailedLogin(String username)",
-      "source_sha256": "f1f24aa1fae8a9066f319038742657d5e4d7ecc8ddff99197c2c3c1ec26fe7eb"
+      "source_sha256": "2dad5f452fa75303203119af480e679d68a38b89312b2520254082458c7bc736"
     },
     "cacheupdate": {
       "repository": "core",
@@ -713,6 +713,20 @@
       "symbol": "return loadJWKSetFromKeystore(keyStore, alias, pin);",
       "line": 348,
       "source_sha256": "b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a"
+    },
+    "linkedlogoutuid": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandler.java",
+      "symbol": "&& userService.setActiveLinkedAccountsByUid(",
+      "line": 162,
+      "source_sha256": "df40cb433e4f1571a284fa563c8a49fe9c0dd78e6bb84af7a6f51471256fcb97"
+    },
+    "linkedselectionuid": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java",
+      "symbol": "public boolean setActiveLinkedAccountsByUid(",
+      "line": 661,
+      "source_sha256": "3cba0f45b81a26928fbebfa79852e987372f94d12066b55be9841b67f0e1195c"
     }
   },
   "rows": [
@@ -1881,7 +1895,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Bind user attributes to a subject",
-      "observation": "PAT authentication returns a fresh authentication object using current owner details. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Completed OAuth login bookkeeping now uses the resolved DhisOidcUser username rather than an external subject. Unmapped OIDC success events do not update a local namesake; optional HTTP details no longer interrupt bookkeeping. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged.",
+      "observation": "PAT authentication returns a fresh authentication object using current owner details. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Completed OAuth login bookkeeping now uses the resolved DhisOidcUser username rather than an external subject. Unmapped OIDC success events do not update a local namesake; optional HTTP details no longer interrupt bookkeeping. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged. Linked-account logout now ignores request-supplied current usernames, binds its actor to the authenticated principal UID and checks the current persisted linked group before changing selection timestamps. Missing actors, blank OpenID identifiers and foreign targets leave selection unchanged; renamed/reused usernames cannot redirect actor lookup.",
       "gap_and_acceptance": "Map the full selected attribute list and every subject type; PAT evidence alone does not cover browser, SSO, jobs or all sessions.",
       "references": [
         "token",
@@ -1894,7 +1908,9 @@
         "emailchallengetarget",
         "loginemailuid",
         "loginemailprovider",
-        "oidcentitybookkeeping"
+        "oidcentitybookkeeping",
+        "linkedlogoutuid",
+        "linkedselectionuid"
       ],
       "source_key": "FIA_USB.1.1",
       "counted": true,
@@ -1943,6 +1959,13 @@
           "trace": "afta-oidc-event-uid-binding.md",
           "full_requirement_closed": false,
           "implementation_commit": "90c44ffa766e6b413f0e08a94a08fa5d961abcfd"
+        },
+        {
+          "date": "2026-12-01",
+          "scope": "Authenticated UID-bound linked logout selection with current persisted linked-group validation and request-local redirect choice",
+          "trace": "afta-linked-logout-identity.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "6856b0b9eaa281fc423c2828d3b88241ec81e0e7"
         }
       ]
     },
@@ -1953,7 +1976,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Initial subject-binding rules",
-      "observation": "PAT authentication validates owner existence and account state before binding the principal. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged.",
+      "observation": "PAT authentication validates owner existence and account state before binding the principal. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged. Linked-account logout now ignores request-supplied current usernames, binds its actor to the authenticated principal UID and checks the current persisted linked group before changing selection timestamps. Missing actors, blank OpenID identifiers and foreign targets leave selection unchanged; renamed/reused usernames cannot redirect actor lookup.",
       "gap_and_acceptance": "Verify the selected initial-association rules for every authentication/provider/session path.",
       "references": [
         "token",
@@ -1965,7 +1988,9 @@
         "loginemailuid",
         "loginemailprovider",
         "oidceventaccount",
-        "oidcentitybookkeeping"
+        "oidcentitybookkeeping",
+        "linkedlogoutuid",
+        "linkedselectionuid"
       ],
       "source_key": "FIA_USB.1.2",
       "counted": true,
@@ -2007,6 +2032,13 @@
           "trace": "afta-oidc-event-uid-binding.md",
           "full_requirement_closed": false,
           "implementation_commit": "90c44ffa766e6b413f0e08a94a08fa5d961abcfd"
+        },
+        {
+          "date": "2026-12-01",
+          "scope": "Authenticated UID-bound linked logout selection with current persisted linked-group validation and request-local redirect choice",
+          "trace": "afta-linked-logout-identity.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "6856b0b9eaa281fc423c2828d3b88241ec81e0e7"
         }
       ]
     },
@@ -2017,7 +2049,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Changes to subject attributes",
-      "observation": "PAT requests reload current persisted token/user state rather than reuse a process-local snapshot. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Global invalidation now retains expired registry markers so the session filter rejects an existing HTTP session on its next request; the existing admin endpoint delegates to the corrected service and retains its authority gate. Complete cross-provider/node revocation timing remains open. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged.",
+      "observation": "PAT requests reload current persisted token/user state rather than reuse a process-local snapshot. The reloaded principal must have the same stable UID as the token owner; missing or different identities are rejected before authentication. Global invalidation now retains expired registry markers so the session filter rejects an existing HTTP session on its next request; the existing admin endpoint delegates to the corrected service and retains its authority gate. Complete cross-provider/node revocation timing remains open. Persisted current-user arguments now resolve by authenticated UID without username fallback. Self-MFA operations carry that entity through verification and reset; reused names cannot redirect the target. Required missing owners are denied, while String/UserDetails snapshot contracts remain unchanged. Linked-account logout now ignores request-supplied current usernames, binds its actor to the authenticated principal UID and checks the current persisted linked group before changing selection timestamps. Missing actors, blank OpenID identifiers and foreign targets leave selection unchanged; renamed/reused usernames cannot redirect actor lookup.",
       "gap_and_acceptance": "Demonstrate the selected update/revocation timing for browser/SSO subjects, background jobs and multiple nodes.",
       "references": [
         "token",
@@ -2031,7 +2063,9 @@
         "loginemailuid",
         "loginemailprovider",
         "oidceventaccount",
-        "oidcentitybookkeeping"
+        "oidcentitybookkeeping",
+        "linkedlogoutuid",
+        "linkedselectionuid"
       ],
       "source_key": "FIA_USB.1.3",
       "counted": true,
@@ -2080,6 +2114,13 @@
           "trace": "afta-oidc-event-uid-binding.md",
           "full_requirement_closed": false,
           "implementation_commit": "90c44ffa766e6b413f0e08a94a08fa5d961abcfd"
+        },
+        {
+          "date": "2026-12-01",
+          "scope": "Authenticated UID-bound linked logout selection with current persisted linked-group validation and request-local redirect choice",
+          "trace": "afta-linked-logout-identity.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "6856b0b9eaa281fc423c2828d3b88241ec81e0e7"
         }
       ]
     },
@@ -3106,5 +3147,5 @@
       "reference_role": "Related boundary/reference only; not implementation coverage"
     }
   ],
-  "last_update_date": "2026-11-30"
+  "last_update_date": "2026-12-01"
 }
