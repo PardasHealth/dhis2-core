@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 import java.util.Properties;
 import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
@@ -47,6 +50,8 @@ import org.hisp.dhis.test.webapi.json.domain.JsonWebMessage;
 import org.hisp.dhis.user.User;
 import org.hisp.dhis.webapi.controller.security.ImpersonateUserControllerTest.DhisConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
@@ -74,6 +79,36 @@ class ImpersonateUserControllerTest extends H2ControllerIntegrationTestBase {
 
       return provider;
     }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"disabled", "expired"})
+  void targetAdmissionRechecksPersistedStatusAndPreservesActorOnRejection(String state) {
+    User target = createUserWithAuth("statustarget", "NONE");
+    injectAdminIntoSecurityContext();
+    if (state.equals("disabled")) target.setDisabled(true);
+    else target.setAccountExpiry(Date.from(Instant.now().minus(1, ChronoUnit.DAYS)));
+    userService.updateUser(target);
+    hibernateService.flushSession();
+
+    POST("/auth/impersonate?username=statustarget").content(HttpStatus.FORBIDDEN);
+    assertEquals(
+        "admin",
+        GET("/me?fields=username").content(HttpStatus.OK).as(JsonUser.class).getUsername());
+
+    injectAdminIntoSecurityContext();
+    target.setDisabled(false);
+    target.setAccountExpiry(null);
+    userService.updateUser(target);
+    hibernateService.flushSession();
+    POST("/auth/impersonate?username=statustarget").content(HttpStatus.OK);
+    assertEquals(
+        "statustarget",
+        GET("/me?fields=username").content(HttpStatus.OK).as(JsonUser.class).getUsername());
+    POST("/auth/impersonateExit").content(HttpStatus.OK);
+    assertEquals(
+        "admin",
+        GET("/me?fields=username").content(HttpStatus.OK).as(JsonUser.class).getUsername());
   }
 
   @Test

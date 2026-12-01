@@ -56,5 +56,7 @@ public class ImpersonatingUserDetailsChecker extends AccountStatusUserDetailsChe
       throw new InsufficientAuthenticationException(
           "User is not authorized to impersonate super user");
     }
+
+    super.check(userToImpersonate);
   }
 }

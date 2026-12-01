@@ -106,9 +106,6 @@ jobs:
           import xml.etree.ElementTree as ET
 
           expected = {
-              "org.hisp.dhis.security.oidc.OidcLinkedLogoutIdentityTest",
-              "org.hisp.dhis.security.oidc.DhisOidcLogoutSuccessHandlerTest",
-              "org.hisp.dhis.webapi.security.OidcLinkedLogoutIdentityH2Test",
               "org.hisp.dhis.audit.JdbcAuditRepositoryCompressionTest",
               "org.hisp.dhis.audit.JdbcAuditPayloadBufferTest",
               "org.hisp.dhis.audit.AuditIntegrityGuardTest",
@@ -179,7 +176,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-web-api -am -Punit-test \
-            -Dtest=OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
+            -Dtest=ImpersonationAccountStatusTest,OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
             -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Verify atomic cache updates against disposable Redis
         working-directory: dhis-2
@@ -191,7 +188,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-test-web-api -am -Pintegration-h2-test \
-            -Dtest=OidcLinkedLogoutIdentityH2Test,JwtBearerTokenTest,ApiTokenControllerTest,CurrentUserIdentityBindingTest,MeControllerTest,TwoFactorReplayServiceTest,ApiTokenAuthenticationTest,ApiTokenStateAuthenticationTest,TwoFactorLoginPolicyTest,TwoFactorQrStabilityTest,TwoFactorControllerTest,UserTwoFactorAuditControllerTest,AuthenticationControllerTest,LoginConfigCorsTest,SessionControllerTest,UserRoleSessionInvalidationControllerTest \
+            -Dtest=ImpersonateUserControllerTest,OidcLinkedLogoutIdentityH2Test,JwtBearerTokenTest,ApiTokenControllerTest,CurrentUserIdentityBindingTest,MeControllerTest,TwoFactorReplayServiceTest,ApiTokenAuthenticationTest,ApiTokenStateAuthenticationTest,TwoFactorLoginPolicyTest,TwoFactorQrStabilityTest,TwoFactorControllerTest,UserTwoFactorAuditControllerTest,AuthenticationControllerTest,LoginConfigCorsTest,SessionControllerTest,UserRoleSessionInvalidationControllerTest \
             -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Verify required authentication and web reports actually executed
         working-directory: dhis-2
@@ -201,6 +198,8 @@ jobs:
           import xml.etree.ElementTree as ET
 
           expected = {
+              "org.hisp.dhis.security.ImpersonationAccountStatusTest",
+              "org.hisp.dhis.webapi.controller.security.ImpersonateUserControllerTest",
               "org.hisp.dhis.security.oidc.OidcLinkedLogoutIdentityTest",
               "org.hisp.dhis.security.oidc.DhisOidcLogoutSuccessHandlerTest",
               "org.hisp.dhis.webapi.security.OidcLinkedLogoutIdentityH2Test",
