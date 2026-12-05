@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
-`353eedbce7`. Subsequent documentation-only commits do not change that code.
+`82ee622663`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the fifty-one recent implementation fixes to selected checklist
+This guide traces the fifty-two recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -102,6 +102,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-004/AE-005 | Applied 5 December: central audit-table access/deletion metadata with commit/rollback and canonical logs/database collection | [ffda7a53e0](https://github.com/PardasHealth/dhis2-core/commit/ffda7a53e0f74652c87152404c9a850d0054df8d) | [Audit-log management trace](afta-audit-log-management.md), [94-test execution record](../evidence/afta-audit-log-management-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-006 | Applied 5 December: fixed processing-failure marker and cause-free JMS exception; real redelivery/recovery retained | [50456e4553](https://github.com/PardasHealth/dhis2-core/commit/50456e45532aadc25287df74871c44e26ab0cb2e) | [Consumer failure diagnostics](afta-audit-consumer-failure-diagnostics.md), [16-test execution record](../evidence/afta-audit-consumer-failure-diagnostics-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-007/AE-008/AE-009 | Applied 5 December: synchronous canonical authentication collection with queued-executor and real PostgreSQL/file checks | [353eedbce7](https://github.com/PardasHealth/dhis2-core/commit/353eedbce75378abee04f5123f9b67fdb1c92677) | [Synchronous authentication trace](afta-authentication-synchronous-collection.md), [27-test execution record](../evidence/afta-authentication-synchronous-collection-2026-12-05.json) |
+| 1: `FAU_GEN.1.1`; AE-010 | Applied 5 December: committed login-counter threshold signal and canonical logs/database collection, with concurrency/retry controls | [82ee622663](https://github.com/PardasHealth/dhis2-core/commit/82ee62266351e2e32f3ba64379f558680ed80b24) | [Login-lockout trace](afta-login-lockout-dual-sink.md), [32-test execution record](../evidence/afta-login-lockout-dual-sink-2026-12-05.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -549,3 +550,7 @@ AFTA row without its remaining acceptance work.
 ## 51. Synchronous authentication audit collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved events: AE-007, AE-008, AE-009.** Opt the canonical collector out of async dispatch so its required sink writes complete before publication returns. [Code, 27 passing unit/PostgreSQL/file/HTTP cases, four failing-parent checks and deployment limits](afta-authentication-synchronous-collection.md) are recorded. Custom error-handler policies, other provider paths and production collection remain open; row 1 remains Partial evidence.
+
+## 52. Login-lockout threshold collection in both sinks
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-010.** Publish one signal after the local login counter commits its existing threshold, outside the retryable callback, and collect canonical records synchronously to both configured sinks. [Code, 32 passing unit/PostgreSQL/file/HTTP cases and deployment limits](afta-login-lockout-dual-sink.md) are recorded. Identity is explicitly an unverified counter key. Other lockout/unlock paths, delivery recovery and production acceptance remain open; row 1 remains Partial evidence.

@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-010: the local login-failure counter reaching its existing threshold, with one own-context signal after a committed atomic update and correlated canonical logs/database collection. Counter key is explicitly unverified identity; not all account/provider lockouts or AE-011 unlock coverage.",
+  "reviewed_parent_commit": "842f7e4114fcd6b91ffcd007cc9e539c329fb388",
+  "implementation_commit": "82ee62266351e2e32f3ba64379f558680ed80b24",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-010"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "e8bf349bed3dbfed293551c2e6813107ed886c94dba6a18d904f9cc450ba3063",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/Cache.java": "20607043f944d23826477f6cb4bd55362cf39f8e20aa26a962f2179093930794",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserConstants.java": "a7c62bce4260ed79f957b9c39098a5d1a26f50ec51379e34b541d58a559d02ff",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutAuditListener.java": "25cf60ac7dfc5f98dc4d5c784bea7d252c7007b15271c534b2658241391deb9c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutEvent.java": "906c63da562aea912488b1066f4812d75fcfd3197ba1fa0ac5b7951827948401",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "13ff28dbeabec06a2606498ca32e82d6be9c0550ddcea690d922918dbdd40ee2",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/LoginLockoutAuditTest.java": "14e116626b25d9004cfda7508d314ae74e1f95b7e3624e16b88d20ce5635be45",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/UserFailureCounterConcurrencyTest.java": "99152f13652cc970a9f6e79e04e2548a396ead5f96ba5ff6f845099ce2b280fa",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/LoginLockoutPostgresTest.java": "8cfa64648fdb148e21824c7fd147141e6ca1b9cf1d963bde093220651fee5a8f",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "645f61f09a18ac829673f5b02b92d33587dec53fb17d81f41b2f6fb8c97bd82c",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthenticationListener.java": "a903d7b8a3957037399b402bf2645190e3638473404b686184ea32dccaddd066",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.user.UserFailureCounterConcurrencyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.LoginLockoutAuditTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.LoginLockoutPostgresTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 32,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.user.UserFailureCounterConcurrencyTest.xml": "5c0d202b4a3b1773da17d8f7c6daf03c392862d97cbed797bb79cc46769c1f6c",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.LoginLockoutAuditTest.xml": "ee42412650405223fb83b24548e92e44b63ca8fad8ff80411c547b56bbde41b7",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.LoginLockoutPostgresTest.xml": "842c0ff8c74136edeae9a7060c178c94afcf6cdefcbb4d0b8f0512fcc363454f",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "87eb735f205201789841c6881d35e6402f197a819185fc1531f881c88b115800"
+  },
+  "baseline_kind": "New event/collector feature with controlled production-path tests; no failing executable baseline against the parent is claimed. Existing counter/policy tests remain included.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserFailureCounterConcurrencyTest,LoginLockoutAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=LoginLockoutPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-lockout-unit.log": "7c22d4c90595b8c134592e1f838839259119c43b81ee8df9cafdbf813d3165af",
+    "afta-lockout-postgres.log": "2245d2cffb4833af002c548d024e170d2c5455c0f82e172f5db2eed9e2f08c23",
+    "afta-lockout-auth-compat.log": "395bfc5c87debbbd90bc7e12c7256cd2a3ad977b3e6ef7e4c53767822f842f7f"
+  },
+  "ci_static_validation": "All 31 audit and 70 authentication/web required suite names are selected within their own job. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "Records only registerFailedLogin committed count == existing LOGIN_MAX_FAILED_ATTEMPTS (4). Disabled blocking/null usernames retain existing no-op behavior; recovery/MFA-disable counters and external provider/platform lockouts are not included.",
+    "Publication occurs after atomic Cache.update returns and outside its retryable callback. It is not a durable atomic transaction spanning cache state and the audit database. Standalone service instances without a Spring publisher retain their original counter behavior.",
+    "Actor SYSTEM describes the automatic counter transition. accountIdentifier comes from the counter key; identitySource COUNTER_KEY and identityVerified=false avoid claiming a resolved native user or authenticated initiator. No subject UID, credentials or failure diagnostic is read.",
+    "Own-context collector opts out of async dispatch and uses existing independent REQUIRES_NEW security persistence. Global sink switches and INFO/appender requirements remain. Other listeners keep their scheduling policies.",
+    "PostgreSQL fixture uses the real DefaultUserService/counter path, real local cache and collector/transaction proxy, with unrelated user-service collaborators mocked. File readback is not fsync/crash survival or production collection.",
+    "Storage failure exposes a fixed marker and sanitized exception but does not roll back the committed cache counter. Further failures above the threshold do not replay the failed record; no outbox/retry is added. A partial log-only record is not both-sink success.",
+    "Existing threshold, reset/expiry configuration and authentication policy are unchanged. Cache expiry, distributed/cluster delivery, all provider lockouts, actual production collection and AE-011 unlock records need separate acceptance.",
+    "Eight approved IDs now have some bounded both-sink evidence; none is declared fully accepted by that count. FAU_GEN.1.1 remains Partial evidence and all 62 approved events/both sinks remain the full scope."
+  ]
+}
