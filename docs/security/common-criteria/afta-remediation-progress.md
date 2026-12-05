@@ -56,6 +56,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 5 December 2026 decision: approved FAU_GEN.1.1 event list and sinks
+
+**Selected source row: 1 (`FAU_GEN.1.1`).** The user supplied and approved [62 events, AE-001–AE-062](afta-fau-gen-1-1-approved-events.md), and selected **both logs and the audit database** for every event. The original capability/configuration classifications are preserved separately from verification. The event-list decision is now resolved; both-sink implementation and acceptance must be verified per event. This documentation update leaves activity at **57 implementation commits** and status at **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
+
 ## 5 December 2026 follow-up: absent switch-target audit records
 
 **Selected source row: 1 (`FAU_GEN.1.1`).** Prevent null target details from aborting switch-user audit generation, preserving existing actor/address fields and escaping. [25 passing tests, code and limits](afta-switch-user-audit-target.md) are recorded. Activity increases to **57 distinct implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**. Full selected event coverage and deployed collection remain open.

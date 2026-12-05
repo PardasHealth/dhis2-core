@@ -1,0 +1,20 @@
+{
+  "received_date": "2026-12-05",
+  "source": "User-supplied event list in this chat",
+  "selected_source_row": 1,
+  "requirement": "FAU_GEN.1.1",
+  "event_count": 62,
+  "source_status_meaning": "User-supplied capability/configuration labels; not verified implementation or acceptance evidence",
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "sink_selection_source": "Explicit user reply: Both logs and audit database",
+  "source_document_version": null,
+  "event_file": "docs/security/evidence/afta-auditable-events-2026-12-05.csv",
+  "approval_basis": "User supplied the list in reply to the request for the approved auditable-event list; separate explicit reply selected both logs and audit database.",
+  "csv_sha256": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+  "document": "docs/security/common-criteria/afta-fau-gen-1-1-approved-events.md",
+  "full_normative_clause_supplied": false,
+  "verification_result": "No per-event both-sink completion established by this intake"
+}

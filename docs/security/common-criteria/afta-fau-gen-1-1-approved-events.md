@@ -1,0 +1,100 @@
+# FAU_GEN.1.1 approved auditable-event list
+
+Updated: **5 December 2026**. Branch: `work`.
+
+**Selected source row: 1 (`FAU_GEN.1.1`).** The user supplied and approved the following **62 events**, identified as `AE-001` through `AE-062`, and explicitly selected **both logs and the audit database** as the required collection sinks.
+
+This records the approved event selection for the project. A verbatim normative AFTA clause and its document edition have not been supplied; this list is not presented as a quotation from the standard.
+
+The original classifications—**Native capability**, **Configuration required** and **Verification required**—are preserved exactly. They describe the user's starting capability/configuration assessment. They are **not verified implementation status or evidence that an event has reached either sink**. No event is accepted as complete for both sinks by this documentation change.
+
+The [machine-readable CSV](../evidence/afta-auditable-events-2026-12-05.csv) preserves the four supplied columns. [Source provenance and sink selection](../evidence/afta-auditable-events-provenance-2026-12-05.json) record the user decisions and CSV hash. Events containing commas are quoted in the CSV so each row retains four columns.
+
+## Approved events
+
+| ID | Category | Event | User-supplied classification |
+| --- | --- | --- | --- |
+| AE-001 | Audit management | Audit function startup | Verification required |
+| AE-002 | Audit management | Audit function shutdown | Verification required |
+| AE-003 | Audit management | Audit configuration modification | Verification required |
+| AE-004 | Audit management | Audit log access | Verification required |
+| AE-005 | Audit management | Audit log deletion | Verification required |
+| AE-006 | Audit management | Audit storage or processing failure | Verification required |
+| AE-007 | Authentication and session management | Successful user authentication | Verification required |
+| AE-008 | Authentication and session management | Failed user authentication | Verification required |
+| AE-009 | Authentication and session management | User logout | Verification required |
+| AE-010 | Authentication and session management | Account lockout | Verification required |
+| AE-011 | Authentication and session management | Account unlock | Verification required |
+| AE-012 | Authentication and session management | Password change or reset | Verification required |
+| AE-013 | Authentication and session management | Session expiration or termination | Verification required |
+| AE-014 | Authentication and session management | Personal access token creation or revocation | Verification required |
+| AE-015 | Authentication and session management | Two-factor authentication changes | Verification required |
+| AE-016 | User and access management | User account creation | Native capability |
+| AE-017 | User and access management | User account modification | Native capability |
+| AE-018 | User and access management | User account deletion | Native capability |
+| AE-019 | User and access management | User account enable or disable | Native capability |
+| AE-020 | User and access management | User role creation, modification or deletion | Native capability |
+| AE-021 | User and access management | User group creation, modification or deletion | Native capability |
+| AE-022 | User and access management | User role and group assignment | Native capability |
+| AE-023 | User and access management | Sharing and access permission changes | Verification required |
+| AE-024 | User and access management | Unauthorized access attempt | Verification required |
+| AE-025 | Tracker and patient data | Tracked entity creation | Native capability |
+| AE-026 | Tracker and patient data | Tracked entity modification | Native capability |
+| AE-027 | Tracker and patient data | Tracked entity deletion | Native capability |
+| AE-028 | Tracker and patient data | Tracked entity read | Configuration required |
+| AE-029 | Tracker and patient data | Tracked entity search | Configuration required |
+| AE-030 | Tracker and patient data | Tracked entity attribute modification | Native capability |
+| AE-031 | Tracker and patient data | Program enrollment creation | Native capability |
+| AE-032 | Tracker and patient data | Program enrollment modification or deletion | Native capability |
+| AE-033 | Tracker and patient data | Program event creation | Native capability |
+| AE-034 | Tracker and patient data | Program event modification or deletion | Native capability |
+| AE-035 | Tracker and patient data | Emergency access (break the glass) | Native capability |
+| AE-036 | Tracker and patient data | Tracked entity ownership transfer | Verification required |
+| AE-037 | Tracker and patient data | Patient data export | Verification required |
+| AE-038 | Aggregate data management | Aggregate data value creation | Native capability |
+| AE-039 | Aggregate data management | Aggregate data value modification | Native capability |
+| AE-040 | Aggregate data management | Aggregate data value deletion | Native capability |
+| AE-041 | Aggregate data management | Aggregate data access | Configuration required |
+| AE-042 | Aggregate data management | Data approval or rejection | Verification required |
+| AE-043 | Aggregate data management | Data approval reversal | Verification required |
+| AE-044 | Aggregate data management | Bulk data import | Verification required |
+| AE-045 | Aggregate data management | Bulk data export | Verification required |
+| AE-046 | Metadata management | Data element creation, modification or deletion | Native capability |
+| AE-047 | Metadata management | Organisation unit creation, modification or deletion | Native capability |
+| AE-048 | Metadata management | Data set creation, modification or deletion | Native capability |
+| AE-049 | Metadata management | Program and program stage modification | Native capability |
+| AE-050 | Metadata management | Indicator creation, modification or deletion | Native capability |
+| AE-051 | Metadata management | Dashboard creation, modification or deletion | Native capability |
+| AE-052 | Metadata management | Validation rule modification | Native capability |
+| AE-053 | Metadata management | Metadata import or export | Verification required |
+| AE-054 | System and security administration | System security settings modification | Verification required |
+| AE-055 | System and security administration | Scheduled job configuration changes | Native capability |
+| AE-056 | System and security administration | Scheduled job execution or failure | Verification required |
+| AE-057 | System and security administration | Data synchronization | Verification required |
+| AE-058 | System and security administration | Application installation or removal | Verification required |
+| AE-059 | System and security administration | Database backup or restoration | Verification required |
+| AE-060 | System and security administration | System startup or shutdown | Verification required |
+| AE-061 | System and security administration | System time modification | Verification required |
+| AE-062 | System and security administration | Security policy violation | Verification required |
+
+## Required collection and acceptance
+
+**Every listed event requires a record in both logs and the audit database.** Finding an implementation method, emitting a local log message or generating a broker message alone does not meet that selected collection requirement.
+
+For each event ID, the trace must identify its producer, trigger and relevant configuration, then link execution evidence showing the corresponding collected log record and persisted audit-database record. Entries combining multiple actions need each listed action checked; for example, AE-020 covers role creation, modification and deletion. The supplied classifications must remain separate from the verified result.
+
+The event list does not itself configure sinks. Existing logger levels, appenders, scope/type selection, database settings and external collection must be verified against this requirement. Events outside the application boundary, such as database restoration and operating-system time changes, need the applicable platform producer and collection evidence.
+
+## Evidence available before this selection
+
+| Event IDs | Current bounded evidence | Remaining both-sink acceptance |
+| --- | --- | --- |
+| AE-001, AE-002 | [Audit-context lifecycle records](afta-audit-context-lifecycle.md) have real Spring-context and local INFO-output tests. | These mark context readiness/stop requests, not full audit-facility availability or completed shutdown. Audit-database collection and deployment lifecycle acceptance remain unverified. |
+| AE-006 | [Payload failures](afta-audit-payload-failure.md), [delivery failures](afta-audit-destination-failure.md) and [buffer retry](afta-audit-buffer-capacity.md) have separate bounded tests. | Verify the selected storage/processing failure cases, collected failure records and database recording/recovery behavior. Existing error markers do not prove both sinks. |
+| AE-007, AE-008 | [Authentication record generation](afta-authentication-audit-records.md), [token failure events](afta-token-failure-audit.md) and [MFA failure events](afta-mfa-failure-events.md) have local/event-path evidence. | Verify each applicable HTTP/provider path and database persistence as well as collected logs. Local authentication logs do not establish database collection. |
+| AE-009 | The [generation survey](afta-audit-generation-survey.md) identifies Spring logout-event delivery to the authentication listener. | Verify actual logout and both collected sinks; source inspection alone is insufficient. |
+| Remaining IDs | The [generation survey](afta-audit-generation-survey.md) identifies general CRUD, route and configuration paths. The original source labels are retained above. | Map and execute each specific event, its composite actions where applicable, configuration and both-sink evidence. No per-event both-sink acceptance has been established here. |
+
+Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.
+
+**FAU_GEN.1.1 remains Partial evidence.** The event-list selection is now recorded; verification and remediation against all 62 events and both required sinks remain active work.

@@ -19,6 +19,10 @@ These code fixes do not select missing AFTA policies or establish certification.
 For current activity, charts and remaining acceptance work, see the
 [progress snapshot](afta-remediation-progress.md#current-progress-snapshot).
 
+## Approved event scope for FAU_GEN.1.1
+
+**Selected source row 1 (`FAU_GEN.1.1`)** now has a [user-approved 62-event list](afta-fau-gen-1-1-approved-events.md) and an explicit requirement for **both logs and audit-database collection**. Trace verification and further fixes using `AE-001`–`AE-062` as well as source row 1. The source classifications do not establish verified event coverage. This documentation decision adds no implementation fix and leaves the current status Partial evidence.
+
 ## How to read the row references
 
 **29 (`FIA_AFL.1.1`)** means **original checklist entry 29**, whose requirement ID

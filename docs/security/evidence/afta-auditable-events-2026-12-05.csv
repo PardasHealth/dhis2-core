@@ -1,0 +1,63 @@
+ID,Category,Event,Status
+AE-001,Audit management,Audit function startup,Verification required
+AE-002,Audit management,Audit function shutdown,Verification required
+AE-003,Audit management,Audit configuration modification,Verification required
+AE-004,Audit management,Audit log access,Verification required
+AE-005,Audit management,Audit log deletion,Verification required
+AE-006,Audit management,Audit storage or processing failure,Verification required
+AE-007,Authentication and session management,Successful user authentication,Verification required
+AE-008,Authentication and session management,Failed user authentication,Verification required
+AE-009,Authentication and session management,User logout,Verification required
+AE-010,Authentication and session management,Account lockout,Verification required
+AE-011,Authentication and session management,Account unlock,Verification required
+AE-012,Authentication and session management,Password change or reset,Verification required
+AE-013,Authentication and session management,Session expiration or termination,Verification required
+AE-014,Authentication and session management,Personal access token creation or revocation,Verification required
+AE-015,Authentication and session management,Two-factor authentication changes,Verification required
+AE-016,User and access management,User account creation,Native capability
+AE-017,User and access management,User account modification,Native capability
+AE-018,User and access management,User account deletion,Native capability
+AE-019,User and access management,User account enable or disable,Native capability
+AE-020,User and access management,"User role creation, modification or deletion",Native capability
+AE-021,User and access management,"User group creation, modification or deletion",Native capability
+AE-022,User and access management,User role and group assignment,Native capability
+AE-023,User and access management,Sharing and access permission changes,Verification required
+AE-024,User and access management,Unauthorized access attempt,Verification required
+AE-025,Tracker and patient data,Tracked entity creation,Native capability
+AE-026,Tracker and patient data,Tracked entity modification,Native capability
+AE-027,Tracker and patient data,Tracked entity deletion,Native capability
+AE-028,Tracker and patient data,Tracked entity read,Configuration required
+AE-029,Tracker and patient data,Tracked entity search,Configuration required
+AE-030,Tracker and patient data,Tracked entity attribute modification,Native capability
+AE-031,Tracker and patient data,Program enrollment creation,Native capability
+AE-032,Tracker and patient data,Program enrollment modification or deletion,Native capability
+AE-033,Tracker and patient data,Program event creation,Native capability
+AE-034,Tracker and patient data,Program event modification or deletion,Native capability
+AE-035,Tracker and patient data,Emergency access (break the glass),Native capability
+AE-036,Tracker and patient data,Tracked entity ownership transfer,Verification required
+AE-037,Tracker and patient data,Patient data export,Verification required
+AE-038,Aggregate data management,Aggregate data value creation,Native capability
+AE-039,Aggregate data management,Aggregate data value modification,Native capability
+AE-040,Aggregate data management,Aggregate data value deletion,Native capability
+AE-041,Aggregate data management,Aggregate data access,Configuration required
+AE-042,Aggregate data management,Data approval or rejection,Verification required
+AE-043,Aggregate data management,Data approval reversal,Verification required
+AE-044,Aggregate data management,Bulk data import,Verification required
+AE-045,Aggregate data management,Bulk data export,Verification required
+AE-046,Metadata management,"Data element creation, modification or deletion",Native capability
+AE-047,Metadata management,"Organisation unit creation, modification or deletion",Native capability
+AE-048,Metadata management,"Data set creation, modification or deletion",Native capability
+AE-049,Metadata management,Program and program stage modification,Native capability
+AE-050,Metadata management,"Indicator creation, modification or deletion",Native capability
+AE-051,Metadata management,"Dashboard creation, modification or deletion",Native capability
+AE-052,Metadata management,Validation rule modification,Native capability
+AE-053,Metadata management,Metadata import or export,Verification required
+AE-054,System and security administration,System security settings modification,Verification required
+AE-055,System and security administration,Scheduled job configuration changes,Native capability
+AE-056,System and security administration,Scheduled job execution or failure,Verification required
+AE-057,System and security administration,Data synchronization,Verification required
+AE-058,System and security administration,Application installation or removal,Verification required
+AE-059,System and security administration,Database backup or restoration,Verification required
+AE-060,System and security administration,System startup or shutdown,Verification required
+AE-061,System and security administration,System time modification,Verification required
+AE-062,System and security administration,Security policy violation,Verification required
