@@ -151,7 +151,7 @@ class AuditStorageDeliveryRecoveryTest {
       revokeInsert();
       broker.publish(payload("pending"));
       await().atMost(10, SECONDS).until(() -> !broker.failures.isEmpty());
-      assertInstanceOf(DataAccessException.class, broker.failures.get(0).getCause());
+      assertSanitizedFailure(broker.failures.get(0));
       assertEquals(1, storedCount());
       assertEquals(0, storedCount("pending"));
 
@@ -187,8 +187,7 @@ class AuditStorageDeliveryRecoveryTest {
       assertEquals(List.of(1, 2, 3, 4, 5), broker.deliveryCounts);
       await().atMost(5, SECONDS).until(() -> broker.failures.size() == 5);
       assertEquals(5, broker.failures.size());
-      broker.failures.forEach(
-          failure -> assertInstanceOf(DataAccessException.class, failure.getCause()));
+      broker.failures.forEach(this::assertSanitizedFailure);
       assertEquals(1, storedCount());
       assertEquals(0, storedCount("pending"));
 
@@ -253,6 +252,13 @@ class AuditStorageDeliveryRecoveryTest {
         DataAccessException.class, () -> writerService.getAudits(AuditQuery.builder().build()));
     admin.execute("GRANT SELECT ON " + schema + ".audit TO " + writerRole);
     assertEquals(1, writerService.countAudits(AuditQuery.builder().build()));
+  }
+
+  private void assertSanitizedFailure(Throwable failure) {
+    assertInstanceOf(IllegalStateException.class, failure);
+    assertEquals("Audit message processing failed", failure.getMessage());
+    assertNull(failure.getCause());
+    assertEquals(0, failure.getSuppressed().length);
   }
 
   private void revokeInsert() {

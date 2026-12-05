@@ -86,8 +86,12 @@ public abstract class AbstractAuditConsumer implements AuditConsumer {
       log.error("AUDIT_MESSAGE_REJECTED reason=INVALID_PAYLOAD action=FAIL_DELIVERY");
       throw new IllegalArgumentException("Invalid audit message payload");
     } catch (Exception e) {
-      log.error("An error occurred persisting an audit message", e);
-      throw new IllegalStateException("Audit message processing failed", e);
+      // Storage/provider diagnostics can contain SQL, audited values or credentials.
+      // A fixed record and a fresh exception keep JMS retry diagnostics free of that data.
+      log.error(
+          "AUDIT_DELIVERY_FAILURE eventId=AE-006 scope={} reason=PROCESSING_FAILURE action=FAIL_DELIVERY",
+          expectedScope);
+      throw new IllegalStateException("Audit message processing failed");
     }
   }
 }

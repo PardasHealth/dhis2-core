@@ -29,7 +29,8 @@
  */
 package org.hisp.dhis.audit;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -72,7 +73,8 @@ class AbstractAuditConsumerFailureTest {
     IllegalStateException thrown =
         assertThrows(
             IllegalStateException.class, () -> consumer._consume(message, AuditScope.METADATA));
-    assertSame(databaseFailure, thrown.getCause());
+    assertEquals("Audit message processing failed", thrown.getMessage());
+    assertNull(thrown.getCause());
   }
 
   @Test
