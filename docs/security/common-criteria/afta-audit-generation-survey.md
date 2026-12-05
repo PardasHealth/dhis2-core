@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `962be3bc14`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `b3e67893b2`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -14,7 +14,7 @@ Updated: **5 December 2026**. Branch: `work`. Reviewed code: `962be3bc14`.
 | Payload/publication failure | [Object factory](../../../dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/legacy/DefaultAuditObjectFactory.java) propagates serialization failure; [scheduler](../../../dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditScheduler.java) retains failed buffered publications for retry. Existing [payload-failure](afta-audit-payload-failure.md) and [buffer](afta-audit-buffer-capacity.md) evidence remains bounded; no fresh transport/durability run is claimed. |
 | API security event example | [RouteService](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/route/RouteService.java) creates API-scope SECURITY audits for route runs. [API consumer](../../../dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/ApiAuditConsumer.java) uses the configured logger/database sinks. This does not establish coverage of all API reads or all security administration actions. |
 | Configuration-dependent omissions | Embedded mode can disable scopes with no enabled sink. [Tracker consumer](../../../dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/TrackerAuditConsumer.java) retains its legacy absent-setting logger fallback of `off`, unlike other consumers. Operators must explicitly configure and verify the required scopes/sinks; this patch does not change logging defaults or enable additional patient-data logging. |
-| Audit-facility start/stop | No dedicated start/stop acceptance evidence was established in the named generation paths. Application/broker diagnostic messages are not treated as verified audit-facility lifecycle records. Event definitions, normal/failed startup, shutdown ordering and collection require separate work. |
+| Audit-facility start/stop | [Local context-lifecycle records](afta-audit-context-lifecycle.md) now have verified Spring refresh/start/stop/close, hierarchy, failure and destruction-order evidence. They mark context readiness and stop requests, not broker/sink health or completed shutdown. The complete event policy, deployed collection and abnormal lifecycle detection remain open. |
 
 ## Confirmed gap and fix
 

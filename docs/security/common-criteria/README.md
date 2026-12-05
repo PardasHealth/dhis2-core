@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Are audit-context start/stop boundaries recorded and distinguished from completed shutdown? | [Row 1: lifecycle logs, Spring-event verification and deployment limits](afta-audit-context-lifecycle.md) |
 | Where are audit events generated, and can JVM locale change the selected events? | [Row 1: generation survey, event-selection fix and remaining acceptance](afta-audit-generation-survey.md) |
 | Can impersonation bypass a target account being disabled, locked or expired? | [Rows 38/59: target status admission and HTTP evidence](afta-impersonation-account-status.md) |
 | Can logout select another user through a forged or reused username? | [Rows 37–39: UID-bound linked selection and persisted membership checks](afta-linked-logout-identity.md) |

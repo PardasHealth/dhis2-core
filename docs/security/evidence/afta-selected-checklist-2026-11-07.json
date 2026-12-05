@@ -748,6 +748,13 @@
       "symbol": "ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase(Locale.ROOT))",
       "line": 90,
       "source_sha256": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa"
+    },
+    "auditcontextlifecycle": {
+      "repository": "core",
+      "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java",
+      "symbol": "public synchronized void onApplicationEvent(ApplicationContextEvent event)",
+      "line": 69,
+      "source_sha256": "ba4b5735d6a7a7e82091561487757097a5f82e4c4f0eff70113dc0ea8b34f321"
     }
   },
   "rows": [
@@ -758,8 +765,8 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Audit events",
-      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation.",
-      "gap_and_acceptance": "Select the AFTA event list, including audit start/stop and security actions; exercise every required event.",
+      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation. Audit-context lifecycle now emits local INFO START/STOP records for own-context refresh/start/stop/close transitions with system actor, event timestamp, boundary and per-context correlation. Parent/child notifications and duplicate transitions are isolated; close records STOP_REQUESTED before bean destruction, not completed shutdown. Failed startup does not claim ready. These logs are independent of business-data sink settings and do not establish durable collection or full audit-facility availability.",
+      "gap_and_acceptance": "Select the full AFTA event list and verify every required producer/sink, including security actions. Verify the new context-lifecycle logs in the actual deployment, normal/abnormal startup/shutdown and external crash detection; context readiness/stop requests alone do not prove audit-facility availability or durable collection.",
       "references": [
         "auditgen",
         "authlog",
@@ -767,7 +774,8 @@
         "tokenfailureevents",
         "tokenfailureboundary",
         "auditpayloadfailure",
-        "auditselectionlocale"
+        "auditselectionlocale",
+        "auditcontextlifecycle"
       ],
       "source_key": "FAU_GEN.1.1",
       "counted": true,
@@ -816,6 +824,13 @@
           "trace": "afta-audit-generation-survey.md",
           "full_requirement_closed": false,
           "implementation_commit": "962be3bc14d8609bba6123e1cda8fca8caa95e8e"
+        },
+        {
+          "date": "2026-12-05",
+          "scope": "Add correlated and deduplicated local audit-context lifecycle records at real Spring event boundaries, with startup-failure and shutdown-order controls",
+          "trace": "afta-audit-context-lifecycle.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "b3e67893b2b3f06196964fd0c189ca1787e60abc"
         }
       ]
     },

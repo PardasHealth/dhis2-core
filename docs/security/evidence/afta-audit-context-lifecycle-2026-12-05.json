@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1: local audit-context lifecycle START/STOP records at Spring refresh/start/stop/close boundaries, independently correlated and deduplicated; no full event-list, deployment collection or facility availability guarantee",
+  "baseline_core_commit": "b78778c79fd6a791a3cfedb50250d8f78a2287d4",
+  "implementation_commit": "b3e67893b2b3f06196964fd0c189ca1787e60abc",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurerTest.java": "8f71fda6388468f72b10edb3688f11e4ed8cdc5b833a752b3571fd744463d038",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java": "ba4b5735d6a7a7e82091561487757097a5f82e4c4f0eff70113dc0ea8b34f321",
+    ".github/workflows/cc-audit-regression.yml": "ad8b9ef94399fe199b44e9775c926502360a01b9478839830ccddbf20ffab212",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/AuditManagerTest.java": "f48e6b5927a58bc68add24f14e9baf754589c4554e517f8c49e0039a93d73a88",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/AuditLifecycleListenerTest.java": "f35a9080db36ce01fe8d87753cb8a793c1c593dbab4f116c77e37f31a616e444",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixLocalePolicyTest.java": "61382a4ad855aad3284702a17294c55beba44426755d65585f3025a40d7f5952"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.artemis.audit.AuditLifecycleListenerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.AuditManagerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.AuditLifecycleListenerTest.xml": "191ad18209600bbd49f7a1cc9158fd271071d4b6ea7af654370525ecbb314eb0",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest.xml": "cbf577430572f93cfd18d38f38e063bb63f0c15f234a30e54184f398c23d055a",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest.xml": "16d5177c5b2e499fdaaf74c737509c87f379170b14a905ddafaa2f58a7688612",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.AuditManagerTest.xml": "4635154b73d7ab519e303d40c307d610aa87d59976871a3abce8541ef93a26a4"
+  },
+  "baseline_note": "New component added after the audit-generation source survey identified no dedicated lifecycle acceptance evidence. No executable before-fix baseline exists for this new class; no failing-before claim is made. Tests drive real Spring application-context events and capture the actual Log4j appender output.",
+  "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-support/dhis-support-artemis -am -Punit-test -Dtest=AuditLifecycleListenerTest,AuditMatrixLocalePolicyTest,AuditMatrixConfigurerTest,AuditManagerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "execution_log_sha256": "b4c64217df0bfa254111119e2ead2d415398acbba298a9f5c27de72f963d3187",
+  "ci_static_validation": "Workflow YAML and embedded report-check Python parsed; all 26 required audit and 63 authentication/web class reports are selected by -Dtest within their own job. Hosted CI not observed.",
+  "limitations": [
+    "These events describe the application context hosting audit components, not verification that every audit producer, broker, consumer or database sink is operational.",
+    "The new records use the existing org.hisp.dhis.artemis.audit.AuditLifecycleListener INFO logger independently of audit.logger/audit.database business-data settings. Raising its level, filtering or losing the appender can suppress records; no audit database/JMS write or durable collection guarantee is added.",
+    "ContextClosedEvent means stop requested before teardown, not completed shutdown. Failed refresh before a ready event produces no ready/normal-stop record. Abrupt termination, process kill, startup failure and power loss require external monitoring/collection acceptance.",
+    "Timestamp is the Spring event system-clock timestamp rendered as an Instant, not a trusted-time guarantee. Instance UUID is per listener/context, not a stable deployment/node identifier.",
+    "Full approved AFTA event list, all security-action coverage, configured deployment log collection/retention, restart/crash detection and multi-node acceptance remain open. Row 1 remains Partial evidence and no complete AFTA requirement is closed."
+  ]
+}
