@@ -68,10 +68,11 @@ public class AuthenticationLoggerListener
     }
 
     if (event instanceof AuthenticationSwitchUserEvent switchUserEvent) {
+      var targetUser = switchUserEvent.getTargetUser();
       log.info(
           "Authentication event: AuthenticationSwitchUserEvent; username: {}; targetUser: {}",
           escapeLogField(switchUserEvent.getAuthentication().getName()),
-          escapeLogField(switchUserEvent.getTargetUser().getUsername()));
+          escapeLogField(targetUser == null ? "" : targetUser.getUsername()));
     }
 
     logAuthenticationEvent(event);
