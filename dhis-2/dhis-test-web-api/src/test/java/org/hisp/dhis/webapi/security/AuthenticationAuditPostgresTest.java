@@ -364,6 +364,51 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     return new RestoreProof(user, token, options.getRestoreType());
   }
 
+  @Test
+  void nativeHibernateRestoreRollbackHasMatchingCompletionRecords() throws Exception {
+    var restoreLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.PasswordRestoreAuditListener.class);
+    var configuration = restoreLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(restoreLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            restoreLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(restoreLogger.getName(), isolated);
+    restoreLogger.getContext().updateLoggers();
+    try {
+      var proof = restoreProof(false);
+      assertTrue(
+          userService.restore(
+              proof.user(), proof.token(), "fixture-new-restore-password", proof.type()));
+      var query =
+          AuditQuery.builder()
+              .code(Set.of("AE-012"))
+              .klass(Set.of(org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName()))
+              .build();
+      assertTrue(repository.query(query).isEmpty());
+      TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = repository.query(query);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("ROLLED_BACK", data.get("outcome").asText());
+      assertEquals(proof.user().getUid(), data.get("subjectUid").asText());
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(List.of(message), capture.messages);
+      assertEquals(List.of(message), Files.readAllLines(logFile, StandardCharsets.UTF_8));
+      assertFalse(row.getData().contains(proof.token()));
+      assertFalse(row.getData().contains("fixture-new-restore-password"));
+    } finally {
+      if (!TestTransaction.isActive()) TestTransaction.start();
+      configuration.removeLogger(restoreLogger.getName());
+      if (previous != null) configuration.addLogger(restoreLogger.getName(), previous);
+      restoreLogger.getContext().updateLoggers();
+    }
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -433,7 +478,9 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ?", AuthenticationAuditListener.class.getName());
+              "DELETE FROM audit WHERE klass = ? OR klass = ?",
+              AuthenticationAuditListener.class.getName(),
+              org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName());
         });
   }
 

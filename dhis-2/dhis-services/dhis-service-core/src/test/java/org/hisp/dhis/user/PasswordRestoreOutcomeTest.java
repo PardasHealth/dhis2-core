@@ -90,6 +90,61 @@ class PasswordRestoreOutcomeTest {
     verify(service).updateUser(eq(user), any(UserDetails.class));
   }
 
+  @Test
+  void acceptedInternalRestorePublishesSafeMetadataBeforeMutation() {
+    var user = user();
+    user.setUid("RestoreUsr1");
+    var service = service(user);
+    var events = new java.util.ArrayList<org.hisp.dhis.security.PasswordRestoreEvent>();
+    org.springframework.context.ApplicationEventPublisher publisher =
+        value -> {
+          assertEquals("fixture-hashed-proof", user.getRestoreToken());
+          events.add((org.hisp.dhis.security.PasswordRestoreEvent) value);
+        };
+    service.setApplicationEventPublisher(publisher);
+    assertTrue(
+        service.restore(
+            user, "fixture-proof", "fixture-new-password", RestoreType.RECOVER_PASSWORD));
+    assertEquals(1, events.size());
+    assertSame(publisher, events.get(0).getSource());
+    assertEquals("RestoreUsr1", events.get(0).getSubjectUid());
+    assertEquals(RestoreType.RECOVER_PASSWORD, events.get(0).getRestoreType());
+  }
+
+  @Test
+  void rejectedOrExternalRestoresDoNotPublishInternalPasswordSignals() {
+    var events = new java.util.ArrayList<Object>();
+    var user = user();
+    var service = service(user);
+    service.setApplicationEventPublisher(events::add);
+    assertFalse(service.restore(user, "fixture-proof", "", RestoreType.RECOVER_PASSWORD));
+    doReturn(false).when(service).canRestore(eq(user), eq("fixture-proof"), any(RestoreType.class));
+    assertFalse(
+        service.restore(
+            user, "fixture-proof", "fixture-new-password", RestoreType.RECOVER_PASSWORD));
+    doReturn(true).when(service).canRestore(eq(user), eq("fixture-proof"), any(RestoreType.class));
+    user.setExternalAuth(true);
+    assertTrue(service.restore(user, "fixture-proof", "fixture-new-password", RestoreType.INVITE));
+    assertTrue(events.isEmpty());
+  }
+
+  @Test
+  void storeFailureStillHasAStagedSignalForTransactionCompletion() {
+    var user = user();
+    var service = service(user);
+    var events = new java.util.ArrayList<Object>();
+    service.setApplicationEventPublisher(events::add);
+    doThrow(new IllegalStateException("fixture-private-store"))
+        .when(service)
+        .updateUser(any(), any(UserDetails.class));
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            service.restore(
+                user, "fixture-proof", "fixture-new-password", RestoreType.RECOVER_PASSWORD));
+    assertEquals(1, events.size());
+  }
+
   private User user() {
     var user = new User();
     user.setUsername("fixture-account");

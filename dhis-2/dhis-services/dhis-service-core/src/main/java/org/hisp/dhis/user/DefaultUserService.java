@@ -103,6 +103,7 @@ import org.hisp.dhis.period.PeriodType;
 import org.hisp.dhis.security.LoginLockoutEvent;
 import org.hisp.dhis.security.LoginUnlockEvent;
 import org.hisp.dhis.security.PasswordManager;
+import org.hisp.dhis.security.PasswordRestoreEvent;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.setting.SystemSettingsProvider;
 import org.hisp.dhis.setting.UserSettings;
@@ -1219,6 +1220,11 @@ public class DefaultUserService implements UserService, ApplicationEventPublishe
         || (!user.isExternalAuth() && isEmpty(newPassword))
         || !canRestore(user, token, restoreType)) {
       return false;
+    }
+
+    if (!user.isExternalAuth() && eventPublisher != null) {
+      eventPublisher.publishEvent(
+          new PasswordRestoreEvent(eventPublisher, user.getUid(), restoreType));
     }
 
     user.setRestoreToken(null);
