@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `d065908047`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `76e1469ac7`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -20,6 +20,7 @@ Updated: **5 December 2026**. Branch: `work`. Reviewed code: `d065908047`.
 | Authentication collector dispatch | [Synchronous AE-007/AE-008/AE-009 collection](afta-authentication-synchronous-collection.md) verifies that a queued executor cannot defer canonical writes. Custom error-handler policies, all providers and production acceptance remain open. |
 | Local login-lockout transition | [AE-010 canonical collection](afta-login-lockout-dual-sink.md) records the committed local counter threshold in both sinks with explicit unverified counter-key identity. Provider/platform, distributed/expiry and recovery acceptance remain open. |
 | Explicit login-counter unlock | [AE-011 observed reset collection](afta-login-unlock-dual-sink.md) uses atomic removal to avoid raced/default-value unlock claims and collects canonical records. Passive expiry and other provider/platform unlocks remain open. |
+| Password restore outcomes | [AE-012 outcome prerequisite](afta-password-restore-empty-input.md) rejects an empty internal-password no-op before consuming proof. This repairs false service success; actual reset-event production and both-sink collection remain open. |
 
 ## Confirmed gap and fix
 

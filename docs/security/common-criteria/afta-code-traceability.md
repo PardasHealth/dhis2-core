@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
-`d065908047`. Subsequent documentation-only commits do not change that code.
+`76e1469ac7`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the fifty-three recent implementation fixes to selected checklist
+This guide traces the fifty-four recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -104,6 +104,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-007/AE-008/AE-009 | Applied 5 December: synchronous canonical authentication collection with queued-executor and real PostgreSQL/file checks | [353eedbce7](https://github.com/PardasHealth/dhis2-core/commit/353eedbce75378abee04f5123f9b67fdb1c92677) | [Synchronous authentication trace](afta-authentication-synchronous-collection.md), [27-test execution record](../evidence/afta-authentication-synchronous-collection-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-010 | Applied 5 December: committed login-counter threshold signal and canonical logs/database collection, with concurrency/retry controls | [82ee622663](https://github.com/PardasHealth/dhis2-core/commit/82ee62266351e2e32f3ba64379f558680ed80b24) | [Login-lockout trace](afta-login-lockout-dual-sink.md), [32-test execution record](../evidence/afta-login-lockout-dual-sink-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-011 | Applied 5 December: observed locked-counter removal, atomic local/Redis support and canonical logs/database collection | [d065908047](https://github.com/PardasHealth/dhis2-core/commit/d0659080476bd0ff5e9f1e5d5ce04935195e0867) | [Login-unlock trace](afta-login-unlock-dual-sink.md), [57-test execution record](../evidence/afta-login-unlock-dual-sink-2026-12-05.json) |
+| 1: `FAU_GEN.1.1`; AE-012 prerequisite | Applied 5 December: reject false-success empty internal-password restore before proof consumption; collection remains open | [76e1469ac7](https://github.com/PardasHealth/dhis2-core/commit/76e1469ac77e2f7606b0577dfb22decde4bd098c) | [Restore-outcome trace](afta-password-restore-empty-input.md), [20-test execution record](../evidence/afta-password-restore-empty-input-2026-12-05.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -559,3 +560,7 @@ AFTA row without its remaining acceptance work.
 ## 53. Observed login-counter unlock records in both sinks
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-011.** Atomically remove and return the prior local/Redis counter; publish only when the removed value was locked, then synchronously collect canonical records through the existing counter collector. [Code, 57 passing local/Redis/PostgreSQL/file/authentication cases and scope limits](afta-login-unlock-dual-sink.md) are recorded. Passive expiry, other unlock paths, delivery recovery and production acceptance remain open; row 1 remains Partial evidence.
+
+## 54. Empty internal-password restore outcome safeguard
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event under review: AE-012.** Reject a no-op internal restore before it can consume proof and report success. [Code, 20 passing unit/PostgreSQL cases, two failing-parent cases and scope limits](afta-password-restore-empty-input.md) are recorded. No AE-012 producer or both-sink evidence is added; row 1 remains Partial evidence.
