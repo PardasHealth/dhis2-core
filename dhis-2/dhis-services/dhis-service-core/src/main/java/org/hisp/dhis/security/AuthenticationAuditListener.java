@@ -66,6 +66,12 @@ public class AuthenticationAuditListener
   private final ObjectMapper objectMapper;
 
   @Override
+  public boolean supportsAsyncExecution() {
+    // Required audit collection must finish before the publisher returns.
+    return false;
+  }
+
+  @Override
   public void onApplicationEvent(AbstractAuthenticationEvent event) {
     String eventId;
     String outcome;

@@ -241,6 +241,45 @@ class AuthenticationDualAuditTest {
     assertFalse(capture.messages.get(0).contains(String.valueOf((char) 0)));
   }
 
+  @ParameterizedTest
+  @EnumSource(Kind.class)
+  void asyncMulticasterCannotDeferRequiredCollection(Kind kind) {
+    var multicaster = new org.springframework.context.event.SimpleApplicationEventMulticaster();
+    List<Runnable> queued = new ArrayList<>();
+    multicaster.setTaskExecutor(queued::add);
+    multicaster.addApplicationListener(listener());
+    AbstractAuthenticationEvent event =
+        switch (kind) {
+          case SUCCESS -> new AuthenticationSuccessEvent(actor());
+          case FAILURE ->
+              new AuthenticationFailureBadCredentialsEvent(
+                  actor(), new BadCredentialsException("fixture-private-failure"));
+          case LOGOUT -> new LogoutSuccessEvent(actor());
+        };
+    multicaster.multicastEvent(event);
+    assertTrue(queued.isEmpty(), "Required collection must finish in the publisher thread");
+    Audit audit = persisted();
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
+  }
+
+  @Test
+  void asyncMulticasterCannotHideRequiredStorageFailureFromPublisher() {
+    doThrow(new IllegalStateException("fixture-private-store-error"))
+        .when(persistence)
+        .persist(any());
+    var multicaster = new org.springframework.context.event.SimpleApplicationEventMulticaster();
+    List<Runnable> queued = new ArrayList<>();
+    multicaster.setTaskExecutor(queued::add);
+    multicaster.addApplicationListener(listener());
+    var failure =
+        assertThrows(
+            IllegalStateException.class,
+            () -> multicaster.multicastEvent(new AuthenticationSuccessEvent(actor())));
+    assertNull(failure.getCause());
+    assertTrue(queued.isEmpty());
+    assertFalse(failure.getMessage().contains("fixture-private"));
+  }
+
   private AuthenticationAuditListener listener() {
     return new AuthenticationAuditListener(persistence, config, mapper);
   }

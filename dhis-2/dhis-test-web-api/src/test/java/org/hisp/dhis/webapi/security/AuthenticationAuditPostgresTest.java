@@ -263,6 +263,47 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     assertEquals(List.of("SECURITY_AUDIT_RECORD " + rows.get(0).getData()), capture.messages);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"SUCCESS", "FAILURE", "LOGOUT"})
+  void asyncMulticasterStillCollectsToFileAndPostgresBeforeReturning(String kind) throws Exception {
+    var token =
+        org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+            .authenticated("admin", "fixture-private-password", List.of());
+    var request = new org.springframework.mock.web.MockHttpServletRequest();
+    request.setRemoteAddr("203.0.113.24");
+    token.setDetails(
+        new org.springframework.security.web.authentication.WebAuthenticationDetails(request));
+    org.springframework.security.authentication.event.AbstractAuthenticationEvent event =
+        switch (kind) {
+          case "SUCCESS" ->
+              new org.springframework.security.authentication.event.AuthenticationSuccessEvent(
+                  token);
+          case "FAILURE" ->
+              new org.springframework.security.authentication.event
+                  .AuthenticationFailureBadCredentialsEvent(
+                  token,
+                  new org.springframework.security.authentication.BadCredentialsException(
+                      "fixture-private-failure"));
+          default ->
+              new org.springframework.security.authentication.event.LogoutSuccessEvent(token);
+        };
+    var multicaster = new org.springframework.context.event.SimpleApplicationEventMulticaster();
+    List<Runnable> queued = new ArrayList<>();
+    multicaster.setTaskExecutor(queued::add);
+    multicaster.addApplicationListener(
+        webApplicationContext.getBean(AuthenticationAuditListener.class));
+    multicaster.multicastEvent(event);
+    assertTrue(queued.isEmpty());
+    assertBoth(
+        switch (kind) {
+          case "SUCCESS" -> "AE-007";
+          case "FAILURE" -> "AE-008";
+          default -> "AE-009";
+        },
+        kind.equals("FAILURE") ? "FAILURE" : "SUCCESS");
+    assertFalse(capture.messages.get(0).contains("fixture-private"));
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
