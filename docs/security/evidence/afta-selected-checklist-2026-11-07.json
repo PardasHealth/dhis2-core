@@ -768,8 +768,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java",
       "symbol": "public synchronized void onApplicationEvent(ApplicationContextEvent event)",
-      "line": 69,
-      "source_sha256": "ba4b5735d6a7a7e82091561487757097a5f82e4c4f0eff70113dc0ea8b34f321"
+      "line": 75,
+      "source_sha256": "944aab72d1b817c9887564fc42b031af9f950d6ca4b8686dcfd4bdc3568c2b0d"
     },
     "switchaudittarget": {
       "repository": "core",
@@ -805,6 +805,27 @@
       "symbol": "new AuthenticationFailureBadCredentialsEvent(",
       "line": 154,
       "source_sha256": "5a6f143d511d120b03f4ab52ad05feee5421da6561e2d6d0d6b112a26d5cb22d"
+    },
+    "auditcontextsignal": {
+      "repository": "core",
+      "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditContextLifecycleEvent.java",
+      "symbol": "public class AuditContextLifecycleEvent extends ApplicationEvent",
+      "line": 41,
+      "source_sha256": "6675d493428f737b8aa47f8ec03d6c3db504a4b1aa9eb705fc557db55342e8bd"
+    },
+    "auditlifecyclesink": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuditLifecycleRecordListener.java",
+      "symbol": "public void onApplicationEvent(AuditContextLifecycleEvent event)",
+      "line": 70,
+      "source_sha256": "cf8569638929bdee5c884ed5040c385d0b3f45629d9938a47cc83955ec72766c"
+    },
+    "auditlifecyclesync": {
+      "repository": "core",
+      "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java",
+      "symbol": "public boolean supportsAsyncExecution()",
+      "line": 69,
+      "source_sha256": "944aab72d1b817c9887564fc42b031af9f950d6ca4b8686dcfd4bdc3568c2b0d"
     }
   },
   "rows": [
@@ -815,7 +836,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Audit events",
-      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation. Audit-context lifecycle now emits local INFO START/STOP records for own-context refresh/start/stop/close transitions with system actor, event timestamp, boundary and per-context correlation. Parent/child notifications and duplicate transitions are isolated; close records STOP_REQUESTED before bean destruction, not completed shutdown. Failed startup does not claim ready. These logs are independent of business-data sink settings and do not establish durable collection or full audit-facility availability. Switch-user audit generation now tolerates absent target details instead of throwing before both existing records. Available actor/address fields and Unicode/field escaping remain available; the missing target is represented by an empty existing field rather than an invented account identity. Direct and actual Spring event-dispatch tests verify the boundary. The user-approved 62-event list AE-001–AE-062 and the explicit requirement for both logs and audit-database collection were received on 5 December 2026 and are preserved in afta-fau-gen-1-1-approved-events.md and the source CSV. Supplied capability/configuration labels are not verified acceptance results. AE-007/AE-008/AE-009 now have canonical correlated JSON log/audit-database records gated by existing sink settings. Independent transactions retain security records across operation rollback. Unknown-user and external-only JSON-login prechecks now publish failure events before manager admission; manager failures are not republished. Real HTTP/PostgreSQL checks compare identical log and persisted payloads for controlled password/logout paths. Other providers and deployed both-sink collection remain unverified.",
+      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation. Audit-context lifecycle now emits local INFO START/STOP records for own-context refresh/start/stop/close transitions with system actor, event timestamp, boundary and per-context correlation. Parent/child notifications and duplicate transitions are isolated; close records STOP_REQUESTED before bean destruction, not completed shutdown. Failed startup does not claim ready. These logs are independent of business-data sink settings and do not establish durable collection or full audit-facility availability. Switch-user audit generation now tolerates absent target details instead of throwing before both existing records. Available actor/address fields and Unicode/field escaping remain available; the missing target is represented by an empty existing field rather than an invented account identity. Direct and actual Spring event-dispatch tests verify the boundary. The user-approved 62-event list AE-001–AE-062 and the explicit requirement for both logs and audit-database collection were received on 5 December 2026 and are preserved in afta-fau-gen-1-1-approved-events.md and the source CSV. Supplied capability/configuration labels are not verified acceptance results. AE-007/AE-008/AE-009 now have canonical correlated JSON log/audit-database records gated by existing sink settings. Independent transactions retain security records across operation rollback. Unknown-user and external-only JSON-login prechecks now publish failure events before manager admission; manager failures are not republished. Real HTTP/PostgreSQL checks compare identical log and persisted payloads for controlled password/logout paths. Other providers and deployed both-sink collection remain unverified. AE-001/AE-002 now have a typed own-context lifecycle signal and service-layer canonical collection to logs and the audit database. Producer and collector reject async deferral so records complete before lifecycle teardown. Real Spring/PostgreSQL and log-file readback tests verify boundaries, correlation, restart/child isolation, rollback survival and visible rejected writes. Records retain context readiness/stop-request semantics; full facility availability and crash/deployment acceptance remain open.",
       "gap_and_acceptance": "Verify and remediate all 62 approved events AE-001–AE-062 against both required sinks (logs and audit database); link producer, configuration, trigger and collected-record evidence per event/action. Verify actual lifecycle, failure/recovery and platform-event paths. Existing local logs and native-capability labels do not establish both-sink completion. See afta-fau-gen-1-1-approved-events.md.",
       "references": [
         "auditgen",
@@ -830,7 +851,10 @@
         "authcanonicalaudit",
         "authauditpersistence",
         "authauditwiring",
-        "authprecheckaudit"
+        "authprecheckaudit",
+        "auditcontextsignal",
+        "auditlifecyclesink",
+        "auditlifecyclesync"
       ],
       "source_key": "FAU_GEN.1.1",
       "counted": true,
@@ -900,6 +924,13 @@
           "trace": "afta-authentication-dual-sink.md",
           "full_requirement_closed": false,
           "implementation_commit": "f76f119d80f703caafcdb7f6d97775e9ac346015"
+        },
+        {
+          "date": "2026-12-05",
+          "scope": "AE-001/AE-002 synchronous context-lifecycle canonical logs/database collection; actual file/PostgreSQL readback and async-deferral regression; authentication compatibility",
+          "trace": "afta-lifecycle-dual-sink.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "9c56669c69f3ad406d90a4516ac29c7268e44bb6"
         }
       ]
     },

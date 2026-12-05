@@ -4,6 +4,8 @@ Updated: **5 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** This adds verified local lifecycle records for the application context hosting audit components. It does not prove that the entire audit facility is operational or that its records are durably collected.
 
+Current follow-up: [AE-001/AE-002 canonical collection in both sinks](afta-lifecycle-dual-sink.md) adds typed synchronous publication, database persistence and actual log-file/PostgreSQL verification. The local-marker implementation and original execution below remain historical context.
+
 The [audit-generation survey](afta-audit-generation-survey.md) had no dedicated lifecycle acceptance evidence. The new component listens to the owning Spring application's context events and writes to `org.hisp.dhis.artemis.audit.AuditLifecycleListener` at INFO through the existing logging configuration. It runs before ordinary shutdown listeners, and the close event is recorded before context bean destruction.
 
 | Actual boundary | Record | Meaning |
@@ -22,7 +24,7 @@ AUDIT_LIFECYCLE event=START facility=APPLICATION_AUDIT_CONTEXT actor=SYSTEM inst
 AUDIT_LIFECYCLE event=STOP facility=APPLICATION_AUDIT_CONTEXT actor=SYSTEM instanceId=<same-uuid> timestamp=<UTC-instant> boundary=ContextClosedEvent outcome=STOP_REQUESTED
 ```
 
-The records deliberately avoid the in-memory audit buffer, JMS and the audit database so they do not depend on those components remaining available during close. They follow the existing INFO logger/appender policy independently of `audit.logger`/`audit.database`, which select business audit sinks. No patient data or business audit payload is added to this category. This patch does not change logging levels, invent a failure/shutdown guarantee, impose a new startup failure policy or migrate the database.
+The original diagnostic markers do not depend on the in-memory buffer, JMS or database. Typed boundary signals now also support canonical collection through the service layer before destruction, using independent database transactions and the configured global sinks. They follow the existing INFO logger/appender policy independently of `audit.logger`/`audit.database`, which select business audit sinks. No patient data or business audit payload is added to this category. This patch does not change logging levels, invent a failure/shutdown guarantee, impose a new startup failure policy or migrate the database.
 
 Implementation: [`b3e67893b2`](https://github.com/PardasHealth/dhis2-core/commit/b3e67893b2b3f06196964fd0c189ca1787e60abc).
 
@@ -37,4 +39,4 @@ Implementation: [`b3e67893b2`](https://github.com/PardasHealth/dhis2-core/commit
 
 Deployment acceptance must retain this logger at INFO, verify its appenders/collector and preserve the lifecycle records according to the selected policy. Filtering, disabled logging, storage exhaustion, asynchronous appender loss, failed startup, SIGKILL and power loss remain outside this local emission guarantee. Monitoring must detect missing/abnormal lifecycle sequences; a close request does not prove final shutdown or delivery drain. The event timestamp uses the system clock and does not establish trusted time.
 
-The user has now approved [62 events](afta-fau-gen-1-1-approved-events.md) and required both logs and audit-database collection. The current context-lifecycle implementation provides local log emission only; database collection for AE-001/AE-002 and full required security-action coverage remain open. Tests do not start a production DHIS2 server, broker or database or demonstrate deployment retention, crash recovery or multiple nodes. **Row 1 remains Partial evidence; no full AFTA requirement is closed.**
+The user has now approved [62 events](afta-fau-gen-1-1-approved-events.md) and required both logs and audit-database collection. [Canonical lifecycle collection](afta-lifecycle-dual-sink.md) now verifies controlled file-log and PostgreSQL records for AE-001/AE-002. Full audit-facility semantics, production collection and required security-action coverage remain open. Tests do not start a production DHIS2 server, broker or database or demonstrate deployment retention, crash recovery or multiple nodes. **Row 1 remains Partial evidence; no full AFTA requirement is closed.**

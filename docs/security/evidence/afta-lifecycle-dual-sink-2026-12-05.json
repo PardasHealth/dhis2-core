@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-001/AE-002: synchronous audit-context boundary publication and correlated canonical logs/audit-database collection. Controlled file readback/PostgreSQL evidence does not establish full facility health, completed shutdown or crash survival.",
+  "reviewed_parent_commit": "0f69a5d56fcac7821691b233a22f748333e2a575",
+  "implementation_commit": "9c56669c69f3ad406d90a4516ac29c7268e44bb6",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-001",
+    "AE-002"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "853f14d8929f08a7d01c7180b30681c9ff05e4871f38ca9b33310b2487773666",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuditLifecycleRecordListener.java": "cf8569638929bdee5c884ed5040c385d0b3f45629d9938a47cc83955ec72766c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuditLifecycleRecordTest.java": "554f9288a4a4b3c187cefe83dc7df014961365514abef947388092dc6a67a3e2",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationDualAuditTest.java": "798854d65b03ecd1dd88f1ad8d48952bae5c7d78fd0d8ec28439e87f4b7f2457",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditContextLifecycleEvent.java": "6675d493428f737b8aa47f8ec03d6c3db504a4b1aa9eb705fc557db55342e8bd",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java": "944aab72d1b817c9887564fc42b031af9f950d6ca4b8686dcfd4bdc3568c2b0d",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/AuditLifecycleListenerTest.java": "f35a9080db36ce01fe8d87753cb8a793c1c593dbab4f116c77e37f31a616e444",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLifecyclePostgresTest.java": "b756ecd7cccc468ea077683d9242c29381c1ff2b2d9152cc42427317822bff15",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/security/AuthenticationControllerTest.java": "5c504362806e1bac6a33fa777c95d855597323127ce11ae620fa19246484f1c3",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "97ea41de9209e3e4a1efd2bc7f6f4b6a6a037d9268f845fe8a50c7c0d07259ee",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.AuditLifecycleRecordTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.AuditLifecycleListenerTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.AuthenticationDualAuditTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.security.AuthenticationControllerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuditLifecycleRecordTest.xml": "2472ae2d79c137dbcbf7cb1e3022d8aae6ddd855bf6b46cbef76bf8a41b8c915",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.AuditLifecycleListenerTest.xml": "bf667bf548bf0cf677cc31e4c7a50527735fad4af24219d7d93ec97ed0e99c0d",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationDualAuditTest.xml": "cbf7cf8d8121011beda069406db39b958e7c2b5ab172e18236b0a1b84d5608fe",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditLifecyclePostgresTest.xml": "de0a323e815800c209769dab90d424637fb12cad5f5171e00f159dd420abcd05",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "acc962bc9b6f6376946cfe580edb8e5bd8452262808ca4bb51f25f69667cf838",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.security.AuthenticationControllerTest.xml": "73fb4a09d208a04c0657c8c29b94dfe2c0853e4167a6fb5633321fbe728fb4f9"
+  },
+  "async_regression": {
+    "baseline_kind": "Intermediate lifecycle-collector implementation before synchronous-dispatch overrides, not the original parent commit",
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "source_sha256": {
+      "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditLifecycleListener.java": "3745e2ade6404dbbecf3772ae0a9d8519e894dc50d65dee6aa3700bbb2d96516",
+      "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuditLifecycleRecordListener.java": "f1fa7046f9402b5c09ddf447352d1f0ad349a9f7d2dcd3507dd8cd2d9926a92e",
+      "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuditLifecycleRecordTest.java": "554f9288a4a4b3c187cefe83dc7df014961365514abef947388092dc6a67a3e2"
+    },
+    "report_sha256": "944c87149273183887a79f509b4d39544468eb81a166479588747101f23313bd",
+    "log_sha256": "2c50fad3545383371ca4790f709caca15177d22e0737e02275697488c44bfe10",
+    "reproduce": "Remove supportsAsyncExecution() from both AuditLifecycleListener and AuditLifecycleRecordListener, then run AuditLifecycleRecordTest#asyncMulticasterCannotDeferLifecyclePublicationOrPersistence. Reconstructed source hashes were verified against this intermediate snapshot.",
+    "scope": "A queued async executor defers the lifecycle producer/collector, leaving required persistence absent when the boundary returns. Both overrides are required to keep these callbacks synchronous."
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AuditLifecycleRecordTest,AuditLifecycleListenerTest,AuthenticationDualAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLifecyclePostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=AuthenticationControllerTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-lifecycle-dual-unit-final.log": "5f30165662434a153e6282ce86466b3e5103abe5a7499750ae376d07c43f0472",
+    "afta-lifecycle-dual-postgres-final.log": "3ba7557478095918005dabf7d1a195b61c3b5687fae3a042ce9ce4c419c4b6f0",
+    "afta-lifecycle-dual-http-final.log": "64d6c2ee29466c4eb5dc70aeecfce8893891c19c9555787672122802c2501840",
+    "afta-lifecycle-dual-h2-final.log": "9471c17d7e19d17394feb5cdc85ed8797f9dd1347fbc2d8f414524f5a575c8e0"
+  },
+  "log_fixture": "UTF-8 Log4j FileAppender with immediate flush; tests read actual temporary files and compare canonical payloads with persisted PostgreSQL rows. This is not fsync/crash-durability or a production collector claim.",
+  "ci_static_validation": "All 27 audit and 68 authentication/web required suite names are selected within their own job. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "These events report the audit-hosting application context boundaries, not all producer/broker/sink readiness, the first possible internal startup audit, completed shutdown or delivery drain.",
+    "Canonical collection honors audit.logger/audit.database and the collector INFO level. Existing diagnostic markers remain separate; no sink settings, appender retention or production log shipping are changed.",
+    "Both lifecycle listeners opt out of async dispatch. Database collection uses existing REQUIRES_NEW security persistence before context bean destruction; no JMS/in-memory buffer is used for these canonical records.",
+    "Rejected storage emits a fixed failure marker and propagates a sanitized delivery error. Spring may continue close after reporting a listener failure; a failed write is not both-sink success and no retry queue is added.",
+    "The PostgreSQL fixtures apply the existing audit-table migration. Authentication fixture schema initialization now precedes context readiness, and file readback extends its seven existing HTTP/listener checks.",
+    "Abrupt termination, missing/disabled appenders, storage outages/recovery, production configuration, full audit-facility lifecycle semantics and other approved event IDs require further acceptance. Row 1 remains Partial evidence; no full requirement is closed."
+  ]
+}
