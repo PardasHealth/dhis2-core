@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can internal restores be recorded with their enclosing transaction outcome? | [Row 1 / AE-012: safe signals, commit/rollback/savepoint classification and both-sink fixtures](afta-password-restore-dual-sink.md) |
 | Can an empty internal-password restore consume proof and falsely report success? | [Row 1 / AE-012 prerequisite: outcome safeguard and PostgreSQL proof retention](afta-password-restore-empty-input.md) |
 | Can an explicit counter reset be proved as an actual unlock without racing reads? | [Row 1 / AE-011: atomic removal and observed both-sink collection](afta-login-unlock-dual-sink.md) |
 | Does reaching the local login-lockout threshold create records in both sinks? | [Row 1 / AE-010: committed threshold, concurrency controls and PostgreSQL/file evidence](afta-login-lockout-dual-sink.md) |

@@ -4,6 +4,8 @@ Updated: **5 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event under review: AE-012. Required sinks: both logs and audit database. Status: Partial evidence.** This fixes an operation-outcome prerequisite for trustworthy reset auditing. It adds no AE-012 event producer or collection acceptance.
 
+Current follow-up: [AE-012 records at transaction completion](afta-password-restore-dual-sink.md) now add bounded internal-restore collection. The outcome safeguard and original execution below remain historical; full password-change coverage is still open.
+
 ## Problem and change
 
 A direct `DefaultUserService.restore` call with a valid proof and an empty internal password passed the non-null check. The method cleared the restore token, ID token, expiry and invitation flag, then called `encodeAndSetPassword`. That encoder intentionally leaves an internal password unchanged for empty input. The service nevertheless updated the user and returned `true`: the proof was consumed without the requested password being set.
