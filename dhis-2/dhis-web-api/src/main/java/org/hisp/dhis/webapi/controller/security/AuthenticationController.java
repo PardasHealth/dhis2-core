@@ -55,6 +55,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.InteractiveAuthenticationSuccessEvent;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -144,7 +145,17 @@ public class AuthenticationController {
       @RequestBody LoginRequest loginRequest) {
 
     try {
-      validateRequest(loginRequest);
+      try {
+        validateRequest(loginRequest);
+      } catch (BadCredentialsException e) {
+        // Prechecks run before AuthenticationManager, so its publisher cannot report them.
+        if (this.eventPublisher != null) {
+          this.eventPublisher.publishEvent(
+              new AuthenticationFailureBadCredentialsEvent(
+                  createAuthenticationToken(request, loginRequest), e));
+        }
+        throw e;
+      }
 
       Authentication authenticationResult = doAuthentication(request, loginRequest);
       this.sessionStrategy.onAuthentication(authenticationResult, request, response);

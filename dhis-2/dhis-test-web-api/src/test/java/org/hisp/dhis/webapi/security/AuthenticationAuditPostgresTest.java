@@ -1,0 +1,309 @@
+/*
+ * Copyright (c) 2004-2022, University of Oslo
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ * this list of conditions and the following disclaimer in the documentation
+ * and/or other materials provided with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its contributors 
+ * may be used to endorse or promote products derived from this software without
+ * specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package org.hisp.dhis.webapi.security;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.hisp.dhis.audit.Audit;
+import org.hisp.dhis.audit.AuditQuery;
+import org.hisp.dhis.audit.AuditRepository;
+import org.hisp.dhis.security.AuthenticationAuditListener;
+import org.hisp.dhis.test.config.PostgresTestConfig;
+import org.hisp.dhis.test.config.PostgresTestConfigOverride;
+import org.hisp.dhis.test.webapi.PostgresControllerIntegrationTestBase;
+import org.hisp.dhis.webapi.security.config.WebMvcConfig;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
+import org.springframework.security.web.FilterChainProxy;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.transaction.TestTransaction;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@Transactional
+@ContextConfiguration(
+    inheritLocations = false,
+    classes = {
+      PostgresTestConfig.class,
+      WebMvcConfig.class,
+      AuthenticationAuditPostgresTest.Config.class
+    })
+class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestBase {
+  static class Config {
+    @Bean
+    PostgresTestConfigOverride postgresTestConfigOverride() {
+      var overrides = new PostgresTestConfigOverride();
+      overrides.setProperty("audit.logger", "on");
+      overrides.setProperty("audit.database", "on");
+      for (String scope : List.of("api", "metadata", "tracker", "aggregate"))
+        overrides.setProperty("audit." + scope, "DISABLED");
+      return overrides;
+    }
+  }
+
+  @Autowired
+  @Qualifier("springSecurityFilterChain")
+  private FilterChainProxy security;
+
+  @Autowired private AuditRepository repository;
+  @Autowired private JdbcTemplate jdbc;
+  @Autowired private PlatformTransactionManager transactions;
+  private final ObjectMapper mapper = new ObjectMapper();
+  private final Capture capture = new Capture();
+  private Logger logger;
+  private org.apache.logging.log4j.core.config.LoggerConfig original;
+
+  @BeforeEach
+  void setupHttpAndCapture() {
+    mvc =
+        MockMvcBuilders.webAppContextSetup(webApplicationContext)
+            .apply(SecurityMockMvcConfigurers.springSecurity(security))
+            .build();
+    cleanupRecords();
+    clearSecurityContext();
+    logger = (Logger) LogManager.getLogger(AuthenticationAuditListener.class);
+    var configuration = logger.getContext().getConfiguration();
+    original = configuration.getLoggers().get(logger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(logger.getName(), Level.INFO, false);
+    capture.start();
+    isolated.addAppender(capture, null, null);
+    configuration.addLogger(logger.getName(), isolated);
+    logger.getContext().updateLoggers();
+  }
+
+  @AfterEach
+  void cleanup() {
+    clearSecurityContext();
+    cleanupRecords();
+    if (logger != null) {
+      var configuration = logger.getContext().getConfiguration();
+      configuration.removeLogger(logger.getName());
+      if (original != null) configuration.addLogger(logger.getName(), original);
+      logger.getContext().updateLoggers();
+      capture.stop();
+    }
+  }
+
+  @Test
+  void httpSuccessfulAuthenticationReachesLogsAndPostgres() throws Exception {
+    login("district", 200);
+    assertBoth("AE-007", "SUCCESS");
+  }
+
+  @Test
+  void httpFailedAuthenticationReachesLogsAndPostgresWithoutPassword() throws Exception {
+    login("fixture-private-wrong-password", 401);
+    assertBoth("AE-008", "FAILURE");
+  }
+
+  @Test
+  void httpLogoutReachesLogsAndPostgresAfterContextClearing() throws Exception {
+    MvcResult login = login("district", 200);
+    var session = (MockHttpSession) login.getRequest().getSession(false);
+    assertNotNull(session);
+    capture.messages.clear();
+    clearSecurityContext();
+    mvc.perform(
+            post("/dhis-web-commons-security/logout.action")
+                .session(session)
+                .with(
+                    request -> {
+                      request.setRemoteAddr("203.0.113.24");
+                      return request;
+                    }))
+        .andExpect(status().is3xxRedirection());
+    assertBoth("AE-009", "SUCCESS");
+  }
+
+  @Test
+  void committedAuditSurvivesRollbackOfTheOperationTransaction() throws Exception {
+    login("district", 200);
+    TestTransaction.flagForRollback();
+    TestTransaction.end();
+    try {
+      assertBoth("AE-007", "SUCCESS");
+    } finally {
+      TestTransaction.start();
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void precheckRejectionsAlsoReachBothSinks(boolean external) throws Exception {
+    String username = "missing-audit-user";
+    if (external) {
+      injectAdminIntoSecurityContext();
+      var admin = userService.getUserByUsername("admin");
+      admin.setExternalAuth(true);
+      admin.setOpenId("fixture-openid");
+      userService.updateUser(admin);
+      hibernateService.flushSession();
+      clearSecurityContext();
+      username = "admin";
+    }
+    login(username, "district", 401);
+    assertBoth("AE-008", "FAILURE", username);
+  }
+
+  @Test
+  void listenerCanPersistAnAttemptedActorContainingNulWithoutLosingOriginalPayload()
+      throws Exception {
+    String attempted = "before" + (char) 0 + "after";
+    var token =
+        org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+            .unauthenticated(attempted, null);
+    webApplicationContext
+        .getBean(AuthenticationAuditListener.class)
+        .onApplicationEvent(
+            new org.springframework.security.authentication.event
+                .AuthenticationFailureBadCredentialsEvent(
+                token,
+                new org.springframework.security.authentication.BadCredentialsException(
+                    "Bad credentials")));
+    List<Audit> rows =
+        repository.query(
+            AuditQuery.builder()
+                .code(Set.of("AE-008"))
+                .klass(Set.of(AuthenticationAuditListener.class.getName()))
+                .build());
+    assertEquals(1, rows.size());
+    assertEquals("before\\u0000after", rows.get(0).getCreatedBy());
+    assertEquals(attempted, mapper.readTree(rows.get(0).getData()).get("actor").asText());
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + rows.get(0).getData()), capture.messages);
+  }
+
+  private MvcResult login(String password, int expectedStatus) throws Exception {
+    return login("admin", password, expectedStatus);
+  }
+
+  private MvcResult login(String username, String password, int expectedStatus) throws Exception {
+    return mvc.perform(
+            post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    mapper.writeValueAsString(
+                        java.util.Map.of("username", username, "password", password)))
+                .header("X-Forwarded-For", "198.51.100.99")
+                .with(
+                    request -> {
+                      request.setRemoteAddr("203.0.113.24");
+                      return request;
+                    }))
+        .andExpect(status().is(expectedStatus))
+        .andReturn();
+  }
+
+  private void assertBoth(String eventId, String outcome) throws Exception {
+    assertBoth(eventId, outcome, "admin");
+  }
+
+  private void assertBoth(String eventId, String outcome, String actor) throws Exception {
+    List<Audit> rows =
+        repository.query(
+            AuditQuery.builder()
+                .code(Set.of(eventId))
+                .klass(Set.of(AuthenticationAuditListener.class.getName()))
+                .build());
+    assertEquals(1, rows.size());
+    Audit row = rows.get(0);
+    assertEquals(actor, row.getCreatedBy());
+    assertNotNull(row.getCreatedAt());
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    var data = mapper.readTree(row.getData());
+    assertEquals(eventId, data.get("eventId").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertEquals(row.getUid(), data.get("recordId").asText());
+    assertEquals("203.0.113.24", data.get("remoteAddress").asText());
+    assertFalse(row.getData().contains("198.51.100.99"));
+    assertFalse(row.getData().contains("district"));
+    assertFalse(row.getData().contains("fixture-private-wrong-password"));
+  }
+
+  private void cleanupRecords() {
+    var tx = new TransactionTemplate(transactions);
+    tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    tx.executeWithoutResult(
+        status -> {
+          if (jdbc.queryForObject("SELECT to_regclass('audit')", String.class) == null) {
+            try {
+              jdbc.execute(
+                  new ClassPathResource(
+                          "org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
+                      .getContentAsString(StandardCharsets.UTF_8));
+            } catch (java.io.IOException e) {
+              throw new IllegalStateException("Unable to load audit migration fixture", e);
+            }
+          }
+          jdbc.update(
+              "DELETE FROM audit WHERE klass = ?", AuthenticationAuditListener.class.getName());
+        });
+  }
+
+  private static final class Capture extends AbstractAppender {
+    final List<String> messages = new ArrayList<>();
+
+    Capture() {
+      super("afta-http-pg-auth-capture", null, null, true, Property.EMPTY_ARRAY);
+    }
+
+    @Override
+    public void append(LogEvent event) {
+      messages.add(event.getMessage().getFormattedMessage());
+    }
+  }
+}

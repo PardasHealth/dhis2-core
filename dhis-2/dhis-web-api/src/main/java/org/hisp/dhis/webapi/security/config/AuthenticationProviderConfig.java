@@ -29,10 +29,13 @@
  */
 package org.hisp.dhis.webapi.security.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
+import org.hisp.dhis.security.AuthenticationAuditListener;
 import org.hisp.dhis.security.AuthenticationLoggerListener;
+import org.hisp.dhis.security.SecurityAuditPersistence;
 import org.hisp.dhis.security.ldap.authentication.CustomLdapAuthenticationProvider;
 import org.hisp.dhis.security.ldap.authentication.DhisBindAuthenticator;
 import org.hisp.dhis.security.spring2fa.TwoFactorAuthenticationException;
@@ -132,6 +135,12 @@ public class AuthenticationProviderConfig {
                 ApiTokenAuthenticationFailureEvent.class,
             ApiTokenExpiredException.class, ApiTokenAuthenticationFailureEvent.class));
     return defaultAuthenticationEventPublisher;
+  }
+
+  @Bean
+  public AuthenticationAuditListener authenticationAuditListener(
+      SecurityAuditPersistence persistence, ObjectMapper objectMapper) {
+    return new AuthenticationAuditListener(persistence, configurationProvider, objectMapper);
   }
 
   @Bean
