@@ -61,7 +61,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-support/dhis-support-audit -am -Punit-test \
-            -Dtest=JdbcAuditPayloadBufferTest,AuditIntegrityGuardTest,JdbcAuditRepositoryCompressionTest \
+            -Dtest=AuditLogOperationPublicationTest,JdbcAuditPayloadBufferTest,AuditIntegrityGuardTest,JdbcAuditRepositoryCompressionTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             test
       - name: Verify explicit encryption-key startup policy
@@ -88,7 +88,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-test-integration -am -Pintegration-test \
-            -Dtest=AuditLifecyclePostgresTest,AuditIntegrityPostgresTest,AuditRepositoryTest,AuditRepositoryFailureRecoveryTest,AuditStorageDeliveryRecoveryTest \
+            -Dtest=AuditLogManagementPostgresTest,AuditLifecyclePostgresTest,AuditIntegrityPostgresTest,AuditRepositoryTest,AuditRepositoryFailureRecoveryTest,AuditStorageDeliveryRecoveryTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             test
       - name: Verify PostgreSQL two-factor replay reservations
@@ -106,6 +106,8 @@ jobs:
           import xml.etree.ElementTree as ET
 
           expected = {
+              "org.hisp.dhis.audit.AuditLogManagementPostgresTest",
+              "org.hisp.dhis.audit.AuditLogOperationPublicationTest",
               "org.hisp.dhis.audit.AuditLifecyclePostgresTest",
               "org.hisp.dhis.artemis.audit.AuditLifecycleListenerTest",
               "org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest",
@@ -180,7 +182,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-web-api -am -Punit-test \
-            -Dtest=AuditLifecycleRecordTest,AuthenticationPrecheckAuditTest,AuthenticationDualAuditTest,AuthenticationSwitchAuditTargetTest,ImpersonationAccountStatusTest,OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
+            -Dtest=AuditLogRecordTest,AuditLifecycleRecordTest,AuthenticationPrecheckAuditTest,AuthenticationDualAuditTest,AuthenticationSwitchAuditTargetTest,ImpersonationAccountStatusTest,OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
             -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Verify atomic cache updates against disposable Redis
         working-directory: dhis-2
@@ -208,6 +210,7 @@ jobs:
           import xml.etree.ElementTree as ET
 
           expected = {
+              "org.hisp.dhis.security.AuditLogRecordTest",
               "org.hisp.dhis.security.AuditLifecycleRecordTest",
               "org.hisp.dhis.webapi.security.config.AuthenticationPrecheckAuditTest",
               "org.hisp.dhis.security.AuthenticationDualAuditTest",

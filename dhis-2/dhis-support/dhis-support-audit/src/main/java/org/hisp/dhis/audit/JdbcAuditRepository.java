@@ -43,24 +43,42 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.hisp.dhis.audit.AuditIntegrityGuard.StoredRecord;
+import org.hisp.dhis.user.UserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.datasource.ConnectionHolder;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * @author Morten Olav Hansen <mortenoh@gmail.com>
  */
 @Repository
-public class JdbcAuditRepository implements AuditRepository {
+public class JdbcAuditRepository implements AuditRepository, ApplicationEventPublisherAware {
+  private ApplicationEventPublisher eventPublisher;
+
+  @Override
+  public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    this.eventPublisher = publisher;
+  }
+
   private final JdbcTemplate jdbcTemplate;
   private final NamedParameterJdbcTemplate namedJdbcTemplate;
 
@@ -137,11 +155,17 @@ public class JdbcAuditRepository implements AuditRepository {
 
   @Override
   public void delete(Audit audit) {
-    jdbcTemplate.update("DELETE FROM audit WHERE auditId=?", audit.getId());
+    observeDeletion(
+        AuditLogOperationEvent.Operation.DELETE_ID,
+        () -> jdbcTemplate.update("DELETE FROM audit WHERE auditId=?", audit.getId()));
   }
 
   @Override
   public void delete(AuditQuery query) {
+    observeDeletion(AuditLogOperationEvent.Operation.DELETE_QUERY, () -> deleteMatching(query));
+  }
+
+  private int deleteMatching(AuditQuery query) {
     if (query == null
         || query.getRange() == null
         || query.getRange().getFrom() == null
@@ -152,11 +176,16 @@ public class JdbcAuditRepository implements AuditRepository {
           "Audit deletion requires a bounded time range and a UID or code filter");
     }
     MapSqlParameterSource params = new MapSqlParameterSource();
-    namedJdbcTemplate.update("DELETE FROM audit" + buildQuery(query, params), params);
+    return namedJdbcTemplate.update("DELETE FROM audit" + buildQuery(query, params), params);
   }
 
   @Override
   public int count(AuditQuery query) {
+    return observeRead(
+        AuditLogOperationEvent.Operation.COUNT, () -> countRecords(query), value -> value);
+  }
+
+  private int countRecords(AuditQuery query) {
     MapSqlParameterSource params = new MapSqlParameterSource();
     String where = buildQuery(query, params);
     if (integrityGuard.isEnabled()) {
@@ -178,9 +207,126 @@ public class JdbcAuditRepository implements AuditRepository {
 
   @Override
   public List<Audit> query(AuditQuery query) {
+    return observeRead(
+        AuditLogOperationEvent.Operation.QUERY, () -> queryRecords(query), List::size);
+  }
+
+  private List<Audit> queryRecords(AuditQuery query) {
     MapSqlParameterSource params = new MapSqlParameterSource();
     return namedJdbcTemplate.query(
         "SELECT * FROM audit" + buildQuery(query, params), params, this::mapAuditRow);
+  }
+
+  private record Caller(String actor, String uid) {}
+
+  private Caller caller() {
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    if (authentication != null
+        && authentication.isAuthenticated()
+        && !(authentication instanceof AnonymousAuthenticationToken)
+        && authentication.getPrincipal() instanceof UserDetails details) {
+      return new Caller(
+          details.getUsername() == null ? "" : details.getUsername(), details.getUid());
+    }
+    return new Caller("", null);
+  }
+
+  private <T> T observeRead(
+      AuditLogOperationEvent.Operation operation, Supplier<T> action, ToIntFunction<T> affected) {
+    if (eventPublisher == null) return action.get();
+    Caller caller = caller();
+    T result;
+    int rows;
+    try {
+      result = action.get();
+      rows = affected.applyAsInt(result);
+    } catch (RuntimeException e) {
+      publish(operation, AuditLogOperationEvent.Outcome.FAILURE, -1, caller);
+      throw e;
+    }
+    // Publication failure must not be reclassified as a failed SQL operation.
+    publish(operation, AuditLogOperationEvent.Outcome.SUCCESS, rows, caller);
+    return result;
+  }
+
+  private void observeDeletion(AuditLogOperationEvent.Operation operation, IntSupplier action) {
+    if (eventPublisher == null) {
+      action.getAsInt();
+      return;
+    }
+    Caller caller = caller();
+    int rows;
+    try {
+      rows = action.getAsInt();
+    } catch (RuntimeException e) {
+      deletionResult(operation, false, -1, caller);
+      throw e;
+    }
+    deletionResult(operation, true, rows, caller);
+  }
+
+  private void deletionResult(
+      AuditLogOperationEvent.Operation operation, boolean succeeded, int rows, Caller caller) {
+    Completion completion = completion();
+    if (completion == Completion.DEFERRED) {
+      TransactionSynchronizationManager.registerSynchronization(
+          new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+              AuditLogOperationEvent.Outcome outcome =
+                  !succeeded
+                      ? AuditLogOperationEvent.Outcome.FAILURE
+                      : status == TransactionSynchronization.STATUS_COMMITTED
+                          ? AuditLogOperationEvent.Outcome.SUCCESS
+                          : status == TransactionSynchronization.STATUS_ROLLED_BACK
+                              ? AuditLogOperationEvent.Outcome.ROLLED_BACK
+                              : AuditLogOperationEvent.Outcome.UNKNOWN;
+              publish(operation, outcome, rows, caller);
+            }
+          });
+    } else {
+      publish(
+          operation,
+          !succeeded
+              ? AuditLogOperationEvent.Outcome.FAILURE
+              : completion == Completion.UNKNOWN
+                  ? AuditLogOperationEvent.Outcome.UNKNOWN
+                  : AuditLogOperationEvent.Outcome.SUCCESS,
+          rows,
+          caller);
+    }
+  }
+
+  private enum Completion {
+    IMMEDIATE,
+    DEFERRED,
+    UNKNOWN
+  }
+
+  private Completion completion() {
+    if (!TransactionSynchronizationManager.isSynchronizationActive()
+        || !TransactionSynchronizationManager.isActualTransactionActive())
+      return Completion.IMMEDIATE;
+    var source = jdbcTemplate.getDataSource();
+    if (source == null) return Completion.UNKNOWN;
+    Object resource = TransactionSynchronizationManager.getResource(source);
+    if (!(resource instanceof ConnectionHolder holder)) return Completion.UNKNOWN;
+    try {
+      // A caller transaction on another datasource does not roll back an autocommit delete here.
+      return holder.getConnection().getAutoCommit() ? Completion.IMMEDIATE : Completion.DEFERRED;
+    } catch (SQLException e) {
+      return Completion.UNKNOWN;
+    }
+  }
+
+  private void publish(
+      AuditLogOperationEvent.Operation operation,
+      AuditLogOperationEvent.Outcome outcome,
+      int rows,
+      Caller caller) {
+    eventPublisher.publishEvent(
+        new AuditLogOperationEvent(
+            eventPublisher, operation, outcome, rows, caller.actor(), caller.uid()));
   }
 
   private String buildQuery(AuditQuery query, MapSqlParameterSource params) {
