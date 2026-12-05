@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-011: successful-login reset atomically removes a previously locked local counter and publishes one own-context transition for canonical logs/database collection. Passive expiry and provider/platform unlocks remain outside this bounded path.",
+  "reviewed_parent_commit": "5f3fa6a4d21bc9dbc68ca79c1ab35ea21f750e61",
+  "implementation_commit": "d0659080476bd0ff5e9f1e5d5ce04935195e0867",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-011"
+  ],
+  "compatibility_event_ids": [
+    "AE-010",
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "e8bf349bed3dbfed293551c2e6813107ed886c94dba6a18d904f9cc450ba3063",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/Cache.java": "c81e6bcb7b069ed92512c7413105bb40ca825be078e2f1bc422e0a83e30e69f1",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/LocalCache.java": "2a9fbf4df637ada56384575f507753404cb8100190d00a52f86c502028c07d10",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/NoOpCache.java": "e64f8d7d9c8680f5294116c194a181635852c4aaee68990989e60abfc114f535",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserConstants.java": "a7c62bce4260ed79f957b9c39098a5d1a26f50ec51379e34b541d58a559d02ff",
+    "dhis-2/dhis-api/src/test/java/org/hisp/dhis/cache/AtomicCacheUpdateTest.java": "0094b36c6b07d842490e8a420877be213b7c9040ccaebf9866d77f1d449999d7",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginCounterEvent.java": "aaa37e565d80a4a75c39050b437f668a8d282ef446922f1e942c49b6a1d658a9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutAuditListener.java": "41a23ea48e52b335d7653e4de7910ac5f06aa4702d091e7df829e43440040086",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutEvent.java": "d88e894998ea047961306efffbc107909dd31ee44baa4a27cc41358029d874bb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginUnlockEvent.java": "c55bc18eb5d5afc518d02872c731a76dad0aa189e057c9f91397dee2423a8698",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "e3e099109115a4cabda1376a05a81655b9ee169dac34f7bf5ed34efe7e1f42b8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/LoginLockoutAuditTest.java": "6f1941c2a7d46657a50af383cd5a279f670000488e17088fba74557ff566f001",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/UserFailureCounterConcurrencyTest.java": "f364ce8263a81f4865b34c723632f6b6c0441abde0a077ee9c081f6c696bb8df",
+    "dhis-2/dhis-support/dhis-support-system/src/main/java/org/hisp/dhis/cache/DefaultCacheProvider.java": "a97f3b9c6d7abd982d894a8742abe2fdeff379b3dc7db3034a0c6b048ed62c5d",
+    "dhis-2/dhis-support/dhis-support-system/src/main/java/org/hisp/dhis/cache/RedisCache.java": "42d2f80baf9bc76dd92d3fc4c6aed5a9f4eafd86bdd3e0707749f0f906e0c871",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/LoginLockoutPostgresTest.java": "46a6f985a28617f2cc3e52d8c38124d21aca53b62982581a584d4035218c7093",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/cache/RedisAtomicCacheUpdateTest.java": "223eefff2a500976e0a9b77d5e6ed366ba072f85ac7cb10ca39dac0f35fccea1",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "645f61f09a18ac829673f5b02b92d33587dec53fb17d81f41b2f6fb8c97bd82c",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthenticationListener.java": "a903d7b8a3957037399b402bf2645190e3638473404b686184ea32dccaddd066",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.cache.AtomicCacheUpdateTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.user.UserFailureCounterConcurrencyTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.LoginLockoutAuditTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.cache.RedisAtomicCacheUpdateTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.LoginLockoutPostgresTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 57,
+  "report_sha256": {
+    "dhis-2/dhis-api/target/surefire-reports/TEST-org.hisp.dhis.cache.AtomicCacheUpdateTest.xml": "0699c97e2d585702898b9d9c66d73c6a7e8c345fcded4fc26028f3b4c3e085e8",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.user.UserFailureCounterConcurrencyTest.xml": "c491cc19de43bddbaa7baf1d19ed125f967325fde46d01f74db94fe7620b5479",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.LoginLockoutAuditTest.xml": "ffc986e92a35c1b9448bbf4445084db14cfabb4eceed1950b7c288f7939a4644",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.cache.RedisAtomicCacheUpdateTest.xml": "6cdb28ff4ab2bd73ff364bd1da37a9a7fcf9810d2a922f5d9d08e4d0902d7eaf",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.LoginLockoutPostgresTest.xml": "19d777237c837026b863016c413b3ad4b44b1ef44cb33ad95ea09200c1831b98",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "ef045d1e5a1f19bb4e241a57fbc6e6725eed8a21a1bd71a6ae37b913d2890fb4"
+  },
+  "baseline_kind": "New atomic-removal and unlock-signal feature with controlled production-path tests; no executable failing-parent baseline is claimed. Existing counter, Redis and authentication controls remain included.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,LoginLockoutAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Punit-test -Dtest=RedisAtomicCacheUpdateTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=LoginLockoutPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-unlock-unit.log": "4ef88d7309117b82a8f14e2dcc4d0690fbbe3996c3fbc4631fa7a91bb8e6c1a1",
+    "afta-unlock-redis.log": "f93603f6cabc5d9799ce568ec2181c66a6f9b4c7b0c11224a56cf31c3d0855d9",
+    "afta-unlock-postgres.log": "94d7dace5269246e6fdb2b66b19bdd9de7bda869218af000beeb4b3a3c58345b",
+    "afta-unlock-auth-compat.log": "a72b8fb09943bc80991556382201a8ef769b00ee3625e11917bcd567dadba914"
+  },
+  "ci_static_validation": "All six suites retain their existing selection/required-report checks. YAML and embedded Python report checks parsed; all 31 audit and 70 authentication/web required suite names are selected within their own job. Hosted CI not observed.",
+  "limitations": [
+    "AE-011 covers only registerSuccessfulLogin removing a count at or above the existing lock threshold. Absent/below-threshold keys do not create an unlock record; passive 15-minute cache expiry, provider/platform/admin unlock paths remain open.",
+    "Cache.invalidateAndGet is atomic and never substitutes the configured default for an absent entry. LocalCache uses a per-key entry processor, Redis uses one GET/DEL Lua operation with the configured serializer, and NoOpCache returns empty. Custom cache providers must implement this additional operation to support observed resets; its default fails explicitly.",
+    "LoginCounterEvent shares immutable metadata across AE-010/AE-011. The same own-context synchronous collector preserves the AE-010 schema and adds AE-011 outcome UNLOCKED, previousFailedAttempts, logical failedAttempts=0 and resetReason SUCCESSFUL_LOGIN_COUNTER_RESET.",
+    "SYSTEM identifies the automatic counter action; COUNTER_KEY/identityVerified=false does not claim a native account or authenticated initiator. No subject UID, credentials or failure details are read.",
+    "Removal precedes event publication and audit storage. Rejected storage does not restore the counter or replay the record on a later absent reset; Redis decode failure can occur after removal. No atomic cache/database transaction, durable outbox, retry or crash/cluster ordering guarantee is added.",
+    "Unit/Redis cases verify actual removed values, one-winner concurrent resets, no absent-default invention, serialized-value handling, and no resurrection of a pre-reset count during an update conflict. Redis tests use the existing pinned disposable Redis fixture, not a production cluster.",
+    "PostgreSQL/file cases use the real counter path and local cache with unrelated user-service collaborators mocked. Exact file/row payloads are read back, including async dispatch, caller rollback and rejected unlock writes. File flush readback is not fsync/crash survival or production collection.",
+    "Global blocking policy, thresholds, expiry, sink switches and INFO/appender requirements remain unchanged. Other authentication listeners keep their scheduling policy.",
+    "Nine approved IDs now have some bounded both-sink evidence; none is declared fully accepted by that count. FAU_GEN.1.1 remains Partial evidence and all 62 approved events/both sinks remain the full scope."
+  ]
+}

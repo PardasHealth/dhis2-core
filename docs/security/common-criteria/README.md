@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can an explicit counter reset be proved as an actual unlock without racing reads? | [Row 1 / AE-011: atomic removal and observed both-sink collection](afta-login-unlock-dual-sink.md) |
 | Does reaching the local login-lockout threshold create records in both sinks? | [Row 1 / AE-010: committed threshold, concurrency controls and PostgreSQL/file evidence](afta-login-lockout-dual-sink.md) |
 | Can an async event multicaster defer canonical authentication audit writes? | [Row 1 / AE-007–AE-009: synchronous collection and queued-executor evidence](afta-authentication-synchronous-collection.md) |
 | Can audit consumer failures expose storage/provider details, and does safe failure preserve redelivery? | [Row 1 / AE-006: fixed diagnostics, recovery tests and remaining collection work](afta-audit-consumer-failure-diagnostics.md) |

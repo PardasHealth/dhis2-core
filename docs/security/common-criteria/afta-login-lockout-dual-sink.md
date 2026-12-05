@@ -4,6 +4,8 @@ Updated: **5 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-010. Required sinks: both logs and audit database. Status: Partial evidence.** This implements collection for the existing local login-failure counter transition, not every provider's account-lockout mechanism.
 
+Current follow-up: [observed explicit unlock collection](afta-login-unlock-dual-sink.md) adds atomic local/Redis remove-and-return and shared counter-transition metadata. The AE-010 record contract is preserved; the original implementation/execution below remain historical.
+
 ## Trigger and implementation
 
 `DefaultUserService.registerFailedLogin` already updates the configured counter atomically and `isLocked` treats a count of **4 or more** as locked. It now publishes one immutable `LoginLockoutEvent` when the committed update result equals the existing `LOGIN_MAX_FAILED_ATTEMPTS` threshold. Publication is outside the retryable update callback, so cache-conflict retries do not publish provisional or duplicate transitions. Later counts above the threshold do not create another record. An existing successful-login reset permits another future threshold transition.

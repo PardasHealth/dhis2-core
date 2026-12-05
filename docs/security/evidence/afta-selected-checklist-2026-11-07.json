@@ -130,9 +130,9 @@
     "user": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
-      "line": 656,
+      "line": 657,
       "symbol": "public void setLastLogin(",
-      "source_sha256": "13ff28dbeabec06a2606498ca32e82d6be9c0550ddcea690d922918dbdd40ee2"
+      "source_sha256": "e3e099109115a4cabda1376a05a81655b9ee169dac34f7bf5ed34efe7e1f42b8"
     },
     "factor": {
       "repository": "core",
@@ -333,9 +333,9 @@
     "globalsessions": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
-      "line": 1046,
+      "line": 1047,
       "symbol": "public void invalidateAllSessions()",
-      "source_sha256": "13ff28dbeabec06a2606498ca32e82d6be9c0550ddcea690d922918dbdd40ee2"
+      "source_sha256": "e3e099109115a4cabda1376a05a81655b9ee169dac34f7bf5ed34efe7e1f42b8"
     },
     "oidceventaccount": {
       "repository": "core",
@@ -347,30 +347,30 @@
     "failurecounter": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
-      "line": 1252,
+      "line": 1253,
       "symbol": "public void registerFailedLogin(String username)",
-      "source_sha256": "13ff28dbeabec06a2606498ca32e82d6be9c0550ddcea690d922918dbdd40ee2"
+      "source_sha256": "e3e099109115a4cabda1376a05a81655b9ee169dac34f7bf5ed34efe7e1f42b8"
     },
     "cacheupdate": {
       "repository": "core",
       "path": "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/Cache.java",
       "line": 83,
       "symbol": "default V update(String key,",
-      "source_sha256": "20607043f944d23826477f6cb4bd55362cf39f8e20aa26a962f2179093930794"
+      "source_sha256": "c81e6bcb7b069ed92512c7413105bb40ca825be078e2f1bc422e0a83e30e69f1"
     },
     "localupdate": {
       "repository": "core",
       "path": "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/LocalCache.java",
       "line": 111,
       "symbol": "public V update(String key,",
-      "source_sha256": "11bc60cf1bf93a001bc529c103a2fd2e5f7d1a78f4899cfd039a2a2884a08683"
+      "source_sha256": "2a9fbf4df637ada56384575f507753404cb8100190d00a52f86c502028c07d10"
     },
     "redisupdate": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-system/src/main/java/org/hisp/dhis/cache/RedisCache.java",
-      "line": 157,
+      "line": 162,
       "symbol": "public V update(String key,",
-      "source_sha256": "e1bfe3cf1fa732702a522f805389ba1faf81d289dbad89bcfaa2e9e5b1eec97a"
+      "source_sha256": "42d2f80baf9bc76dd92d3fc4c6aed5a9f4eafd86bdd3e0707749f0f906e0c871"
     },
     "currententity": {
       "repository": "core",
@@ -865,16 +865,58 @@
     "loginlockoutsignal": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutEvent.java",
-      "symbol": "public class LoginLockoutEvent extends ApplicationEvent",
-      "line": 38,
-      "source_sha256": "906c63da562aea912488b1066f4812d75fcfd3197ba1fa0ac5b7951827948401"
+      "symbol": "public class LoginLockoutEvent extends LoginCounterEvent",
+      "line": 33,
+      "source_sha256": "d88e894998ea047961306efffbc107909dd31ee44baa4a27cc41358029d874bb"
     },
     "loginlockoutsink": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginLockoutAuditListener.java",
-      "symbol": "public void onApplicationEvent(LoginLockoutEvent event)",
+      "symbol": "public void onApplicationEvent(LoginCounterEvent event)",
       "line": 68,
-      "source_sha256": "25cf60ac7dfc5f98dc4d5c784bea7d252c7007b15271c534b2658241391deb9c"
+      "source_sha256": "41a23ea48e52b335d7653e4de7910ac5f06aa4702d091e7df829e43440040086"
+    },
+    "loginunlocksignal": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginUnlockEvent.java",
+      "symbol": "public class LoginUnlockEvent extends LoginCounterEvent",
+      "line": 33,
+      "source_sha256": "c55bc18eb5d5afc518d02872c731a76dad0aa189e057c9f91397dee2423a8698"
+    },
+    "logincountertransition": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/LoginCounterEvent.java",
+      "symbol": "public abstract class LoginCounterEvent extends ApplicationEvent",
+      "line": 38,
+      "source_sha256": "aaa37e565d80a4a75c39050b437f668a8d282ef446922f1e942c49b6a1d658a9"
+    },
+    "successcounterreset": {
+      "repository": "core",
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java",
+      "symbol": "public void registerSuccessfulLogin(String username)",
+      "line": 1270,
+      "source_sha256": "e3e099109115a4cabda1376a05a81655b9ee169dac34f7bf5ed34efe7e1f42b8"
+    },
+    "cacheatomicremove": {
+      "repository": "core",
+      "path": "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/Cache.java",
+      "symbol": "default Optional<V> invalidateAndGet(String key)",
+      "line": 150,
+      "source_sha256": "c81e6bcb7b069ed92512c7413105bb40ca825be078e2f1bc422e0a83e30e69f1"
+    },
+    "localcacheremove": {
+      "repository": "core",
+      "path": "dhis-2/dhis-api/src/main/java/org/hisp/dhis/cache/LocalCache.java",
+      "symbol": "public Optional<V> invalidateAndGet(String key)",
+      "line": 164,
+      "source_sha256": "2a9fbf4df637ada56384575f507753404cb8100190d00a52f86c502028c07d10"
+    },
+    "rediscacheremove": {
+      "repository": "core",
+      "path": "dhis-2/dhis-support/dhis-support-system/src/main/java/org/hisp/dhis/cache/RedisCache.java",
+      "symbol": "public Optional<V> invalidateAndGet(String key)",
+      "line": 272,
+      "source_sha256": "42d2f80baf9bc76dd92d3fc4c6aed5a9f4eafd86bdd3e0707749f0f906e0c871"
     }
   },
   "rows": [
@@ -885,7 +927,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Audit events",
-      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation. Audit-context lifecycle now emits local INFO START/STOP records for own-context refresh/start/stop/close transitions with system actor, event timestamp, boundary and per-context correlation. Parent/child notifications and duplicate transitions are isolated; close records STOP_REQUESTED before bean destruction, not completed shutdown. Failed startup does not claim ready. These logs are independent of business-data sink settings and do not establish durable collection or full audit-facility availability. Switch-user audit generation now tolerates absent target details instead of throwing before both existing records. Available actor/address fields and Unicode/field escaping remain available; the missing target is represented by an empty existing field rather than an invented account identity. Direct and actual Spring event-dispatch tests verify the boundary. The user-approved 62-event list AE-001–AE-062 and the explicit requirement for both logs and audit-database collection were received on 5 December 2026 and are preserved in afta-fau-gen-1-1-approved-events.md and the source CSV. Supplied capability/configuration labels are not verified acceptance results. AE-007/AE-008/AE-009 now have canonical correlated JSON log/audit-database records gated by existing sink settings. Independent transactions retain security records across operation rollback. Unknown-user and external-only JSON-login prechecks now publish failure events before manager admission; manager failures are not republished. Real HTTP/PostgreSQL checks compare identical log and persisted payloads for controlled password/logout paths. Other providers and deployed both-sink collection remain unverified. AE-001/AE-002 now have a typed own-context lifecycle signal and service-layer canonical collection to logs and the audit database. Producer and collector reject async deferral so records complete before lifecycle teardown. Real Spring/PostgreSQL and log-file readback tests verify boundaries, correlation, restart/child isolation, rollback survival and visible rejected writes. Records retain context readiness/stop-request semantics; full facility availability and crash/deployment acceptance remain open. AE-004/AE-005 now have central canonical audit-table query/count/delete operation events and correlated logs/database records. Real PostgreSQL and log-file readback verify commit, rollback, bounded deletion, independent persistence, actor snapshots and synchronous collection without recursive writes. Legacy audit stores/endpoints, filesystem logs, direct SQL and production acceptance remain open. AE-006 generic consumer processing/storage failures now emit a fixed scope-only failure marker and propagate a fresh exception without SQL/private causes. Privacy regressions and real PostgreSQL/JMS redelivery, recovery and dead-letter replay pass. This does not persist the failure event in both sinks; AE-003 configuration readers do not establish modification-event coverage. AE-007/AE-008/AE-009 canonical collection now rejects async deferral. Queued-executor unit and real PostgreSQL/file tests verify collection before publication returns, plus visible storage failure under the default multicaster error policy. Custom error handlers, production collection and remaining providers remain open. AE-010 now has one local login-counter threshold signal after a committed atomic update and canonical logs/database collection. Concurrent and retried-callback controls plus actual PostgreSQL/file readback verify the bounded path. The counter key is explicitly unverified identity; storage failure leaves the counter committed and no retry is added. Provider/platform lockouts, distributed/expiry behavior, unlock records and production acceptance remain open.",
+      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation. Audit-context lifecycle now emits local INFO START/STOP records for own-context refresh/start/stop/close transitions with system actor, event timestamp, boundary and per-context correlation. Parent/child notifications and duplicate transitions are isolated; close records STOP_REQUESTED before bean destruction, not completed shutdown. Failed startup does not claim ready. These logs are independent of business-data sink settings and do not establish durable collection or full audit-facility availability. Switch-user audit generation now tolerates absent target details instead of throwing before both existing records. Available actor/address fields and Unicode/field escaping remain available; the missing target is represented by an empty existing field rather than an invented account identity. Direct and actual Spring event-dispatch tests verify the boundary. The user-approved 62-event list AE-001–AE-062 and the explicit requirement for both logs and audit-database collection were received on 5 December 2026 and are preserved in afta-fau-gen-1-1-approved-events.md and the source CSV. Supplied capability/configuration labels are not verified acceptance results. AE-007/AE-008/AE-009 now have canonical correlated JSON log/audit-database records gated by existing sink settings. Independent transactions retain security records across operation rollback. Unknown-user and external-only JSON-login prechecks now publish failure events before manager admission; manager failures are not republished. Real HTTP/PostgreSQL checks compare identical log and persisted payloads for controlled password/logout paths. Other providers and deployed both-sink collection remain unverified. AE-001/AE-002 now have a typed own-context lifecycle signal and service-layer canonical collection to logs and the audit database. Producer and collector reject async deferral so records complete before lifecycle teardown. Real Spring/PostgreSQL and log-file readback tests verify boundaries, correlation, restart/child isolation, rollback survival and visible rejected writes. Records retain context readiness/stop-request semantics; full facility availability and crash/deployment acceptance remain open. AE-004/AE-005 now have central canonical audit-table query/count/delete operation events and correlated logs/database records. Real PostgreSQL and log-file readback verify commit, rollback, bounded deletion, independent persistence, actor snapshots and synchronous collection without recursive writes. Legacy audit stores/endpoints, filesystem logs, direct SQL and production acceptance remain open. AE-006 generic consumer processing/storage failures now emit a fixed scope-only failure marker and propagate a fresh exception without SQL/private causes. Privacy regressions and real PostgreSQL/JMS redelivery, recovery and dead-letter replay pass. This does not persist the failure event in both sinks; AE-003 configuration readers do not establish modification-event coverage. AE-007/AE-008/AE-009 canonical collection now rejects async deferral. Queued-executor unit and real PostgreSQL/file tests verify collection before publication returns, plus visible storage failure under the default multicaster error policy. Custom error handlers, production collection and remaining providers remain open. AE-010 now has one local login-counter threshold signal after a committed atomic update and canonical logs/database collection. Concurrent and retried-callback controls plus actual PostgreSQL/file readback verify the bounded path. The counter key is explicitly unverified identity; storage failure leaves the counter committed and no retry is added. Provider/platform lockouts, distributed/expiry behavior, unlock records and production acceptance remain open. AE-011 now has an observed successful-login counter reset: local/Redis atomic remove-and-return prevents raced or absent-default unlock claims, and one own-context transition reaches canonical logs/database collection. Concurrent resets, callback/reset conflicts and PostgreSQL/file readback pass. Passive expiry, other unlock paths and delivery failure/recovery remain open; the counter key is explicitly unverified identity.",
       "gap_and_acceptance": "Verify and remediate all 62 approved events AE-001–AE-062 against both required sinks (logs and audit database); link producer, configuration, trigger and collected-record evidence per event/action. Verify actual lifecycle, failure/recovery and platform-event paths. Existing local logs and native-capability labels do not establish both-sink completion. See afta-fau-gen-1-1-approved-events.md.",
       "references": [
         "auditgen",
@@ -911,7 +953,13 @@
         "authauditsync",
         "loginlockoutsignal",
         "loginlockoutsink",
-        "failurecounter"
+        "failurecounter",
+        "loginunlocksignal",
+        "logincountertransition",
+        "successcounterreset",
+        "cacheatomicremove",
+        "localcacheremove",
+        "rediscacheremove"
       ],
       "source_key": "FAU_GEN.1.1",
       "counted": true,
@@ -1016,6 +1064,13 @@
           "trace": "afta-login-lockout-dual-sink.md",
           "full_requirement_closed": false,
           "implementation_commit": "82ee62266351e2e32f3ba64379f558680ed80b24"
+        },
+        {
+          "date": "2026-12-05",
+          "scope": "AE-011 explicit local locked-counter reset with atomic local/Redis remove-and-return, synchronous canonical collection, concurrency/serialization controls and PostgreSQL/file/authentication evidence",
+          "trace": "afta-login-unlock-dual-sink.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "d0659080476bd0ff5e9f1e5d5ce04935195e0867"
         }
       ]
     },
