@@ -100,6 +100,7 @@ import org.hisp.dhis.organisationunit.OrganisationUnitService;
 import org.hisp.dhis.outboundmessage.OutboundMessageResponse;
 import org.hisp.dhis.period.Cal;
 import org.hisp.dhis.period.PeriodType;
+import org.hisp.dhis.security.LoginLockoutEvent;
 import org.hisp.dhis.security.PasswordManager;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.setting.SystemSettingsProvider;
@@ -108,6 +109,8 @@ import org.hisp.dhis.system.util.ValidationUtils;
 import org.hisp.dhis.system.velocity.VelocityManager;
 import org.hisp.dhis.util.DateUtils;
 import org.hisp.dhis.util.ObjectUtils;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
@@ -124,7 +127,13 @@ import org.springframework.web.client.RestTemplate;
 @Slf4j
 @Lazy
 @Service("org.hisp.dhis.user.UserService")
-public class DefaultUserService implements UserService {
+public class DefaultUserService implements UserService, ApplicationEventPublisherAware {
+  private ApplicationEventPublisher eventPublisher;
+
+  @Override
+  public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    this.eventPublisher = publisher;
+  }
 
   private final UserStore userStore;
   private final UserGroupService userGroupService;
@@ -1245,8 +1254,15 @@ public class DefaultUserService implements UserService {
       return;
     }
 
-    userFailedLoginAttemptCache.update(
-        username, attempts -> Math.addExact(attempts == null ? 0 : attempts, 1));
+    int failedAttempts =
+        userFailedLoginAttemptCache.update(
+            username, attempts -> Math.addExact(attempts == null ? 0 : attempts, 1));
+    // Publish only after the atomic update commits; its callback may be retried by a cache.
+    if (failedAttempts == LOGIN_MAX_FAILED_ATTEMPTS && eventPublisher != null) {
+      eventPublisher.publishEvent(
+          new LoginLockoutEvent(
+              eventPublisher, username, failedAttempts, LOGIN_MAX_FAILED_ATTEMPTS));
+    }
   }
 
   @Override

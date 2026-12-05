@@ -67,6 +67,8 @@ import org.springframework.web.client.RestTemplate;
 class UserFailureCounterConcurrencyTest {
 
   private DefaultUserService userService;
+  private final java.util.List<org.hisp.dhis.security.LoginLockoutEvent> lockouts =
+      new java.util.concurrent.CopyOnWriteArrayList<>();
 
   private final SessionRegistryImpl sessionRegistry = new SessionRegistryImpl();
 
@@ -123,6 +125,8 @@ class UserFailureCounterConcurrencyTest {
             organisationUnitService,
             sessionRegistry,
             attributeService);
+    userService.setApplicationEventPublisher(
+        event -> lockouts.add((org.hisp.dhis.security.LoginLockoutEvent) event));
   }
 
   @Test
@@ -166,6 +170,7 @@ class UserFailureCounterConcurrencyTest {
 
   @Test
   void disabledLoginBlockingRetainsItsExistingBehavior() {
+    userService.registerFailedLogin(null);
     when(settings.getLockMultipleFailedLogins()).thenReturn(false);
     userService.registerFailedLogin("account");
     userService.registerRecoveryAttempt("account");
@@ -173,6 +178,59 @@ class UserFailureCounterConcurrencyTest {
     assertTrue(userAccountRecoverAttemptCache.getIfPresent("account").isEmpty());
     assertFalse(userService.isLocked("account"));
     assertFalse(userService.isRecoveryLocked("account"));
+    assertTrue(lockouts.isEmpty());
+  }
+
+  @Test
+  void thresholdPublishesOnceAndResetAllowsAnotherTransition() {
+    for (int i = 1; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    assertTrue(lockouts.isEmpty());
+    userService.registerFailedLogin("account");
+    userService.registerFailedLogin("account");
+    assertEquals(1, lockouts.size());
+    assertEquals("account", lockouts.get(0).getAccountIdentifier());
+    assertEquals(LOGIN_MAX_FAILED_ATTEMPTS, lockouts.get(0).getFailedAttempts());
+    assertEquals(LOGIN_MAX_FAILED_ATTEMPTS, lockouts.get(0).getThreshold());
+    userService.registerSuccessfulLogin("account");
+    for (int i = 0; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    assertEquals(2, lockouts.size());
+  }
+
+  @Test
+  void concurrentCrossingProducesExactlyOneThresholdEvent() throws Exception {
+    for (int i = 1; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    runTogether(() -> userService.registerFailedLogin("account"));
+    assertEquals(1, lockouts.size());
+    assertEquals(
+        LOGIN_MAX_FAILED_ATTEMPTS + 1,
+        userFailedLoginAttemptCache.getIfPresent("account").orElseThrow());
+  }
+
+  @Test
+  void failedAtomicUpdateCannotPublishAnUncommittedTransition() {
+    org.mockito.Mockito.doThrow(new IllegalStateException("fixture cache failure"))
+        .when(userFailedLoginAttemptCache)
+        .update(org.mockito.ArgumentMatchers.eq("account"), org.mockito.ArgumentMatchers.any());
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalStateException.class, () -> userService.registerFailedLogin("account"));
+    assertTrue(lockouts.isEmpty());
+  }
+
+  @Test
+  void retriedUpdateCallbackPublishesOnlyAfterCommittedResult() {
+    org.mockito.Mockito.doAnswer(
+            invocation -> {
+              java.util.function.UnaryOperator<Integer> update = invocation.getArgument(1);
+              assertEquals(LOGIN_MAX_FAILED_ATTEMPTS, update.apply(LOGIN_MAX_FAILED_ATTEMPTS - 1));
+              assertTrue(lockouts.isEmpty());
+              assertEquals(LOGIN_MAX_FAILED_ATTEMPTS, update.apply(LOGIN_MAX_FAILED_ATTEMPTS - 1));
+              assertTrue(lockouts.isEmpty());
+              return LOGIN_MAX_FAILED_ATTEMPTS;
+            })
+        .when(userFailedLoginAttemptCache)
+        .update(org.mockito.ArgumentMatchers.eq("account"), org.mockito.ArgumentMatchers.any());
+    userService.registerFailedLogin("account");
+    assertEquals(1, lockouts.size());
   }
 
   private void alignLegacyReads(Cache<Integer> cache) {
