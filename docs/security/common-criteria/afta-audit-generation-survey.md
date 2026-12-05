@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `9c56669c69`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `ffda7a53e0`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -15,6 +15,8 @@ Updated: **5 December 2026**. Branch: `work`. Reviewed code: `9c56669c69`.
 | API security event example | [RouteService](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/route/RouteService.java) creates API-scope SECURITY audits for route runs. [API consumer](../../../dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/ApiAuditConsumer.java) uses the configured logger/database sinks. This does not establish coverage of all API reads or all security administration actions. |
 | Configuration-dependent omissions | Embedded mode can disable scopes with no enabled sink. [Tracker consumer](../../../dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/TrackerAuditConsumer.java) retains its legacy absent-setting logger fallback of `off`, unlike other consumers. Operators must explicitly configure and verify the required scopes/sinks; this patch does not change logging defaults or enable additional patient-data logging. |
 | Audit-facility start/stop | [Canonical AE-001/AE-002 collection](afta-lifecycle-dual-sink.md) now has synchronous boundary, file-log and PostgreSQL evidence. It retains context readiness/stop-request semantics; full audit-facility availability, production collection and abnormal lifecycle detection remain open. |
+
+| Audit-log access/deletion | [Canonical AE-004/AE-005 repository records](afta-audit-log-management.md) have file-log/PostgreSQL evidence with transaction outcomes and no recursive writes. Legacy audit endpoints/stores, filesystem logs and direct SQL remain open. |
 
 ## Confirmed gap and fix
 

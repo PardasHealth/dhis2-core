@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
-`9c56669c69`. Subsequent documentation-only commits do not change that code.
+`ffda7a53e0`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the forty-eight recent implementation fixes to selected checklist
+This guide traces the forty-nine recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -99,6 +99,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1` | Applied 5 December: retain switch-user records when target details are absent, preserving available actor/address and escaping | [916b7270c2](https://github.com/PardasHealth/dhis2-core/commit/916b7270c258e0c096f50a3da550a8f8758b1a53) | [Absent-target audit trace](afta-switch-user-audit-target.md), [25-test execution record](../evidence/afta-switch-user-audit-target-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-007/008/009 | Applied 5 December: canonical logs/audit-database records, independent persistence and missing JSON-login precheck failure events | [f76f119d80](https://github.com/PardasHealth/dhis2-core/commit/f76f119d80f703caafcdb7f6d97775e9ac346015) | [Authentication both-sink trace](afta-authentication-dual-sink.md), [67-test execution record](../evidence/afta-authentication-dual-sink-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-001/AE-002 | Applied 5 December: synchronous lifecycle publication and canonical logs/database collection, with actual file/PostgreSQL readback | [9c56669c69](https://github.com/PardasHealth/dhis2-core/commit/9c56669c69f3ad406d90a4516ac29c7268e44bb6) | [Lifecycle both-sink trace](afta-lifecycle-dual-sink.md), [60-test execution record](../evidence/afta-lifecycle-dual-sink-2026-12-05.json) |
+| 1: `FAU_GEN.1.1`; AE-004/AE-005 | Applied 5 December: central audit-table access/deletion metadata with commit/rollback and canonical logs/database collection | [ffda7a53e0](https://github.com/PardasHealth/dhis2-core/commit/ffda7a53e0f74652c87152404c9a850d0054df8d) | [Audit-log management trace](afta-audit-log-management.md), [94-test execution record](../evidence/afta-audit-log-management-2026-12-05.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -534,3 +535,7 @@ AFTA row without its remaining acceptance work.
 ## 48. Audit-context lifecycle collection in both sinks
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved events: AE-001, AE-002.** Publish own-context boundaries synchronously and collect correlated canonical log/database records before teardown, retaining readiness/stop-request semantics. [Code, 60 passing unit/PostgreSQL/file/HTTP/H2 tests and deployment limits](afta-lifecycle-dual-sink.md) are recorded. Row 1 remains Partial evidence.
+
+## 49. Central audit-log access and deletion records
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved events: AE-004, AE-005.** Record canonical audit-table query/count/delete operations to both sinks, preserving bounded deletion and transaction outcomes without recursive audit writes. [Code, 94 passing unit/PostgreSQL/file/HTTP tests and scope limits](afta-audit-log-management.md) are recorded. Legacy audit endpoints/stores, filesystem and direct SQL paths remain open; row 1 remains Partial evidence.

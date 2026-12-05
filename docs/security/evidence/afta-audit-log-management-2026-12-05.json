@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-004/AE-005: central canonical audit-table repository query/count/delete operations only, with correlated logs/database collection. Legacy audit stores/endpoints, filesystem logs and direct platform SQL remain outside this bounded implementation.",
+  "reviewed_parent_commit": "b2c1c1a8fad01d180c8237aab464a17699fc26e8",
+  "implementation_commit": "ffda7a53e0f74652c87152404c9a850d0054df8d",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-004",
+    "AE-005"
+  ],
+  "compatibility_event_ids": [
+    "AE-001",
+    "AE-002",
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "5c959b3df41fe693ce6dfa17fcda58d4df30765f83bfa699348f6a9263120e29",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/audit/AuditLogOperationEvent.java": "8a0f2d8ace2bb9c62753c247e8a21ed6ffdd84f3b35397944f82eca36057aed2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuditLogRecordListener.java": "1202d2d034125175dccc3cb7f65c721e28b0087c0d4150780da021e9d384a0fd",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuditLogRecordTest.java": "7363b285831fdb846798a75ab7891794d8e6c2f6424ee7006eb49de4c8a836d4",
+    "dhis-2/dhis-support/dhis-support-audit/pom.xml": "c980e84e5bafac486de00e03b645c77da9f6af98c34ee10866354e65c1e07243",
+    "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java": "6ca222d9875cc20813324136c0c8eb6084c8a8d0a278007eccc9e44ee28dff68",
+    "dhis-2/dhis-support/dhis-support-audit/src/test/java/org/hisp/dhis/audit/AuditIntegrityGuardTest.java": "bbd06c3815dc539c6d12656b3df23f4227b9c867fd31e4a0a4330ab4ba562b12",
+    "dhis-2/dhis-support/dhis-support-audit/src/test/java/org/hisp/dhis/audit/AuditLogOperationPublicationTest.java": "e923844ec0ac004ba275dff9228185e62091df7c34f4dfce00619a1fb93caa4c",
+    "dhis-2/dhis-support/dhis-support-audit/src/test/java/org/hisp/dhis/audit/JdbcAuditRepositoryCompressionTest.java": "555eab11c188f5648fd148a44f31f83d866d6b60c2fbe4828f4610934713265a",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditIntegrityPostgresTest.java": "539a5a284c5494796bafab17ede0b801d03a0823079f96155c06ac9f074c6b2a",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLifecyclePostgresTest.java": "b756ecd7cccc468ea077683d9242c29381c1ff2b2d9152cc42427317822bff15",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "0261e81d99567cb31344e81aa182e231cb545ddfa29736f5b9da9b5233f68fb7",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "97ea41de9209e3e4a1efd2bc7f6f4b6a6a037d9268f845fe8a50c7c0d07259ee",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.audit.AuditLogOperationPublicationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.AuditLogRecordTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditIntegrityGuardTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.JdbcAuditRepositoryCompressionTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditIntegrityPostgresTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-support/dhis-support-audit/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditLogOperationPublicationTest.xml": "61f3971603b2c145f728c4d51730ed63078a5d7b19a6f50013f9f1da738ddb48",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuditLogRecordTest.xml": "8f0469a44825f4b2a2394adf1f538e77b95b8f386a672e84fbf6c5fcdb583f54",
+    "dhis-2/dhis-support/dhis-support-audit/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditIntegrityGuardTest.xml": "12bf6776f084c9644c9050aeb6daec411b1941bd48699dc5b44d560443e8b684",
+    "dhis-2/dhis-support/dhis-support-audit/target/surefire-reports/TEST-org.hisp.dhis.audit.JdbcAuditRepositoryCompressionTest.xml": "6971d62f2fd4ecb4be4244d94b0bbaf69492fe3086cd30639f53e6a8e2d54af3",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditLogManagementPostgresTest.xml": "4ac8e904d275fb727eed62d8d1394423c31be86a2db565cba25a19564ee995bf",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditLifecyclePostgresTest.xml": "9e745e38a9c475f53a29ac1ff1d1547241c6d53da992edbfb823fc31d8c546f6",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditIntegrityPostgresTest.xml": "29467ae7ff492c5cecfb3a4889f73514e6934055716d920605cbd733b36c517f",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "7272d8a742d235716c042e537968c0b68c0beea5dfc44a1d5d4759d2b76adb9b"
+  },
+  "test_total": 94,
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AuditLogOperationPublicationTest,AuditLogRecordTest,AuditIntegrityGuardTest,JdbcAuditRepositoryCompressionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLogManagementPostgresTest,AuditLifecyclePostgresTest,AuditIntegrityPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLogManagementPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-log-management-unit.log": "4d02459afb2e2192e950cac776fffd1dceae1e2ef5020963ddbe40ff29a518d9",
+    "afta-log-management-postgres.log": "8c6ed0481d4ccb4150d6b7106cbd0fbeb3f4b70ff8540b05b4dc515e0b3a1d4b",
+    "afta-log-management-postgres-final.log": "5dacd7498cfca9627764718bf8144071c7002de6981cbad342590eeea48e6e76",
+    "afta-log-management-http.log": "2a089cb9a1defd192edf85b138078448387f23213f5ac189cfef71137fabaf65"
+  },
+  "log_fixture": "UTF-8 Log4j FileAppender with immediate flush; actual temporary file contents equal canonical payloads persisted by real PostgreSQL and the existing audit schema. File readback is not fsync/crash-durability or production collector acceptance.",
+  "ci_static_validation": "All 29 audit and 69 authentication/web required suite names are selected within their own job. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "Observes canonical audit-table repository query/count/delete calls only. Legacy audit endpoints/stores, log-file access/deletion, direct SQL and platform collectors remain open. No public deletion endpoint or authorization change is added.",
+    "Canonical collection honors audit.logger/audit.database and collector INFO level. Saves are intentionally not observed, preventing recursive audit generation. Query and count produce separate operation records.",
+    "Only authenticated native UserDetails is snapshotted for actor/UID; unknown identity is explicitly marked. Query filters, target record contents, credentials and SQL error details are excluded.",
+    "Deletion success is delayed until same-datasource Spring transaction completion. Rollback records attemptedRows with affectedRows=0. Unknown completion omits committed affectedRows. Other-datasource autocommit SQL is not labelled rolled back with the outer transaction.",
+    "Independent REQUIRES_NEW persistence survives caller rollback. Postcommit delivery failure cannot undo an already committed deletion; Spring may log/suppress an afterCompletion callback failure. Fixed markers are visible but no retry/outbox is added.",
+    "Failed reads/deletion validation create FAILURE metadata but preserve existing SQL/filter/integrity guards. Sink outages/recovery and production durability require acceptance.",
+    "Tests provide bounded implementation evidence, not full AE-004/005 acceptance or FAU_GEN.1.1 completion. All 62 approved events and both sinks remain the full scope."
+  ]
+}
