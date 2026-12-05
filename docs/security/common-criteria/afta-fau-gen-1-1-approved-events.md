@@ -6,7 +6,7 @@ Updated: **5 December 2026**. Branch: `work`.
 
 This records the approved event selection for the project. A verbatim normative AFTA clause and its document edition have not been supplied; this list is not presented as a quotation from the standard.
 
-The original classifications—**Native capability**, **Configuration required** and **Verification required**—are preserved exactly. They describe the user's starting capability/configuration assessment. They are **not verified implementation status or evidence that an event has reached either sink**. No event is accepted as complete for both sinks by this documentation change.
+The original classifications—**Native capability**, **Configuration required** and **Verification required**—are preserved exactly. They describe the user's starting capability/configuration assessment. They are **not verified implementation status or evidence that an event has reached either sink**. No event is accepted as complete across all applicable provider and deployment paths by the source classification alone.
 
 The [machine-readable CSV](../evidence/afta-auditable-events-2026-12-05.csv) preserves the four supplied columns. [Source provenance and sink selection](../evidence/afta-auditable-events-provenance-2026-12-05.json) record the user decisions and CSV hash. Events containing commas are quoted in the CSV so each row retains four columns.
 
@@ -85,14 +85,14 @@ For each event ID, the trace must identify its producer, trigger and relevant co
 
 The event list does not itself configure sinks. Existing logger levels, appenders, scope/type selection, database settings and external collection must be verified against this requirement. Events outside the application boundary, such as database restoration and operating-system time changes, need the applicable platform producer and collection evidence.
 
-## Evidence available before this selection
+## Current bounded evidence against this selection
 
 | Event IDs | Current bounded evidence | Remaining both-sink acceptance |
 | --- | --- | --- |
 | AE-001, AE-002 | [Audit-context lifecycle records](afta-audit-context-lifecycle.md) have real Spring-context and local INFO-output tests. | These mark context readiness/stop requests, not full audit-facility availability or completed shutdown. Audit-database collection and deployment lifecycle acceptance remain unverified. |
 | AE-006 | [Payload failures](afta-audit-payload-failure.md), [delivery failures](afta-audit-destination-failure.md) and [buffer retry](afta-audit-buffer-capacity.md) have separate bounded tests. | Verify the selected storage/processing failure cases, collected failure records and database recording/recovery behavior. Existing error markers do not prove both sinks. |
-| AE-007, AE-008 | [Authentication record generation](afta-authentication-audit-records.md), [token failure events](afta-token-failure-audit.md) and [MFA failure events](afta-mfa-failure-events.md) have local/event-path evidence. | Verify each applicable HTTP/provider path and database persistence as well as collected logs. Local authentication logs do not establish database collection. |
-| AE-009 | The [generation survey](afta-audit-generation-survey.md) identifies Spring logout-event delivery to the authentication listener. | Verify actual logout and both collected sinks; source inspection alone is insufficient. |
+| AE-007, AE-008 | [Canonical both-sink records](afta-authentication-dual-sink.md) have controlled password/precheck HTTP and real PostgreSQL evidence, plus mapping/failure controls. | Verify remaining providers, production collection, failure/recovery and retention. Controlled password fixtures do not establish every mechanism. |
+| AE-009 | [HTTP session logout](afta-authentication-dual-sink.md) has matching canonical log and PostgreSQL records after thread-context clearing. | Verify applicable deployment/provider logout paths, collected production records and failure/recovery. |
 | Remaining IDs | The [generation survey](afta-audit-generation-survey.md) identifies general CRUD, route and configuration paths. The original source labels are retained above. | Map and execute each specific event, its composite actions where applicable, configuration and both-sink evidence. No per-event both-sink acceptance has been established here. |
 
 Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.

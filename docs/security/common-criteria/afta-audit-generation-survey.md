@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `916b7270c2`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `f76f119d80`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -38,4 +38,4 @@ The preceding implementation failed **6 of 12 baseline configuration cases**, wi
 
 The user has now approved [62 events, AE-001–AE-062](afta-fau-gen-1-1-approved-events.md), with **both logs and audit-database collection required for every event**. The full normative clause/edition remains unspecified, but event selection and sinks are no longer awaiting a decision. Map every ID and composite action to its producer, configuration and trigger; verify corresponding collected log and database records. Include disabled/misconfigured sinks, appender levels, failure/recovery and normal/abnormal lifecycle behavior. Source capability labels and existing local logs do not establish both-sink completion.
 
-This execution proves local configuration/dispatch behavior. It does not prove all API operations are instrumented, broker/consumer/database delivery, production appender collection, crash survival, multiple nodes or full audit-record content. Authentication logging and the object-audit database remain separate paths. **Row 1 remains Partial evidence; no full AFTA requirement is closed.**
+This execution proves local configuration/dispatch behavior. It does not prove all API operations are instrumented, broker/consumer/database delivery, production appender collection, crash survival, multiple nodes or full audit-record content. Legacy authentication diagnostics and object auditing remain separate paths. [Canonical AE-007/008/009 records](afta-authentication-dual-sink.md) now add controlled both-sink evidence for password/precheck/logout flows; other paths remain unverified. **Row 1 remains Partial evidence; no full AFTA requirement is closed.**

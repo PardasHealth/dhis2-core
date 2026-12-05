@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-007, AE-008, AE-009: canonical correlated structured log/audit-database records, independent persistence transaction and previously missing JSON-login precheck failure events. Controlled HTTP/PostgreSQL evidence does not close all provider/deployment acceptance.",
+  "baseline_core_commit": "104a0fd19d811a17981774b89543add6bd627b50",
+  "implementation_commit": "f76f119d80f703caafcdb7f6d97775e9ac346015",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "11e1953f1b6e39d63c825737216ae499376af49a18075fa582274f576aafa4d9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationAuditListener.java": "9c20ab2f357946e1ca4b8ee3151e3f979605191ad3ac92b95c442199bb542d70",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationAuditRecordTest.java": "b68c8b5e85e66b884a718369532a2dd3b42a8c0ce4128b09e9baf18817efbdc3",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationDualAuditTest.java": "798854d65b03ecd1dd88f1ad8d48952bae5c7d78fd0d8ec28439e87f4b7f2457",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationSwitchAuditTargetTest.java": "6f3111ac391339ce1ee1ca45b8edf1a509edb145c2e890dedbf552dfd15620b7",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/security/AuthenticationControllerTest.java": "5c504362806e1bac6a33fa777c95d855597323127ce11ae620fa19246484f1c3",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "12dcbe0ef0817a69545e95124fd6e6f6ef2c9596d5cc1bea70ff808d2f3dd423",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/AuthenticationController.java": "5a6f143d511d120b03f4ab52ad05feee5421da6561e2d6d0d6b112a26d5cb22d",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthenticationProviderConfig.java": "1ea4aca6828eca08cd1b27682b16273eea65c12c9e28c1683ecd253bc787466b",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/security/config/AuthenticationPrecheckAuditTest.java": "2e02086a7f3d8776bf92aa7fbc8c6471d7d84462514b9373a263cf1daec5ec86",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/security/config/TwoFactorFailureEventTest.java": "3b18be2ca5a8a38ba76b41b43bb7335247d7a9a53e8212c18c2143ea3de11ac6",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.AuthenticationDualAuditTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.config.AuthenticationPrecheckAuditTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.AuthenticationAuditRecordTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.AuthenticationSwitchAuditTargetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.config.TwoFactorFailureEventTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.security.AuthenticationControllerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationDualAuditTest.xml": "b53b77a92b6ec6748ee5bbb195e08aa29e9c99e3c0adb0d820921a8fab1b282c",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.config.AuthenticationPrecheckAuditTest.xml": "4eecac5b2cc03e7222258deedd8ac82aa696fcb439876fd685b82e003349fc41",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationAuditRecordTest.xml": "44bdaea03e649788d22cfb3531ce8c69a89342ec3568a603c74b5057b8f58e3e",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationSwitchAuditTargetTest.xml": "2b585589059785e3c2b14cc0e65fc07207c79c959dfd2276706dba03c0e117f2",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.config.TwoFactorFailureEventTest.xml": "6595522c4ab1148401d45318e8f6a449d27a3afb2e570e3f77b880cb55fa3940",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "e3f74c62b76f86be58703c441940608b0e1647c1958094b7471acc9dddc670bf",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.security.AuthenticationControllerTest.xml": "864901c058d5b0bb0f5dcca56d8c386eeec772b291cd4bb8d5fcdb8be3a4569f"
+  },
+  "baselines": [
+    {
+      "kind": "preceding JSON-login precheck event generation",
+      "tests": 3,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "a596c0117e58c1bea9ef60dacd09957e150dad4a616f75b328ee2be0b7419357",
+      "log_sha256": "c49115cb73d5ec7394b0e4535a630932969cb6a48ee43d36d204f35e4d5a028e",
+      "scope": "Same three precheck tests against preceding AuthenticationController: unknown-user and external-only rejection publish no event and fail; manager-failure no-duplication control passes. The new dual-sink listener itself has no executable before-fix baseline."
+    }
+  ],
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-web-api -am -Punit-test -Dtest=AuthenticationDualAuditTest,AuthenticationPrecheckAuditTest,AuthenticationAuditRecordTest,AuthenticationSwitchAuditTargetTest,TwoFactorFailureEventTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=AuthenticationControllerTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-auth-dual-unit-fixed.log": "386c4f29b2edb8f6830fdf33991cff92ccf30d764f561fd8e2ae07974ba7c78f",
+    "afta-auth-dual-postgres-fixed.log": "1edfe3f32efb57e970e6a702c53c76572ce87500a14304a6fb337d9629bd2040",
+    "afta-auth-dual-h2-compatibility.log": "c6533ce71eae93a4b368aa384124d1cf857c915757af36159aeca0e784df980a"
+  },
+  "ci_static_validation": "All 26 audit and 67 authentication/web required suite names are selected within their own job. Authentication job includes a separate PostgreSQL HTTP execution. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "Canonical records require audit.logger=on, audit.database=on and an effective INFO appender/collector. Legacy authentication diagnostic logs remain separate; this patch does not change logging levels or deployment retention.",
+    "Seven real PostgreSQL HTTP/listener cases cover password success/failure, unknown-user/external-only prechecks, logout, rollback survival and direct-listener NUL actor storage. They do not prove every HTTP authentication/provider/token/MFA path or production log shipping.",
+    "The PostgreSQL web fixture applies the existing 2.34 audit-table migration, uses the production repository/filter chain and disables business scope matrices to verify that canonical security records are independent of them. No production schema migration is added.",
+    "SecurityAuditPersistence uses REQUIRES_NEW. Storage failure is logged with fixed fields and propagates a sanitized exception; no retry queue is added. A log record can exist when its database write fails; this remains a both-sink acceptance failure.",
+    "JSON-login precheck failures now reach ordinary failure subscribers, including existing configured lockout counting. Thresholds/default enablement remain unchanged. Successful authentication events describe the provider outcome, not proof of final session admission.",
+    "New payloads exclude credentials, token values and exception messages. Existing legacy diagnostics remain in place and are not universally redacted by this change. PostgreSQL createdBy encodes NUL as a literal escape; the original actor remains in the JSON BYTEA payload.",
+    "AE-007/008/009 have bounded controlled both-sink evidence only. Full event-list acceptance across all 62 IDs, other providers, failure/recovery, lifecycle, external platform events and deployment remain open. Row 1 remains Partial evidence; no full requirement is closed."
+  ]
+}

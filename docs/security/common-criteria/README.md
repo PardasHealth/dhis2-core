@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Do authentication success, rejection and logout reach both required sinks? | [Row 1 / AE-007–AE-009: canonical records and real HTTP/PostgreSQL evidence](afta-authentication-dual-sink.md) |
 | What is the approved auditable-event list for FAU_GEN.1.1, and which sinks are required? | [Row 1: all 62 approved events and both-sink collection requirement](afta-fau-gen-1-1-approved-events.md) |
 | Can missing switch-user target details drop the available audit record? | [Row 1: absent-target record generation and regression evidence](afta-switch-user-audit-target.md) |
 | Are audit-context start/stop boundaries recorded and distinguished from completed shutdown? | [Row 1: lifecycle logs, Spring-event verification and deployment limits](afta-audit-context-lifecycle.md) |
