@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `48df07a919`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `6f7fefd115`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -22,6 +22,7 @@ Updated: **5 December 2026**. Branch: `work`. Reviewed code: `48df07a919`.
 | Explicit login-counter unlock | [AE-011 observed reset collection](afta-login-unlock-dual-sink.md) uses atomic removal to avoid raced/default-value unlock claims and collects canonical records. Passive expiry and other provider/platform unlocks remain open. |
 | Password restore outcomes | [AE-012 outcome prerequisite](afta-password-restore-empty-input.md) rejects an empty internal-password no-op before consuming proof. This repairs false service success; actual reset-event production and both-sink collection remain open. |
 | Internal restore completion | [AE-012 canonical collection](afta-password-restore-dual-sink.md) observes enclosing Spring transaction outcomes with explicit nonconfirmation for unknown/read-only/savepoint cases. Controlled PostgreSQL/file and native Hibernate rollback evidence do not establish all password-change paths or production recovery. |
+| Session destruction notifications | [AE-013 canonical observation](afta-session-destruction-dual-sink.md) collects existing Spring notifications without bearer session IDs and preserves cleanup on observer failure. Real timers, Redis/platform delivery, causes and production acceptance remain open. |
 
 ## Confirmed gap and fix
 

@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-013: observe Spring SessionDestroyedEvent notifications through the existing servlet publisher, collect canonical logs/database records, retain native UID association when available, and never serialize bearer session IDs. Notification observation is not full timeout/provider/deployment acceptance.",
+  "reviewed_parent_commit": "e73fefb9538be2ec821a50a1923d6233120f12bd",
+  "implementation_commit": "6f7fefd115fdc0b42bef41eac7862f33e1bd44d1",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-013"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009",
+    "AE-012"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "4c0a1bcbb290bbb2a554d40fe15a5632de4e1c74600be778be7eae3b18bb0170",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SessionDestroyedAuditListener.java": "f9c1962c8210a4b3beb28106831aedb12b366018063814f015377c2410d5eab0",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcUser.java": "43879bcaae6e7ca1b6624458ba4f49c1d07fb40d8a703fd7362d8a60a32f544b",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SessionDestroyedAuditTest.java": "aef57100cdb046d011fa45a8e32870789aca90389467b70821fe8d0432ba92d2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "85c6f9a094fcd6355b0e4dc069090a58db46c3928578b124f87b10bc47be67a3",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthenticationProviderConfig.java": "3413cbc52aa22ed1dbc8fe337ce07d6c2fb8a3f81813ef259d39064580e1756c",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/session/NonRedisSessionConfig.java": "f3f41e05cbe6f5333eeb8214dbb07e6309f8f80bb24066f6422c41952681fd9d",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/session/RedisSpringSessionConfig.java": "022fd4aca69afd22ba57765762dd359969709cdd7457f8bb92b799a73bd03c8f",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/servlet/DhisWebApiWebAppInitializer.java": "15684bcb8398ba9a6f21938dc8792e0b69373e793828f0ada384baaa0f8b1da3",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.SessionDestroyedAuditTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 32,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SessionDestroyedAuditTest.xml": "2f8c2e9130eadcde5ac1caa122ee64430a4f6ac987afcbb05d804805b9dcf211",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "f52c4bff0b5792ede8479b6c03cdd2d4247285161364efb639b46cce0b882213"
+  },
+  "baseline_kind": "New lifecycle observer with controlled feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=SessionDestroyedAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-session-destroy-unit.log": "662bac5b5ba6d13aab9dc49101ba7789a0a6fb31114582f2de43d022dfd97285",
+    "afta-session-destroy-postgres.log": "37e8bd9243830ee5d8e19feaa70c51e20d5303258c81dccae5436f5b07e8ae0b"
+  },
+  "ci_static_validation": "All 32 audit and 73 authentication/web required suite names are selected within their own job. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "Observes existing SessionDestroyedEvent notifications, not a new expiration/termination operation. Cause remains UNSPECIFIED; records do not distinguish idle timeout, logout, administrator action or platform shutdown.",
+    "Native authenticated UserDetails UID snapshots are deduplicated and sorted; mapped DhisOidcUser implements that interface. Cleared/missing/throwing snapshots and opaque principals remain unresolved without name/token fallback. The event ID getter, credentials, details, usernames and OIDC token/claim getters are not read by this observer.",
+    "SYSTEM identifies the lifecycle observer; initiatorVerified=false does not claim an authenticated initiator. Payloads contain no bearer session ID or full session/security-context/principal object.",
+    "Observer is a web-config bean, not a separately component-scanned core listener. Synchronous execution snapshots available contexts before destruction returns; global executors and other listener policies remain unchanged. Parent/child or duplicate publisher delivery is not deduplicated; one record per observed notification is not globally exactly once per session.",
+    "Irreversible destruction notifications must still reach registry/cleanup listeners. Configuration, snapshot, serialization and audit-storage failures use fixed diagnostics without private exception causes; runtime observer failures are not propagated to interrupt cleanup. Missing database delivery is not both-sink success and no outbox/retry is added.",
+    "Two new PostgreSQL/file cases invoke the existing real HttpSessionEventPublisher with MockHttpSession/servlet-context fixtures, with present and cleared security context. They verify real registry cleanup, persisted rows and exact flushed-file payloads. They do not prove a running container idle timer, Redis keyspace notifications, all platform adapters or production collectors.",
+    "Global sink switches, effective INFO/appender requirements and existing REQUIRES_NEW security storage remain. Canonical records bypass business matrices/JMS; no session policy, timeout, public endpoint or database migration changes.",
+    "Existing fifteen authentication/restore/native-store cases remain passing. Eleven approved IDs now have some bounded both-sink evidence; none is declared fully accepted by that count. FAU_GEN.1.1 remains Partial evidence and all 62 approved events/both sinks remain the full scope."
+  ]
+}

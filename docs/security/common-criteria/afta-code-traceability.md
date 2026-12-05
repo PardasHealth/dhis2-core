@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
-`48df07a919`. Subsequent documentation-only commits do not change that code.
+`6f7fefd115`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the fifty-five recent implementation fixes to selected checklist
+This guide traces the fifty-six recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -106,6 +106,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-011 | Applied 5 December: observed locked-counter removal, atomic local/Redis support and canonical logs/database collection | [d065908047](https://github.com/PardasHealth/dhis2-core/commit/d0659080476bd0ff5e9f1e5d5ce04935195e0867) | [Login-unlock trace](afta-login-unlock-dual-sink.md), [57-test execution record](../evidence/afta-login-unlock-dual-sink-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-012 prerequisite | Applied 5 December: reject false-success empty internal-password restore before proof consumption; collection remains open | [76e1469ac7](https://github.com/PardasHealth/dhis2-core/commit/76e1469ac77e2f7606b0577dfb22decde4bd098c) | [Restore-outcome trace](afta-password-restore-empty-input.md), [20-test execution record](../evidence/afta-password-restore-empty-input-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-012 | Applied 5 December: safe internal-restore signal and canonical records of enclosing transaction outcomes | [48df07a919](https://github.com/PardasHealth/dhis2-core/commit/48df07a91964b536bea1a10cd10f278db5cdc4d5) | [Restore collection trace](afta-password-restore-dual-sink.md), [45-test execution record](../evidence/afta-password-restore-dual-sink-2026-12-05.json) |
+| 1: `FAU_GEN.1.1`; AE-013 | Applied 5 December: safe session-destruction notification observation and canonical logs/database collection, preserving cleanup on failure | [6f7fefd115](https://github.com/PardasHealth/dhis2-core/commit/6f7fefd115fdc0b42bef41eac7862f33e1bd44d1) | [Session notification trace](afta-session-destruction-dual-sink.md), [32-test execution record](../evidence/afta-session-destruction-dual-sink-2026-12-05.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -569,3 +570,7 @@ AFTA row without its remaining acceptance work.
 ## 55. Password restore records at transaction completion
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-012.** Stage only safe target metadata after internal proof validation, then synchronously register transaction completion and collect canonical records in both configured sinks. [Code, 45 passing unit/controlled-store/native-Hibernate/file cases and limits](afta-password-restore-dual-sink.md) are recorded. Other password-change paths, native committed flows and deployment/recovery acceptance remain open; row 1 remains Partial evidence.
+
+## 56. Session destruction notification collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-013.** Observe existing Spring session-destruction notifications synchronously, retain available native UID snapshots without bearer IDs/credentials and collect canonical records while preserving cleanup dispatch on audit failure. [Code, 32 passing unit/servlet-publisher/PostgreSQL/file cases and limits](afta-session-destruction-dual-sink.md) are recorded. Real timers, Redis/platform delivery and deployment/recovery acceptance remain open; row 1 remains Partial evidence.

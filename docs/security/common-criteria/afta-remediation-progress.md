@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **5 December 2026**. Branch: `work`.
 
-**66 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**67 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **5 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-05-66)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-05-67)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-05-66)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-05-67)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -41,6 +41,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 | 1 (`FAU_GEN.1.1`) | [82ee622663](https://github.com/PardasHealth/dhis2-core/commit/82ee62266351e2e32f3ba64379f558680ed80b24) | [Login-lockout threshold records in both required sinks](afta-login-lockout-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [d065908047](https://github.com/PardasHealth/dhis2-core/commit/d0659080476bd0ff5e9f1e5d5ce04935195e0867) | [Observed login-counter unlock records in both required sinks](afta-login-unlock-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [48df07a919](https://github.com/PardasHealth/dhis2-core/commit/48df07a91964b536bea1a10cd10f278db5cdc4d5) | [Password restore records at transaction completion](afta-password-restore-dual-sink.md) |
+| 1 (`FAU_GEN.1.1`) | [6f7fefd115](https://github.com/PardasHealth/dhis2-core/commit/6f7fefd115fdc0b42bef41eac7862f33e1bd44d1) | [Session destruction notification records in both required sinks](afta-session-destruction-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [916b7270c2](https://github.com/PardasHealth/dhis2-core/commit/916b7270c258e0c096f50a3da550a8f8758b1a53) | [Switch-user audit records with absent target details](afta-switch-user-audit-target.md) |
 | 1 (`FAU_GEN.1.1`) | [353eedbce7](https://github.com/PardasHealth/dhis2-core/commit/353eedbce75378abee04f5123f9b67fdb1c92677) | [Synchronous authentication audit collection](afta-authentication-synchronous-collection.md) |
 
@@ -64,6 +65,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 5 December 2026 follow-up: session destruction notifications
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-013.** Add safe canonical observation of existing session-destruction notifications, with available native UID association and cleanup-preserving failures. [32 passing tests, code, fixture scope and remaining deployment work](afta-session-destruction-dual-sink.md) are recorded. Eleven approved IDs now have some bounded both-sink evidence, not full acceptance. Activity increases to **67 implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 5 December 2026 follow-up: password restore transaction records
 
