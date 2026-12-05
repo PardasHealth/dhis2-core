@@ -104,3 +104,20 @@ The event list does not itself configure sinks. Existing logger levels, appender
 Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.
 
 **FAU_GEN.1.1 remains Partial evidence.** The event-list selection is now recorded; verification and remediation against all 62 events and both required sinks remain active work.
+
+## AE-014 implementation review — 5 December 2026
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-014.** Reviewed code: `6f7fefd115fdc0b42bef41eac7862f33e1bd44d1`. This is a source review, not a completed fix or an executed both-sink acceptance check.
+
+Personal access token creation in [ApiTokenController](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/ApiTokenController.java) calls metadata import with `ImportStrategy.CREATE`. The controller inherits deletion from [AbstractCrudController](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java). Separately, [ApiTokenServiceImpl](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/apikey/ApiTokenServiceImpl.java) delegates save/delete to the token store. Instrumenting only that service would therefore leave the controller creation path uncovered.
+
+[HibernateApiTokenStore](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/apikey/HibernateApiTokenStore.java) currently inherits save/delete behavior from [HibernateIdentifiableObjectStore](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java). Its save overloads delegate to `save(object, userDetails, clearSharing)`, which uses Hibernate `saveOrUpdate`; a store-level observer must distinguish creation from an existing-object save rather than label every call as creation. Existing generic diagnostics alone do not demonstrate the selected event in both required sinks.
+
+Remaining acceptance work:
+
+- Exercise HTTP metadata-import creation and inherited deletion, plus direct service entry points; establish which generic audit records already reach both sinks before adding duplicate producers.
+- Correlate safe event metadata in the collected log and audit database. Exclude plaintext bearer tokens, stored token keys, token codes and token-object serialization.
+- Verify committed creation/revocation, denied operations, rollback and collection failure. A return from a Hibernate save/delete call is not proof of transaction commit.
+- Check repeated save calls, transaction savepoints and duplicate delivery so outcome labels do not imply an unobserved successful mutation.
+
+AE-014 remains **Verification required**. The requirement remains **Partial evidence**; implementation counts and progress charts are unchanged by this review.
