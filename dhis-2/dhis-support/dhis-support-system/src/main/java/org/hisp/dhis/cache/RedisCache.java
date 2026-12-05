@@ -59,6 +59,11 @@ public class RedisCache<V> implements Cache<V> {
   private static final String VALUE_CANNOT_BE_NULL = "Value cannot be null";
 
   private static final int MAX_UPDATE_ATTEMPTS = 64;
+  private static final DefaultRedisScript<byte[]> REMOVE_AND_RETURN =
+      new DefaultRedisScript<>(
+          "local previous = redis.call('GET', KEYS[1]); redis.call('DEL', KEYS[1]); return previous",
+          byte[].class);
+
   private static final DefaultRedisScript<Long> UPDATE_IF_UNCHANGED =
       new DefaultRedisScript<>(
           """
@@ -260,6 +265,23 @@ public class RedisCache<V> implements Cache<V> {
 
   private String getAllKeysInRegionPattern() {
     return generateKey("*");
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public Optional<V> invalidateAndGet(String key) {
+    byte[] previous =
+        redisTemplate.execute(
+            REMOVE_AND_RETURN,
+            RedisSerializer.byteArray(),
+            RedisSerializer.byteArray(),
+            List.of(generateKey(key)));
+    var serializer = (RedisSerializer<V>) redisTemplate.getValueSerializer();
+    if (previous == null) return Optional.empty();
+    V removed = serializer.deserialize(previous);
+    if (removed == null)
+      throw new IllegalStateException("Cache serializer returned no removed value");
+    return Optional.of(removed);
   }
 
   @Override

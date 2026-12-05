@@ -101,6 +101,7 @@ import org.hisp.dhis.outboundmessage.OutboundMessageResponse;
 import org.hisp.dhis.period.Cal;
 import org.hisp.dhis.period.PeriodType;
 import org.hisp.dhis.security.LoginLockoutEvent;
+import org.hisp.dhis.security.LoginUnlockEvent;
 import org.hisp.dhis.security.PasswordManager;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.setting.SystemSettingsProvider;
@@ -1271,7 +1272,15 @@ public class DefaultUserService implements UserService, ApplicationEventPublishe
       return;
     }
 
-    userFailedLoginAttemptCache.invalidate(username);
+    if (eventPublisher == null) {
+      userFailedLoginAttemptCache.invalidate(username);
+      return;
+    }
+    var removed = userFailedLoginAttemptCache.invalidateAndGet(username);
+    if (removed.isPresent() && removed.get() >= LOGIN_MAX_FAILED_ATTEMPTS) {
+      eventPublisher.publishEvent(
+          new LoginUnlockEvent(eventPublisher, username, removed.get(), LOGIN_MAX_FAILED_ATTEMPTS));
+    }
   }
 
   @Override

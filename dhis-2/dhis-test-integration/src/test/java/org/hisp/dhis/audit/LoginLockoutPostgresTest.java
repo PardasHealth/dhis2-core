@@ -187,6 +187,10 @@ class LoginLockoutPostgresTest {
     lock();
     var rows = assertBoth(2);
     assertNotEquals(rows.get(0).getUid(), rows.get(1).getUid());
+    var unlocked = mapper.readTree(assertBoth("AE-011", 1).get(0).getData());
+    assertEquals(4, unlocked.get("previousFailedAttempts").asInt());
+    assertEquals(0, unlocked.get("failedAttempts").asInt());
+    assertEquals("UNLOCKED", unlocked.get("outcome").asText());
   }
 
   @Test
@@ -251,6 +255,8 @@ class LoginLockoutPostgresTest {
     users = context.getBean(org.hisp.dhis.user.UserService.class);
     lock();
     assertBoth(1);
+    users.registerSuccessfulLogin("counter-account");
+    assertBoth("AE-011", 1);
     assertTrue(queued.isEmpty());
   }
 
@@ -265,6 +271,74 @@ class LoginLockoutPostgresTest {
     assertTrue(
         capture.messages.stream().anyMatch(m -> m.contains("SECURITY_AUDIT_STORAGE_FAILURE")));
     assertFalse(capture.messages.stream().anyMatch(m -> m.contains("fixture_reject_lockout")));
+    assertEquals(capture.messages, Files.readAllLines(logFile, StandardCharsets.UTF_8));
+  }
+
+  @Test
+  void concurrentResetsProduceOneObservedUnlock() throws Exception {
+    lock();
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+    var start = new java.util.concurrent.CountDownLatch(1);
+    try {
+      var first =
+          pool.submit(
+              () -> {
+                start.await();
+                users.registerSuccessfulLogin("counter-account");
+                return null;
+              });
+      var second =
+          pool.submit(
+              () -> {
+                start.await();
+                users.registerSuccessfulLogin("counter-account");
+                return null;
+              });
+      start.countDown();
+      first.get(15, java.util.concurrent.TimeUnit.SECONDS);
+      second.get(15, java.util.concurrent.TimeUnit.SECONDS);
+    } finally {
+      pool.shutdownNow();
+    }
+    assertBoth("AE-011", 1);
+    assertFalse(users.isLocked("counter-account"));
+  }
+
+  @Test
+  void resetRecordAndClearedCounterSurviveCallerRollback() throws Exception {
+    lock();
+    new TransactionTemplate(context.getBean(PlatformTransactionManager.class))
+        .executeWithoutResult(
+            status -> {
+              users.registerSuccessfulLogin("counter-account");
+              status.setRollbackOnly();
+            });
+    assertBoth("AE-011", 1);
+    assertFalse(users.isLocked("counter-account"));
+  }
+
+  @Test
+  void failedUnlockStorageDoesNotInventCacheRollbackOrReplay() throws Exception {
+    lock();
+    jdbc.execute("ALTER TABLE audit ADD CONSTRAINT fixture_reject_unlock CHECK (code <> 'AE-011')");
+    var failure =
+        assertThrows(
+            IllegalStateException.class, () -> users.registerSuccessfulLogin("counter-account"));
+    assertNull(failure.getCause());
+    assertFalse(users.isLocked("counter-account"));
+    assertTrue(records("AE-011").isEmpty());
+    long markers =
+        capture.messages.stream()
+            .filter(m -> m.contains("SECURITY_AUDIT_STORAGE_FAILURE eventId=AE-011"))
+            .count();
+    assertEquals(1, markers);
+    users.registerSuccessfulLogin("counter-account");
+    assertEquals(
+        markers,
+        capture.messages.stream()
+            .filter(m -> m.contains("SECURITY_AUDIT_STORAGE_FAILURE eventId=AE-011"))
+            .count());
+    assertFalse(capture.messages.stream().anyMatch(m -> m.contains("fixture_reject_unlock")));
     assertEquals(capture.messages, Files.readAllLines(logFile, StandardCharsets.UTF_8));
   }
 
@@ -328,17 +402,30 @@ class LoginLockoutPostgresTest {
   }
 
   private List<Audit> records() {
+    return records("AE-010");
+  }
+
+  private List<Audit> records(String code) {
     return repository.query(
-        AuditQuery.builder().klass(Set.of(LoginLockoutAuditListener.class.getName())).build());
+        AuditQuery.builder()
+            .code(Set.of(code))
+            .klass(Set.of(LoginLockoutAuditListener.class.getName()))
+            .build());
   }
 
   private List<Audit> assertBoth(int expected) throws Exception {
-    List<Audit> rows = records();
+    return assertBoth("AE-010", expected);
+  }
+
+  private List<Audit> assertBoth(String code, int expected) throws Exception {
+    List<Audit> rows = records(code);
     assertEquals(capture.messages, Files.readAllLines(logFile, StandardCharsets.UTF_8));
     assertEquals(expected, rows.size());
-    assertEquals(expected, capture.messages.size());
+    assertEquals(
+        expected,
+        capture.messages.stream().filter(m -> m.contains("\"eventId\":\"" + code + "\"")).count());
     for (Audit row : rows) {
-      assertEquals("AE-010", row.getCode());
+      assertEquals(code, row.getCode());
       assertEquals("SYSTEM", row.getCreatedBy());
       assertTrue(capture.messages.contains("SECURITY_AUDIT_RECORD " + row.getData()));
       assertEquals(row.getUid(), mapper.readTree(row.getData()).get("recordId").asText());

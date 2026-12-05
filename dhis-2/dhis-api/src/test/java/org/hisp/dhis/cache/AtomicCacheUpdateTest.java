@@ -88,4 +88,51 @@ class AtomicCacheUpdateTest {
     assertEquals(1, cache.update("account", value -> value + 1));
     assertTrue(cache.getIfPresent("account").isEmpty());
   }
+
+  @Test
+  void atomicRemovalReturnsOnlyTheActuallyRemovedValue() {
+    Cache<Integer> cache = new SimpleCacheBuilder<Integer>().withDefaultValue(99).build();
+    assertTrue(cache.invalidateAndGet("missing").isEmpty());
+    cache.put("account", 4);
+    assertEquals(4, cache.invalidateAndGet("account").orElseThrow());
+    assertTrue(cache.invalidateAndGet("account").isEmpty());
+    assertTrue(cache.getIfPresent("account").isEmpty());
+  }
+
+  @Test
+  void concurrentLocalRemovalsHaveExactlyOneWinner() throws Exception {
+    Cache<Integer> cache = new SimpleCacheBuilder<Integer>().withDefaultValue(99).build();
+    cache.put("account", 4);
+    var pool = Executors.newFixedThreadPool(2);
+    var start = new java.util.concurrent.CountDownLatch(1);
+    try {
+      var first =
+          pool.submit(
+              () -> {
+                start.await();
+                return cache.invalidateAndGet("account");
+              });
+      var second =
+          pool.submit(
+              () -> {
+                start.await();
+                return cache.invalidateAndGet("account");
+              });
+      start.countDown();
+      var values =
+          java.util.List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+      assertEquals(1, values.stream().filter(java.util.Optional::isPresent).count());
+      assertEquals(
+          4, values.stream().flatMap(java.util.Optional::stream).findFirst().orElseThrow());
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void disabledCacheNeverInventsARemovedDefault() {
+    Cache<Integer> cache = new NoOpCache<>(99);
+    cache.put("account", 4);
+    assertTrue(cache.invalidateAndGet("account").isEmpty());
+  }
 }

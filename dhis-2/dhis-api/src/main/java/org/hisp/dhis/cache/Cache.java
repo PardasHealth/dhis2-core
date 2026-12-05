@@ -142,6 +142,15 @@ public interface Cache<V> {
    */
   void invalidate(String key);
 
+  /**
+   * Atomically removes an existing, unexpired value and returns exactly that removed value. An
+   * absent entry returns empty, never the configured cache default. Implementations must not
+   * approximate this operation with a separate read and invalidation.
+   */
+  default Optional<V> invalidateAndGet(String key) {
+    throw new UnsupportedOperationException("Atomic removal is not supported by this cache");
+  }
+
   /** Discards all entries in this cache instance. */
   void invalidateAll();
 

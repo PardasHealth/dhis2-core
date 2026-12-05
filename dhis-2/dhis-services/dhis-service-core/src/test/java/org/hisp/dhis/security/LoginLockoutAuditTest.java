@@ -124,13 +124,15 @@ class LoginLockoutAuditTest {
     assertFalse(capture.messages.stream().anyMatch(m -> m.contains("fixture-private")));
   }
 
-  @Test
-  void asyncMulticasterCannotDeferLockoutCollection() {
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void asyncMulticasterCannotDeferLockoutCollection(boolean unlock) {
     var multicaster = new org.springframework.context.event.SimpleApplicationEventMulticaster();
     List<Runnable> queued = new ArrayList<>();
     multicaster.setTaskExecutor(queued::add);
     multicaster.addApplicationListener(listener());
-    multicaster.multicastEvent(event(owner));
+    multicaster.multicastEvent(
+        unlock ? new LoginUnlockEvent(owner, "attempted-account", 5, 4) : event(owner));
     assertTrue(queued.isEmpty());
     assertNotNull(record());
   }
@@ -148,6 +150,20 @@ class LoginLockoutAuditTest {
       assertNotNull(record());
       assertTrue(capture.messages.isEmpty());
     }
+  }
+
+  @Test
+  void unlockRecordDescribesTheRemovedCountAndZeroRemainingFailures() throws Exception {
+    listener().onApplicationEvent(new LoginUnlockEvent(owner, "attempted-account", 5, 4));
+    Audit audit = record();
+    assertEquals("AE-011", audit.getCode());
+    var data = mapper.readTree(audit.getData());
+    assertEquals("UNLOCKED", data.get("outcome").asText());
+    assertEquals(5, data.get("previousFailedAttempts").asInt());
+    assertEquals(0, data.get("failedAttempts").asInt());
+    assertEquals("SUCCESSFUL_LOGIN_COUNTER_RESET", data.get("resetReason").asText());
+    assertFalse(data.get("identityVerified").asBoolean());
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
   }
 
   private LoginLockoutAuditListener listener() {

@@ -48,11 +48,11 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
 
-/** Canonical AE-010 collection for the local failed-login counter threshold. */
+/** Canonical AE-010/011 collection for observed local login-counter transitions. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class LoginLockoutAuditListener implements ApplicationListener<LoginLockoutEvent> {
+public class LoginLockoutAuditListener implements ApplicationListener<LoginCounterEvent> {
   private final ApplicationContext applicationContext;
   private final SecurityAuditPersistence persistence;
   private final DhisConfigurationProvider config;
@@ -65,12 +65,14 @@ public class LoginLockoutAuditListener implements ApplicationListener<LoginLocko
   }
 
   @Override
-  public void onApplicationEvent(LoginLockoutEvent event) {
+  public void onApplicationEvent(LoginCounterEvent event) {
     if (event.getSource() != applicationContext) return;
     boolean logEnabled = config.isEnabled(ConfigurationKey.AUDIT_LOGGER);
     boolean databaseEnabled = config.isEnabled(ConfigurationKey.AUDIT_DATABASE);
     if (!logEnabled && !databaseEnabled) return;
-    String eventId = "AE-010";
+    boolean locked = event.getTransition() == LoginCounterEvent.Transition.LOCKED;
+    String eventId = locked ? "AE-010" : "AE-011";
+    String outcome = locked ? "LOCKED" : "UNLOCKED";
     var occurredAt = java.time.Instant.ofEpochMilli(event.getTimestamp());
     String recordId = UUID.randomUUID().toString();
     Map<String, Object> fields = new LinkedHashMap<>();
@@ -82,22 +84,26 @@ public class LoginLockoutAuditListener implements ApplicationListener<LoginLocko
     fields.put("accountIdentifier", event.getAccountIdentifier());
     fields.put("identitySource", "COUNTER_KEY");
     fields.put("identityVerified", false);
-    fields.put("failedAttempts", event.getFailedAttempts());
+    fields.put("failedAttempts", locked ? event.getFailedAttempts() : 0);
+    if (!locked) {
+      fields.put("previousFailedAttempts", event.getFailedAttempts());
+      fields.put("resetReason", "SUCCESSFUL_LOGIN_COUNTER_RESET");
+    }
     fields.put("threshold", event.getThreshold());
-    fields.put("outcome", "LOCKED");
+    fields.put("outcome", outcome);
     String payload;
     try {
       payload = objectMapper.writeValueAsString(fields);
     } catch (JsonProcessingException e) {
       log.error("SECURITY_AUDIT_SERIALIZATION_FAILURE eventId={} action=FAIL_EVENT", eventId);
-      throw new IllegalStateException("Unable to serialize login lockout record");
+      throw new IllegalStateException("Unable to serialize login counter record");
     }
     if (logEnabled) log.info("SECURITY_AUDIT_RECORD {}", payload);
     if (databaseEnabled) {
       AuditAttributes attributes = new AuditAttributes();
       attributes.put("eventId", eventId);
       attributes.put("recordId", recordId);
-      attributes.put("outcome", "LOCKED");
+      attributes.put("outcome", outcome);
       Audit audit =
           Audit.builder()
               .auditScope(AuditScope.API)
@@ -117,7 +123,7 @@ public class LoginLockoutAuditListener implements ApplicationListener<LoginLocko
             "SECURITY_AUDIT_STORAGE_FAILURE eventId={} recordId={} action=FAIL_EVENT",
             eventId,
             recordId);
-        throw new IllegalStateException("Unable to persist login lockout record");
+        throw new IllegalStateException("Unable to persist login counter record");
       }
     }
   }

@@ -29,24 +29,12 @@
  */
 package org.hisp.dhis.security;
 
-import java.util.Objects;
-import lombok.Getter;
-import org.springframework.context.ApplicationEvent;
-
 /** A committed login-failure counter reaching its existing lockout threshold. */
-@Getter
-public class LoginLockoutEvent extends ApplicationEvent {
-  private final String accountIdentifier;
-  private final int failedAttempts;
-  private final int threshold;
-
+public class LoginLockoutEvent extends LoginCounterEvent {
   public LoginLockoutEvent(
       Object owner, String accountIdentifier, int failedAttempts, int threshold) {
-    super(owner);
-    this.accountIdentifier = Objects.requireNonNull(accountIdentifier);
-    if (threshold <= 0 || failedAttempts != threshold)
+    super(owner, accountIdentifier, failedAttempts, threshold, Transition.LOCKED);
+    if (failedAttempts != threshold)
       throw new IllegalArgumentException("Lockout event must describe a threshold transition");
-    this.failedAttempts = failedAttempts;
-    this.threshold = threshold;
   }
 }

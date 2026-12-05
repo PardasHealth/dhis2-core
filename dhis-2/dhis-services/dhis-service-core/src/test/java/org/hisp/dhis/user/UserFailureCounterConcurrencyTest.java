@@ -70,6 +70,9 @@ class UserFailureCounterConcurrencyTest {
   private final java.util.List<org.hisp.dhis.security.LoginLockoutEvent> lockouts =
       new java.util.concurrent.CopyOnWriteArrayList<>();
 
+  private final java.util.List<org.hisp.dhis.security.LoginUnlockEvent> unlocks =
+      new java.util.concurrent.CopyOnWriteArrayList<>();
+
   private final SessionRegistryImpl sessionRegistry = new SessionRegistryImpl();
 
   @Mock private UserSettingsService userSettingsService;
@@ -126,7 +129,13 @@ class UserFailureCounterConcurrencyTest {
             sessionRegistry,
             attributeService);
     userService.setApplicationEventPublisher(
-        event -> lockouts.add((org.hisp.dhis.security.LoginLockoutEvent) event));
+        event -> {
+          if (event instanceof org.hisp.dhis.security.LoginLockoutEvent locked)
+            lockouts.add(locked);
+          else if (event instanceof org.hisp.dhis.security.LoginUnlockEvent unlocked)
+            unlocks.add(unlocked);
+          else throw new IllegalArgumentException("Unexpected test event");
+        });
   }
 
   @Test
@@ -231,6 +240,45 @@ class UserFailureCounterConcurrencyTest {
         .update(org.mockito.ArgumentMatchers.eq("account"), org.mockito.ArgumentMatchers.any());
     userService.registerFailedLogin("account");
     assertEquals(1, lockouts.size());
+  }
+
+  @Test
+  void successfulResetPublishesOnlyWhenAnActuallyLockedCounterWasRemoved() {
+    for (int i = 0; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    userService.registerSuccessfulLogin("account");
+    userService.registerSuccessfulLogin("account");
+    assertEquals(1, unlocks.size());
+    assertEquals(LOGIN_MAX_FAILED_ATTEMPTS, unlocks.get(0).getFailedAttempts());
+    assertEquals("account", unlocks.get(0).getAccountIdentifier());
+    assertFalse(userService.isLocked("account"));
+  }
+
+  @Test
+  void resetOfAbsentOrBelowThresholdCountersIsNotAnUnlock() {
+    userService.registerSuccessfulLogin("account");
+    userService.registerFailedLogin("account");
+    userService.registerSuccessfulLogin("account");
+    assertTrue(unlocks.isEmpty());
+  }
+
+  @Test
+  void concurrentSuccessfulResetsPublishExactlyOneUnlock() throws Exception {
+    for (int i = 0; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    runTogether(() -> userService.registerSuccessfulLogin("account"));
+    assertEquals(1, unlocks.size());
+    assertTrue(userFailedLoginAttemptCache.getIfPresent("account").isEmpty());
+  }
+
+  @Test
+  void rejectedAtomicRemovalDoesNotInventAnUnlock() {
+    for (int i = 0; i < LOGIN_MAX_FAILED_ATTEMPTS; i++) userService.registerFailedLogin("account");
+    org.mockito.Mockito.doThrow(new IllegalStateException("fixture removal failure"))
+        .when(userFailedLoginAttemptCache)
+        .invalidateAndGet("account");
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalStateException.class, () -> userService.registerSuccessfulLogin("account"));
+    assertTrue(unlocks.isEmpty());
+    assertTrue(userService.isLocked("account"));
   }
 
   private void alignLegacyReads(Cache<Integer> cache) {

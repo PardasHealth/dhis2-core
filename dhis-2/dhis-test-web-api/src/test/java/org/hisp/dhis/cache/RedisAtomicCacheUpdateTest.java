@@ -208,7 +208,7 @@ class RedisAtomicCacheUpdateTest {
                     });
               });
       assertTrue(read.await(10, TimeUnit.SECONDS));
-      cache(true).invalidate("account");
+      assertEquals(5, cache(true).invalidateAndGet("account").orElseThrow());
       reset.countDown();
       assertEquals(1, result.get(15, TimeUnit.SECONDS));
       assertEquals(1, cache.get("account").orElseThrow());
@@ -216,5 +216,56 @@ class RedisAtomicCacheUpdateTest {
       reset.countDown();
       pool.shutdownNow();
     }
+  }
+
+  @Test
+  void atomicRemovalReturnsTheSerializedValueAndNeverTheDefault() {
+    var cache = cache(true);
+    assertTrue(cache.invalidateAndGet("account").isEmpty());
+    cache.put("account", 4);
+    assertEquals(4, cache.invalidateAndGet("account").orElseThrow());
+    assertTrue(cache.invalidateAndGet("account").isEmpty());
+    assertFalse(template.hasKey(region + ":account"));
+  }
+
+  @Test
+  void concurrentRemovalAcrossRedisInstancesHasOneWinner() throws Exception {
+    var firstCache = cache(true);
+    var secondCache = cache(true);
+    firstCache.put("account", 4);
+    var pool = Executors.newFixedThreadPool(2);
+    var start = new java.util.concurrent.CountDownLatch(1);
+    try {
+      var first =
+          pool.submit(
+              () -> {
+                start.await();
+                return firstCache.invalidateAndGet("account");
+              });
+      var second =
+          pool.submit(
+              () -> {
+                start.await();
+                return secondCache.invalidateAndGet("account");
+              });
+      start.countDown();
+      var values =
+          java.util.List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+      assertEquals(1, values.stream().filter(java.util.Optional::isPresent).count());
+      assertEquals(
+          4, values.stream().flatMap(java.util.Optional::stream).findFirst().orElseThrow());
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void nullDeserializationCannotBeReportedAsAnAbsentEntry() {
+    var cache = cache(true);
+    cache.put("account", 4);
+    template.setValueSerializer(
+        mock(org.springframework.data.redis.serializer.RedisSerializer.class));
+    assertThrows(IllegalStateException.class, () -> cache.invalidateAndGet("account"));
+    assertFalse(template.hasKey(region + ":account"));
   }
 }
