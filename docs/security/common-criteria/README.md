@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can missing switch-user target details drop the available audit record? | [Row 1: absent-target record generation and regression evidence](afta-switch-user-audit-target.md) |
 | Are audit-context start/stop boundaries recorded and distinguished from completed shutdown? | [Row 1: lifecycle logs, Spring-event verification and deployment limits](afta-audit-context-lifecycle.md) |
 | Where are audit events generated, and can JVM locale change the selected events? | [Row 1: generation survey, event-selection fix and remaining acceptance](afta-audit-generation-survey.md) |
 | Can impersonation bypass a target account being disabled, locked or expired? | [Rows 38/59: target status admission and HTTP evidence](afta-impersonation-account-status.md) |

@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1: retain switch-user audit/log generation when the optional target details are absent; preserve actor/address fields and existing escaping/logging controls; row remains Partial evidence",
+  "baseline_core_commit": "cb0fde3ce67f253e03c8a24b9f2bcb7342f9cef8",
+  "implementation_commit": "916b7270c258e0c096f50a3da550a8f8758b1a53",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java": "648fd0e7dc8648cb89c5a5bcf57da84b684446c6442495e10c0f98d0610a899f",
+    ".github/workflows/cc-audit-regression.yml": "61a9d31878e33606630b42c5d85291f2ccc3ae6b3dec36dc3fa8c27738652c62",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationSwitchAuditTargetTest.java": "6f3111ac391339ce1ee1ca45b8edf1a509edb145c2e890dedbf552dfd15620b7",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationAuditRecordTest.java": "b68c8b5e85e66b884a718369532a2dd3b42a8c0ce4128b09e9baf18817efbdc3"
+  },
+  "reviewed_nullable_producer_sha256": {
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/ImpersonateUserController.java": "7b1fd8fd52b9a69e4f83654c2cc43d7d8f0ffa90b24f36b17aa5a65edf43f2c0"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.AuthenticationSwitchAuditTargetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.AuthenticationAuditRecordTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationSwitchAuditTargetTest.xml": "f8f25b60cb9fd18c8a5df715fba7f72b49324fbb2316d924071837824c01d0bd",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationAuditRecordTest.xml": "cdc21a95d3b8b333f139c7578864448954b58109a9451ca2ebc18514f3e1dc15"
+  },
+  "baselines": [
+    {
+      "kind": "switch-user missing-target audit generation",
+      "tests": 5,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "0f85c68e879e099ee75a07bb6aaca1b1e1744da4bf34eff8dddaa7a97fb5a5ab",
+      "log_sha256": "d657a4216c904c91cc505f0c415ef541f05e80cf91375a5e410f1819268b79e7",
+      "scope": "Same five cases against preceding listener: three null-target direct/publisher cases throw rather than generating records; present target with null username and INFO-off controls pass."
+    }
+  ],
+  "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AuthenticationSwitchAuditTargetTest,AuthenticationAuditRecordTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "execution_log_sha256": "f5b70423fe605e08d2f0ab97319f4afc17cd09127b7829ca22f5faf304953d5c",
+  "ci_static_validation": "Workflow YAML and embedded report-check Python parsed; all 26 required audit and 64 authentication/web class reports are selected by -Dtest within their own job. Hosted CI not observed.",
+  "limitations": [
+    "Spring Security 7.1.1 AuthenticationSwitchUserEvent accepts absent target details; controller source review identifies a nullable exit-event path. Tests exercise direct listener and real Spring event dispatch, not the full HTTP impersonation/exit flow or arbitrary provider integrations.",
+    "Existing switch-specific and generic records are preserved; an absent target produces an empty targetUser field. Available actor/address data is retained, no target identity is invented and no new event schema is imposed.",
+    "This is local INFO log-generation evidence, not durable appender/database collection, retention, every required security action or a universal redaction guarantee. Existing provider exception-message inputs and event exclusions are unchanged.",
+    "Full approved AFTA event list and deployment lifecycle/security-event acceptance remain open. Source row 1 remains Partial evidence; no complete requirement is closed."
+  ]
+}
