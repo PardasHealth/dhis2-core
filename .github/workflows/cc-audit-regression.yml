@@ -81,7 +81,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-support/dhis-support-artemis -am -Punit-test \
-            -Dtest=ArtemisAuditBrokerIntegrationTest,ArtemisAuditRedeliveryTest,AuditPayloadSerializationTest,AuditManagerTest,AuditProducerSupplierTest,QueuedAuditTest,AuditSchedulerTest,ExternalArtemisConnectionFactoryTest,ArtemisExternalTlsIntegrationTest \
+            -Dtest=AuditMatrixLocalePolicyTest,AuditMatrixConfigurerTest,ArtemisAuditBrokerIntegrationTest,ArtemisAuditRedeliveryTest,AuditPayloadSerializationTest,AuditManagerTest,AuditProducerSupplierTest,QueuedAuditTest,AuditSchedulerTest,ExternalArtemisConnectionFactoryTest,ArtemisExternalTlsIntegrationTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             test
       - name: Execute PostgreSQL audit regression tests
@@ -106,6 +106,8 @@ jobs:
           import xml.etree.ElementTree as ET
 
           expected = {
+              "org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest",
+              "org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest",
               "org.hisp.dhis.audit.JdbcAuditRepositoryCompressionTest",
               "org.hisp.dhis.audit.JdbcAuditPayloadBufferTest",
               "org.hisp.dhis.audit.AuditIntegrityGuardTest",

@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -86,7 +87,7 @@ public class AuditMatrixConfigurer {
 
     for (AuditScope scope : AuditScope.values()) {
       Optional<ConfigurationKey> confKey =
-          ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase());
+          ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase(Locale.ROOT));
 
       if (confKey.isPresent() && !StringUtils.isEmpty(config.getProperty(confKey.get()))) {
         matrix.put(scope, parseAuditTypes(scope, config.getProperty(confKey.get())));
@@ -125,7 +126,7 @@ public class AuditMatrixConfigurer {
       throw new IllegalArgumentException(
           String.format(
               "Invalid audit type(s) %s in config audit.%s. Valid types are: %s, DISABLED",
-              invalid, scope.name().toLowerCase(), validTypes));
+              invalid, scope.name().toLowerCase(Locale.ROOT), validTypes));
     }
 
     return auditTypes;
