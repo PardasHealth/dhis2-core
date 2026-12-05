@@ -304,6 +304,66 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     assertFalse(capture.messages.get(0).contains("fixture-private"));
   }
 
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void emptyInternalRestoreRetainsAValidProofAndTheStoredPassword(boolean invite) {
+    var proof = restoreProof(invite);
+    var user = proof.user();
+    String uid = user.getUid();
+    String password = user.getPassword();
+    String restoreToken = user.getRestoreToken();
+    String idToken = user.getIdToken();
+    long expiry = user.getRestoreExpiry().getTime();
+    assertFalse(userService.restore(user, proof.token(), "", proof.type()));
+    hibernateService.flushSession();
+    hibernateService.clearSession();
+    var reloaded = userService.getUser(uid);
+    assertEquals(password, reloaded.getPassword());
+    assertEquals(restoreToken, reloaded.getRestoreToken());
+    assertEquals(idToken, reloaded.getIdToken());
+    assertEquals(expiry, reloaded.getRestoreExpiry().getTime());
+    assertEquals(invite, reloaded.isInvitation());
+    assertTrue(userService.canRestore(reloaded, proof.token(), proof.type()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void nonemptyInternalRestoreStillPersistsTheNewPasswordAndConsumesProof(boolean invite) {
+    var proof = restoreProof(invite);
+    String uid = proof.user().getUid();
+    assertTrue(
+        userService.restore(
+            proof.user(), proof.token(), "fixture-new-restore-password", proof.type()));
+    hibernateService.flushSession();
+    hibernateService.clearSession();
+    var reloaded = userService.getUser(uid);
+    assertTrue(
+        webApplicationContext
+            .getBean(org.hisp.dhis.security.PasswordManager.class)
+            .matches("fixture-new-restore-password", reloaded.getPassword()));
+    assertNull(reloaded.getRestoreToken());
+    assertNull(reloaded.getIdToken());
+    assertNull(reloaded.getRestoreExpiry());
+    assertFalse(reloaded.isInvitation());
+  }
+
+  private record RestoreProof(
+      org.hisp.dhis.user.User user, String token, org.hisp.dhis.user.RestoreType type) {}
+
+  private RestoreProof restoreProof(boolean invite) {
+    injectAdminIntoSecurityContext();
+    var user = userService.getUserByUsername("admin");
+    user.setInvitation(invite);
+    var options =
+        invite
+            ? org.hisp.dhis.user.RestoreOptions.INVITE_WITH_DEFINED_USERNAME
+            : org.hisp.dhis.user.RestoreOptions.RECOVER_PASSWORD_OPTION;
+    String encoded = userService.generateAndPersistTokens(user, options);
+    String token = userService.decodeEncodedTokens(encoded)[1];
+    assertTrue(userService.canRestore(user, token, options.getRestoreType()));
+    return new RestoreProof(user, token, options.getRestoreType());
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }

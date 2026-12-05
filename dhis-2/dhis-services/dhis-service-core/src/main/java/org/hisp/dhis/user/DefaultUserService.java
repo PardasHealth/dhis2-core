@@ -1215,7 +1215,9 @@ public class DefaultUserService implements UserService, ApplicationEventPublishe
   @Override
   @Transactional
   public boolean restore(User user, String token, String newPassword, RestoreType restoreType) {
-    if (ObjectUtils.anyIsNull(user, token, newPassword) || !canRestore(user, token, restoreType)) {
+    if (ObjectUtils.anyIsNull(user, token, newPassword)
+        || (!user.isExternalAuth() && isEmpty(newPassword))
+        || !canRestore(user, token, restoreType)) {
       return false;
     }
 
