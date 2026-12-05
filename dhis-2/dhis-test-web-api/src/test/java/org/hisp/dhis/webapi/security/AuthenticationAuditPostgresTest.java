@@ -409,6 +409,87 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void servletSessionDestructionReachesBothSinksAndCleansRegistry(boolean keepContext)
+      throws Exception {
+    var sessionLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.SessionDestroyedAuditListener.class);
+    var configuration = sessionLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(sessionLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            sessionLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(sessionLogger.getName(), isolated);
+    sessionLogger.getContext().updateLoggers();
+    var servletContext = webApplicationContext.getServletContext();
+    String rootKey =
+        org.springframework.web.context.WebApplicationContext
+            .ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE;
+    Object previousRoot = servletContext.getAttribute(rootKey);
+    var registry =
+        webApplicationContext.getBean(
+            org.springframework.security.core.session.SessionRegistry.class);
+    String privateId = "fixture-private-session-id";
+    try {
+      servletContext.setAttribute(rootKey, webApplicationContext);
+      injectAdminIntoSecurityContext();
+      var originalAuth =
+          org.springframework.security.core.context.SecurityContextHolder.getContext()
+              .getAuthentication();
+      var principal = (org.hisp.dhis.user.UserDetails) originalAuth.getPrincipal();
+      String uid = principal.getUid();
+      var session = new MockHttpSession(servletContext, privateId);
+      var publisher =
+          webApplicationContext.getBean(
+              org.springframework.security.web.session.HttpSessionEventPublisher.class);
+      publisher.sessionCreated(new jakarta.servlet.http.HttpSessionEvent(session));
+      if (keepContext) {
+        var scopedAuth =
+            org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+                .authenticated(
+                    principal, "fixture-private-session-secret", originalAuth.getAuthorities());
+        session.setAttribute(
+            org.springframework.security.web.context.HttpSessionSecurityContextRepository
+                .SPRING_SECURITY_CONTEXT_KEY,
+            new org.springframework.security.core.context.SecurityContextImpl(scopedAuth));
+      }
+      registry.registerNewSession(privateId, principal);
+      assertNotNull(registry.getSessionInformation(privateId));
+      publisher.sessionDestroyed(new jakarta.servlet.http.HttpSessionEvent(session));
+      session.invalidate();
+      assertNull(registry.getSessionInformation(privateId));
+      var rows =
+          repository.query(
+              AuditQuery.builder()
+                  .code(Set.of("AE-013"))
+                  .klass(
+                      Set.of(org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName()))
+                  .build());
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("OBSERVED", data.get("outcome").asText());
+      assertEquals("UNSPECIFIED", data.get("cause").asText());
+      assertEquals(keepContext ? 1 : 0, data.get("subjectUids").size());
+      if (keepContext) assertEquals(uid, data.get("subjectUids").get(0).asText());
+      assertFalse(row.getData().contains(privateId));
+      assertFalse(row.getData().contains("fixture-private-session-secret"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(List.of(message), capture.messages);
+      assertEquals(List.of(message), Files.readAllLines(logFile, StandardCharsets.UTF_8));
+    } finally {
+      registry.removeSessionInformation(privateId);
+      if (previousRoot == null) servletContext.removeAttribute(rootKey);
+      else servletContext.setAttribute(rootKey, previousRoot);
+      configuration.removeLogger(sessionLogger.getName());
+      if (previous != null) configuration.addLogger(sessionLogger.getName(), previous);
+      sessionLogger.getContext().updateLoggers();
+    }
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -478,9 +559,10 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
-              org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName());
+              org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
+              org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName());
         });
   }
 

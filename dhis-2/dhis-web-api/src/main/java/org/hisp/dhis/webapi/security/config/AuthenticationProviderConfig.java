@@ -36,6 +36,7 @@ import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.AuthenticationAuditListener;
 import org.hisp.dhis.security.AuthenticationLoggerListener;
 import org.hisp.dhis.security.SecurityAuditPersistence;
+import org.hisp.dhis.security.SessionDestroyedAuditListener;
 import org.hisp.dhis.security.ldap.authentication.CustomLdapAuthenticationProvider;
 import org.hisp.dhis.security.ldap.authentication.DhisBindAuthenticator;
 import org.hisp.dhis.security.spring2fa.TwoFactorAuthenticationException;
@@ -141,6 +142,12 @@ public class AuthenticationProviderConfig {
   public AuthenticationAuditListener authenticationAuditListener(
       SecurityAuditPersistence persistence, ObjectMapper objectMapper) {
     return new AuthenticationAuditListener(persistence, configurationProvider, objectMapper);
+  }
+
+  @Bean
+  public SessionDestroyedAuditListener sessionDestroyedAuditListener(
+      SecurityAuditPersistence persistence, ObjectMapper objectMapper) {
+    return new SessionDestroyedAuditListener(persistence, configurationProvider, objectMapper);
   }
 
   @Bean
