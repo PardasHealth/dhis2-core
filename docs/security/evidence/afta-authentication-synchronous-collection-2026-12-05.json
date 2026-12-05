@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-007/AE-008/AE-009: prevent an async Spring multicaster from deferring the canonical authentication collector. Controlled queued-executor unit/PostgreSQL/file evidence, not all providers or deployment acceptance.",
+  "reviewed_parent_commit": "b1b26a41f4ad0766f8a271a101c348cde8ecd43c",
+  "implementation_commit": "353eedbce75378abee04f5123f9b67fdb1c92677",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "c0af477314e0af2d71d02502a290a98e1a2b0ec2ae30a5927c60cb9afcea8896",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationAuditListener.java": "b77540be39e327f27f24fa102b88007cc68f61cd2ec0550279161beaa1367f59",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationDualAuditTest.java": "0934778f899ca7c8e99ac59da2f874f4e785fbdb8520ffc2689c317a6e04ad97",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "645f61f09a18ac829673f5b02b92d33587dec53fb17d81f41b2f6fb8c97bd82c",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.AuthenticationDualAuditTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 27,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.AuthenticationDualAuditTest.xml": "2c5e9616cec7194c46a47c554d48c2172e55096db1b9ae7efc13a6bdbc8a379e",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "4f9623181719b0ebb5e1b34e5b66660cd696559bdaa5a09edce9c6270354f54e"
+  },
+  "baseline": {
+    "production_commit": "b1b26a41f4ad0766f8a271a101c348cde8ecd43c",
+    "scope": "Parent AuthenticationAuditListener plus final updated unit test source; only four newly added queued-executor cases selected.",
+    "source_sha256": {
+      "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationAuditListener.java": "9c20ab2f357946e1ca4b8ee3151e3f979605191ad3ac92b95c442199bb542d70",
+      "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/AuthenticationDualAuditTest.java": "0934778f899ca7c8e99ac59da2f874f4e785fbdb8520ffc2689c317a6e04ad97"
+    },
+    "tests": 4,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0,
+    "report_sha256": "4f30b4a0cf6617f1c22226d3913c419b49ff989d18ef1b3f7cc811cfa1b50e33",
+    "log_sha256": "00a3df237597a2b98ce41129da98e2b989b434fe170e805aab28c4bea5b48da6",
+    "reproduce": "Keep final AuthenticationDualAuditTest, replace only AuthenticationAuditListener.java with its reviewed-parent version and run -Dtest=AuthenticationDualAuditTest#asyncMulticaster*. Restore final production afterward."
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AuthenticationDualAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-auth-async-unit.log": "223c936f6632be74753c16aa4d88b08412d3c9587516d3eef24fd0d07b72d366",
+    "afta-auth-async-postgres.log": "df235d57b942c2209a28a1e81b9385eb975b9e93011b1e1a10a43bcfa513c40a"
+  },
+  "ci_static_validation": "Existing required suites AuthenticationDualAuditTest and AuthenticationAuditPostgresTest retain their CI selection/report checks; no workflow change required. YAML/report-selector validation confirms all 30 audit and 69 authentication/web suite names are selected in their own jobs. Hosted CI not observed.",
+  "limitations": [
+    "The canonical authentication listener opts out of async dispatch; no global executor/error-handler configuration or other listener scheduling changes.",
+    "Three queued-executor unit cases verify immediate correlated log/database calls for success/failure/logout; a fourth verifies a sanitized storage failure reaches the publisher under the default multicaster error policy.",
+    "Three added PostgreSQL/file cases isolate the real collector bean in a queued-executor multicaster and verify readback before publication returns. They do not reconfigure the full web application multicaster or exercise every provider. Existing seven HTTP/listener/PostgreSQL cases remain passing.",
+    "A custom multicaster ErrorHandler may suppress exceptions; synchronous execution alone does not establish a deployment-wide failure policy.",
+    "Existing audit.logger/audit.database flags, INFO/appender requirements, REQUIRES_NEW persistence, record schema and failure markers remain unchanged. No outbox/retry or crash durability is added.",
+    "Production collectors, sink outages/recovery, remaining providers/event paths and full per-event acceptance remain open. No additional event ID gains full or both-sink acceptance from this scheduling fix. FAU_GEN.1.1 remains Partial evidence."
+  ]
+}

@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code: `50456e4553`.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code: `353eedbce7`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -17,6 +17,7 @@ Updated: **5 December 2026**. Branch: `work`. Reviewed code: `50456e4553`.
 | Audit-facility start/stop | [Canonical AE-001/AE-002 collection](afta-lifecycle-dual-sink.md) now has synchronous boundary, file-log and PostgreSQL evidence. It retains context readiness/stop-request semantics; full audit-facility availability, production collection and abnormal lifecycle detection remain open. |
 | Audit-log access/deletion | [Canonical AE-004/AE-005 repository records](afta-audit-log-management.md) have file-log/PostgreSQL evidence with transaction outcomes and no recursive writes. Legacy audit endpoints/stores, filesystem logs and direct SQL remain open. |
 | Audit processing failures / configuration changes | [AE-006 diagnostics and AE-003 review](afta-audit-consumer-failure-diagnostics.md) remove private storage/provider causes from generic failure reporting while preserving redelivery/recovery. Local failure markers do not establish both-sink failure-event recording, and configuration readers do not prove modification-event production. |
+| Authentication collector dispatch | [Synchronous AE-007/AE-008/AE-009 collection](afta-authentication-synchronous-collection.md) verifies that a queued executor cannot defer canonical writes. Custom error-handler policies, all providers and production acceptance remain open. |
 
 ## Confirmed gap and fix
 

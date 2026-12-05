@@ -10,6 +10,8 @@ Updated: **5 December 2026**. Branch: `work`.
 | AE-008 | Failed user authentication | Wrong password, unknown user and OIDC-only local-password precheck rejection produce matching canonical log and PostgreSQL record |
 | AE-009 | User logout | HTTP logout with a saved session, after clearing the thread context, produces matching canonical log and PostgreSQL record |
 
+Current follow-up: [synchronous authentication collection](afta-authentication-synchronous-collection.md) prevents a configured async multicaster from deferring this collector and adds four unit plus three PostgreSQL/file cases. The original implementation and dated execution below remain historical.
+
 ## Implementation and record contract
 
 The existing authentication listener generated diagnostics without writing to the audit database. New `AuthenticationAuditListener` handles Spring success, failure and logout events. It emits `SECURITY_AUDIT_RECORD <JSON>` and persists the identical JSON payload in the existing `audit` table. Interactive duplicate events and unrelated event types are excluded. Existing diagnostic messages remain available in their existing logger and are not the canonical AE record.
