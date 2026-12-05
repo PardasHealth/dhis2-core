@@ -1,6 +1,6 @@
 # AFTA remediation implementation progress
 
-Updated: **1 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
+Updated: **5 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.
 
@@ -8,9 +8,9 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Current progress snapshot
 
-Latest recorded implementation: **1 December 2026**. Branch: `work`.
+Latest recorded implementation: **5 December 2026**. Branch: `work`.
 
-**54 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**55 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,20 +19,19 @@ Latest recorded implementation: **1 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-01-54)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-05-55)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-01-54)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-05-55)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
-### Work recorded on 1 December 2026
+### Work recorded on 5 December 2026
 
 Test totals belong to each linked execution record and overlap across fixes; do not sum them as unique tests.
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
-| 38 (`FIA_USB.1.2`), 59 (`FTA_TSE.1.1`) | [7c4cfd1a49](https://github.com/PardasHealth/dhis2-core/commit/7c4cfd1a49d2af401172ff6a44692ca846715ba5) | [Impersonation target account-status admission](afta-impersonation-account-status.md) |
-| 37 (`FIA_USB.1.1`), 38 (`FIA_USB.1.2`), 39 (`FIA_USB.1.3`) | [6856b0b9ea](https://github.com/PardasHealth/dhis2-core/commit/6856b0b9eaa281fc423c2828d3b88241ec81e0e7) | [Linked-account logout identity binding](afta-linked-logout-identity.md) |
+| 1 (`FAU_GEN.1.1`) | [962be3bc14](https://github.com/PardasHealth/dhis2-core/commit/962be3bc14d8609bba6123e1cda8fca8caa95e8e) | [FAU_GEN.1.1 audit-generation survey and event-selection fix](afta-audit-generation-survey.md) |
 
 ### Remaining gaps and acceptance
 
@@ -54,6 +53,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 5 December 2026 follow-up: audit-generation survey and event selection
+
+**Selected source row: 1 (`FAU_GEN.1.1`).** Survey authentication/object generation and remaining event/lifecycle evidence; fix locale-dependent `audit.api` lookup so explicit READ, DISABLED and invalid selections retain their meaning. [27 passing tests, code and limits](afta-audit-generation-survey.md) are recorded. Activity increases to **55 distinct implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 1 December 2026 follow-up: impersonation target admission
 

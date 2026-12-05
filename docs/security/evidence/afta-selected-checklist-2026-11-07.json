@@ -52,9 +52,9 @@
     "auditselection": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java",
-      "line": 84,
+      "line": 85,
       "symbol": "public Map<AuditScope, Set<AuditType>> configure(",
-      "source_sha256": "df7515fda1589c6995d7de66348cc16e6ccce9239b66fec67e1d6a17b6b191e6"
+      "source_sha256": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa"
     },
     "acl": {
       "repository": "core",
@@ -741,6 +741,13 @@
       "symbol": "this.userDetailsChecker.check(targetUser);",
       "line": 194,
       "source_sha256": "7b1fd8fd52b9a69e4f83654c2cc43d7d8f0ffa90b24f36b17aa5a65edf43f2c0"
+    },
+    "auditselectionlocale": {
+      "repository": "core",
+      "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java",
+      "symbol": "ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase(Locale.ROOT))",
+      "line": 90,
+      "source_sha256": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa"
     }
   },
   "rows": [
@@ -751,7 +758,7 @@
       "optional": false,
       "status": "Partial evidence",
       "topic": "Audit events",
-      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open.",
+      "observation": "AuditManager.send and authentication event listeners generate selected audit/log events. Authentication log generation now tolerates missing/non-HTTP details and retains available fields independently of outcome. API-token invalid/expired/constraint failures now emit mapped application events with servlet connection details and an already resolved owner name when available; resolver failures clear prior context. Failure events exclude token secrets and do not increment password counters. Rejected MFA proofs now have an explicit failure-event mapping; configured account lockout counts these failures. Successful email challenge issuance remains excluded from credential-failure events. Audit object serialization failure now aborts direct/buffered publication rather than returning a null payload. A fixed error marker excludes serializer exception details; actual audit coverage and whole-application fault policy remain open. A 5 December source survey records separate authentication and object-audit paths and remaining event/lifecycle acceptance. Scope configuration keys now use Locale.ROOT: explicit audit.api selections and invalid-value rejection no longer depend on the JVM locale. Real-matrix/manager checks verify selected publication and unselected filtering; the matrix does not create missing event instrumentation.",
       "gap_and_acceptance": "Select the AFTA event list, including audit start/stop and security actions; exercise every required event.",
       "references": [
         "auditgen",
@@ -759,7 +766,8 @@
         "tokenfailure",
         "tokenfailureevents",
         "tokenfailureboundary",
-        "auditpayloadfailure"
+        "auditpayloadfailure",
+        "auditselectionlocale"
       ],
       "source_key": "FAU_GEN.1.1",
       "counted": true,
@@ -801,6 +809,13 @@
           "trace": "afta-audit-payload-failure.md",
           "full_requirement_closed": false,
           "implementation_commit": "532ef82f92eae405f042099435ef7102095e2269"
+        },
+        {
+          "date": "2026-12-05",
+          "scope": "Survey audit-generation paths; preserve explicit API event selections and invalid configuration rejection across JVM locales",
+          "trace": "afta-audit-generation-survey.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "962be3bc14d8609bba6123e1cda8fca8caa95e8e"
         }
       ]
     },
@@ -3179,5 +3194,5 @@
       "reference_role": "Related boundary/reference only; not implementation coverage"
     }
   ],
-  "last_update_date": "2026-12-01"
+  "last_update_date": "2026-12-05"
 }

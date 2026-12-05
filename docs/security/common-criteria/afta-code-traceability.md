@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **1 December 2026**. Branch: `work`. Reviewed code snapshot:
-`7c4cfd1a49`. Subsequent documentation-only commits do not change that code.
+Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
+`962be3bc14`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the forty-three recent implementation fixes to selected checklist
+This guide traces the forty-four recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -90,6 +90,7 @@ does not close every acceptance condition in those rows.
 | 20: `FDP_RIP.2.1` | Applied 30 November: clear four owned keystore/password character copies after load success/failure, retain borrowed pins and working keys; status remains Gap | [648b10b78b](https://github.com/PardasHealth/dhis2-core/commit/648b10b78b4b2d731ea9128c40799d17906adc51) | [Keystore password trace](afta-keystore-password-buffers.md), [execution record](../evidence/afta-keystore-password-buffers-2026-11-30.json) |
 | 37–39: `FIA_USB.1.1/.2/.3` | Applied 1 December: bind linked logout to authenticated UID and validate current linked-group membership before timestamp writes | [6856b0b9ea](https://github.com/PardasHealth/dhis2-core/commit/6856b0b9eaa281fc423c2828d3b88241ec81e0e7) | [Linked logout identity trace](afta-linked-logout-identity.md), [27-test execution record](../evidence/afta-linked-logout-identity-2026-12-01.json) |
 | 38: `FIA_USB.1.2`; 59: `FTA_TSE.1.1` | Applied 1 December: enforce existing impersonation target account-status flags before switched authentication | [7c4cfd1a49](https://github.com/PardasHealth/dhis2-core/commit/7c4cfd1a49d2af401172ff6a44692ca846715ba5) | [Impersonation admission trace](afta-impersonation-account-status.md), [22-test execution record](../evidence/afta-impersonation-account-status-2026-12-01.json) |
+| 1: `FAU_GEN.1.1` | Applied 5 December: survey generation paths and preserve explicit API event selection across JVM locales | [962be3bc14](https://github.com/PardasHealth/dhis2-core/commit/962be3bc14d8609bba6123e1cda8fca8caa95e8e) | [Audit-generation survey](afta-audit-generation-survey.md), [27-test execution record](../evidence/afta-audit-generation-locale-2026-12-05.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -505,3 +506,7 @@ AFTA row without its remaining acceptance work.
 ## 43. Impersonation target account-status admission
 
 **Selected source rows: 38 (`FIA_USB.1.2`), 59 (`FTA_TSE.1.1`).** Invoke the inherited target status checker before token/context creation, preserving actor restrictions and rejected-call identity. [Code, 22 passing unit/H2 HTTP tests and acceptance limits](afta-impersonation-account-status.md) are recorded. Statuses remain Partial evidence and Gap.
+
+## 44. Audit-generation survey and locale-independent event selection
+
+**Selected source row: 1 (`FAU_GEN.1.1`).** Resolve audit scope keys with `Locale.ROOT`, preserving configured events, disabling and invalid-value rejection in Turkish/Azerbaijani environments. [Generation-path survey, 27 passing tests and open event/lifecycle acceptance](afta-audit-generation-survey.md) are recorded. Row 1 remains Partial evidence.

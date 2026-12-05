@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1: audit-generation source survey and locale-independent audit.api event selection; no event-list or sink policy change; row remains Partial evidence",
+  "baseline_core_commit": "d8905a6a90b177e1aa17df0ce710f34297bb0268",
+  "implementation_commit": "962be3bc14d8609bba6123e1cda8fca8caa95e8e",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixLocalePolicyTest.java": "61382a4ad855aad3284702a17294c55beba44426755d65585f3025a40d7f5952",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/AuditManagerTest.java": "f48e6b5927a58bc68add24f14e9baf754589c4554e517f8c49e0039a93d73a88",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurerTest.java": "8f71fda6388468f72b10edb3688f11e4ed8cdc5b833a752b3571fd744463d038",
+    ".github/workflows/cc-audit-regression.yml": "33f23bc15e48c924b3dbed9cbe0e2e3950439b065751e60d82743dca0d9939d8"
+  },
+  "survey_source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java": "d57aad478a9a52ff6b42d164291dc9f2e35f14ec6c2b4d4f541333e2b9a68585",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthenticationProviderConfig.java": "0f32897bc443044a3027833e0ebf846e1c13dc19ee30f8b1d73c1d44391ea8ca",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/apikey/Dhis2ApiTokenFilter.java": "70ea08370f09ee2fad8b33441b67e6e9d1d7eab19ad408865a28b6bb8dfdad28",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditManager.java": "3f8c0c225971d39cffe0daa36ac20206cff11ccc3974ff94ee056ecec1bba67b",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/legacy/DefaultAuditObjectFactory.java": "f219e8544381f05579c256dccf9c0db6112d3a41b7c7bcc98a67653fc2ff3702",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditScheduler.java": "54ba99851063ed697237b631a7565570e5d3d959d8ab572ca5076f18c1c6f3d8",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/route/RouteService.java": "78f3e445c17b01d669d43b343fadc2a6c4f6378b68eb03823c8c93153bdc16a9",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/ApiAuditConsumer.java": "89b80b030fa7a76227ae5dfe6cdbdaf586eceb0d3d33f4075f7fb1cc47482fc3",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/consumers/TrackerAuditConsumer.java": "38e7bbb0b28a062aeafbb168bb7629cb6539e9d6eecea5eb700eff62ab4cf084"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.artemis.audit.AuditManagerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "report_sha256": {
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest.xml": "830dc0598cfc4a24ec15d713ece0dd0fffcd1dd9a6b1edc30e5a2b44e3093ab0",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest.xml": "2baff4ae2470ea88e95690ba38a4b5518c9de779c1b910ff75088d2daaa157a9",
+    "dhis-2/dhis-support/dhis-support-artemis/target/surefire-reports/TEST-org.hisp.dhis.artemis.audit.AuditManagerTest.xml": "add898e8a02d6f15c1b92f22ad79b826149adaa92e2535b00500130cc5e988e8"
+  },
+  "baselines": [
+    {
+      "kind": "audit matrix configuration",
+      "tests": 12,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "083bf4fda5e66546c47d5520e9fccbaaaa342584b565980a5423ab5dc0b66c66",
+      "log_sha256": "cc1e785c81b2b7d41dd6864adb8d3486450e393ead8a6c08745a8ffa54bcb431",
+      "scope": "Original twelve configuration cases: Turkish/Azerbaijani READ, DISABLED and invalid selections fail; English and all absent-setting default controls pass. Three direct real-matrix/AuditManager publication controls were added afterward, yielding fifteen final locale cases."
+    }
+  ],
+  "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-support/dhis-support-artemis -am -Punit-test -Dtest=AuditMatrixLocalePolicyTest,AuditMatrixConfigurerTest,AuditManagerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "execution_log_sha256": "f279b4a19dd7fa1ef82f48e4f5826391a4f8d666d68eac47dff6eab374cb139a",
+  "ci_static_validation": "Workflow YAML and embedded report-check Python parsed; all 25 required audit and 63 authentication/web class reports are selected by -Dtest within their own job. Hosted CI not observed.",
+  "limitations": [
+    "Source survey covers named authentication and object-audit paths, not a normative audit-event completeness assessment. Full AFTA clauses and the approved required event/action list remain absent.",
+    "Tests exercise real configuration-key resolution, scope/type matrix and AuditManager with mocked publication. They do not execute broker transport, consumers, database, deployed appender delivery or arbitrary API requests.",
+    "An audit matrix selects existing generated events; enabling READ does not instrument all API reads or create missing events. Defaults, sink disabling and tracker legacy fallback remain in force.",
+    "No dedicated audit-facility start/stop acceptance evidence established by this survey. Process logs are not treated as proof; enabled/disabled configuration, log levels, multiple application contexts, abrupt termination and durable collection remain open.",
+    "No row status change; source row 1 remains Partial evidence and no complete AFTA requirement is closed."
+  ]
+}
