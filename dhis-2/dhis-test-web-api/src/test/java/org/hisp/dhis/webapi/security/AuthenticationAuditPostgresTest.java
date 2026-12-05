@@ -35,6 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +45,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.appender.FileAppender;
 import org.apache.logging.log4j.core.config.Property;
+import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.hisp.dhis.audit.Audit;
 import org.hisp.dhis.audit.AuditQuery;
 import org.hisp.dhis.audit.AuditRepository;
@@ -53,6 +57,7 @@ import org.hisp.dhis.test.config.PostgresTestConfigOverride;
 import org.hisp.dhis.test.webapi.PostgresControllerIntegrationTestBase;
 import org.hisp.dhis.webapi.security.config.WebMvcConfig;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +89,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestBase {
   static class Config {
     @Bean
+    org.springframework.beans.factory.InitializingBean auditSchemaFixture(JdbcTemplate jdbc) {
+      return () -> {
+        if (jdbc.queryForObject("SELECT to_regclass('audit')", String.class) == null) {
+          jdbc.execute(
+              new ClassPathResource(
+                      "org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
+                  .getContentAsString(StandardCharsets.UTF_8));
+        }
+      };
+    }
+
+    @Bean
     PostgresTestConfigOverride postgresTestConfigOverride() {
       var overrides = new PostgresTestConfigOverride();
       overrides.setProperty("audit.logger", "on");
@@ -103,6 +120,9 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
   @Autowired private PlatformTransactionManager transactions;
   private final ObjectMapper mapper = new ObjectMapper();
   private final Capture capture = new Capture();
+  @TempDir private Path logDirectory;
+  private FileAppender logFileAppender;
+  private Path logFile;
   private Logger logger;
   private org.apache.logging.log4j.core.config.LoggerConfig original;
 
@@ -121,6 +141,22 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         new org.apache.logging.log4j.core.config.LoggerConfig(logger.getName(), Level.INFO, false);
     capture.start();
     isolated.addAppender(capture, null, null);
+    logFile = logDirectory.resolve("security-audit.log");
+    logFileAppender =
+        FileAppender.newBuilder()
+            .setName("afta-persisted-log")
+            .setFileName(logFile.toString())
+            .setAppend(false)
+            .setImmediateFlush(true)
+            .setConfiguration(configuration)
+            .setLayout(
+                PatternLayout.newBuilder()
+                    .withPattern("%m%n")
+                    .withCharset(StandardCharsets.UTF_8)
+                    .build())
+            .build();
+    logFileAppender.start();
+    isolated.addAppender(logFileAppender, null, null);
     configuration.addLogger(logger.getName(), isolated);
     logger.getContext().updateLoggers();
   }
@@ -135,6 +171,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       if (original != null) configuration.addLogger(logger.getName(), original);
       logger.getContext().updateLoggers();
       capture.stop();
+      if (logFileAppender != null) logFileAppender.stop();
     }
   }
 
@@ -264,6 +301,11 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     assertNotNull(row.getCreatedAt());
     String message = "SECURITY_AUDIT_RECORD " + row.getData();
     assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
     var data = mapper.readTree(row.getData());
     assertEquals(eventId, data.get("eventId").asText());
     assertEquals(outcome, data.get("outcome").asText());

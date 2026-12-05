@@ -66,6 +66,12 @@ public class AuditLifecycleListener
   }
 
   @Override
+  public boolean supportsAsyncExecution() {
+    // Lifecycle records must finish before the context can dismantle their resources.
+    return false;
+  }
+
+  @Override
   public synchronized void onApplicationEvent(ApplicationContextEvent event) {
     // Child events propagate to their parents. Only record this bean's own context.
     if (event.getApplicationContext() != applicationContext) return;
@@ -91,5 +97,13 @@ public class AuditLifecycleListener
         Instant.ofEpochMilli(event.getTimestamp()),
         event.getClass().getSimpleName(),
         outcome);
+    applicationContext.publishEvent(
+        new AuditContextLifecycleEvent(
+            applicationContext,
+            instanceId,
+            "START".equals(action),
+            Instant.ofEpochMilli(event.getTimestamp()),
+            event.getClass().getSimpleName(),
+            outcome));
   }
 }
