@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Can audit consumer failures expose storage/provider details, and does safe failure preserve redelivery? | [Row 1 / AE-006: fixed diagnostics, recovery tests and remaining collection work](afta-audit-consumer-failure-diagnostics.md) |
 | Do canonical audit-table reads and deletions produce management records in both sinks? | [Row 1 / AE-004–AE-005: transaction outcomes and PostgreSQL/file evidence](afta-audit-log-management.md) |
 | Do audit-context lifecycle records reach logs and the database before teardown? | [Row 1 / AE-001–AE-002: synchronous collection and real file/PostgreSQL evidence](afta-lifecycle-dual-sink.md) |
 | Do authentication success, rejection and logout reach both required sinks? | [Row 1 / AE-007–AE-009: canonical records and real HTTP/PostgreSQL evidence](afta-authentication-dual-sink.md) |

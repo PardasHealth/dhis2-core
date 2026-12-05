@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **5 December 2026**. Branch: `work`.
 
-**60 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**61 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **5 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-05-60)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-05-61)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-05-60)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-05-61)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -31,6 +31,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
+| 1 (`FAU_GEN.1.1`) | [50456e4553](https://github.com/PardasHealth/dhis2-core/commit/50456e45532aadc25287df74871c44e26ab0cb2e) | [Audit consumer processing-failure diagnostics](afta-audit-consumer-failure-diagnostics.md) |
 | 1 (`FAU_GEN.1.1`) | [9c56669c69](https://github.com/PardasHealth/dhis2-core/commit/9c56669c69f3ad406d90a4516ac29c7268e44bb6) | [Audit-context lifecycle collection in both required sinks](afta-lifecycle-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [b3e67893b2](https://github.com/PardasHealth/dhis2-core/commit/b3e67893b2b3f06196964fd0c189ca1787e60abc) | [Audit-context lifecycle records](afta-audit-context-lifecycle.md) |
 | 1 (`FAU_GEN.1.1`) | [f76f119d80](https://github.com/PardasHealth/dhis2-core/commit/f76f119d80f703caafcdb7f6d97775e9ac346015) | [Authentication audit records in logs and the audit database](afta-authentication-dual-sink.md) |
@@ -58,6 +59,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 5 December 2026 follow-up: safe consumer failure diagnostics
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-006.** Remove private storage/provider causes from processing diagnostics and preserve broker redelivery/recovery. [16 passing tests, two failing-parent regressions and remaining collection work](afta-audit-consumer-failure-diagnostics.md) are recorded; AE-003 configuration modification remains open after reader-path review. Activity increases to **61 implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**. No additional event receives full or both-sink acceptance from this diagnostic fix.
+
 
 ## 5 December 2026 follow-up: audit-log access and deletion
 

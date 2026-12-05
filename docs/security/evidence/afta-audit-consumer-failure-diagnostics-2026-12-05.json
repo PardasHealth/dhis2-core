@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-05",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-006 processing/storage failure diagnostics: fixed marker and no private cause forwarded to JMS error handling. This is safe local failure visibility and recovery compatibility, not canonical both-sink collection or full AE-006 acceptance. AE-003 configuration-source review is static only.",
+  "reviewed_parent_commit": "0e309949962d61a6a73b852905efba2dc1016ec6",
+  "implementation_commit": "50456e45532aadc25287df74871c44e26ab0cb2e",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-006"
+  ],
+  "review_only_event_ids": [
+    "AE-003"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "c0af477314e0af2d71d02502a290a98e1a2b0ec2ae30a5927c60cb9afcea8896",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/pom.xml": "e46768efb1d325aa18a509d38d651f589a9f2a56b4ae8440946cbfca2500a9ae",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java": "a56965670719cfc42a68ec76a7cad33943fee42d558f407d2bfd017aa377cd48",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AbstractAuditConsumerFailureTest.java": "a760d0bc8dc1ecf49830d7d482d9cf9c45b1fe72f1db286c7dad8dff5ce66673",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditConsumerFailureDiagnosticsTest.java": "46382759b9bfec219addcc8fa684cca5ce2fe580f4c980a4855f10fe2173742a",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditMessageValidationTest.java": "b90d41590720b0c4c59b2d2b04264052df5787d528e89baaf33e0bc95e800beb",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa",
+    "dhis-2/dhis-support/dhis-support-external/src/main/java/org/hisp/dhis/external/conf/ConfigurationKey.java": "0eacf40db61c6a68ac7e9ece5332b719ab38a210e77cf38fe05978735f7961c3",
+    "dhis-2/dhis-support/dhis-support-external/src/main/java/org/hisp/dhis/external/conf/DefaultDhisConfigurationProvider.java": "f35f17758e9edf8bf69db3a77f5ad05019f09deecfba0e5bbc3e9f1b25335ec9",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditStorageDeliveryRecoveryTest.java": "8f4bd15f784be997cf19f6c6a9c88e3e0518d9c0e3ce77601c7285e4bbfb8e5d",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.audit.AuditConsumerFailureDiagnosticsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AbstractAuditConsumerFailureTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditMessageValidationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.audit.AuditStorageDeliveryRecoveryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 16,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-audit-consumer/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditConsumerFailureDiagnosticsTest.xml": "84f07cfc3382019d56b1744013981b0480e649d22a0b2e6598ecb53d92995e91",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/target/surefire-reports/TEST-org.hisp.dhis.audit.AbstractAuditConsumerFailureTest.xml": "ddd75dad68be7ce3291750130d1d80365dcf99812d5d0f82053755ba5293f68f",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditMessageValidationTest.xml": "21c934527818b46f15eca2cb5d1b59e205a704d9fa3c15aee2daf7172fef87b2",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.audit.AuditStorageDeliveryRecoveryTest.xml": "41afc1c3b97634c9dd144621c24c68b975cb7c5ecbfe337c2a8f3c1633eec263"
+  },
+  "baseline": {
+    "production_commit": "0e309949962d61a6a73b852905efba2dc1016ec6",
+    "scope": "Parent AbstractAuditConsumer with the final new diagnostic tests and test-only SLF4J/Log4j binding. Not a claim that the new suite exists in the parent commit.",
+    "source_sha256": {
+      "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java": "f3a765eb3f696571c97dc3ee1e6a0c6c6491c87c322075ddd23acdcb8522fec3",
+      "dhis-2/dhis-services/dhis-service-audit-consumer/pom.xml": "e46768efb1d325aa18a509d38d651f589a9f2a56b4ae8440946cbfca2500a9ae",
+      "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditConsumerFailureDiagnosticsTest.java": "46382759b9bfec219addcc8fa684cca5ce2fe580f4c980a4855f10fe2173742a"
+    },
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "report_sha256": "f23b6c09ad69aa920ecf4955e1f0e0a3149d9c2900c0d9e1ab4b12d41eab18eb",
+    "log_sha256": "30a3a62843f99a01280284d1ffd21ba0cd75ef7557395935ae2bbf85c52f228a",
+    "reproduce": "Keep the final tests/test-only binding; replace only AbstractAuditConsumer.java with its reviewed-parent version and run -Dtest=AuditConsumerFailureDiagnosticsTest. Restore the final implementation afterward."
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-audit-consumer -am -Punit-test -Dtest=AuditConsumerFailureDiagnosticsTest,AbstractAuditConsumerFailureTest,AuditMessageValidationTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditStorageDeliveryRecoveryTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-consumer-diagnostics-unit.log": "2df5f1f53c16695ebe11858171331204978eaeb82688ca2fd87d9529ec4c708c",
+    "afta-consumer-diagnostics-postgres.log": "a699d77b7b4a0fe276e674df6c4d091578d883ae70522b277d5123f820aa386c"
+  },
+  "ci_static_validation": "All 30 audit and 69 authentication/web required suite names are selected within their own job. YAML and embedded Python report checks parsed; hosted CI not observed.",
+  "limitations": [
+    "Generic consumer processing failures use a fixed ERROR marker containing AE-006 and the listener-provided expected scope. Invalid-payload IOException handling retains its existing separate marker.",
+    "The fresh IllegalStateException has no cause or suppressed exception. Listener failure still triggers configured broker rollback/redelivery/DLQ behavior; raw storage/provider exception inspection by JMS error handlers is intentionally removed.",
+    "This marker is not a canonical SECURITY_AUDIT_RECORD and is not written back into the failed database. No recursive reporting, outbox, retry policy change or durable failure-event store is added. Both-sink failure-event collection/recovery remains open.",
+    "Unit tests capture actual Log4j events and inspect throwable stacks. They do not prove file/remote collector persistence, retention, alert delivery or deployment configuration.",
+    "Four PostgreSQL/JMS checks retain transient recovery, sustained failure/dead-letter replay, connection interruption recovery and append-only permission controls. Existing retry/dead-letter configuration is not changed.",
+    "AE-003 review: audit settings are loaded from dhis.conf with environment substitution; consumers/matrix read settings. These reader paths do not establish an actor-attributed configuration modification event. The provider also exposes mutable cached Properties, so it is not claimed immutable. File/deployment/in-process mutation and both-sink evidence remain open.",
+    "No requirement status changes; FAU_GEN.1.1 remains Partial evidence and all 62 approved events/both sinks remain the full scope."
+  ]
+}

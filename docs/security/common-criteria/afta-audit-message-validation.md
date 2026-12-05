@@ -10,6 +10,8 @@ The consumer now creates a local ObjectReader with strict duplicate detection an
 
 Parsing/encoding IO failures emit only `AUDIT_MESSAGE_REJECTED reason=INVALID_PAYLOAD action=FAIL_DELIVERY` and throw a generic `IllegalArgumentException` without the parser cause. This avoids forwarding payload-bearing parser diagnostics to JMS error handling. Existing storage failure propagation remains unchanged.
 
+Current follow-up: [AE-006 processing-failure diagnostics](afta-audit-consumer-failure-diagnostics.md) now remove private storage/provider causes while preserving the failure boundary and verifying PostgreSQL/JMS recovery. The parser implementation and dated execution below remain historical.
+
 Implementation: [`76ed5687b5`](https://github.com/PardasHealth/dhis2-core/commit/76ed5687b5994391342a56df6668dd0da814ee1c).
 
 | Code or check | Evidence |
