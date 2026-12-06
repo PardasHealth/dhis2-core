@@ -77,10 +77,13 @@ import org.hisp.dhis.query.QueryUtils;
 import org.hisp.dhis.schema.Property;
 import org.hisp.dhis.schema.Schema;
 import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.acl.AclService;
+import org.hisp.dhis.user.CurrentUserUtil;
 import org.hisp.dhis.user.SystemUser;
 import org.hisp.dhis.user.User;
 import org.hisp.dhis.user.UserAccountExpiryInfo;
+import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserGroup;
 import org.hisp.dhis.user.UserInvitationStatus;
 import org.hisp.dhis.user.UserOrgUnitProperty;
@@ -121,6 +124,32 @@ public class HibernateUserStore extends HibernateIdentifiableObjectStore<User>
 
     this.schemaService = schemaService;
     this.queryCacheManager = queryCacheManager;
+  }
+
+  @Override
+  public void save(@Nonnull User user, @Nonnull UserDetails caller, boolean clearSharing) {
+    boolean newEntity = user.getId() == 0;
+    super.save(user, caller, clearSharing);
+    if (newEntity) {
+      publisher.publishEvent(
+          new UserAccountMutationEvent(
+              publisher,
+              user.getUid(),
+              caller.getUid(),
+              UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE));
+    }
+  }
+
+  @Override
+  public void delete(@Nonnull User user) {
+    UserDetails caller = CurrentUserUtil.getCurrentUserDetails();
+    super.delete(user);
+    publisher.publishEvent(
+        new UserAccountMutationEvent(
+            publisher,
+            user.getUid(),
+            caller.getUid(),
+            UserAccountMutationEvent.Operation.DELETE_REQUEST));
   }
 
   @Override

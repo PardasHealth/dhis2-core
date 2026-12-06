@@ -69,9 +69,11 @@ import org.hisp.dhis.schema.MetadataMergeParams;
 import org.hisp.dhis.schema.MetadataMergeService;
 import org.hisp.dhis.schema.SchemaService;
 import org.hisp.dhis.security.ApiTokenMutationEvent;
+import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.apikey.ApiToken;
 import org.hisp.dhis.system.deletion.DeletionManager;
 import org.hisp.dhis.user.CurrentUserUtil;
+import org.hisp.dhis.user.User;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
@@ -93,16 +95,30 @@ public class DefaultObjectBundleService
     this.auditEventPublisher = publisher;
   }
 
-  private void publishTokenMutation(
-      IdentifiableObject object, ObjectBundle bundle, ApiTokenMutationEvent.Operation operation) {
-    if (auditEventPublisher != null && object instanceof ApiToken) {
-      var caller = bundle.getUserDetails();
+  private void publishSecurityMutation(
+      IdentifiableObject object, ObjectBundle bundle, boolean creation) {
+    if (auditEventPublisher == null || !(object instanceof ApiToken || object instanceof User))
+      return;
+    var caller = bundle.getUserDetails();
+    String actorUid = caller == null ? null : caller.getUid();
+    if (object instanceof ApiToken) {
       auditEventPublisher.publishEvent(
           new ApiTokenMutationEvent(
               auditEventPublisher,
               object.getUid(),
-              caller == null ? null : caller.getUid(),
-              operation));
+              actorUid,
+              creation
+                  ? ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE
+                  : ApiTokenMutationEvent.Operation.DELETE_REQUEST));
+    } else {
+      auditEventPublisher.publishEvent(
+          new UserAccountMutationEvent(
+              auditEventPublisher,
+              object.getUid(),
+              actorUid,
+              creation
+                  ? UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE
+                  : UserAccountMutationEvent.Operation.DELETE_REQUEST));
     }
   }
 
@@ -289,7 +305,7 @@ public class DefaultObjectBundleService
               object, bundle.getPreheat(), bundle.getPreheatIdentifier());
 
           session.save(object);
-          publishTokenMutation(object, bundle, ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE);
+          publishSecurityMutation(object, bundle, true);
 
           bundle.getPreheat().replace(bundle.getPreheatIdentifier(), object);
 
@@ -465,7 +481,7 @@ public class DefaultObjectBundleService
     try {
       deletionManager.onDeletionWithoutRollBack(new ObjectDeletionRequestedEvent(object));
       session.delete(object);
-      publishTokenMutation(object, bundle, ApiTokenMutationEvent.Operation.DELETE_REQUEST);
+      publishSecurityMutation(object, bundle, false);
       bundle.getPreheat().remove(bundle.getPreheatIdentifier(), object);
     } catch (DeleteNotAllowedException ex) {
       objectReport.addErrorReport(

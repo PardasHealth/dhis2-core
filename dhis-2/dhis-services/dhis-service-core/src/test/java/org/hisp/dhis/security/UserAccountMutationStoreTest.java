@@ -1,0 +1,155 @@
+/*
+ * Copyright (c) 2004-2026, University of Oslo
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ * this list of conditions and the following disclaimer in the documentation
+ * and/or other materials provided with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its contributors 
+ * may be used to endorse or promote products derived from this software without
+ * specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package org.hisp.dhis.security;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import jakarta.persistence.EntityManager;
+import org.hibernate.Session;
+import org.hisp.dhis.cache.QueryCacheManager;
+import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.acl.AclService;
+import org.hisp.dhis.user.CurrentUserUtil;
+import org.hisp.dhis.user.User;
+import org.hisp.dhis.user.UserDetails;
+import org.hisp.dhis.user.hibernate.HibernateUserStore;
+import org.junit.jupiter.api.*;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+class UserAccountMutationStoreTest {
+  private final EntityManager em = mock(EntityManager.class);
+  private final Session session = mock(Session.class);
+  private final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
+  private final AclService acl = mock(AclService.class);
+  private final UserDetails actor = mock(UserDetails.class);
+  private HibernateUserStore store;
+
+  @BeforeEach
+  void setup() {
+    when(em.unwrap(Session.class)).thenReturn(session);
+    when(actor.getUid()).thenReturn("ActorUid001");
+    CurrentUserUtil.injectUserInSecurityContext(actor);
+    store =
+        new HibernateUserStore(
+            em,
+            mock(JdbcTemplate.class),
+            publisher,
+            acl,
+            mock(SchemaService.class),
+            mock(QueryCacheManager.class));
+  }
+
+  @AfterEach
+  void cleanup() {
+    CurrentUserUtil.clearSecurityContext();
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 2})
+  void everySaveOverloadStagesOneSafeEvent(int overload) {
+    var token = spy(new User());
+    token.setUid("AccountUid1");
+    if (overload == 0) store.save(token);
+    else if (overload == 1) store.save(token, false);
+    else store.save(token, actor, true);
+    var event = ArgumentCaptor.forClass(UserAccountMutationEvent.class);
+    verify(publisher).publishEvent(event.capture());
+    assertSame(publisher, event.getValue().getSource());
+    assertEquals("AccountUid1", event.getValue().getSubjectUid());
+    assertEquals("ActorUid001", event.getValue().getActorUid());
+    assertEquals(
+        UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE, event.getValue().getOperation());
+    verify(token, never()).getPassword();
+    verify(token, never()).getCode();
+    verify(token, never()).getSecret();
+    verify(session).saveOrUpdate(token);
+  }
+
+  @Test
+  void anExistingEntitySaveIsNotReportedAsCreation() {
+    var token = new User();
+    token.setId(42);
+    store.save(token);
+    verifyNoInteractions(publisher);
+  }
+
+  @Test
+  void rejectedCreationDoesNotStageARecord() {
+    when(acl.isClassShareable(User.class)).thenReturn(true);
+    assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> store.save(new User()));
+    verifyNoInteractions(publisher);
+    verify(session, never()).saveOrUpdate(any());
+  }
+
+  @Test
+  void deletionStagesOnlyAfterStoreAcceptsIt() {
+    var token = spy(new User());
+    token.setUid("AccountUid1");
+    store.delete(token);
+    var events = ArgumentCaptor.forClass(org.springframework.context.ApplicationEvent.class);
+    verify(publisher, times(2)).publishEvent(events.capture());
+    var event = (UserAccountMutationEvent) events.getAllValues().get(1);
+    assertEquals(UserAccountMutationEvent.Operation.DELETE_REQUEST, event.getOperation());
+    assertEquals("AccountUid1", event.getSubjectUid());
+    verify(token, never()).getPassword();
+    verify(token, never()).getCode();
+    verify(token, never()).getSecret();
+    verify(session).delete(token);
+  }
+
+  @Test
+  void failedHibernateSaveDoesNotStageARecord() {
+    doThrow(new IllegalStateException("fixture-private-store")).when(session).saveOrUpdate(any());
+    assertThrows(IllegalStateException.class, () -> store.save(new User()));
+    verifyNoInteractions(publisher);
+  }
+
+  @Test
+  void failedHibernateDeletionDoesNotStageAMutationRecord() {
+    doThrow(new IllegalStateException("fixture-private-store")).when(session).delete(any());
+    assertThrows(IllegalStateException.class, () -> store.delete(new User()));
+    verify(publisher, never()).publishEvent(any(UserAccountMutationEvent.class));
+  }
+
+  @Test
+  void rejectedDeletionDoesNotStageARecord() {
+    when(acl.isClassShareable(User.class)).thenReturn(true);
+    assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> store.delete(new User()));
+    verifyNoInteractions(publisher);
+    verify(session, never()).delete(any());
+  }
+}

@@ -799,6 +799,156 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             .count());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void userAccountLifecycleHasBothSinkRecordsAndDeletionRollback(boolean http, boolean commitDelete)
+      throws Exception {
+    var accountLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.UserAccountMutationAuditListener.class);
+    var configuration = accountLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(accountLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            accountLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(accountLogger.getName(), isolated);
+    accountLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      org.hisp.dhis.user.User target;
+      if (http) {
+        String roleUid = getAdminUser().getUserRoles().iterator().next().getUid();
+        var body =
+            java.util.Map.of(
+                "username",
+                "auditAccountTarget",
+                "firstName",
+                "PrivateFirst",
+                "surname",
+                "PrivateSurname",
+                "password",
+                "Saf€sEcre1",
+                "email",
+                "private-account@example.org",
+                "userRoles",
+                List.of(java.util.Map.of("id", roleUid)));
+        mvc.perform(
+                post("/api/users")
+                    .session(authenticatedSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(body)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        201,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+        injectAdminIntoSecurityContext();
+        target = userService.getUserByUsername("auditAccountTarget");
+      } else {
+        target = createUserWithAuth("auditAccountTarget");
+      }
+      assertNotNull(target);
+      String uid = target.getUid();
+      String passwordHash = target.getPassword();
+      // A repeated save of an existing account is not a second account creation.
+      userService.addUser(target);
+      hibernateService.flushSession();
+      assertTrue(userAccountRows(uid).isEmpty());
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(1, userAccountRows(uid).size());
+      assertUserAccountRecord(
+          userAccountRows(uid).get(0), uid, "AE-016", "NEW_ENTITY_SAVE", "COMMITTED", passwordHash);
+      assertEquals(
+          1,
+          jdbc.queryForObject("SELECT count(*) FROM userinfo WHERE uid = ?", Integer.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                        "/api/users/" + uid)
+                    .session(authenticatedSession))
+            .andExpect(status().isOk());
+      else userService.deleteUser(userService.getUser(uid));
+      hibernateService.flushSession();
+      assertEquals(1, userAccountRows(uid).size());
+      if (commitDelete) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = userAccountRows(uid);
+      assertEquals(2, rows.size());
+      var deleted =
+          rows.stream().filter(a -> "AE-018".equals(a.getCode())).findFirst().orElseThrow();
+      assertUserAccountRecord(
+          deleted,
+          uid,
+          "AE-018",
+          "DELETE_REQUEST",
+          commitDelete ? "COMMITTED" : "ROLLED_BACK",
+          passwordHash);
+      assertEquals(
+          commitDelete ? 0 : 1,
+          jdbc.queryForObject("SELECT count(*) FROM userinfo WHERE uid = ?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(accountLogger.getName());
+      if (previous != null) configuration.addLogger(accountLogger.getName(), previous);
+      accountLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> userAccountRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-016", "AE-018"))
+                .klass(
+                    Set.of(org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
+  private void assertUserAccountRecord(
+      Audit row, String uid, String eventId, String operation, String outcome, String passwordHash)
+      throws Exception {
+    var data = mapper.readTree(row.getData());
+    assertEquals(eventId, row.getCode());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(getAdminUid(), data.get("actorUid").asText());
+    assertEquals(operation, data.get("operation").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertFalse(row.getData().contains(passwordHash));
+    assertFalse(row.getData().contains("Saf€sEcre1"));
+    assertFalse(row.getData().contains("auditAccountTarget"));
+    assertFalse(row.getData().contains("private-account@example.org"));
+    assertFalse(row.getData().contains("PrivateFirst"));
+    assertFalse(row.getData().contains("PrivateSurname"));
+    assertFalse(data.has("password"));
+    assertFalse(data.has("secret"));
+    assertFalse(data.has("email"));
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -868,12 +1018,13 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
               org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName());
+              org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName());
         });
   }
 
