@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **5 December 2026**. Branch: `work`. Reviewed code snapshot:
-`6f7fefd115`. Subsequent documentation-only commits do not change that code.
+Updated: **6 December 2026**. Branch: `work`. Reviewed code snapshot:
+`cdc0bd9ea7`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the fifty-six recent implementation fixes to selected checklist
+This guide traces the fifty-seven recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -107,6 +107,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-012 prerequisite | Applied 5 December: reject false-success empty internal-password restore before proof consumption; collection remains open | [76e1469ac7](https://github.com/PardasHealth/dhis2-core/commit/76e1469ac77e2f7606b0577dfb22decde4bd098c) | [Restore-outcome trace](afta-password-restore-empty-input.md), [20-test execution record](../evidence/afta-password-restore-empty-input-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-012 | Applied 5 December: safe internal-restore signal and canonical records of enclosing transaction outcomes | [48df07a919](https://github.com/PardasHealth/dhis2-core/commit/48df07a91964b536bea1a10cd10f278db5cdc4d5) | [Restore collection trace](afta-password-restore-dual-sink.md), [45-test execution record](../evidence/afta-password-restore-dual-sink-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-013 | Applied 5 December: safe session-destruction notification observation and canonical logs/database collection, preserving cleanup on failure | [6f7fefd115](https://github.com/PardasHealth/dhis2-core/commit/6f7fefd115fdc0b42bef41eac7862f33e1bd44d1) | [Session notification trace](afta-session-destruction-dual-sink.md), [32-test execution record](../evidence/afta-session-destruction-dual-sink-2026-12-05.json) |
+| 1: `FAU_GEN.1.1`; AE-014 | Applied 6 December: token-store/metadata-import snapshots and synchronous transaction-outcome collection in both sinks | [cdc0bd9ea7](https://github.com/PardasHealth/dhis2-core/commit/cdc0bd9ea7450b995ce746872a280a6aa75df061) | [Token mutation trace](afta-token-mutation-dual-sink.md), [45-test execution record](../evidence/afta-token-mutation-dual-sink-2026-12-06.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -574,3 +575,7 @@ AFTA row without its remaining acceptance work.
 ## 56. Session destruction notification collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-013.** Observe existing Spring session-destruction notifications synchronously, retain available native UID snapshots without bearer IDs/credentials and collect canonical records while preserving cleanup dispatch on audit failure. [Code, 32 passing unit/servlet-publisher/PostgreSQL/file cases and limits](afta-session-destruction-dual-sink.md) are recorded. Real timers, Redis/platform delivery and deployment/recovery acceptance remain open; row 1 remains Partial evidence.
+
+## 57. Token creation and revocation mutation collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-014.** Separate token-store and metadata-import events cover direct-service and HTTP entry points. Metadata-only snapshots and synchronous completion collection exclude bearer secrets and avoid duplicate creations for assigned-ID saves. [Code, 45 passing tests and remaining acceptance](afta-token-mutation-dual-sink.md) are recorded. Other mutation paths, production recovery and distributed invalidation remain open; row 1 remains Partial evidence.

@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 approved auditable-event list
 
-Updated: **5 December 2026**. Branch: `work`.
+Updated: **6 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`).** The user supplied and approved the following **62 events**, identified as `AE-001` through `AE-062`, and explicitly selected **both logs and the audit database** as the required collection sinks.
 
@@ -99,15 +99,16 @@ The event list does not itself configure sinks. Existing logger levels, appender
 | AE-011 | [Observed explicit counter-reset collection](afta-login-unlock-dual-sink.md) uses atomic local/Redis removal and has concurrency, PostgreSQL/file and failure evidence. | Verify passive cache expiry, provider/platform/admin unlocks, delivery recovery, distributed behavior and actual production collection. A counter key remains unverified identity. |
 | AE-012 | [Internal restore transaction collection](afta-password-restore-dual-sink.md) has controlled commit/rollback/savepoint PostgreSQL/file evidence and production-Hibernate rollback collection; the earlier outcome safeguard remains in place. | Verify self/admin changes, external realms, remaining rejected/failure paths, native committed flows, actual production collection and recovery. Enclosing transaction completion is bounded evidence. |
 | AE-013 | [Session destruction notification collection](afta-session-destruction-dual-sink.md) has native/cleared-context servlet-publisher PostgreSQL/file evidence, privacy controls and cleanup-preserving failure tests. | Verify real container timers, Redis/platform delivery, other session adapters, cause attribution, duplicates and production recovery. Observation does not prove every expiration path or completed remote cleanup. |
+| AE-014 | [Token mutation collection](afta-token-mutation-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion. | Verify other mutation paths, denied attempts, production collection/recovery and distributed invalidation. Native requests and enclosing transaction outcomes do not establish all-client revocation. |
 | Remaining IDs | The [generation survey](afta-audit-generation-survey.md) identifies general CRUD, route and configuration paths. The original source labels are retained above. | Map and execute each specific event, its composite actions where applicable, configuration and both-sink evidence. No per-event both-sink acceptance has been established here. |
 
 Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.
 
 **FAU_GEN.1.1 remains Partial evidence.** The event-list selection is now recorded; verification and remediation against all 62 events and both required sinks remain active work.
 
-## AE-014 implementation review — 5 December 2026
+## AE-014 initial implementation review — 5 December 2026
 
-**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-014.** Reviewed code: `6f7fefd115fdc0b42bef41eac7862f33e1bd44d1`. This is a source review, not a completed fix or an executed both-sink acceptance check.
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-014.** Reviewed code: `6f7fefd115fdc0b42bef41eac7862f33e1bd44d1`. This initial source review preceded the [subsequent implementation and tests](afta-token-mutation-dual-sink.md). The review itself is not execution evidence.
 
 Personal access token creation in [ApiTokenController](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/ApiTokenController.java) calls metadata import with `ImportStrategy.CREATE`. The controller inherits deletion from [AbstractCrudController](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java). Separately, [ApiTokenServiceImpl](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/apikey/ApiTokenServiceImpl.java) delegates save/delete to the token store. Instrumenting only that service would therefore leave the controller creation path uncovered.
 
@@ -120,4 +121,4 @@ Remaining acceptance work:
 - Verify committed creation/revocation, denied operations, rollback and collection failure. A return from a Hibernate save/delete call is not proof of transaction commit.
 - Check repeated save calls, transaction savepoints and duplicate delivery so outcome labels do not imply an unobserved successful mutation.
 
-AE-014 remains **Verification required**. The requirement remains **Partial evidence**; implementation counts and progress charts are unchanged by this review.
+The original AE-014 source label remains **Verification required**; subsequent bounded evidence is recorded above. The requirement remains **Partial evidence**; implementation counts and progress charts are unchanged by this review.
