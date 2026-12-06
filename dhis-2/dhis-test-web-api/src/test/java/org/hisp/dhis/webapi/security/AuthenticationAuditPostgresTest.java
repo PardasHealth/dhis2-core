@@ -1340,6 +1340,154 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             .count());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "HTTP,true,true",
+    "HTTP,true,false",
+    "HTTP,false,true",
+    "HTTP,false,false",
+    "UPDATE,true,true",
+    "UPDATE,true,false",
+    "UPDATE,false,true",
+    "UPDATE,false,false",
+    "MERGE,true,true",
+    "MERGE,true,false",
+    "MERGE,false,true",
+    "MERGE,false,false",
+    "NO_ACL,true,true",
+    "NO_ACL,true,false",
+    "NO_ACL,false,true",
+    "NO_ACL,false,false"
+  })
+  void accountDisabledFlagUsesHibernateCompletionSnapshots(
+      String path, boolean disabled, boolean commitChange) throws Exception {
+    var statusLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.UserAccountStatusAuditListener.class);
+    var configuration = statusLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(statusLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            statusLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(statusLogger.getName(), isolated);
+    statusLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var target =
+          addUser(
+              "statusaudit",
+              user -> {
+                user.setFirstName("PrivateStatusFirst");
+                user.setSurname("PrivateStatusSurname");
+                user.setEmail("private-status@example.org");
+                user.setDisabled(!disabled);
+                user.getUserRoles().addAll(getAdminUser().getUserRoles());
+                userService.encodeAndSetPassword(user, "PrivateStatusPass1!");
+              });
+      String uid = target.getUid();
+      String hash = target.getPassword();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertTrue(accountStatusRows(uid).isEmpty());
+      assertEquals(
+          !disabled,
+          jdbc.queryForObject("SELECT disabled FROM userinfo WHERE uid = ?", Boolean.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = userService.getUser(uid);
+      if ("HTTP".equals(path)) {
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                        "/api/users/" + uid)
+                    .session(authenticatedSession)
+                    .contentType("application/json-patch+json")
+                    .content(
+                        mapper.writeValueAsString(
+                            List.of(
+                                java.util.Map.of(
+                                    "op", "replace", "path", "/disabled", "value", disabled)))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+        // A test-managed transaction commits after MockMvc has cleared the request context.
+        injectAdminIntoSecurityContext();
+      } else {
+        var store = webApplicationContext.getBean(org.hisp.dhis.user.UserStore.class);
+        if ("MERGE".equals(path)) entityManager.detach(target);
+        target.setDisabled(disabled);
+        switch (path) {
+          case "UPDATE" ->
+              userService.updateUser(
+                  target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "MERGE" ->
+              store.merge(target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "NO_ACL" -> store.updateNoAcl(target);
+          default -> fail("Unexpected fixture path");
+        }
+      }
+      hibernateService.flushSession();
+      assertTrue(accountStatusRows(uid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = accountStatusRows(uid);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("AE-019", row.getCode());
+      assertEquals(getAdminUid(), data.get("actorUid").asText());
+      assertEquals(!disabled, data.get("previousDisabled").asBoolean());
+      assertEquals(disabled, data.get("newDisabled").asBoolean());
+      assertEquals(disabled ? "DISABLE_UPDATE" : "ENABLE_UPDATE", data.get("operation").asText());
+      assertEquals(
+          commitChange ? "COMMITTED" : "COMMIT_NOT_CONFIRMED", data.get("outcome").asText());
+      assertEquals(
+          commitChange ? disabled : !disabled,
+          jdbc.queryForObject("SELECT disabled FROM userinfo WHERE uid = ?", Boolean.class, uid));
+      assertFalse(row.getData().contains(hash));
+      assertFalse(row.getData().contains("PrivateStatusPass1!"));
+      assertFalse(row.getData().contains("PrivateStatusFirst"));
+      assertFalse(row.getData().contains("PrivateStatusSurname"));
+      assertFalse(row.getData().contains("private-status@example.org"));
+      assertFalse(row.getData().contains("usernamestatusaudit"));
+      assertFalse(data.has("password"));
+      assertFalse(data.has("secret"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(statusLogger.getName());
+      if (previous != null) configuration.addLogger(statusLogger.getName(), previous);
+      statusLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> accountStatusRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-019"))
+                .klass(
+                    Set.of(org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -1409,14 +1557,15 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
               org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
               org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName());
+              org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName());
         });
   }
 
