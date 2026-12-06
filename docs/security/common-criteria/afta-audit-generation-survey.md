@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **6 December 2026**. Branch: `work`. Reviewed code: `cdc0bd9ea7`.
+Updated: **6 December 2026**. Branch: `work`. Reviewed code: `d012e3ef60`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -24,6 +24,7 @@ Updated: **6 December 2026**. Branch: `work`. Reviewed code: `cdc0bd9ea7`.
 | Internal restore completion | [AE-012 canonical collection](afta-password-restore-dual-sink.md) observes enclosing Spring transaction outcomes with explicit nonconfirmation for unknown/read-only/savepoint cases. Controlled PostgreSQL/file and native Hibernate rollback evidence do not establish all password-change paths or production recovery. |
 | Session destruction notifications | [AE-013 canonical observation](afta-session-destruction-dual-sink.md) collects existing Spring notifications without bearer session IDs and preserves cleanup on observer failure. Real timers, Redis/platform delivery, causes and production acceptance remain open. |
 | Token creation/revocation | [AE-014 store and metadata-import mutation collection](afta-token-mutation-dual-sink.md) covers HTTP and direct-service paths with transaction outcomes and no bearer material. Other paths, production recovery and distributed invalidation remain open. |
+| Two-factor configuration changes | [AE-015 service snapshots](afta-two-factor-mutation-dual-sink.md) distinguish current-state inventory from collected history, record safe staged types and transaction outcomes, and add native TOTP/reset evidence. Real email/HTTP, external/direct changes and production acceptance remain open. |
 
 ## Confirmed gap and fix
 

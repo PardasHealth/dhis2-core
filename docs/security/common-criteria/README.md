@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Are two-factor configuration changes recorded as history without seeds or proofs? | [Row 1 / AE-015: staged state and both-sink completion evidence](afta-two-factor-mutation-dual-sink.md) |
 | Are token creation and revocation recorded without bearer secrets? | [Row 1 / AE-014: mutation outcomes and HTTP/service both-sink evidence](afta-token-mutation-dual-sink.md) |
 | Are session-destruction notifications audited without exposing bearer IDs or blocking cleanup? | [Row 1 / AE-013: safe snapshots and servlet-publisher both-sink evidence](afta-session-destruction-dual-sink.md) |
 | Can internal restores be recorded with their enclosing transaction outcome? | [Row 1 / AE-012: safe signals, commit/rollback/savepoint classification and both-sink fixtures](afta-password-restore-dual-sink.md) |

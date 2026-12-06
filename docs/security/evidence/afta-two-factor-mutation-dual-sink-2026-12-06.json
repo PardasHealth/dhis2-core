@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-06",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-015: metadata-only two-factor service state snapshots and synchronous transaction-completion collection in logs/audit database.",
+  "reviewed_parent_commit": "0d20726ab04c5827839fa0ebd06af06a7e3109d1",
+  "implementation_commit": "d012e3ef60e3b59af48655effe7440b7ab636854",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-015"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009",
+    "AE-012",
+    "AE-013",
+    "AE-014"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "ad8a726f9f83c4fe489a30db85f0ef65b7265c1e55b8f9bfa8c8fc3c72fb47ff",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/User.java": "7cedb650c343c6bf9d493cc17ad13525861710554a0299ff405bd98761448779",
+    "dhis-2/dhis-services/dhis-service-administration/src/main/java/org/hisp/dhis/security/twofa/audit/TwoFactorAuditQueryService.java": "996b81c1cc247f398a6dff76465bd11796066a16ab9b00d915bdac2393da0d15",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/TwoFactorMutationAuditListener.java": "8ad94c040fe7a1053ba75cf10d7a9bd0deb8ac7bb5f826f7bb55d3d1276cff4b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/TwoFactorMutationEvent.java": "9b49178fd589d9da405b1643d78eb6a4cfc55b42dffd3948b09f49791134739a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/twofa/TwoFactorAuthService.java": "4262fb8816380af7a67ecb41747611c2ffd28b6178c8991dbe4b074960161fcd",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/TwoFactorMutationAuditTest.java": "bc80f92fcca9107b66031d0af2ffeacf98aab8689b2e18822311e4dc47ce2ec8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/TwoFactorMutationProducerTest.java": "6ace6de99fa9ec170e0069d64219eba47dceb9fef9ecb756f851b34e1a782d7d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/twofa/TotpEnrollmentSecretBufferTest.java": "dcc95def3759ab0f7008c2218304c663bb5f4f8906df8f88b61c39e669803049",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/twofa/TwoFactorEmailChallengeIdentityTest.java": "b6852209537278fcfd20eaeb487d3c18d13c37dcfd50121084e6ebfe85ed8bb9",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/twofa/TwoFactorIdentityMutationTest.java": "f3690e5baba0de1fd50dbc83f025d2895b75af3b5cea2323800e692a22089b3b",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "8dea311315010726dc36443e53a6771e8d111017ed554e26ede7452619471c85",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/user/UserTwoFactorAuditController.java": "527fdda95ebbd9069a2652fb265eda5087ad6c5cedfc74d5b29085af5a2563d0",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.TwoFactorMutationAuditTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.TwoFactorMutationProducerTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.twofa.TotpEnrollmentSecretBufferTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.twofa.TwoFactorIdentityMutationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.twofa.TwoFactorEmailChallengeIdentityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 67,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.TwoFactorMutationAuditTest.xml": "ad35eaa0ea7dcaea09f5323054c6295ee0bec7c25b16d33ec52ee497c5109f4f",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.TwoFactorMutationProducerTest.xml": "e68297bedd485d7e597905a74bb7f395fe2ced445030b6954755afde90fd3c3a",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.twofa.TotpEnrollmentSecretBufferTest.xml": "bc58f0f13ffa669935d3a8a5d8dd254b1a2c87d3330866f5e0ab70e6fa189fd0",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.twofa.TwoFactorIdentityMutationTest.xml": "4b1e979f26b5e3aab34f0a367e0b99d79b832680bd05b9d00bb2a52ef3957b3c",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.twofa.TwoFactorEmailChallengeIdentityTest.xml": "437047cd89a488934a96cfd14c0ed430838583d2d3a12b96f32e23dfe528e5ca",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "410427d1cb186f9bdd0531e8a002f2cbff8e0c50b1decf427de6e9c555d206fc"
+  },
+  "baseline_kind": "New producers/collector with feature and compatibility cases; no executable failing-parent baseline is claimed. Existing inventory queries are current-state views, not evidence of collected mutation history.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=TwoFactorMutationAuditTest,TwoFactorMutationProducerTest,TotpEnrollmentSecretBufferTest,TwoFactorIdentityMutationTest,TwoFactorEmailChallengeIdentityTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-twofactor-unit.log": "45e83f261bf9ad8ebe1e692b9150c6fe1d5b089bfbfc771d91b81f87271019b0",
+    "afta-twofactor-postgres.log": "90e822688dfb42e7f1f369b0f7d8622994c34ec79e86b7f45b6d522c58aec340"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      77
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Snapshots describe staged account-object state, not independent database proof, affected-row counts, successful email delivery or completed remote session invalidation. Outcomes describe the enclosing Spring transaction.",
+    "Five operation types cover this service: ENROLL_TOTP, ENROLL_EMAIL, ENABLE, SELF_DISABLE and PRIVILEGED_RESET. Ordinary one-time email challenge refresh, QR reads, direct User/store/SQL writes, bulk mutations and external MFA providers remain outside this producer.",
+    "Enrollment native caller UID is optional. Anonymous and opaque Spring principals remain unresolved without names or target-owner fallback. Passed native caller UIDs for enable/reset are contextual snapshots, not independently authenticated proof.",
+    "Email enrollment stages metadata before delivery because a checked exception can leave managed state eligible for commit under surrounding transaction policy. Unit failure controls are mocked; no real SMTP or email-enrollment PostgreSQL acceptance is claimed.",
+    "Any observed savepoint rollback conservatively downgrades outcome, including unrelated savepoints. No transaction, read-only and unknown completion remain separately labeled.",
+    "Unit persistence, user service and email transport are mocked. Four native PostgreSQL cases commit TOTP enrollment and enablement, then commit/roll back self-disable or privileged reset. The twenty-one prior authentication/session/password/token cases are compatibility checks. No new HTTP MFA fixture is claimed.",
+    "REQUIRES_NEW audit writes after target completion cannot undo a committed mutation. Spring can log/suppress completion exceptions. No durable outbox, replay, crash survival, fsync, production collector or all-path recovery guarantee is added.",
+    "FAU_GEN.1.1 remains Partial; thirteen approved IDs have some bounded both-sink evidence, not thirteen fully accepted events."
+  ]
+}
