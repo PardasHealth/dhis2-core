@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **6 December 2026**. Branch: `work`. Reviewed code: `6b1aba46de`.
+Updated: **6 December 2026**. Branch: `work`. Reviewed code: `d54b83553c`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -28,6 +28,7 @@ Updated: **6 December 2026**. Branch: `work`. Reviewed code: `6b1aba46de`.
 | User-account lifecycle | [AE-016/AE-018 native lifecycle records](afta-user-account-lifecycle-dual-sink.md) cover store and metadata-import entry points with UID-only snapshots and enclosing transaction outcomes. User updates, roles/groups/sharing, other paths and production recovery remain open. |
 | User-account modification | [AE-017 update request collection](afta-user-account-modification-dual-sink.md) covers service, merge, internal and metadata-import calls without profile serialization. Token metadata updates are not lifecycle events. Bulk/SQL/external paths, distinct transitions and production recovery remain open. |
 | Role/group CRUD | [AE-020/AE-021 safe requests](afta-role-group-mutation-dual-sink.md) add store/metadata-import kind/UID records and native HTTP/service commit/rollback evidence. Assignment/sharing, SQL/bulk/external paths and production recovery remain open. |
+| Account enable/disable flag | [AE-019 completion snapshots](afta-account-status-completion-dual-sink.md) observe selected Hibernate update actions with confirmed/nonconfirmed outcomes and safe Boolean/UID projection. SQL/bulk/external paths, missing/pre-flush evidence and production acceptance remain open. |
 
 ## Confirmed gap and fix
 

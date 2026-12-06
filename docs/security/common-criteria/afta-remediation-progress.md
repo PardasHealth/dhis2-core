@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **6 December 2026**. Branch: `work`.
 
-**72 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**73 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **6 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-06-72)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-06-73)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-06-72)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-06-73)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -31,6 +31,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
+| 1 (`FAU_GEN.1.1`) | [d54b83553c](https://github.com/PardasHealth/dhis2-core/commit/d54b83553cc31eb373ffed32379df07e4564d957) | [Account disabled-flag completion records in both required sinks](afta-account-status-completion-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [6b1aba46de](https://github.com/PardasHealth/dhis2-core/commit/6b1aba46de0a098322d36eb0f780ed4f3cba2261) | [Role and group mutation records in both required sinks](afta-role-group-mutation-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [cdc0bd9ea7](https://github.com/PardasHealth/dhis2-core/commit/cdc0bd9ea7450b995ce746872a280a6aa75df061) | [Token mutation records in both required sinks](afta-token-mutation-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [d012e3ef60](https://github.com/PardasHealth/dhis2-core/commit/d012e3ef60e3b59af48655effe7440b7ab636854) | [Two-factor configuration records in both required sinks](afta-two-factor-mutation-dual-sink.md) |
@@ -57,6 +58,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 6 December 2026 follow-up: account enable/disable flags
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-019.** Observe safe Hibernate flag-change snapshots and collect completion records in both sinks. [88 passing tests, native enable/disable path/commit/rollback evidence and remaining acceptance](afta-account-status-completion-dual-sink.md) are recorded. Nineteen approved IDs have some bounded both-sink evidence, not full acceptance. Activity increases to **73 implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 6 December 2026 follow-up: role and group CRUD
 
