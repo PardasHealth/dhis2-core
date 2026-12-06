@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Are role/group CRUD requests collected without names, grants or member lists? | [Row 1 / AE-020 and AE-021: safe kind/UID completion evidence](afta-role-group-mutation-dual-sink.md) |
 | Are user-account modifications collected without profile values or credentials? | [Row 1 / AE-017: update, merge and internal/metadata completion evidence](afta-user-account-modification-dual-sink.md) |
 | Are user-account creation and deletion collected without credentials or profiles? | [Row 1 / AE-016 and AE-018: safe lifecycle outcomes in both sinks](afta-user-account-lifecycle-dual-sink.md) |
 | Are two-factor configuration changes recorded as history without seeds or proofs? | [Row 1 / AE-015: staged state and both-sink completion evidence](afta-two-factor-mutation-dual-sink.md) |

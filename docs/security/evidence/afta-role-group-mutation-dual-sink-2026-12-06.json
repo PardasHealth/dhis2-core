@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-06",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-020/AE-021: safe role/group native store and metadata-import requests, synchronous completion collection and matching log/database records.",
+  "reviewed_parent_commit": "869d665efc3923b969b6749cf53f6e3ea5fcc2ce",
+  "implementation_commit": "6b1aba46de0a098322d36eb0f780ed4f3cba2261",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-020",
+    "AE-021"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009",
+    "AE-012",
+    "AE-013",
+    "AE-014",
+    "AE-015",
+    "AE-016",
+    "AE-017",
+    "AE-018"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "8e1fc6c934b923136847c6bbaf96a386b1eedb06ff86a53262aa650ed3970ad2",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserGroup.java": "328d518aa3e421bf7b1c739cc672d1c5715f6210d25e17c72edadb5966359c0e",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserRole.java": "fd9ffab16fc89025d5d2041a1519e07de15410d41794160dc4e535df171f8d7b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "3d8be2a4fa9a3606bd6257f5c0cf814924953022605bcc5b1c0fa3b71eac1b23",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccessMutationAuditListener.java": "17ad456191e7bf239ce3087468d3ffa1d398db22423dc1c6921b8353777d8b27",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccessMutationEvent.java": "7d9ea31b3f4e6c02a8bfed6ec6db6fd86bd02111580d2ca95655eef18d87256d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserGroupService.java": "ba63d36ebba35a329da95a25665d91260f1b0337b02d70d211beddb7a773fb9b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "a01558cf46c98e800677c96f7561aa59bcff71e237373277f3649615fb703ef6",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccessMutationAuditTest.java": "bc3285844d4dc8d2a282786f7d77443d1491f3f0852c58fd0d36379b9d2c7f3f",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccessMutationStoreTest.java": "2a7c12920978adcef78e817a2a96eba9908932de8bf34f49b5eec919240968de",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationAuditTest.java": "a87cd9f1310bc7b214cf125d8edc4715c95ed488b48ec59d0eeba6677034850e",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationStoreTest.java": "c7bc645b6f8daf69257897d157a171487774df174153ee2caef2b76bbf952548",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "f40530123660b0eff86945d307fc46cfc150084052f039af2ad24658971056f0",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "075875b0ae50b0c68db9b2158389a387872a68d6ae525bae7c38c7efb6a11522",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.UserAccessMutationAuditTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccessMutationStoreTest",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationAuditTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationStoreTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 135,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccessMutationAuditTest.xml": "f15ad20e779b66d44e805350304a723f4a680bd4eeffee87111e35cb9abf4dd8",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccessMutationStoreTest.xml": "ca41fcff95c4d29c9215ca93b0c568c7bd670e893dbc14a6d57d3c42a7650ddb",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationAuditTest.xml": "d0efcb973d1847429e4f4d11144e2acf82f76a690d5dbbd273e9cce967e0fe2d",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationStoreTest.xml": "f30b1671c8006111142b4c848a808baa7f132408264b7181444b76ab815e8832",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "c7ae870eb952d9032f791294ba2553a408e608ca13ec158ebeefb2491ff32a26"
+  },
+  "baseline_kind": "New role/group producers/collector with feature and account compatibility controls; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserAccessMutationAuditTest,UserAccessMutationStoreTest,UserAccountMutationAuditTest,UserAccountMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-role-group-unit.log": "2521c86c5a7e0328caaaa9afe65cd0da28c054ccfc1ec96c51b8ba9a0e99b4fe",
+    "afta-role-group-postgres.log": "9bdfd704e8f715cce759d0888551cdca2b572e7ceafaf61caa6d020f6908136e"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      81
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "NEW_ENTITY_SAVE/UPDATE_REQUEST/DELETE_REQUEST identify accepted native requests. COMMITTED describes the enclosing Spring transaction, not exact changed rows, a field delta or completed downstream session invalidation.",
+    "Store save distinguishes native ID zero from assigned-ID save/update. Alternative assigned-ID insertion, direct SQL/bulk operations and external providers are not established.",
+    "The event contains role/group kind, subject/caller UIDs and operation only. No role/group object, name, authority list, member list or profile is serialized. SYSTEM and initiatorVerified=false retain contextual caller attribution.",
+    "Any observed savepoint rollback conservatively downgrades outcome, including unrelated savepoints. No transaction, read-only and unknown completion remain separately labeled.",
+    "Unit store/persistence dependencies are mocked. Eight native PostgreSQL cases cover role/group HTTP or service create/update/delete with committed creation and committed/rolled-back modification and deletion. Merge/no-ACL variants have unit controls; no native all-path proof is claimed.",
+    "The prior thirty-eight root cases and thirty-six account unit cases remain compatibility checks. Their totals overlap previous evidence and are not additional unique historical tests.",
+    "REQUIRES_NEW audit writes after target completion cannot undo a committed target; Spring can log/suppress completion failures. No durable outbox, replay, crash survival, fsync, production collector or all-path recovery guarantee.",
+    "Role/group CRUD does not establish explicit user-role/group assignment AE-022, sharing changes AE-023 or every membership SQL path. These remain separate acceptance work.",
+    "FAU_GEN.1.1 remains Partial; eighteen approved IDs have some bounded both-sink evidence, not eighteen fully accepted events."
+  ]
+}
