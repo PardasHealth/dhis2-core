@@ -40,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hisp.dhis.common.CodeGenerator;
 import org.hisp.dhis.common.NonTransactional;
@@ -56,6 +56,7 @@ import org.hisp.dhis.i18n.I18n;
 import org.hisp.dhis.i18n.I18nManager;
 import org.hisp.dhis.message.MessageSender;
 import org.hisp.dhis.outboundmessage.OutboundMessageResponse;
+import org.hisp.dhis.security.TwoFactorMutationEvent;
 import org.hisp.dhis.setting.SystemSettingsProvider;
 import org.hisp.dhis.system.velocity.VelocityManager;
 import org.hisp.dhis.user.CurrentUserUtil;
@@ -65,6 +66,8 @@ import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserService;
 import org.hisp.dhis.user.UserSettingsService;
 import org.jboss.aerogear.security.otp.api.Base32;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,8 +76,44 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
-public class TwoFactorAuthService {
+@RequiredArgsConstructor
+public class TwoFactorAuthService implements ApplicationEventPublisherAware {
+  private ApplicationEventPublisher auditEventPublisher;
+
+  @Override
+  public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    this.auditEventPublisher = publisher;
+  }
+
+  private void publishMutation(
+      User user,
+      UserDetails caller,
+      TwoFactorType previousType,
+      TwoFactorMutationEvent.Operation operation) {
+    if (auditEventPublisher != null) {
+      auditEventPublisher.publishEvent(
+          new TwoFactorMutationEvent(
+              auditEventPublisher,
+              user.getUid(),
+              caller == null ? null : caller.getUid(),
+              operation,
+              previousType,
+              user.getTwoFactorType()));
+    }
+  }
+
+  private UserDetails enrollmentCaller() {
+    if (auditEventPublisher == null) return null;
+    var authentication =
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication();
+    if (authentication == null
+        || !authentication.isAuthenticated()
+        || authentication
+            instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)
+      return null;
+    return authentication.getPrincipal() instanceof UserDetails caller ? caller : null;
+  }
 
   public static final String TWO_FACTOR_AUTH_REQUIRED_RESTRICTION_NAME = "R_ENABLE_2FA";
   public static final long TWOFA_EMAIL_CODE_EXPIRY_MILLIS = 900_000; // 15 minutes
@@ -116,8 +155,11 @@ public class TwoFactorAuthService {
       // Enrollment owns these random bytes; retain only the encoded user secret.
       Arrays.fill(rawSeed, (byte) 0);
     }
+    TwoFactorType previousType = user.getTwoFactorType();
     user.setSecret(totpSeed);
     user.setTwoFactorType(TwoFactorType.ENROLLING_TOTP);
+    publishMutation(
+        user, enrollmentCaller(), previousType, TwoFactorMutationEvent.Operation.ENROLL_TOTP);
     userService.updateUser(user);
   }
 
@@ -146,9 +188,12 @@ public class TwoFactorAuthService {
     if (!user.isEmailVerified()) {
       throw new ConflictException(ErrorCode.E3043);
     }
+    TwoFactorType previousType = user.getTwoFactorType();
     Email2FACode email2FACode = generateEmail2FACode();
     user.setSecret(email2FACode.encodedCode());
     user.setTwoFactorType(TwoFactorType.ENROLLING_EMAIL);
+    publishMutation(
+        user, enrollmentCaller(), previousType, TwoFactorMutationEvent.Operation.ENROLL_EMAIL);
 
     send2FACodeWithEmailSender(user, email2FACode.code());
 
@@ -187,7 +232,9 @@ public class TwoFactorAuthService {
       throw new ForbiddenException(ErrorCode.E3023);
     }
 
+    TwoFactorType previousType = user.getTwoFactorType();
     user.setTwoFactorType(user.getTwoFactorType().getEnabledType());
+    publishMutation(user, currentUser, previousType, TwoFactorMutationEvent.Operation.ENABLE);
     userService.updateUser(user, currentUser);
   }
 
@@ -233,13 +280,21 @@ public class TwoFactorAuthService {
       throw new ForbiddenException(ErrorCode.E3023);
     }
 
-    reset2FA(user, CurrentUserUtil.getCurrentUserDetails());
+    reset2FA(
+        user,
+        CurrentUserUtil.getCurrentUserDetails(),
+        TwoFactorMutationEvent.Operation.SELF_DISABLE);
     userService.registerSuccess2FADisable(user.getUsername());
   }
 
-  private void reset2FA(@Nonnull User user, @Nonnull UserDetails actingUser) {
+  private void reset2FA(
+      @Nonnull User user,
+      @Nonnull UserDetails actingUser,
+      TwoFactorMutationEvent.Operation operation) {
+    TwoFactorType previousType = user.getTwoFactorType();
     user.setSecret(null);
     user.setTwoFactorType(null);
+    publishMutation(user, actingUser, previousType, operation);
     userService.updateUser(user, actingUser);
   }
 
@@ -265,7 +320,7 @@ public class TwoFactorAuthService {
         || !userService.canCurrentUserCanModify(currentUser, user, errors)) {
       throw new ForbiddenException(ErrorCode.E3021);
     }
-    reset2FA(user, currentUser);
+    reset2FA(user, currentUser, TwoFactorMutationEvent.Operation.PRIVILEGED_RESET);
   }
 
   /**

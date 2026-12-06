@@ -105,6 +105,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       var overrides = new PostgresTestConfigOverride();
       overrides.setProperty("audit.logger", "on");
       overrides.setProperty("audit.database", "on");
+      overrides.setProperty("login.security.totp_2fa.enabled", "on");
       for (String scope : List.of("api", "metadata", "tracker", "aggregate"))
         overrides.setProperty("audit." + scope, "DISABLED");
       return overrides;
@@ -591,28 +592,32 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
           commitDelete ? 0 : 1,
           jdbc.queryForObject("SELECT count(*) FROM api_token WHERE uid = ?", Integer.class, uid));
     } finally {
-      if (TestTransaction.isActive()) {
-        TestTransaction.flagForRollback();
-        TestTransaction.end();
-      }
-      // This class uses an isolated PostgreSQL Testcontainer. Committed fixtures must not
-      // leak into the next test; generic cleanup names legacy tables absent from this schema.
-      new TransactionTemplate(transactions)
-          .executeWithoutResult(
-              status -> {
-                var tables =
-                    jdbc.queryForList(
-                        "SELECT quote_ident(schemaname) || '.' || quote_ident(tablename) FROM pg_tables WHERE schemaname = current_schema() AND tablename <> 'spatial_ref_sys'",
-                        String.class);
-                assertFalse(tables.isEmpty());
-                jdbc.execute("TRUNCATE TABLE " + String.join(",", tables) + " CASCADE");
-              });
-      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
-      TestTransaction.start();
+      resetCommittedFixtures();
       configuration.removeLogger(tokenLogger.getName());
       if (previous != null) configuration.addLogger(tokenLogger.getName(), previous);
       tokenLogger.getContext().updateLoggers();
     }
+  }
+
+  private void resetCommittedFixtures() {
+    if (TestTransaction.isActive()) {
+      TestTransaction.flagForRollback();
+      TestTransaction.end();
+    }
+    // This class uses an isolated PostgreSQL Testcontainer. Committed fixtures must not
+    // leak into the next test; generic cleanup names legacy tables absent from this schema.
+    new TransactionTemplate(transactions)
+        .executeWithoutResult(
+            status -> {
+              var tables =
+                  jdbc.queryForList(
+                      "SELECT quote_ident(schemaname) || '.' || quote_ident(tablename) FROM pg_tables WHERE schemaname = current_schema() AND tablename <> 'spatial_ref_sys'",
+                      String.class);
+              assertFalse(tables.isEmpty());
+              jdbc.execute("TRUNCATE TABLE " + String.join(",", tables) + " CASCADE");
+            });
+    webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+    TestTransaction.start();
   }
 
   private List<Audit> tokenMutationRows() {
@@ -636,6 +641,156 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     assertFalse(row.getData().contains(key));
     assertFalse(row.getData().contains("fixture-private-token-code"));
     String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void twoFactorConfigurationHasBothSinkRecordsAndResetRollback(
+      boolean privileged, boolean commitReset) throws Exception {
+    var factorLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.TwoFactorMutationAuditListener.class);
+    var configuration = factorLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(factorLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            factorLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(factorLogger.getName(), isolated);
+    factorLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var target = createUserWithAuth("mfaAuditTarget");
+      String uid = target.getUid();
+      var factors =
+          webApplicationContext.getBean(org.hisp.dhis.security.twofa.TwoFactorAuthService.class);
+      factors.enrollTOTP2FA(target);
+      String seed = target.getSecret();
+      assertNotNull(seed);
+      assertTrue(twoFactorMutationRows().isEmpty());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(1, twoFactorMutationRows().size());
+      assertTwoFactorMutation(
+          "ENROLL_TOTP", uid, getAdminUid(), "NOT_ENABLED", "ENROLLING_TOTP", "COMMITTED", seed);
+      assertEquals(
+          "ENROLLING_TOTP",
+          jdbc.queryForObject(
+              "SELECT twofactortype FROM userinfo WHERE uid = ?", String.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = userService.getUser(uid);
+      String proof = new org.jboss.aerogear.security.otp.Totp(seed).now();
+      factors.enable2FA(target, proof, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(2, twoFactorMutationRows().size());
+      assertTwoFactorMutation(
+          "ENABLE", uid, getAdminUid(), "ENROLLING_TOTP", "TOTP_ENABLED", "COMMITTED", seed);
+      assertEquals(
+          "TOTP_ENABLED",
+          jdbc.queryForObject(
+              "SELECT twofactortype FROM userinfo WHERE uid = ?", String.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = userService.getUser(uid);
+      String operation;
+      String actor;
+      if (privileged) {
+        operation = "PRIVILEGED_RESET";
+        actor = getAdminUid();
+        factors.privileged2FADisable(
+            org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails(),
+            uid,
+            e -> fail("Unexpected authorization error"));
+      } else {
+        operation = "SELF_DISABLE";
+        actor = uid;
+        injectSecurityContextUser(target);
+        factors.disable2FA(target, new org.jboss.aerogear.security.otp.Totp(seed).now());
+      }
+      assertEquals(2, twoFactorMutationRows().size());
+      hibernateService.flushSession();
+      if (commitReset) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(3, twoFactorMutationRows().size());
+      assertTwoFactorMutation(
+          operation,
+          uid,
+          actor,
+          "TOTP_ENABLED",
+          "NOT_ENABLED",
+          commitReset ? "COMMITTED" : "ROLLED_BACK",
+          seed);
+      assertEquals(
+          commitReset ? "NOT_ENABLED" : "TOTP_ENABLED",
+          jdbc.queryForObject(
+              "SELECT twofactortype FROM userinfo WHERE uid = ?", String.class, uid));
+      assertEquals(
+          commitReset,
+          jdbc.queryForObject(
+              "SELECT secret IS NULL FROM userinfo WHERE uid = ?", Boolean.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(factorLogger.getName());
+      if (previous != null) configuration.addLogger(factorLogger.getName(), previous);
+      factorLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> twoFactorMutationRows() {
+    return repository.query(
+        AuditQuery.builder()
+            .code(Set.of("AE-015"))
+            .klass(Set.of(org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName()))
+            .build());
+  }
+
+  private void assertTwoFactorMutation(
+      String operation,
+      String uid,
+      String actor,
+      String before,
+      String after,
+      String outcome,
+      String seed)
+      throws Exception {
+    Audit found = null;
+    for (var row : twoFactorMutationRows()) {
+      var data = mapper.readTree(row.getData());
+      if (operation.equals(data.get("operation").asText())) {
+        assertNull(found);
+        found = row;
+      }
+    }
+    assertNotNull(found);
+    var data = mapper.readTree(found.getData());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(actor, data.get("actorUid").asText());
+    assertEquals(before, data.get("previousType").asText());
+    assertEquals(after, data.get("resultingType").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertEquals("STAGED_ACCOUNT_OBJECT", data.get("stateScope").asText());
+    assertFalse(found.getData().contains(seed));
+    assertFalse(found.getData().contains("mfaAuditTarget"));
+    assertFalse(data.has("code"));
+    assertFalse(data.has("secret"));
+    assertFalse(data.has("email"));
+    String message = "SECURITY_AUDIT_RECORD " + found.getData();
     assertEquals(1, capture.messages.stream().filter(message::equals).count());
     assertEquals(
         1,
@@ -713,11 +868,12 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
-              org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName());
+              org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName());
         });
   }
 
