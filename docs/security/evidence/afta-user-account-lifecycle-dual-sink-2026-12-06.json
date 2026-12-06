@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-06",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved events AE-016/AE-018: safe user-store and metadata-import creation/deletion requests, synchronous transaction-outcome collection and matching log/database records.",
+  "reviewed_parent_commit": "0f353c0abde02eb23889672989dc38e0d1c33aad",
+  "implementation_commit": "c1a600ef83c86408485445b3a45a21719162d0b5",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-016",
+    "AE-018"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009",
+    "AE-012",
+    "AE-013",
+    "AE-014",
+    "AE-015"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "da9d5f171c2c5cb7f3f85080a9bd6de8ab84cdf14d6685d6c8428c1708c44c32",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/common/AuditLogUtil.java": "0dfd4b8105a5c255e158888f820a3dfb7b93204a37c2d258b0961b73ed007da8",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/User.java": "7cedb650c343c6bf9d493cc17ad13525861710554a0299ff405bd98761448779",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserGroup.java": "328d518aa3e421bf7b1c739cc672d1c5715f6210d25e17c72edadb5966359c0e",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/UserRole.java": "fd9ffab16fc89025d5d2041a1519e07de15410d41794160dc4e535df171f8d7b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationAuditListener.java": "a293baba27ca7c84fb52d9e76918b79e2b0a6b37283343164103d7169d31c046",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationEvent.java": "3d28f24fe84d15df82c4ccae9d63db214f3e4651d6bdddd72beccaa6ae416ed5",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "a01558cf46c98e800677c96f7561aa59bcff71e237373277f3649615fb703ef6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "45d2640695dbd050a5eb3202e9ac9d57fee503556fc26c605000e6b4602a9e42",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationAuditTest.java": "83bdd02511307820facc3c525218060ddaf0c660964981364ca68c91d6a8ecbd",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationStoreTest.java": "220624c1e2dbf2c2b9b9d3426b9902ebc69a4362894666a6832639f6405e6234",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "1c1dcb3601654d666f17eb3bf45cf89da4e30938dd727d1796765e699481b764",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/listener/AbstractHibernateListener.java": "9bb134c7bdc879a6384e048a03a1e5eb0999c48fda729c31bc8385409163fab0",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "d8a93d2c62fe71dd26b9e61f8e9b6a4e2095a65c5a903fea2a7d35b49c32f2ec",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationAuditTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationStoreTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 53,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationAuditTest.xml": "d4d1d2973f8010b8509e7214f1798c131fd5fd480451dbcdb100488f466685bf",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationStoreTest.xml": "364a96eeedaef7190fa1e205ef1ea3d41eedb81f6be642eeab4c7a2b8eade604",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "42b71eeb7424f5df71f027b9010de2e5c4d9c6f72ae1c93d085bd66c057ad6a1"
+  },
+  "baseline_kind": "New producers/collector with feature and compatibility cases; no executable failing-parent baseline is claimed. Native capability source labels are not treated as verified collection.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserAccountMutationAuditTest,UserAccountMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-user-account-unit.log": "11e9bf1497d0a6e46886313fd6c2bb41a5791affe7301236f7267fc5d56c3224",
+    "afta-user-account-postgres.log": "ecf3569c9a7204e916b98fc0c3a97ecb8e24916ef6278b77cab26037c8e60c5c"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      79
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "NEW_ENTITY_SAVE/DELETE_REQUEST describe accepted native calls; COMMITTED refers to the enclosing Spring transaction, not exactly one affected row or immediate invalidation of every client/cache.",
+    "Direct store creation uses native unassigned ID zero. Assigned-ID saves are not extra creations. Metadata import has separate events after its direct Hibernate calls. Alternative assigned-ID insertion, direct SQL and bulk deletion remain unverified.",
+    "Native caller UID is contextual metadata, not independent authentication proof. SYSTEM and initiatorVerified=false remain explicit. No User/principal, password/hash, MFA seed, email, name, username or profile object is serialized into canonical payloads.",
+    "Any observed savepoint rollback conservatively downgrades outcome, including unrelated savepoints. No transaction, read-only and unknown completion remain separately labeled.",
+    "Unit persistence and native store collaborators are mocked. Four added PostgreSQL cases use real HTTP metadata import/inherited deletion or direct user-service calls, target SQL readback, audit repository and UTF-8 file readback. The prior twenty-five cases are compatibility checks.",
+    "Audit writes use REQUIRES_NEW after target completion. An audit failure cannot undo an already committed target; Spring can log/suppress completion exceptions. No durable outbox, replay, crash survival, fsync or production collector guarantee is added.",
+    "Rejected/immediate store failures do not produce this lifecycle event. Account updates, enable/disable, roles, groups, assignments and sharing (AE-017/019–023), external providers and production recovery remain open.",
+    "FAU_GEN.1.1 remains Partial; fifteen approved IDs have some bounded both-sink evidence, not fifteen fully accepted events."
+  ]
+}

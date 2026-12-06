@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **6 December 2026**. Branch: `work`. Reviewed code snapshot:
-`d012e3ef60`. Subsequent documentation-only commits do not change that code.
+`c1a600ef83`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the fifty-eight recent implementation fixes to selected checklist
+This guide traces the fifty-nine recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -109,6 +109,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-013 | Applied 5 December: safe session-destruction notification observation and canonical logs/database collection, preserving cleanup on failure | [6f7fefd115](https://github.com/PardasHealth/dhis2-core/commit/6f7fefd115fdc0b42bef41eac7862f33e1bd44d1) | [Session notification trace](afta-session-destruction-dual-sink.md), [32-test execution record](../evidence/afta-session-destruction-dual-sink-2026-12-05.json) |
 | 1: `FAU_GEN.1.1`; AE-014 | Applied 6 December: token-store/metadata-import snapshots and synchronous transaction-outcome collection in both sinks | [cdc0bd9ea7](https://github.com/PardasHealth/dhis2-core/commit/cdc0bd9ea7450b995ce746872a280a6aa75df061) | [Token mutation trace](afta-token-mutation-dual-sink.md), [45-test execution record](../evidence/afta-token-mutation-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-015 | Applied 6 December: staged MFA configuration metadata and synchronous transaction outcomes in both sinks | [d012e3ef60](https://github.com/PardasHealth/dhis2-core/commit/d012e3ef60e3b59af48655effe7440b7ab636854) | [MFA change trace](afta-two-factor-mutation-dual-sink.md), [67-test execution record](../evidence/afta-two-factor-mutation-dual-sink-2026-12-06.json) |
+| 1: `FAU_GEN.1.1`; AE-016/AE-018 | Applied 6 December: safe user-account lifecycle snapshots and transaction-outcome collection in both sinks | [c1a600ef83](https://github.com/PardasHealth/dhis2-core/commit/c1a600ef83c86408485445b3a45a21719162d0b5) | [Account lifecycle trace](afta-user-account-lifecycle-dual-sink.md), [53-test execution record](../evidence/afta-user-account-lifecycle-dual-sink-2026-12-06.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -584,3 +585,7 @@ AFTA row without its remaining acceptance work.
 ## 58. Two-factor configuration mutation collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-015.** Stage safe service enrollment/enable/reset metadata, retaining UID/state snapshots without seeds or proofs, and collect synchronous transaction outcomes in both sinks. [Code, 67 passing tests and remaining acceptance](afta-two-factor-mutation-dual-sink.md) are recorded. Native TOTP and self/privileged resets have bounded evidence; real email/HTTP, direct/external paths and production recovery remain open. Row 1 remains Partial evidence.
+
+## 59. User-account creation and deletion collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved events: AE-016 and AE-018.** Separate user-store and metadata-import events cover native service and HTTP account creation/deletion requests without credentials or profile serialization. [Code, 53 passing tests and remaining acceptance](afta-user-account-lifecycle-dual-sink.md) are recorded. Updates, roles/groups/sharing, other mutation paths and production recovery remain open. Row 1 remains Partial evidence.
