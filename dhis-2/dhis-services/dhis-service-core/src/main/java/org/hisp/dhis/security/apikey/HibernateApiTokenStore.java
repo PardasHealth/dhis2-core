@@ -35,8 +35,11 @@ import java.util.List;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 import org.hisp.dhis.common.hibernate.HibernateIdentifiableObjectStore;
+import org.hisp.dhis.security.ApiTokenMutationEvent;
 import org.hisp.dhis.security.acl.AclService;
+import org.hisp.dhis.user.CurrentUserUtil;
 import org.hisp.dhis.user.User;
+import org.hisp.dhis.user.UserDetails;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -53,6 +56,33 @@ public class HibernateApiTokenStore extends HibernateIdentifiableObjectStore<Api
       ApplicationEventPublisher publisher,
       AclService aclService) {
     super(entityManager, jdbcTemplate, publisher, ApiToken.class, aclService, true);
+  }
+
+  @Override
+  public void save(
+      @Nonnull ApiToken token, @Nonnull UserDetails userDetails, boolean clearSharing) {
+    boolean newEntity = token.getId() == 0;
+    super.save(token, userDetails, clearSharing);
+    if (newEntity) {
+      publisher.publishEvent(
+          new ApiTokenMutationEvent(
+              publisher,
+              token.getUid(),
+              userDetails.getUid(),
+              ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE));
+    }
+  }
+
+  @Override
+  public void delete(@Nonnull ApiToken token) {
+    UserDetails actor = CurrentUserUtil.getCurrentUserDetails();
+    super.delete(token);
+    publisher.publishEvent(
+        new ApiTokenMutationEvent(
+            publisher,
+            token.getUid(),
+            actor.getUid(),
+            ApiTokenMutationEvent.Operation.DELETE_REQUEST));
   }
 
   @Override

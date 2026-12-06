@@ -68,8 +68,12 @@ import org.hisp.dhis.scheduling.JobProgress;
 import org.hisp.dhis.schema.MetadataMergeParams;
 import org.hisp.dhis.schema.MetadataMergeService;
 import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.ApiTokenMutationEvent;
+import org.hisp.dhis.security.apikey.ApiToken;
 import org.hisp.dhis.system.deletion.DeletionManager;
 import org.hisp.dhis.user.CurrentUserUtil;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,7 +83,28 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DefaultObjectBundleService implements ObjectBundleService {
+public class DefaultObjectBundleService
+    implements ObjectBundleService, ApplicationEventPublisherAware {
+
+  private ApplicationEventPublisher auditEventPublisher;
+
+  @Override
+  public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    this.auditEventPublisher = publisher;
+  }
+
+  private void publishTokenMutation(
+      IdentifiableObject object, ObjectBundle bundle, ApiTokenMutationEvent.Operation operation) {
+    if (auditEventPublisher != null && object instanceof ApiToken) {
+      var caller = bundle.getUserDetails();
+      auditEventPublisher.publishEvent(
+          new ApiTokenMutationEvent(
+              auditEventPublisher,
+              object.getUid(),
+              caller == null ? null : caller.getUid(),
+              operation));
+    }
+  }
 
   private final PreheatService preheatService;
   private final SchemaService schemaService;
@@ -264,6 +289,7 @@ public class DefaultObjectBundleService implements ObjectBundleService {
               object, bundle.getPreheat(), bundle.getPreheatIdentifier());
 
           session.save(object);
+          publishTokenMutation(object, bundle, ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE);
 
           bundle.getPreheat().replace(bundle.getPreheatIdentifier(), object);
 
@@ -439,6 +465,7 @@ public class DefaultObjectBundleService implements ObjectBundleService {
     try {
       deletionManager.onDeletionWithoutRollBack(new ObjectDeletionRequestedEvent(object));
       session.delete(object);
+      publishTokenMutation(object, bundle, ApiTokenMutationEvent.Operation.DELETE_REQUEST);
       bundle.getPreheat().remove(bundle.getPreheatIdentifier(), object);
     } catch (DeleteNotAllowedException ex) {
       objectReport.addErrorReport(

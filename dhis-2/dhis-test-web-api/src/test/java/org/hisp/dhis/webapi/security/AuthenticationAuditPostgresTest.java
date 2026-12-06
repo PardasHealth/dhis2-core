@@ -490,6 +490,160 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void tokenCreationAndRevocationHaveTransactionRecordsInBothSinks(
+      boolean http, boolean commitDelete) throws Exception {
+    var tokenLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.ApiTokenMutationAuditListener.class);
+    var configuration = tokenLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(tokenLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            tokenLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(tokenLogger.getName(), isolated);
+    tokenLogger.getContext().updateLoggers();
+    String uid = null;
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var service =
+          webApplicationContext.getBean(org.hisp.dhis.security.apikey.ApiTokenService.class);
+      String plaintext;
+      if (http) {
+        var created =
+            mvc.perform(
+                    post("/api/apiTokens")
+                        .session(authenticatedSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        var response = mapper.readTree(created.getResponse().getContentAsString()).get("response");
+        uid = response.get("uid").asText();
+        plaintext = response.get("key").asText();
+      } else {
+        var pair =
+            org.hisp.dhis.security.apikey.ApiKeyTokenGenerator.generatePersonalAccessToken(
+                null, System.currentTimeMillis() + 60000, "fixture-private-token-code");
+        var token = pair.getApiToken();
+        plaintext = new String(pair.getPlaintextToken());
+        java.util.Arrays.fill(pair.getPlaintextToken(), '0');
+        service.save(token);
+        uid = token.getUid();
+      }
+      injectAdminIntoSecurityContext();
+      var token = service.getByUid(uid);
+      assertNotNull(token);
+      String key = token.getKey();
+      // A repeated save of an assigned entity must not generate a second creation event.
+      service.save(token);
+      hibernateService.flushSession();
+      assertTrue(tokenMutationRows().isEmpty());
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(1, tokenMutationRows().size());
+      assertTokenMutationRecord(
+          tokenMutationRows().get(0), uid, "NEW_ENTITY_SAVE", "COMMITTED", plaintext, key);
+      assertEquals(
+          1,
+          jdbc.queryForObject("SELECT count(*) FROM api_token WHERE uid = ?", Integer.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      if (http) {
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                        "/api/apiTokens/" + uid)
+                    .session(authenticatedSession))
+            .andExpect(status().isOk());
+      } else {
+        service.delete(service.getByUid(uid));
+      }
+      hibernateService.flushSession();
+      assertEquals(1, tokenMutationRows().size());
+      if (commitDelete) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = tokenMutationRows();
+      assertEquals(2, rows.size());
+      var deleted =
+          rows.stream()
+              .filter(a -> a.getData().contains("DELETE_REQUEST"))
+              .findFirst()
+              .orElseThrow();
+      assertTokenMutationRecord(
+          deleted,
+          uid,
+          "DELETE_REQUEST",
+          commitDelete ? "COMMITTED" : "ROLLED_BACK",
+          plaintext,
+          key);
+      assertEquals(
+          commitDelete ? 0 : 1,
+          jdbc.queryForObject("SELECT count(*) FROM api_token WHERE uid = ?", Integer.class, uid));
+    } finally {
+      if (TestTransaction.isActive()) {
+        TestTransaction.flagForRollback();
+        TestTransaction.end();
+      }
+      // This class uses an isolated PostgreSQL Testcontainer. Committed fixtures must not
+      // leak into the next test; generic cleanup names legacy tables absent from this schema.
+      new TransactionTemplate(transactions)
+          .executeWithoutResult(
+              status -> {
+                var tables =
+                    jdbc.queryForList(
+                        "SELECT quote_ident(schemaname) || '.' || quote_ident(tablename) FROM pg_tables WHERE schemaname = current_schema() AND tablename <> 'spatial_ref_sys'",
+                        String.class);
+                assertFalse(tables.isEmpty());
+                jdbc.execute("TRUNCATE TABLE " + String.join(",", tables) + " CASCADE");
+              });
+      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+      TestTransaction.start();
+      configuration.removeLogger(tokenLogger.getName());
+      if (previous != null) configuration.addLogger(tokenLogger.getName(), previous);
+      tokenLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> tokenMutationRows() {
+    return repository.query(
+        AuditQuery.builder()
+            .code(Set.of("AE-014"))
+            .klass(Set.of(org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName()))
+            .build());
+  }
+
+  private void assertTokenMutationRecord(
+      Audit row, String uid, String operation, String outcome, String plaintext, String key)
+      throws Exception {
+    var data = mapper.readTree(row.getData());
+    assertEquals("AE-014", row.getCode());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(getAdminUid(), data.get("actorUid").asText());
+    assertEquals(operation, data.get("operation").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertFalse(row.getData().contains(plaintext));
+    assertFalse(row.getData().contains(key));
+    assertFalse(row.getData().contains("fixture-private-token-code"));
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -559,10 +713,11 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
-              org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName());
+              org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
+              org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName());
         });
   }
 
