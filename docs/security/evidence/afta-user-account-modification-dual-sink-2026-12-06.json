@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-06",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-017: safe user account update/merge/internal/metadata-import request snapshots, canonical completion collection and token-update classification guard.",
+  "reviewed_parent_commit": "d17b4bff79c905363265781e6fa02c5e4c0c8220",
+  "implementation_commit": "77d09326255f0dc3f2c7835eece4d05040c5f0ab",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-017"
+  ],
+  "compatibility_event_ids": [
+    "AE-007",
+    "AE-008",
+    "AE-009",
+    "AE-012",
+    "AE-013",
+    "AE-014",
+    "AE-015",
+    "AE-016",
+    "AE-018"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "da9d5f171c2c5cb7f3f85080a9bd6de8ab84cdf14d6685d6c8428c1708c44c32",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "9ec8228ee59edc3104249d1a28d75496e4323f61c9e38247112486ec3deffe09",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationAuditListener.java": "6915a15e6964c9c40a0be79e2ac87a5039859961365e02fe4c9bd9347899f3f6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationEvent.java": "167c05255d55a5bcc40f20a8e5e4588c1bb69e9e192c7db7869fbec34651e6db",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "a01558cf46c98e800677c96f7561aa59bcff71e237373277f3649615fb703ef6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "2e8e64d1aa24a849caefe38facc7822210fdcba5f854a22ff9e6326fa8efbda8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationAuditTest.java": "a87cd9f1310bc7b214cf125d8edc4715c95ed488b48ec59d0eeba6677034850e",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationStoreTest.java": "c7bc645b6f8daf69257897d157a171487774df174153ee2caef2b76bbf952548",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "58598f2791d8e02abd8750683d51827b518a06c0fc1ed1852d826444c1962998",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql": "cd7f9f10c9fb628880839ae839f341de7720a639db77295f8751069b9f807b4e",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "64c27f4c07c029031b951a2d23dd09abce92ed9033651c02fdfebf5c5e090c88",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationAuditTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationStoreTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 74,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationAuditTest.xml": "58b9fb010038de81912745f48d7c1f51b1806f6f3b7871f617c88ba8af952434",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationStoreTest.xml": "1554de88cfa13f95daffeb67815e2cc8ec86997b4d701af148dfbd1730a8c029",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "1ea07ae3e70e80a49d424c7149ba18df88eb246b844c9e631f9d9b5a691725ed"
+  },
+  "baseline_kind": "Extension of the existing account collector and new update producers/feature controls; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserAccountMutationAuditTest,UserAccountMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-user-update-unit.log": "adca45fba77b97eb4cf6972454a8f71bb9b622bbebd3145706e91da3595599da",
+    "afta-user-update-postgres.log": "35b5df25165773f0f51b841057d48a11c16dbaa72f904bb0a1c04b90445f5ae6"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      79
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "UPDATE_REQUEST denotes an accepted native update/merge call, not exactly one changed row, a field-level delta or proof that a profile field changed. Internal account bookkeeping and no-op calls can also produce a request.",
+    "Coverage includes ordinary and explicit-caller update, merge, final updateNoAcl for User objects only, and metadata-import update. Existing authorization and bypass semantics remain intact; other metadata types do not receive account events.",
+    "No User/principal, password/hash, MFA seed, email, name, username or profile values are serialized. Native caller UID remains contextual metadata with SYSTEM actor and initiatorVerified=false.",
+    "COMMITTED refers to the enclosing Spring transaction. Savepoint rollback conservatively downgrades outcome, including unrelated savepoints; absent transactions, read-only and unknown completion remain separately labeled.",
+    "Unit dependencies are mocked. Eight added native cases cover HTTP patch, service update, detached merge and internal no-ACL update with commit/rollback. A ninth verifies a committed token metadata patch does not emit a false creation/revocation. The prior twenty-nine cases are compatibility checks.",
+    "Audit persistence uses REQUIRES_NEW after target completion. A failed audit write cannot undo a committed target; Spring can log/suppress completion failures. No durable outbox, replay, crash survival, fsync or production collection guarantee.",
+    "Direct SQL, bulk paths, external providers, disabled-account transitions AE-019, role/group/assignment/sharing events and production recovery remain separate acceptance work. This patch does not claim their completeness.",
+    "FAU_GEN.1.1 remains Partial; sixteen approved IDs have some bounded both-sink evidence, not sixteen fully accepted events."
+  ]
+}

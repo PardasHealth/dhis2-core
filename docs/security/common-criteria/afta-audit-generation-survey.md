@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **6 December 2026**. Branch: `work`. Reviewed code: `c1a600ef83`.
+Updated: **6 December 2026**. Branch: `work`. Reviewed code: `77d0932625`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -26,6 +26,7 @@ Updated: **6 December 2026**. Branch: `work`. Reviewed code: `c1a600ef83`.
 | Token creation/revocation | [AE-014 store and metadata-import mutation collection](afta-token-mutation-dual-sink.md) covers HTTP and direct-service paths with transaction outcomes and no bearer material. Other paths, production recovery and distributed invalidation remain open. |
 | Two-factor configuration changes | [AE-015 service snapshots](afta-two-factor-mutation-dual-sink.md) distinguish current-state inventory from collected history, record safe staged types and transaction outcomes, and add native TOTP/reset evidence. Real email/HTTP, external/direct changes and production acceptance remain open. |
 | User-account lifecycle | [AE-016/AE-018 native lifecycle records](afta-user-account-lifecycle-dual-sink.md) cover store and metadata-import entry points with UID-only snapshots and enclosing transaction outcomes. User updates, roles/groups/sharing, other paths and production recovery remain open. |
+| User-account modification | [AE-017 update request collection](afta-user-account-modification-dual-sink.md) covers service, merge, internal and metadata-import calls without profile serialization. Token metadata updates are not lifecycle events. Bulk/SQL/external paths, distinct transitions and production recovery remain open. |
 
 ## Confirmed gap and fix
 
