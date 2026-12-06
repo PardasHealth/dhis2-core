@@ -1138,6 +1138,208 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "ROLE,true,true",
+    "ROLE,true,false",
+    "ROLE,false,true",
+    "ROLE,false,false",
+    "GROUP,true,true",
+    "GROUP,true,false",
+    "GROUP,false,true",
+    "GROUP,false,false"
+  })
+  void roleGroupCrudHasBothSinkRecordsAndRollback(String kind, boolean http, boolean commitChanges)
+      throws Exception {
+    var accessLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.UserAccessMutationAuditListener.class);
+    var configuration = accessLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(accessLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            accessLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(accessLogger.getName(), isolated);
+    accessLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      boolean role = "ROLE".equals(kind);
+      String originalName = role ? "PrivateRoleName" : "PrivateGroupName";
+      String updatedName = role ? "PrivateUpdatedRole" : "PrivateUpdatedGroup";
+      String route = role ? "/api/userRoles" : "/api/userGroups";
+      String table = role ? "userrole" : "usergroup";
+      var groups = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupService.class);
+      org.hisp.dhis.common.IdentifiableObject object;
+      if (http) {
+        var body = new java.util.LinkedHashMap<String, Object>();
+        body.put("name", originalName);
+        if (role) body.put("authorities", List.of("F_USER_ADD"));
+        mvc.perform(
+                post(route)
+                    .session(authenticatedSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(body)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        201,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+        injectAdminIntoSecurityContext();
+        object =
+            role
+                ? manager.getByName(org.hisp.dhis.user.UserRole.class, originalName)
+                : manager.getByName(org.hisp.dhis.user.UserGroup.class, originalName);
+      } else if (role) {
+        var created = new org.hisp.dhis.user.UserRole();
+        created.setName(originalName);
+        created.getAuthorities().add("F_USER_ADD");
+        userService.addUserRole(created);
+        object = created;
+      } else {
+        var created = new org.hisp.dhis.user.UserGroup();
+        created.setName(originalName);
+        groups.addUserGroup(created);
+        object = created;
+      }
+      assertNotNull(object);
+      String uid = object.getUid();
+      hibernateService.flushSession();
+      assertTrue(accessMutationRows(uid).isEmpty());
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(1, accessMutationRows(uid).size());
+      assertAccessMutation(uid, kind, "NEW_ENTITY_SAVE", "COMMITTED");
+      assertEquals(
+          originalName,
+          jdbc.queryForObject("SELECT name FROM " + table + " WHERE uid = ?", String.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      object = role ? userService.getUserRole(uid) : groups.getUserGroup(uid);
+      if (http) {
+        var patches = new ArrayList<java.util.Map<String, Object>>();
+        patches.add(java.util.Map.of("op", "replace", "path", "/name", "value", updatedName));
+        if (role)
+          patches.add(
+              java.util.Map.of(
+                  "op", "replace", "path", "/authorities", "value", List.of("F_USER_DELETE")));
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                        route + "/" + uid)
+                    .session(authenticatedSession)
+                    .contentType("application/json-patch+json")
+                    .content(mapper.writeValueAsString(patches)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      } else {
+        object.setName(updatedName);
+        if (role) {
+          ((org.hisp.dhis.user.UserRole) object).setAuthorities(Set.of("F_USER_DELETE"));
+          userService.updateUserRole((org.hisp.dhis.user.UserRole) object);
+        } else groups.updateUserGroup((org.hisp.dhis.user.UserGroup) object);
+      }
+      hibernateService.flushSession();
+      assertEquals(1, accessMutationRows(uid).size());
+      if (commitChanges) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(2, accessMutationRows(uid).size());
+      assertAccessMutation(
+          uid, kind, "UPDATE_REQUEST", commitChanges ? "COMMITTED" : "ROLLED_BACK");
+      assertEquals(
+          commitChanges ? updatedName : originalName,
+          jdbc.queryForObject("SELECT name FROM " + table + " WHERE uid = ?", String.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      object = role ? userService.getUserRole(uid) : groups.getUserGroup(uid);
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                        route + "/" + uid)
+                    .session(authenticatedSession))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else if (role) manager.delete(object);
+      else groups.deleteUserGroup((org.hisp.dhis.user.UserGroup) object);
+      hibernateService.flushSession();
+      assertEquals(2, accessMutationRows(uid).size());
+      if (commitChanges) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(3, accessMutationRows(uid).size());
+      assertAccessMutation(
+          uid, kind, "DELETE_REQUEST", commitChanges ? "COMMITTED" : "ROLLED_BACK");
+      assertEquals(
+          commitChanges ? 0 : 1,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM " + table + " WHERE uid = ?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(accessLogger.getName());
+      if (previous != null) configuration.addLogger(accessLogger.getName(), previous);
+      accessLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> accessMutationRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-020", "AE-021"))
+                .klass(
+                    Set.of(org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
+  private void assertAccessMutation(String uid, String kind, String operation, String outcome)
+      throws Exception {
+    Audit found = null;
+    for (var row : accessMutationRows(uid)) {
+      if (operation.equals(mapper.readTree(row.getData()).get("operation").asText())) {
+        assertNull(found);
+        found = row;
+      }
+    }
+    assertNotNull(found);
+    var data = mapper.readTree(found.getData());
+    assertEquals("ROLE".equals(kind) ? "AE-020" : "AE-021", found.getCode());
+    assertEquals(
+        "ROLE".equals(kind) ? "USER_ROLE" : "USER_GROUP", data.get("subjectKind").asText());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(getAdminUid(), data.get("actorUid").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertFalse(found.getData().contains("PrivateRoleName"));
+    assertFalse(found.getData().contains("PrivateGroupName"));
+    assertFalse(found.getData().contains("PrivateUpdatedRole"));
+    assertFalse(found.getData().contains("PrivateUpdatedGroup"));
+    assertFalse(found.getData().contains("F_USER_ADD"));
+    assertFalse(found.getData().contains("F_USER_DELETE"));
+    assertFalse(data.has("authorities"));
+    assertFalse(data.has("members"));
+    String message = "SECURITY_AUDIT_RECORD " + found.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -1207,13 +1409,14 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
               org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
               org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName());
+              org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName());
         });
   }
 

@@ -70,11 +70,14 @@ import org.hisp.dhis.schema.MetadataMergeParams;
 import org.hisp.dhis.schema.MetadataMergeService;
 import org.hisp.dhis.schema.SchemaService;
 import org.hisp.dhis.security.ApiTokenMutationEvent;
+import org.hisp.dhis.security.UserAccessMutationEvent;
 import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.apikey.ApiToken;
 import org.hisp.dhis.system.deletion.DeletionManager;
 import org.hisp.dhis.user.CurrentUserUtil;
 import org.hisp.dhis.user.User;
+import org.hisp.dhis.user.UserGroup;
+import org.hisp.dhis.user.UserRole;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
@@ -98,8 +101,11 @@ public class DefaultObjectBundleService
 
   private void publishSecurityMutation(
       IdentifiableObject object, ObjectBundle bundle, AuditType operation) {
-    if (auditEventPublisher == null || !(object instanceof ApiToken || object instanceof User))
-      return;
+    if (auditEventPublisher == null
+        || !(object instanceof ApiToken
+            || object instanceof User
+            || object instanceof UserRole
+            || object instanceof UserGroup)) return;
     var caller = bundle.getUserDetails();
     String actorUid = caller == null ? null : caller.getUid();
     if (object instanceof ApiToken) {
@@ -113,7 +119,7 @@ public class DefaultObjectBundleService
               operation == AuditType.CREATE
                   ? ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE
                   : ApiTokenMutationEvent.Operation.DELETE_REQUEST));
-    } else {
+    } else if (object instanceof User) {
       var accountOperation =
           switch (operation) {
             case CREATE -> UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE;
@@ -124,6 +130,21 @@ public class DefaultObjectBundleService
       auditEventPublisher.publishEvent(
           new UserAccountMutationEvent(
               auditEventPublisher, object.getUid(), actorUid, accountOperation));
+    } else {
+      var accessOperation =
+          switch (operation) {
+            case CREATE -> UserAccessMutationEvent.Operation.NEW_ENTITY_SAVE;
+            case UPDATE -> UserAccessMutationEvent.Operation.UPDATE_REQUEST;
+            case DELETE -> UserAccessMutationEvent.Operation.DELETE_REQUEST;
+            default -> throw new IllegalArgumentException("Unsupported access mutation operation");
+          };
+      var kind =
+          object instanceof UserRole
+              ? UserAccessMutationEvent.SubjectKind.USER_ROLE
+              : UserAccessMutationEvent.SubjectKind.USER_GROUP;
+      auditEventPublisher.publishEvent(
+          new UserAccessMutationEvent(
+              auditEventPublisher, kind, object.getUid(), actorUid, accessOperation));
     }
   }
 

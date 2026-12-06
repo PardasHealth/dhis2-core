@@ -59,6 +59,7 @@ import org.hisp.dhis.dbms.DbmsManager;
 import org.hisp.dhis.feedback.ErrorCode;
 import org.hisp.dhis.hibernate.JpaQueryParameters;
 import org.hisp.dhis.query.JpaQueryUtils;
+import org.hisp.dhis.security.UserAccessMutationEvent;
 import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.acl.AccessStringHelper;
 import org.hisp.dhis.security.acl.AclService;
@@ -66,6 +67,8 @@ import org.hisp.dhis.user.CurrentUserUtil;
 import org.hisp.dhis.user.SystemUser;
 import org.hisp.dhis.user.User;
 import org.hisp.dhis.user.UserDetails;
+import org.hisp.dhis.user.UserGroup;
+import org.hisp.dhis.user.UserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -103,6 +106,16 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
     return transientIdentifiableProperties;
   }
 
+  private void publishAccessMutation(
+      T object, UserDetails caller, UserAccessMutationEvent.Operation operation) {
+    UserAccessMutationEvent.SubjectKind kind;
+    if (object instanceof UserRole) kind = UserAccessMutationEvent.SubjectKind.USER_ROLE;
+    else if (object instanceof UserGroup) kind = UserAccessMutationEvent.SubjectKind.USER_GROUP;
+    else return;
+    publisher.publishEvent(
+        new UserAccessMutationEvent(publisher, kind, object.getUid(), caller.getUid(), operation));
+  }
+
   // -------------------------------------------------------------------------
   // IdentifiableObjectStore implementation
   // -------------------------------------------------------------------------
@@ -123,6 +136,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
     checkNotNull(object);
     checkNotNull(userDetails);
 
+    boolean creation = object.getId() == 0;
     String username = userDetails.getUsername();
 
     setFields(object, userDetails);
@@ -158,6 +172,12 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_CREATE);
     getSession().saveOrUpdate(object);
+    publishAccessMutation(
+        object,
+        userDetails,
+        creation
+            ? UserAccessMutationEvent.Operation.NEW_ENTITY_SAVE
+            : UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   @Override
@@ -186,6 +206,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_UPDATE);
     getSession().update(object);
+    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   @Override
@@ -208,6 +229,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_UPDATE);
     getSession().merge(object);
+    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   private void setFields(T object, UserDetails userDetails) {
@@ -244,6 +266,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_DELETE);
 
     super.delete(object);
+    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.DELETE_REQUEST);
   }
 
   @CheckForNull
@@ -369,6 +392,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
               caller.getUid(),
               UserAccountMutationEvent.Operation.UPDATE_REQUEST));
     }
+    publishAccessMutation(object, caller, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   /** Uses query since name property might not be unique. */
