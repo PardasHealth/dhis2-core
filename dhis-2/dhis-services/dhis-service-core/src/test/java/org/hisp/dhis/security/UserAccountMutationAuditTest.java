@@ -231,7 +231,11 @@ class UserAccountMutationAuditTest {
         .onApplicationEvent(new UserAccountMutationEvent(owner, "AccountUid1", "ActorUid001", op));
     var audit = record();
     assertEquals(
-        op == UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE ? "AE-016" : "AE-018",
+        switch (op) {
+          case NEW_ENTITY_SAVE -> "AE-016";
+          case UPDATE_REQUEST -> "AE-017";
+          case DELETE_REQUEST -> "AE-018";
+        },
         audit.getCode());
     var data = mapper.readTree(audit.getData());
     assertEquals(op.name(), data.get("operation").asText());

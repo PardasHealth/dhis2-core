@@ -59,6 +59,7 @@ import org.hisp.dhis.dbms.DbmsManager;
 import org.hisp.dhis.feedback.ErrorCode;
 import org.hisp.dhis.hibernate.JpaQueryParameters;
 import org.hisp.dhis.query.JpaQueryUtils;
+import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.acl.AccessStringHelper;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.user.CurrentUserUtil;
@@ -357,8 +358,17 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
    */
   @Override
   public final void updateNoAcl(@Nonnull T object) {
-    setFields(object, CurrentUserUtil.getCurrentUserDetails());
+    UserDetails caller = CurrentUserUtil.getCurrentUserDetails();
+    setFields(object, caller);
     getSession().update(object);
+    if (object instanceof User user) {
+      publisher.publishEvent(
+          new UserAccountMutationEvent(
+              publisher,
+              user.getUid(),
+              caller.getUid(),
+              UserAccountMutationEvent.Operation.UPDATE_REQUEST));
+    }
   }
 
   /** Uses query since name property might not be unique. */

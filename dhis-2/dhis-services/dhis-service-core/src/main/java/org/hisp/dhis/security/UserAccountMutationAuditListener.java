@@ -48,7 +48,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** Canonical AE-016 records for transaction-observed user-account lifecycle operations. */
+/** Canonical AE-016–AE-018 records for transaction-observed user-account operations. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -112,9 +112,11 @@ public class UserAccountMutationAuditListener
       boolean logEnabled,
       boolean databaseEnabled) {
     String eventId =
-        event.getOperation() == UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE
-            ? "AE-016"
-            : "AE-018";
+        switch (event.getOperation()) {
+          case NEW_ENTITY_SAVE -> "AE-016";
+          case UPDATE_REQUEST -> "AE-017";
+          case DELETE_REQUEST -> "AE-018";
+        };
     String recordId = UUID.randomUUID().toString();
     Instant occurredAt = Instant.now();
     boolean knownTarget = event.getSubjectUid() != null && !event.getSubjectUid().isBlank();

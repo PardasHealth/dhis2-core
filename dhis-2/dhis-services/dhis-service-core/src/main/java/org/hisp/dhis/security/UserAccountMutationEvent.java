@@ -33,11 +33,12 @@ import java.util.Objects;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
-/** A staged user-account lifecycle operation containing UIDs only, never account credentials. */
+/** A staged user-account operation containing UIDs only, never account credentials. */
 @Getter
 public class UserAccountMutationEvent extends ApplicationEvent {
   public enum Operation {
     NEW_ENTITY_SAVE,
+    UPDATE_REQUEST,
     DELETE_REQUEST
   }
 

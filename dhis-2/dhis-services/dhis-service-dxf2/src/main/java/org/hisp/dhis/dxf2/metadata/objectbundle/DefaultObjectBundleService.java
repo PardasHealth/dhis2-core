@@ -43,6 +43,7 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Session;
+import org.hisp.dhis.audit.AuditType;
 import org.hisp.dhis.cache.HibernateCacheManager;
 import org.hisp.dhis.common.DeleteNotAllowedException;
 import org.hisp.dhis.common.IdentifiableObject;
@@ -96,29 +97,33 @@ public class DefaultObjectBundleService
   }
 
   private void publishSecurityMutation(
-      IdentifiableObject object, ObjectBundle bundle, boolean creation) {
+      IdentifiableObject object, ObjectBundle bundle, AuditType operation) {
     if (auditEventPublisher == null || !(object instanceof ApiToken || object instanceof User))
       return;
     var caller = bundle.getUserDetails();
     String actorUid = caller == null ? null : caller.getUid();
     if (object instanceof ApiToken) {
+      // Restriction/version updates are not token creation or revocation.
+      if (operation != AuditType.CREATE && operation != AuditType.DELETE) return;
       auditEventPublisher.publishEvent(
           new ApiTokenMutationEvent(
               auditEventPublisher,
               object.getUid(),
               actorUid,
-              creation
+              operation == AuditType.CREATE
                   ? ApiTokenMutationEvent.Operation.NEW_ENTITY_SAVE
                   : ApiTokenMutationEvent.Operation.DELETE_REQUEST));
     } else {
+      var accountOperation =
+          switch (operation) {
+            case CREATE -> UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE;
+            case UPDATE -> UserAccountMutationEvent.Operation.UPDATE_REQUEST;
+            case DELETE -> UserAccountMutationEvent.Operation.DELETE_REQUEST;
+            default -> throw new IllegalArgumentException("Unsupported account mutation operation");
+          };
       auditEventPublisher.publishEvent(
           new UserAccountMutationEvent(
-              auditEventPublisher,
-              object.getUid(),
-              actorUid,
-              creation
-                  ? UserAccountMutationEvent.Operation.NEW_ENTITY_SAVE
-                  : UserAccountMutationEvent.Operation.DELETE_REQUEST));
+              auditEventPublisher, object.getUid(), actorUid, accountOperation));
     }
   }
 
@@ -305,7 +310,7 @@ public class DefaultObjectBundleService
               object, bundle.getPreheat(), bundle.getPreheatIdentifier());
 
           session.save(object);
-          publishSecurityMutation(object, bundle, true);
+          publishSecurityMutation(object, bundle, AuditType.CREATE);
 
           bundle.getPreheat().replace(bundle.getPreheatIdentifier(), object);
 
@@ -383,6 +388,7 @@ public class DefaultObjectBundleService
                   .setSkipTranslation(bundle.isSkipTranslation()));
 
           session.update(persistedObject);
+          publishSecurityMutation(persistedObject, bundle, AuditType.UPDATE);
 
           bundle.getPreheat().replace(bundle.getPreheatIdentifier(), persistedObject);
 
@@ -481,7 +487,7 @@ public class DefaultObjectBundleService
     try {
       deletionManager.onDeletionWithoutRollBack(new ObjectDeletionRequestedEvent(object));
       session.delete(object);
-      publishSecurityMutation(object, bundle, false);
+      publishSecurityMutation(object, bundle, AuditType.DELETE);
       bundle.getPreheat().remove(bundle.getPreheatIdentifier(), object);
     } catch (DeleteNotAllowedException ex) {
       objectReport.addErrorReport(

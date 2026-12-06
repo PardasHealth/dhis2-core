@@ -141,6 +141,28 @@ public class HibernateUserStore extends HibernateIdentifiableObjectStore<User>
   }
 
   @Override
+  public void update(@Nonnull User user, @Nonnull UserDetails caller) {
+    super.update(user, caller);
+    publisher.publishEvent(
+        new UserAccountMutationEvent(
+            publisher,
+            user.getUid(),
+            caller.getUid(),
+            UserAccountMutationEvent.Operation.UPDATE_REQUEST));
+  }
+
+  @Override
+  public void merge(@Nonnull User user, @Nonnull UserDetails caller) {
+    super.merge(user, caller);
+    publisher.publishEvent(
+        new UserAccountMutationEvent(
+            publisher,
+            user.getUid(),
+            caller.getUid(),
+            UserAccountMutationEvent.Operation.UPDATE_REQUEST));
+  }
+
+  @Override
   public void delete(@Nonnull User user) {
     UserDetails caller = CurrentUserUtil.getCurrentUserDetails();
     super.delete(user);

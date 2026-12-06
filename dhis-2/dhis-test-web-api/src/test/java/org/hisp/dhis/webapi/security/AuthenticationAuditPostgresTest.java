@@ -949,6 +949,195 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             .count());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "HTTP,true",
+    "HTTP,false",
+    "UPDATE,true",
+    "UPDATE,false",
+    "MERGE,true",
+    "MERGE,false",
+    "NO_ACL,true",
+    "NO_ACL,false"
+  })
+  void accountProfileUpdatesHaveBothSinkCompletionRecords(String path, boolean commitUpdate)
+      throws Exception {
+    var accountLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.UserAccountMutationAuditListener.class);
+    var configuration = accountLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(accountLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            accountLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(accountLogger.getName(), isolated);
+    accountLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var target = createUserWithAuth("auditAccountUpdateTarget");
+      String uid = target.getUid();
+      String oldName = target.getFirstName();
+      String hash = target.getPassword();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertTrue(userAccountUpdateRows(uid).isEmpty());
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = userService.getUser(uid);
+      if ("HTTP".equals(path)) {
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                        "/api/users/" + uid)
+                    .session(authenticatedSession)
+                    .contentType("application/json-patch+json")
+                    .content(
+                        mapper.writeValueAsString(
+                            List.of(
+                                java.util.Map.of(
+                                    "op",
+                                    "replace",
+                                    "path",
+                                    "/firstName",
+                                    "value",
+                                    "PrivateUpdatedField")))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      } else {
+        var store = webApplicationContext.getBean(org.hisp.dhis.user.UserStore.class);
+        if ("MERGE".equals(path)) entityManager.detach(target);
+        target.setFirstName("PrivateUpdatedField");
+        switch (path) {
+          case "UPDATE" ->
+              userService.updateUser(
+                  target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "MERGE" ->
+              store.merge(target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "NO_ACL" -> store.updateNoAcl(target);
+          default -> fail("Unexpected fixture path");
+        }
+      }
+      hibernateService.flushSession();
+      assertTrue(userAccountUpdateRows(uid).isEmpty());
+      if (commitUpdate) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = userAccountUpdateRows(uid);
+      assertEquals(1, rows.size());
+      assertUserAccountRecord(
+          rows.get(0),
+          uid,
+          "AE-017",
+          "UPDATE_REQUEST",
+          commitUpdate ? "COMMITTED" : "ROLLED_BACK",
+          hash);
+      assertFalse(rows.get(0).getData().contains("auditAccountUpdateTarget"));
+      assertFalse(rows.get(0).getData().contains("PrivateUpdatedField"));
+      assertEquals(
+          commitUpdate ? "PrivateUpdatedField" : oldName,
+          jdbc.queryForObject("SELECT firstname FROM userinfo WHERE uid = ?", String.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(accountLogger.getName());
+      if (previous != null) configuration.addLogger(accountLogger.getName(), previous);
+      accountLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> userAccountUpdateRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-017"))
+                .klass(
+                    Set.of(org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
+  @Test
+  void tokenMetadataUpdateIsNotCreationOrRevocation() throws Exception {
+    var tokenLogger =
+        (Logger) LogManager.getLogger(org.hisp.dhis.security.ApiTokenMutationAuditListener.class);
+    var configuration = tokenLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(tokenLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            tokenLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(tokenLogger.getName(), isolated);
+    tokenLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      var created =
+          mvc.perform(
+                  post("/api/apiTokens")
+                      .session(authenticatedSession)
+                      .contentType(MediaType.APPLICATION_JSON)
+                      .content("{}"))
+              .andExpect(status().isCreated())
+              .andReturn();
+      String uid =
+          mapper
+              .readTree(created.getResponse().getContentAsString())
+              .get("response")
+              .get("uid")
+              .asText();
+      mvc.perform(
+              org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                      "/api/apiTokens/" + uid)
+                  .session(authenticatedSession)
+                  .contentType("application/json-patch+json")
+                  .content(
+                      mapper.writeValueAsString(
+                          List.of(
+                              java.util.Map.of(
+                                  "op", "replace", "path", "/version", "value", 333)))))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      200,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          333,
+          jdbc.queryForObject("SELECT version FROM api_token WHERE uid = ?", Integer.class, uid));
+      var rows = tokenMutationRows();
+      assertEquals(1, rows.size());
+      assertEquals(
+          "NEW_ENTITY_SAVE", mapper.readTree(rows.get(0).getData()).get("operation").asText());
+      String message = "SECURITY_AUDIT_RECORD " + rows.get(0).getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(tokenLogger.getName());
+      if (previous != null) configuration.addLogger(tokenLogger.getName(), previous);
+      tokenLogger.getContext().updateLoggers();
+    }
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }

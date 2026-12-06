@@ -152,4 +152,98 @@ class UserAccountMutationStoreTest {
     verifyNoInteractions(publisher);
     verify(session, never()).delete(any());
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"CURRENT", "EXPLICIT", "MERGE", "NO_ACL"})
+  void updateEntryPointsPublishOnlySafeMetadata(String path) {
+    var account = spy(new User());
+    account.setUid("AccountUid1");
+    account.setId(42);
+    switch (path) {
+      case "CURRENT" -> store.update(account);
+      case "EXPLICIT" -> store.update(account, actor);
+      case "MERGE" -> store.merge(account, actor);
+      case "NO_ACL" -> store.updateNoAcl(account);
+      default -> fail("Unexpected fixture path");
+    }
+    var capture = ArgumentCaptor.forClass(UserAccountMutationEvent.class);
+    verify(publisher).publishEvent(capture.capture());
+    assertEquals(
+        UserAccountMutationEvent.Operation.UPDATE_REQUEST, capture.getValue().getOperation());
+    assertEquals("AccountUid1", capture.getValue().getSubjectUid());
+    assertEquals("ActorUid001", capture.getValue().getActorUid());
+    verify(account, never()).getPassword();
+    verify(account, never()).getSecret();
+    if ("MERGE".equals(path)) verify(session).merge(account);
+    else verify(session).update(account);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void rejectedUpdateOrMergeDoesNotPublish(boolean merge) {
+    when(acl.isClassShareable(User.class)).thenReturn(true);
+    assertThrows(
+        org.springframework.security.access.AccessDeniedException.class,
+        () -> {
+          if (merge) store.merge(new User(), actor);
+          else store.update(new User(), actor);
+        });
+    verifyNoInteractions(publisher);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void immediateUpdateOrMergeFailureDoesNotPublish(boolean merge) {
+    if (merge)
+      doThrow(new IllegalStateException("fixture-private-store"))
+          .when(session)
+          .merge(any(User.class));
+    else
+      doThrow(new IllegalStateException("fixture-private-store"))
+          .when(session)
+          .update(any(User.class));
+    assertThrows(
+        IllegalStateException.class,
+        () -> {
+          if (merge) store.merge(new User(), actor);
+          else store.update(new User(), actor);
+        });
+    verifyNoInteractions(publisher);
+  }
+
+  @Test
+  void noAclFailureDoesNotPublish() {
+    doThrow(new IllegalStateException("fixture-private-store"))
+        .when(session)
+        .update(any(User.class));
+    assertThrows(IllegalStateException.class, () -> store.updateNoAcl(new User()));
+    verifyNoInteractions(publisher);
+  }
+
+  @Test
+  void noAclEntryPointRetainsItsExistingBypass() {
+    when(acl.isClassShareable(User.class)).thenReturn(true);
+    store.updateNoAcl(new User());
+    verify(acl, never())
+        .canUpdate(any(UserDetails.class), any(org.hisp.dhis.common.IdentifiableObject.class));
+    verify(publisher).publishEvent(any(UserAccountMutationEvent.class));
+  }
+
+  @Test
+  void otherMetadataNoAclUpdatesAreNotUserAccountEvents() {
+    var other =
+        new org.hisp.dhis.common.hibernate.HibernateIdentifiableObjectStore<
+            org.hisp.dhis.organisationunit.OrganisationUnit>(
+            em,
+            mock(JdbcTemplate.class),
+            publisher,
+            org.hisp.dhis.organisationunit.OrganisationUnit.class,
+            acl,
+            true);
+    var orgUnit = new org.hisp.dhis.organisationunit.OrganisationUnit();
+    other.updateNoAcl(orgUnit);
+    verify(session).update(orgUnit);
+    verifyNoInteractions(publisher);
+  }
 }
