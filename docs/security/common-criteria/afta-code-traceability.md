@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`41cd025e84`. Subsequent documentation-only commits do not change that code.
+`3035dd731f`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the sixty-eight recent implementation fixes to selected checklist
+This guide traces the sixty-nine recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -121,6 +121,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-022 bulk group subset | Applied 7 December: exact deleted pair UIDs and both-sink completion | [9ac2cbc2be](https://github.com/PardasHealth/dhis2-core/commit/9ac2cbc2beaf3be0123b815966e607aab8492e72) | [Bulk group trace](afta-bulk-group-membership-dual-sink.md), [144-test execution record](../evidence/afta-bulk-group-membership-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-022 bulk role subset | Applied 7 December: exact deleted role row identities/count and both-sink completion | [c44366b85b](https://github.com/PardasHealth/dhis2-core/commit/c44366b85b42ae228f2593903d4ebabc53dd726d) | [Bulk role trace](afta-bulk-role-membership-dual-sink.md), [166-test execution record](../evidence/afta-bulk-role-membership-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-022 SQL copy subset | Applied 7 December: inserted role rows, safe source/target UIDs and both-sink completion | [41cd025e84](https://github.com/PardasHealth/dhis2-core/commit/41cd025e840e73a841cd79edaedbe1cc6df95b00) | [Role-copy trace](afta-role-membership-copy-dual-sink.md), [184-test execution record](../evidence/afta-role-membership-copy-dual-sink-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-016 SQL replication subset | Applied 7 December: positive account SQL copy UID/count snapshot and both-sink completion | [3035dd731f](https://github.com/PardasHealth/dhis2-core/commit/3035dd731f9b81ff65d94539602691761e1280f5) | [Account SQL-copy trace](afta-account-sql-copy-dual-sink.md), [164-test execution record](../evidence/afta-account-sql-copy-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -635,4 +636,8 @@ AFTA row without its remaining acceptance work.
 
 ## 68. SQL role-membership copy collection
 
-**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, SQL role-copy subset.** Return inserted role row identities and collect safe source/target UIDs with SQL scope/count and completion in both sinks. [Code, 184 passing tests and remaining acceptance](afta-role-membership-copy-dual-sink.md) include native store/replication commit/rollback/no-op, H2 compatibility and unresolved lookup controls. HTTP/rejected/concurrent copies, collection/object lifecycle, other SQL/external paths and production recovery remain open. Raw-SQL replication account creation is separate unverified AE-016 work. Row 1 remains Partial evidence.
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, SQL role-copy subset.** Return inserted role row identities and collect safe source/target UIDs with SQL scope/count and completion in both sinks. [Code, 184 passing tests and remaining acceptance](afta-role-membership-copy-dual-sink.md) include native store/replication commit/rollback/no-op, H2 compatibility and unresolved lookup controls. HTTP/rejected/concurrent copies, collection/object lifecycle, other SQL/external paths and production recovery remain open. Subsequent [AE-016 SQL account-copy evidence](afta-account-sql-copy-dual-sink.md) addresses the separate creation producer for bounded native paths. Row 1 remains Partial evidence.
+
+## 69. SQL replication account-creation collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-016, SQL replication creation subset.** Observe positive insert results with safe source/new-target/acting-user UIDs and collect separate completion in both sinks. [Code, 164 passing tests and remaining acceptance](afta-account-sql-copy-dual-sink.md) include native store/service commit/rollback, missing-source zero rows and repeated-save controls. This addresses the earlier replication account-creation gap for these bounded paths; HTTP/denied/partial-failure/concurrent flows, ancillary actions, other creation paths and production recovery remain open. Row 1 remains Partial evidence.

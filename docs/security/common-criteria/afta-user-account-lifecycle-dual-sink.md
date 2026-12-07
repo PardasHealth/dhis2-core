@@ -4,6 +4,8 @@ Updated: **6 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved events: AE-016 and AE-018. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [AE-016 SQL replication account creation](afta-account-sql-copy-dual-sink.md) adds positive-insert and enclosing completion evidence for native store/service paths. The original results below retain their own scope; HTTP/denied/partial-failure/concurrent replication and other creation paths remain open.
+
 ## Existing paths and implementation
 
 User, role and group classes lack the annotation selected by the generic Hibernate audit listener. Existing user-service calls to `AuditLogUtil` are local diagnostics and do not establish corresponding database records. Their source-list Native capability labels therefore need collection evidence.

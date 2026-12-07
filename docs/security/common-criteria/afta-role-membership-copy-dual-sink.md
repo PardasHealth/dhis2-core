@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, SQL role-copy subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [AE-016 SQL replication account creation](afta-account-sql-copy-dual-sink.md) adds positive-insert and enclosing completion evidence for native store/service paths. The original results below retain their own scope; HTTP/denied/partial-failure/concurrent replication and other creation paths remain open.
+
 ## Inserted rows, source and target
 
 `HibernateUserRoleStore.copyRoleMemberships` previously copied role pairs without a canonical assignment event. It now retains the original INSERT SELECT, NOT EXISTS guard and parameter order, returning only inserted role rows from the same statement. PostgreSQL uses INSERT RETURNING; H2 uses FINAL TABLE. A LEFT JOIN resolves role UIDs without losing positive row evidence when lookup data is missing. Duplicate/self/empty-source copies produce no change event.
@@ -33,7 +35,7 @@ Implementation: [`41cd025e84`](https://github.com/PardasHealth/dhis2-core/commit
 
 H2 copy tests use real minimal-schema SQL/transactions with mocked Hibernate metadata/publisher. They cover a missing role lookup, existing target pairs, duplicate/self/missing-source copies, rollback and unaffected source/other users. This proves SQL compatibility, not canonical H2 collection, tamper response or a full application schema. Four prior H2 deletion cases remain passing. CI selects and requires the new H2 class and existing suites; static checks do not claim hosted CI success.
 
-**Replication role records do not establish replication account-creation coverage.** The service separately calls [HibernateUserStore.insertUserCopy](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java), a raw SQL account insert. Its AE-016 canonical generation/collection remains unverified; this patch does not add that producer. Ancillary replication actions and group copying are separate acceptance work.
+**Replication role records do not establish replication account-creation coverage.** The service separately calls [HibernateUserStore.insertUserCopy](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java), a raw SQL account insert. At the role-copy snapshot, AE-016 canonical generation/collection for that insert was unverified. Subsequent [SQL account-copy evidence](afta-account-sql-copy-dual-sink.md) adds the separate producer and native store/service checks; the role-copy patch itself did not add it. Ancillary replication actions and group copying are separate acceptance work.
 
 Enable both global sinks, effective INFO and retained collection for the existing audit schema/file. HTTP replication, rejected/concurrent copies, collection recreation/removal, role/group-object deletion and other SQL/ORM/import/external paths remain unverified. Source/target UID arguments do not establish initiator attribution or downstream permission propagation.
 

@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `41cd025e84`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3035dd731f`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -34,7 +34,8 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `41cd025e84`.
 | Initial native user role assignments | [AE-022 insert-action role UIDs](afta-initial-role-assignment-dual-sink.md) collect explicit initial scope and enclosing completion in both sinks. Other creation/import paths, recreated/removed collections, HTTP/rejected/concurrent copies, other bulk/external paths and production recovery remain open. |
 | Bulk user-group membership deletion | [AE-022 exact deleted pair rows](afta-bulk-group-membership-dual-sink.md) collect per-pair completion in both sinks, with PostgreSQL/native and H2 SQL compatibility evidence. Later role bulk-deletion evidence covers the user-role store and user-deletion handler. HTTP/rejected/concurrent copies, role/group-object deletion, other SQL/ORM/external paths and production recovery remain open. |
 | Bulk user-role membership deletion | [AE-022 returned role rows](afta-bulk-role-membership-dual-sink.md) collect explicit SQL count/scope/lookup metadata and both-sink completion, with native PostgreSQL and H2 compatibility evidence. Later SQL-copy evidence covers inserted rows in direct-store and native replication paths. HTTP/rejected/concurrent copies, collection lifecycle/other SQL/external paths and production recovery remain open. |
-| SQL role membership copying | [AE-022 inserted role rows](afta-role-membership-copy-dual-sink.md) collect safe source/target UID, explicit SQL scope/count and both-sink completion. Native store/replication and H2 compatibility pass; HTTP/rejected/concurrent paths and production recovery remain open. Raw-SQL replication account creation remains separate unverified AE-016 work. |
+| SQL role membership copying | [AE-022 inserted role rows](afta-role-membership-copy-dual-sink.md) collect safe source/target UID, explicit SQL scope/count and both-sink completion. Native store/replication and H2 compatibility pass; HTTP/rejected/concurrent paths and production recovery remain open. Subsequent AE-016 SQL-copy creation evidence is recorded below. |
+| SQL replication account creation | [AE-016 positive insert result](afta-account-sql-copy-dual-sink.md) collects safe UID/count arguments and canonical completion in both sinks, with native store/service commit/rollback, zero-row and repeated-save controls. HTTP/denied/partial-failure/concurrent and other creation paths plus production recovery remain open. |
 
 ## Confirmed gap and fix
 

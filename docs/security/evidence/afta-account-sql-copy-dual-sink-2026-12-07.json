@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-016 SQL replication account creation in logs and audit database.",
+  "reviewed_parent_commit": "a3e3165b30d470165fb5738486b48b1ada0cbd73",
+  "implementation_commit": "3035dd731f9b81ff65d94539602691761e1280f5",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-016"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "fa7c7972b39fa31a2e4a28d7dee021cccb7dc6c3407e0b905ee2b6723875d963",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationAuditListener.java": "08c32bc783b836019307ee3acc306b5170a2e5a22f76031dd4a828651aa9faec",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationEvent.java": "36e81a40bc22f1229004de6e3d3b6a66be54218d71eb129c1e907f34d86f81b3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "a01558cf46c98e800677c96f7561aa59bcff71e237373277f3649615fb703ef6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "8945d1d07eebee1358b38e07235b451c81dadec76c4a79236d9cc3e330f83c86",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationAuditTest.java": "c3bb230a735ab80c73a1a9ff2826b917472b8926bf0dc9902e3cf311b32bf048",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountMutationStoreTest.java": "878c890447260d60d17dd783126b84e061cfc9ff83adc5a779dc58c4c92375b4",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "d10de2f190e6004a782ce2843bfc830a96c181740f54aa9da86b63f0bfc08230",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationAuditTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccountMutationStoreTest",
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 116,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 164,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationAuditTest.xml": "05956fb06f378091d80a8a2e0557f238056f860d3c1e88d72b9911ba56aa272e",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccountMutationStoreTest.xml": "8795d6ba5946ccaec84a8cb844919823d368c4fe85b3f6f3e1a95e26e232d8ce",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "e5045767bcb74ab0918ea2ec3c6ca5c3c347e7c46b38515e93f6e9405acf74cb"
+  },
+  "baseline_kind": "New positive SQL account-copy producer with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserAccountMutationAuditTest,UserAccountMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-account-copy-unit.log": "fc3d6dcf35a5cf0aa7d61037e3083e395811d61f14d8701ade2a3abe3ebeedf1",
+    "afta-account-copy-postgres.log": "b8326471e11d04e4bd400eae95d4684d936511c118182640aa97cbab285bfd3b"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      91
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers positive results from HibernateUserStore.insertUserCopy and native service replication, not all account-creation paths or complete replication success. The original SQL and integer return behavior are retained.",
+    "Only positive inserted-row counts stage an event. Zero-row/missing-source results, SQL failure and prerequisite lookup failure do not produce a successful copy observation. Enclosing completion is recorded separately from positive SQL result.",
+    "Canonical fields contain source/new-target/acting-user UID arguments and affectedRows only, with SQL_COPY_INSERT operation and SQL_COPY_INSERT_RESULT scope. No username, encoded password, MFA value, restore proof, source profile or User object is retained or serialized.",
+    "Acting-user UID is the existing argument, not independent actor authentication proof. Native service replication passes the current user; direct store attribution outside tested contexts remains unverified.",
+    "Native PostgreSQL covers direct SQL-store and service replication commit/rollback, zero-row missing-source controls and repeated assigned-ID save without another creation record. Independent SQL and exact file/database JSON readback are checked.",
+    "Unit transport/config/persistence collaborators are mocked. H2 was not rerun for this phase because the SQL statement is unchanged; no new H2 application or HTTP replication claim is made.",
+    "Role copying has separate AE-022 evidence. Ancillary replication actions, HTTP/denied/partial-failure/concurrent paths, other import/ORM/SQL/external creation paths and production recovery remain unverified.",
+    "Enclosing Spring completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Publication/audit failure can leave a completed target without durable collection; no outbox, loss-free capture, replay, alert transport, fsync, crash-survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}
