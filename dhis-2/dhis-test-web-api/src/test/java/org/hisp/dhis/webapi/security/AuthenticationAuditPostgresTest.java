@@ -3357,6 +3357,119 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "false,false",
+    "false,true",
+    "true,false",
+    "true,true"
+  })
+  void actualJobRunnerHasStartRecordsForSuccessAndReportedFailure(
+      boolean failRun, boolean commitOuter) throws Exception {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobStartAuditListener.class.getName();
+    var prior = config.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    try {
+      jdbc.execute(
+          new ClassPathResource(
+                  "org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql")
+              .getContentAsString(StandardCharsets.UTF_8));
+      var loginResult = login("district", 200);
+      injectAdminIntoSecurityContext();
+      var target =
+          createAuditJobConfiguration(
+              false,
+              (MockHttpSession) loginResult.getRequest().getSession(false),
+              "PrivateNativeRunnerName");
+      target.setEnabled(true);
+      target.setJobStatus(org.hisp.dhis.scheduling.JobStatus.SCHEDULED);
+      var parameters =
+          (org.hisp.dhis.scheduling.parameters.TestJobParameters) target.getJobParameters();
+      parameters.setStages(1);
+      parameters.setFailAtStage(failRun ? 1 : null);
+
+      webApplicationContext
+          .getBean(org.hisp.dhis.scheduling.JobConfigurationService.class)
+          .updateJobConfiguration(target);
+      hibernateService.flushSession();
+      String uid = target.getUid();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store =
+          webApplicationContext.getBean(org.hisp.dhis.scheduling.JobConfigurationStore.class);
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          true,
+          jdbc.queryForObject(
+              "SELECT enabled FROM jobconfiguration WHERE uid=?", Boolean.class, uid));
+      var entry = store.getJobById(org.hisp.dhis.common.UID.of(uid));
+      assertNotNull(entry);
+      webApplicationContext.getBean(org.hisp.dhis.scheduling.JobRunner.class).runDueJob(entry);
+      assertEquals(
+          failRun ? "FAILED" : "COMPLETED",
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      var rows =
+          repository.query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build());
+      rows =
+          rows.stream().filter(row -> uid.equals(row.getAttributes().get("subjectUid"))).toList();
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("JOB_START", data.get("operation").asText());
+      assertEquals("SQL_START_COMMITTED", data.get("stateScope").asText());
+      assertEquals("START_ACCEPTED", data.get("outcome").asText());
+      assertEquals("STORE_OWNED_STATELESS_TRANSACTION", data.get("completionScope").asText());
+      assertFalse(data.has("actorUid"));
+      assertFalse(row.getData().contains("PrivateNativeRunnerName"));
+      assertFalse(row.getData().contains("private-job-parameter-marker"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      if (commitOuter) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          failRun ? "FAILED" : "COMPLETED",
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          1,
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build())
+              .stream()
+              .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+              .count());
+    } finally {
+      resetCommittedFixtures();
+      config.removeLogger(name);
+      if (prior != null) config.addLogger(name, prior);
+      logger.getContext().updateLoggers();
+    }
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
