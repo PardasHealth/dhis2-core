@@ -65,6 +65,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 7 December 2026 verification: job exception and cancellation
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [184 passing PostgreSQL/file cases](afta-job-exception-cancellation-verification.md) add four exception/controlled cancellation enclosing-outcome checks with matching start/finish records and private-marker exclusions. Notifications and the controlled resolver are mocked; background/concurrent and production acceptance remain open. Activity remains **85 implementation commits**, bounded coverage **23 event IDs**, status **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
+
 ## 7 December 2026 follow-up: exact committed job finishes
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056, native finish subset.** [222 passing cases](afta-job-finish-dual-sink.md) add exact requested/returned status, cancellation-flag override, enclosing commit/rollback/no-op and actual-runner finish file/database evidence, plus H2 compatibility. Activity rises to **85 implementation commits**; bounded event coverage remains **23 IDs**. Primary status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**. Active/concurrent cancellation, other paths and production acceptance remain open.

@@ -680,3 +680,7 @@ AFTA row without its remaining acceptance work.
 ## 74. Exact committed scheduler finish collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056, native finish subset.** [222 passing cases and remaining acceptance](afta-job-finish-dual-sink.md) verify requested/returned status, cancellation overrides and immediate both-sink collection after the store-owned commit. Actual runner success/reported-failure, native enclosing commit/rollback/no-op and real H2 compatibility are recorded. Runtime collection failures preserve committed finish results with a fixed diagnostic. Concurrent/active cancellation, other paths and production recovery remain open; requirement status remains Partial evidence.
+
+## AE-056 exception/cancellation verification (no new implementation fix)
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [184 passing PostgreSQL/file cases](afta-job-exception-cancellation-verification.md) include four exception and synchronously polled controlled cancellation commit/rollback checks, exact canonical start/finish matching and private-marker exclusions. Notifications and the cancellation resolver are mocked; background/concurrent and other production paths remain open. No production behavior or implementation count changes; requirement status remains Partial evidence.

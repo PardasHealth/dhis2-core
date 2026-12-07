@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-07",
+  "type": "verification-only",
+  "verification_commit": "d66d318ef9f2eaaafa452345120d8149575585fe",
+  "production_behavior_changed": false,
+  "tested_implementation_commits": [
+    "3f1091f07cf2397cd94802de76c6f1f807604b1d"
+  ],
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-056"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "47545841f51ba61641108a067a2592c0294aed216db22f1a68b3b4ed498f9df7",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/JobScheduler.java": "df657d4c96657d983a94175fa63e1e5733cf560befe5df38bd7b06933deb0190",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobSchedulerLoopService.java": "a45c2e743c3d8a78ca02b2ac66e229037e405b4e6620b839036c2230ed6e6305",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/HibernateJobConfigurationStore.java": "5f1ba62691ac1374041d0940125e384213ea8097d984d097a4fbeafb53af6350",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/RecordingJobProgress.java": "0ecc4ed100e303b5985b299e11335a0dc47a386925631817c00f3a907b17233e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/TestJob.java": "6ddc63702c1dd0f754cb667daecde32923598ca8f93de1c03e2133b8b83c1bdb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartAuditListener.java": "9c79dbeb2b4964cbfa2beb349fbe0af6d64b8c2fcab390ac346dc9b805bc5951",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobFinishAuditListener.java": "410e110402f9adf8b05e42d6ccbf1e6cc1265d9f0b061697fecee6e29d6a067f",
+    ".github/workflows/cc-audit-regression.yml": "11cf304c5db5f92e33c965afd6fa94c6461334c720b6aa995723d00c5b91ec05",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 184,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "e4c3e87701bf5776c387fbb3396ec63bcee5a6068768df47e37738c8c3ff0c57"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-job-exception-cancel-postgres.log": "9d11de7b8c7363ab9d442617a30bc2949a17e8f208ef8a24ee3e5f6a14c1e75b"
+  },
+  "limitations": [
+    "Verification-only: four new exception/cancellation cases; production producers unchanged.",
+    "Exception uses production TEST job, actual runner/loop/store and mocked MessageService. Error-notification delivery is deliberately not exercised.",
+    "Cancellation uses actual JobScheduler/loop/store/progress and synchronous database flag/application poll, with a controlled Job and mocked JobService resolver. No background timer or concurrent cancellation race is established.",
+    "Exact start and finish JSON are read from collected UTF-8 file and PostgreSQL audit table. SQL FAILED/STOPPED status and rescheduled state are checked through enclosing commit/rollback. Private fixture name and error parameter are excluded from canonical records; this is not privacy acceptance for all existing diagnostics.",
+    "MessageService is temporarily replaced on the loop target and restored in finally. No external notification is sent or accepted as verified.",
+    "Other jobs/providers, queues, abnormal lifecycle, denied paths, collection recovery, cluster behavior, crash survival and full requirement acceptance remain open.",
+    "Implementation activity remains 85 commits; 23 IDs have some bounded both-sink evidence."
+  ]
+}
