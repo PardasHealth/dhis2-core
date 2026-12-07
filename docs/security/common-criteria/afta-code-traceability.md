@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`9513200908`. Subsequent documentation-only commits do not change that code.
+`0cd6c5feb9`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 71 recent implementation fixes to selected checklist
+This guide traces the 72 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -124,6 +124,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-016 SQL replication subset | Applied 7 December: positive account SQL copy UID/count snapshot and both-sink completion | [3035dd731f](https://github.com/PardasHealth/dhis2-core/commit/3035dd731f9b81ff65d94539602691761e1280f5) | [Account SQL-copy trace](afta-account-sql-copy-dual-sink.md), [164-test execution record](../evidence/afta-account-sql-copy-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-054 setting PUT subset | Applied 7 December: safe five-key SQL write observations and both-sink completion | [223b617bc8](https://github.com/PardasHealth/dhis2-core/commit/223b617bc87ca2f907452e04f1928f61a432827e) | [Security setting trace](afta-security-setting-writes-dual-sink.md), [171-test execution record](../evidence/afta-security-setting-writes-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-054 setting deletion subset | Applied 7 December: actual deleted names, preserved counts and both-sink completion | [9513200908](https://github.com/PardasHealth/dhis2-core/commit/951320090851db644dd2dcd6e1dc10c1fa886b79) | [Setting deletion trace](afta-security-setting-deletes-dual-sink.md), [200-test execution record](../evidence/afta-security-setting-deletes-dual-sink-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-055 job CRUD subset | Applied 7 December: safe job/caller UID/op requests and both-sink completion | [0cd6c5feb9](https://github.com/PardasHealth/dhis2-core/commit/0cd6c5feb9d934350d050fa3a97287c548b34040) | [Job configuration trace](afta-job-configuration-dual-sink.md), [249-test execution record](../evidence/afta-job-configuration-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -655,3 +656,7 @@ AFTA row without its remaining acceptance work.
 ## 71. Security setting deletion collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-054, five-key deletion subset.** Return actual deleted names, preserve total counts and collect safe allowlisted DELETE completion in both sinks. [Code, 200 passing tests and remaining acceptance](afta-security-setting-deletes-dual-sink.md) include native service/empty-value PUT/single-key/bulk HTTP commit/rollback, mixed/absent/repeated-key controls and real mapped H2 compatibility. Other settings, effective policy/cache/cluster behavior, external configuration and production recovery remain open. Row 1 remains Partial evidence.
+
+## 72. Job configuration request collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-055, entity/metadata CRUD subset.** Dispatch accepted inherited-store and direct-Hibernate metadata requests as safe job/caller UID/op events, with canonical completion in both sinks. [Code, 249 passing tests and remaining acceptance](afta-job-configuration-dual-sink.md) include native disabled-job service/HTTP create/update/delete commit/rollback and role/group compatibility. Stateless SQL, schedule/queue/other paths, execution/failure, provider attribution and production recovery remain open. Row 1 remains Partial evidence.

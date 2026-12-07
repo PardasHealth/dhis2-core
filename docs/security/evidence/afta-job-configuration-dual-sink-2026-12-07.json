@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-055 job configuration entity/metadata CRUD requests in logs and audit database.",
+  "reviewed_parent_commit": "4c689e206833a83ce0ee0e54c70479baa200320a",
+  "implementation_commit": "0cd6c5feb9d934350d050fa3a97287c548b34040",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-055"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "191bd594933a4647b7000c3cc00e9223676998051eec25fe60550f0c95d21203",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/scheduling/JobConfiguration.java": "cf448f9cb36d6a303ee90cb5fb7f92294f99d3542840e20d68909f5f7635afb9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "3714932613bf42a07f4f55f13509d6f0dcd4b630af4426e15da7d480e6c15c3a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobConfigurationService.java": "11bc9fd3aee02964f2cd8a04a9b1574f2d6f692ca0b187e4015c263d1d463d3d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/HibernateJobConfigurationStore.java": "ca99d990784a56b21ef25e40b886ebdfd52e9dcac6e382414ca39f13c347d84a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobConfigurationMutationAuditListener.java": "5f034983f0de5e150c2300005634214ab35e3f751c6eef17967e115a4d306525",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobConfigurationMutationEvent.java": "cae15baffd9d85cd82f25ce0c58d5dc8f167f0f2d939850ed9914ed13469eb47",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/JobConfigurationMutationAuditTest.java": "6e9844b4e8f35077353ccee08ab4bbaac872206b396bc29465086d9052906461",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/JobConfigurationMutationStoreTest.java": "b8c9c547b53bb0f75b3aaa6e7ad6f125af2bdcc501ed93320887dcc0b49dc3d0",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccessMutationAuditTest.java": "bc3285844d4dc8d2a282786f7d77443d1491f3f0852c58fd0d36379b9d2c7f3f",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccessMutationStoreTest.java": "2a7c12920978adcef78e817a2a96eba9908932de8bf34f49b5eec919240968de",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "8a9b84bec2dc90a1111fe32e5616660ef362969af5bcf33d808bcb2f8bb97f6d",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/scheduling/JobConfigurationController.java": "692969ba7f5c84dfb610d80124db1f9837eb11f609a8c1d4d9eead7f53092186",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.JobConfigurationMutationAuditTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.JobConfigurationMutationStoreTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccessMutationAuditTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.UserAccessMutationStoreTest",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 162,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 249,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobConfigurationMutationAuditTest.xml": "deae3be7526246a4fa19872cafcb025214b3eb6965c837b1c877cc7cce464614",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobConfigurationMutationStoreTest.xml": "7f8c8dd7734c3121500395bc37f91799b0c8e1cd6e436be139cdc6e3c216f560",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccessMutationAuditTest.xml": "af2d7ed8cee25f370a683fd6f984f21b7e19523831613e48dfe89d7b8400d964",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.UserAccessMutationStoreTest.xml": "021ffa4db438aa613e7e0c3f3e33f6083ae66efe5882525a3c38c33cb2ccb9f6",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "74546ee4a5714e934b5d97dc474b18e48e43b46eb18ebf7d0785f2473a222367"
+  },
+  "baseline_kind": "New job configuration event/collector and store/metadata dispatch with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JobConfigurationMutationAuditTest,JobConfigurationMutationStoreTest,UserAccessMutationAuditTest,UserAccessMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-job-config-unit.log": "c04ae5d0406cbe8b707e1d2964b57195ba09ed80da6415a8be3944b6ee96a84d",
+    "afta-job-config-postgres.log": "e06b5581ddf331722e930a72eb6a6511fea330592b78a784c2fcb0f36390db9e"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      96
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers accepted inherited entity-store save/update/merge/internal-update/delete and metadata-bundle create/update/delete requests for JobConfiguration. Runtime/stateless SQL, schedule/queue controls, other configuration paths and external writes remain unverified.",
+    "The event contains only job/caller UIDs and operation. No job object, type/parameter map, name, cron expression, queue, progress, message, file content or credential is retained or serialized.",
+    "Base-store helper is renamed to publishAdministrativeMutation and dispatches jobs separately from existing role/group events; existing ACL/write behavior is retained. The metadata bundle has its own direct-Hibernate hook because it bypasses stores.",
+    "CREATE/UPDATE/DELETE observations are accepted entity write requests with enclosing Spring completion, not field deltas, per-statement affected rows, final scheduler state or proof of execution. Assigned-ID saves are update requests, not second creation events.",
+    "Native PostgreSQL covers disabled TEST jobs through service and HTTP metadata CRUD, with committed creation, update/delete commit/rollback, and separate creation commit/rollback. Independent SQL and exact file/database JSON readback are checked.",
+    "Unit transport/config/persistence/Hibernate/ACL collaborators are mocked. Native fixture does not start the scheduler and uses disabled jobs; actual execution/failure remains separate AE-056 work. No H2 rerun is claimed because SQL is unchanged.",
+    "Caller UID is contextual native service/store or metadata-bundle identity, SYSTEM with initiatorVerified=false; all-provider/denied/partial-failure attribution and configuration paths remain unverified.",
+    "Enclosing completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Publication/audit failure can leave completed writes without durable collection; no outbox, loss-free capture, replay, alert transport, fsync, crash survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty-two approved IDs have some bounded both-sink evidence, not twenty-two fully accepted events."
+  ]
+}

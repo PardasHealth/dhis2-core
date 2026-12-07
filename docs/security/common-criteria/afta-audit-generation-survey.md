@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `9513200908`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `0cd6c5feb9`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -39,6 +39,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `9513200908`.
 | HTTP replication verification | [AE-016/AE-022 controller/security-chain checks](afta-http-replication-verification.md) verify matching account/role file/database records with commit/rollback and five rejected-request controls. Production behavior and implementation counts are unchanged; group-bearing/partial-failure/concurrent flows and production recovery remain open. |
 | Security setting PUT writes | [AE-054 fixed key/row-count events](afta-security-setting-writes-dual-sink.md) collect accepted native SQL writes and completion in both sinks, without values. Five keys are allowlisted; two have service/single-key/bulk HTTP commit/rollback evidence. Later actual-row deletion evidence covers the same allowlist. Other/credential settings, policy/cache/cluster effects and production recovery remain open. |
 | Security setting deletion | [AE-054 actual returned names](afta-security-setting-deletes-dual-sink.md) preserve total row counts and collect safe allowlisted DELETE completion in both sinks. Native service/empty-value PUT/HTTP and real mapped H2 tests cover mixed/absent/repeated keys and commit/rollback. Other settings, policy/cache/cluster behavior and production recovery remain open. |
+| Job configuration CRUD | [AE-055 UID/op-only requests](afta-job-configuration-dual-sink.md) cover inherited stores and separate metadata writes with both-sink completion, native disabled-job service/HTTP commit/rollback and compatibility evidence. Stateless SQL, schedule/queue/other paths and execution/failure remain separate acceptance work. |
 
 ## Confirmed gap and fix
 
