@@ -27,6 +27,8 @@ The [AE-022 role-assignment source review](afta-role-assignment-review.md) recor
 
 The [AE-056 scheduled-job execution source review](afta-job-execution-review.md) traces runner, independent SQL transactions and conditional hooks for **Selected source row 1 (`FAU_GEN.1.1`)**. Cancellation and persisted execution results need distinct evidence; this review adds no implementation fix or verified both-sink event.
 
+The [AE-023 sharing/permission source review](afta-sharing-permissions-review.md) maps legacy/typed/bulk/cascade/SQL writes and validation/snapshot boundaries for **Selected source row 1 (`FAU_GEN.1.1`)**. It adds no implementation fix or verified both-sink event.
+
 ## How to read the row references
 
 **29 (`FIA_AFL.1.1`)** means **original checklist entry 29**, whose requirement ID
