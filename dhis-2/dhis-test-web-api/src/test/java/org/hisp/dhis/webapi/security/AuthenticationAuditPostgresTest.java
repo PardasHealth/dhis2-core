@@ -3651,6 +3651,197 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "EXCEPTION,false",
+    "EXCEPTION,true",
+    "CANCEL,false",
+    "CANCEL,true"
+  })
+  void actualJobRunnerHasPrivateExceptionAndCancellationFinishRecords(
+      String mode, boolean commitOuter) throws Exception {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobStartAuditListener.class.getName();
+    var prior = config.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(name, isolated);
+    String finishName = org.hisp.dhis.security.JobFinishAuditListener.class.getName();
+    var priorFinish = config.getLoggers().get(finishName);
+    var finishLogger =
+        new org.apache.logging.log4j.core.config.LoggerConfig(finishName, Level.INFO, false);
+    finishLogger.addAppender(capture, null, null);
+    finishLogger.addAppender(logFileAppender, null, null);
+    config.addLogger(finishName, finishLogger);
+    logger.getContext().updateLoggers();
+    String expected = mode.equals("CANCEL") ? "STOPPED" : "FAILED";
+    var loopService =
+        webApplicationContext.getBean(org.hisp.dhis.scheduling.JobSchedulerLoopService.class);
+    Object loopTarget =
+        org.springframework.test.util.AopTestUtils.getUltimateTargetObject(loopService);
+    Object originalMessages =
+        org.springframework.test.util.ReflectionTestUtils.getField(loopTarget, "messages");
+    var messages = org.mockito.Mockito.mock(org.hisp.dhis.message.MessageService.class);
+    try {
+      jdbc.execute(
+          new ClassPathResource(
+                  "org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql")
+              .getContentAsString(StandardCharsets.UTF_8));
+      var loginResult = login("district", 200);
+      injectAdminIntoSecurityContext();
+      var target =
+          createAuditJobConfiguration(
+              false,
+              (MockHttpSession) loginResult.getRequest().getSession(false),
+              "PrivateExceptionalRunnerName");
+      target.setEnabled(true);
+      target.setJobStatus(org.hisp.dhis.scheduling.JobStatus.SCHEDULED);
+      var parameters =
+          (org.hisp.dhis.scheduling.parameters.TestJobParameters) target.getJobParameters();
+      parameters.setStages(1);
+      parameters.setFailAtStage(mode.equals("EXCEPTION") ? 1 : null);
+      parameters.setFailWithException(mode.equals("EXCEPTION"));
+
+      webApplicationContext
+          .getBean(org.hisp.dhis.scheduling.JobConfigurationService.class)
+          .updateJobConfiguration(target);
+      hibernateService.flushSession();
+      String uid = target.getUid();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store =
+          webApplicationContext.getBean(org.hisp.dhis.scheduling.JobConfigurationStore.class);
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          true,
+          jdbc.queryForObject(
+              "SELECT enabled FROM jobconfiguration WHERE uid=?", Boolean.class, uid));
+      var entry = store.getJobById(org.hisp.dhis.common.UID.of(uid));
+      assertNotNull(entry);
+      org.springframework.test.util.ReflectionTestUtils.setField(loopTarget, "messages", messages);
+      if (mode.equals("CANCEL")) {
+        var resolver = org.mockito.Mockito.mock(org.hisp.dhis.scheduling.JobService.class);
+        var entered = new java.util.concurrent.atomic.AtomicBoolean();
+        org.mockito.Mockito.when(resolver.getJob(org.hisp.dhis.scheduling.JobType.TEST))
+            .thenReturn(
+                new org.hisp.dhis.scheduling.Job() {
+                  @Override
+                  public org.hisp.dhis.scheduling.JobType getJobType() {
+                    return org.hisp.dhis.scheduling.JobType.TEST;
+                  }
+
+                  @Override
+                  public void execute(
+                      org.hisp.dhis.scheduling.JobEntry job,
+                      org.hisp.dhis.scheduling.JobProgress progress) {
+                    entered.set(true);
+                    progress.startingProcess("Controlled cancellation");
+                    progress.startingStage("Controlled stage");
+                    assertTrue(store.tryCancel(job.id()));
+                    assertEquals(1, loopService.applyCancellation());
+                    assertTrue(progress.isCancelled());
+                    assertFalse(progress.isAborted());
+                  }
+                });
+        new org.hisp.dhis.scheduling.JobScheduler(
+                resolver,
+                loopService,
+                webApplicationContext.getBean(org.hisp.dhis.setting.SystemSettingsService.class))
+            .runDueJob(entry);
+        assertTrue(entered.get());
+      } else {
+        webApplicationContext.getBean(org.hisp.dhis.scheduling.JobRunner.class).runDueJob(entry);
+        org.mockito.Mockito.verify(messages, org.mockito.Mockito.atLeastOnce())
+            .asyncSendSystemErrorNotification(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.any(Throwable.class));
+      }
+      assertEquals(
+          expected,
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      var finishRows =
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(finishName)).build())
+              .stream()
+              .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+              .toList();
+      assertEquals(1, finishRows.size());
+      var finish = finishRows.get(0);
+      var finishData = mapper.readTree(finish.getData());
+      assertEquals("JOB_FINISH", finishData.get("operation").asText());
+      assertEquals(expected, finishData.get("databaseStatus").asText());
+      assertEquals(expected, finishData.get("requestedStatus").asText());
+      assertFalse(finish.getData().contains("PrivateExceptionalRunnerName"));
+      assertFalse(finish.getData().contains("private-job-parameter-marker"));
+      String finishMessage = "SECURITY_AUDIT_RECORD " + finish.getData();
+      assertEquals(1, capture.messages.stream().filter(finishMessage::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(finishMessage::equals)
+              .count());
+      var rows =
+          repository.query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build());
+      rows =
+          rows.stream().filter(row -> uid.equals(row.getAttributes().get("subjectUid"))).toList();
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("JOB_START", data.get("operation").asText());
+      assertEquals("SQL_START_COMMITTED", data.get("stateScope").asText());
+      assertEquals("START_ACCEPTED", data.get("outcome").asText());
+      assertEquals("STORE_OWNED_STATELESS_TRANSACTION", data.get("completionScope").asText());
+      assertFalse(data.has("actorUid"));
+      assertFalse(row.getData().contains("PrivateExceptionalRunnerName"));
+      assertFalse(row.getData().contains("private-job-parameter-marker"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      if (commitOuter) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          expected,
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          1,
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build())
+              .stream()
+              .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+              .count());
+    } finally {
+      org.springframework.test.util.ReflectionTestUtils.setField(
+          loopTarget, "messages", originalMessages);
+      resetCommittedFixtures();
+      config.removeLogger(finishName);
+      if (priorFinish != null) config.addLogger(finishName, priorFinish);
+      config.removeLogger(name);
+      if (prior != null) config.addLogger(name, prior);
+      logger.getContext().updateLoggers();
+    }
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
