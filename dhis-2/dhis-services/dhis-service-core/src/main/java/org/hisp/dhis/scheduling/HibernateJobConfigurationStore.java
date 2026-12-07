@@ -416,12 +416,24 @@ public class HibernateJobConfigurationStore
           and j2.jobstatus = 'RUNNING'
         )
         """;
-    return runWriteInStatelessSession(
-            q ->
-                nativeSynchronizedQuery(q, sql)
-                    .setParameter("id", jobId.getValue())
-                    .executeUpdate())
-        > 0;
+    boolean started =
+        runWriteInStatelessSession(
+                q ->
+                    nativeSynchronizedQuery(q, sql)
+                        .setParameter("id", jobId.getValue())
+                        .executeUpdate())
+            > 0;
+    if (started) {
+      try {
+        publisher.publishEvent(
+            new org.hisp.dhis.security.JobStartEvent(publisher, jobId.getValue()));
+      } catch (RuntimeException ex) {
+        // A committed start must retain its true result so the runner can execute the job.
+        log.error(
+            "SECURITY_AUDIT_COLLECTION_FAILURE eventId=AE-056 phase=START action=CONTINUE_COMMITTED_START");
+      }
+    }
+    return started;
   }
 
   @Override

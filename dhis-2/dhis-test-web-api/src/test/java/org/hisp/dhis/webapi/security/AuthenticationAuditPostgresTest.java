@@ -3263,6 +3263,100 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             .count());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void committedJobStartHasImmediateBothSinkRecordsIndependentOfOuterCompletion(boolean commitOuter)
+      throws Exception {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobStartAuditListener.class.getName();
+    var prior = config.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    try {
+      jdbc.execute(
+          new ClassPathResource(
+                  "org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql")
+              .getContentAsString(StandardCharsets.UTF_8));
+      var loginResult = login("district", 200);
+      injectAdminIntoSecurityContext();
+      var target =
+          createAuditJobConfiguration(
+              false,
+              (MockHttpSession) loginResult.getRequest().getSession(false),
+              "PrivateJobStartName");
+      target.setEnabled(true);
+      target.setJobStatus(org.hisp.dhis.scheduling.JobStatus.SCHEDULED);
+      webApplicationContext
+          .getBean(org.hisp.dhis.scheduling.JobConfigurationService.class)
+          .updateJobConfiguration(target);
+      hibernateService.flushSession();
+      String uid = target.getUid();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store =
+          webApplicationContext.getBean(org.hisp.dhis.scheduling.JobConfigurationStore.class);
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          true,
+          jdbc.queryForObject(
+              "SELECT enabled FROM jobconfiguration WHERE uid=?", Boolean.class, uid));
+      assertTrue(store.tryStart(org.hisp.dhis.common.UID.of(uid)));
+      assertEquals(
+          "RUNNING",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertFalse(store.tryStart(org.hisp.dhis.common.UID.of(uid)));
+      var rows =
+          repository.query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build());
+      rows =
+          rows.stream().filter(row -> uid.equals(row.getAttributes().get("subjectUid"))).toList();
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("JOB_START", data.get("operation").asText());
+      assertEquals("SQL_START_COMMITTED", data.get("stateScope").asText());
+      assertEquals("START_ACCEPTED", data.get("outcome").asText());
+      assertEquals("STORE_OWNED_STATELESS_TRANSACTION", data.get("completionScope").asText());
+      assertFalse(data.has("actorUid"));
+      assertFalse(row.getData().contains("PrivateJobStartName"));
+      assertFalse(row.getData().contains("private-job-parameter-marker"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      if (commitOuter) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          "RUNNING",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          1,
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build())
+              .stream()
+              .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+              .count());
+    } finally {
+      resetCommittedFixtures();
+      config.removeLogger(name);
+      if (prior != null) config.addLogger(name, prior);
+      logger.getContext().updateLoggers();
+    }
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -3279,7 +3373,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -3291,7 +3385,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
               org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
               org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName());
+              org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.JobStartAuditListener.class.getName());
         });
   }
 
