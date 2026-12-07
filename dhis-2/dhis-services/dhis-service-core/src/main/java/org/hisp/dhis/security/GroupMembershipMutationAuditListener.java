@@ -130,7 +130,11 @@ public class GroupMembershipMutationAuditListener
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
     fields.put(
         "actorSource",
-        knownActor ? "LAST_UPDATED_BY_UID_ARGUMENT" : "UNRESOLVED_LAST_UPDATED_BY_UID");
+        knownActor
+            ? "LAST_UPDATED_BY_UID_ARGUMENT"
+            : event.getOperation() == GroupMembershipMutationEvent.Operation.REMOVE_ALL_MEMBERSHIPS
+                ? "NOT_SUPPLIED_BY_BULK_OPERATION"
+                : "UNRESOLVED_LAST_UPDATED_BY_UID");
     if (knownActor) fields.put("actorUid", event.getActorUid());
     fields.put("targetSource", knownTarget ? "USER_UID_ARGUMENT" : "UNRESOLVED_USER_UID_ARGUMENT");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());

@@ -50,14 +50,21 @@ class GroupMembershipMutationStoreTest {
   private final UID group = UID.of("GroupUid001"),
       member = UID.of("MemberUid01"),
       actor = UID.of("ActorUid001");
+  private final org.hibernate.engine.spi.SessionFactoryImplementor factory =
+      mock(org.hibernate.engine.spi.SessionFactoryImplementor.class);
+  private final org.hibernate.engine.jdbc.spi.JdbcServices services =
+      mock(org.hibernate.engine.jdbc.spi.JdbcServices.class);
   private HibernateUserGroupStore store;
 
   @BeforeEach
   void setup() {
     when(em.unwrap(Session.class)).thenReturn(session);
-    var factory = mock(org.hibernate.SessionFactory.class);
+    when(factory.unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class))
+        .thenReturn(factory);
+    when(factory.getJdbcServices()).thenReturn(services);
+    when(services.getDialect()).thenReturn(new org.hibernate.dialect.PostgreSQL95Dialect());
     when(session.getSessionFactory()).thenReturn(factory);
-    when(factory.getCache()).thenReturn(mock(org.hibernate.Cache.class));
+    when(factory.getCache()).thenReturn(mock(org.hibernate.cache.spi.CacheImplementor.class));
     when(jdbc.queryForObject(anyString(), eq(Long.class), any())).thenReturn(1L);
     store = spy(new HibernateUserGroupStore(em, jdbc, publisher, mock(AclService.class)));
     doNothing().when(store).updateLastUpdated(any(UID.class), any(UID.class));
@@ -112,6 +119,42 @@ class GroupMembershipMutationStoreTest {
         .updateLastUpdated(group, actor);
     assertThrows(IllegalStateException.class, () -> change(add));
     assertEquals(1, event().getAffectedRows());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "0,false", "1,false", "2,false", "0,true", "1,true", "2,true"
+  })
+  void bulkDeletionPublishesOnlyReturnedPairRows(int count, boolean h2) {
+    if (h2) when(services.getDialect()).thenReturn(new org.hibernate.dialect.H2Dialect());
+    var deleted = java.util.List.of("GroupUid001", "GroupUid002").subList(0, count);
+    when(jdbc.queryForList(anyString(), eq(String.class), eq(member.getValue())))
+        .thenReturn(deleted);
+    store.removeAllMemberships(member);
+    if (count == 0) verifyNoInteractions(publisher);
+    else {
+      var events = ArgumentCaptor.forClass(GroupMembershipMutationEvent.class);
+      verify(publisher, times(count)).publishEvent(events.capture());
+      assertEquals(
+          deleted,
+          events.getAllValues().stream().map(GroupMembershipMutationEvent::getGroupUid).toList());
+      for (var event : events.getAllValues()) {
+        assertEquals(member.getValue(), event.getSubjectUid());
+        assertNull(event.getActorUid());
+        assertEquals(
+            GroupMembershipMutationEvent.Operation.REMOVE_ALL_MEMBERSHIPS, event.getOperation());
+        assertEquals(1, event.getAffectedRows());
+      }
+    }
+    verify(store, never()).updateLastUpdated(any(), any());
+  }
+
+  @Test
+  void bulkSqlFailureDoesNotPublishCandidateMemberships() {
+    when(jdbc.queryForList(anyString(), eq(String.class), eq(member.getValue())))
+        .thenThrow(new IllegalStateException("fixture-private-sql"));
+    assertThrows(IllegalStateException.class, () -> store.removeAllMemberships(member));
+    verifyNoInteractions(publisher);
   }
 
   private boolean change(boolean add) {

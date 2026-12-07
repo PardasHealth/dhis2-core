@@ -263,6 +263,22 @@ class GroupMembershipMutationAuditTest {
                 rows));
   }
 
+  @Test
+  void bulkDeletionDoesNotInventALastUpdatedByCaller() throws Exception {
+    listener()
+        .onApplicationEvent(
+            new GroupMembershipMutationEvent(
+                owner,
+                "MemberUid01",
+                "GroupUid001",
+                null,
+                GroupMembershipMutationEvent.Operation.REMOVE_ALL_MEMBERSHIPS,
+                1));
+    var data = mapper.readTree(record().getData());
+    assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+    assertFalse(data.has("actorUid"));
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager

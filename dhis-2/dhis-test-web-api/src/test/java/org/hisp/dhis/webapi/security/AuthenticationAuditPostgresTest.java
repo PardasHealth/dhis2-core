@@ -1593,6 +1593,92 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void bulkGroupMembershipDeletionHasExactPairCompletionRecords(
+      boolean deleteUser, boolean commitChange) throws Exception {
+    var membershipLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.GroupMembershipMutationAuditListener.class);
+    var configuration = membershipLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(membershipLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            membershipLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(membershipLogger.getName(), isolated);
+    membershipLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var member = createUserWithAuth("privateBulkMembershipUser");
+      String uid = member.getUid();
+      var groups = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupService.class);
+      var groupUids = new ArrayList<String>();
+      for (int n = 0; n < 2; n++) {
+        var group = new org.hisp.dhis.user.UserGroup();
+        group.setName("PrivateBulkGroup" + n);
+        group.getMembers().add(member);
+        groups.addUserGroup(group);
+        groupUids.add(group.getUid());
+      }
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      for (String groupUid : groupUids) {
+        assertEquals(1, membershipCount(uid, groupUid));
+        assertTrue(groupMembershipRows(uid, groupUid).isEmpty());
+      }
+      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupStore.class);
+      if (deleteUser) userService.deleteUser(userService.getUser(uid));
+      else store.removeAllMemberships(org.hisp.dhis.common.UID.of(uid));
+      // A repeated bulk delete with no remaining pair rows adds no change record.
+      store.removeAllMemberships(org.hisp.dhis.common.UID.of(uid));
+      hibernateService.flushSession();
+      for (String groupUid : groupUids) assertTrue(groupMembershipRows(uid, groupUid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      for (String groupUid : groupUids) {
+        var rows = groupMembershipRows(uid, groupUid);
+        assertEquals(1, rows.size());
+        var row = rows.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals("REMOVE_ALL_MEMBERSHIPS", data.get("operation").asText());
+        assertEquals(1, data.get("affectedRows").asInt());
+        assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+        assertFalse(data.has("actorUid"));
+        assertEquals(commitChange ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(row.getData().contains("PrivateBulkGroup"));
+        assertFalse(row.getData().contains("privateBulkMembershipUser"));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+        assertEquals(commitChange ? 0 : 1, membershipCount(uid, groupUid));
+      }
+      assertEquals(
+          deleteUser && commitChange ? 0 : 1,
+          jdbc.queryForObject("SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(membershipLogger.getName());
+      if (previous != null) configuration.addLogger(membershipLogger.getName(), previous);
+      membershipLogger.getContext().updateLoggers();
+    }
+  }
+
   private List<Audit> groupMembershipRows(String userUid, String groupUid) {
     return repository
         .query(

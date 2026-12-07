@@ -38,7 +38,8 @@ import org.springframework.context.ApplicationEvent;
 public class GroupMembershipMutationEvent extends ApplicationEvent {
   public enum Operation {
     ADD_MEMBER,
-    REMOVE_MEMBER
+    REMOVE_MEMBER,
+    REMOVE_ALL_MEMBERSHIPS
   }
 
   private final String subjectUid;

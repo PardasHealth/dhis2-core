@@ -178,9 +178,42 @@ public class HibernateUserGroupStore extends HibernateIdentifiableObjectStore<Us
 
   @Override
   public void removeAllMemberships(@Nonnull UID userUid) {
-    jdbcTemplate.update(
-        "DELETE FROM usergroupmembers WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)",
-        userUid.getValue());
+    // Capture the rows actually deleted in this statement, not a pre-read of candidates.
+    // Keep the original delete predicate; a missing group row must not exclude a deletion.
+    String sql =
+        """
+        WITH removed AS (
+          DELETE FROM usergroupmembers
+          WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
+          RETURNING usergroupid
+        )
+        SELECT g.uid FROM removed r LEFT JOIN usergroup g ON g.usergroupid = r.usergroupid
+        """;
+    var factory =
+        getSession()
+            .getSessionFactory()
+            .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class);
+    if (factory.getJdbcServices().getDialect() instanceof org.hibernate.dialect.H2Dialect) {
+      // H2's data-change delta table is the equivalent of PostgreSQL DELETE RETURNING.
+      sql =
+          """
+          SELECT g.uid FROM OLD TABLE (
+            DELETE FROM usergroupmembers
+            WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
+          ) r LEFT JOIN usergroup g ON g.usergroupid = r.usergroupid
+          """;
+    }
+    var removedGroupUids = jdbcTemplate.queryForList(sql, String.class, userUid.getValue());
+    for (String groupUid : removedGroupUids) {
+      publisher.publishEvent(
+          new GroupMembershipMutationEvent(
+              publisher,
+              userUid.getValue(),
+              groupUid,
+              null,
+              GroupMembershipMutationEvent.Operation.REMOVE_ALL_MEMBERSHIPS,
+              1));
+    }
   }
 
   //  @Override
