@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-054, five-key native PUT subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [actual-row deletion collection](afta-security-setting-deletes-dual-sink.md) adds deletion and empty-value PUT evidence for the same allowlist. The PUT results below retain their original scope; other settings and effective policy/cache/cluster behavior remain open.
+
 ## Accepted writes with keys, not values
 
 `HibernateSystemSettingStore.put` uses native SQL, bypassing ordinary Hibernate audit callbacks. It now stages an API event only after an update or insert returns positive affected rows for one of five fixed keys:

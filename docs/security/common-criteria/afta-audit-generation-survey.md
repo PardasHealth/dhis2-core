@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `223b617bc8`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `9513200908`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -37,7 +37,8 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `223b617bc8`.
 | SQL role membership copying | [AE-022 inserted role rows](afta-role-membership-copy-dual-sink.md) collect safe source/target UID, explicit SQL scope/count and both-sink completion. Native store/replication and H2 compatibility pass; HTTP/rejected/concurrent paths and production recovery remain open. Subsequent AE-016 SQL-copy creation evidence is recorded below. |
 | SQL replication account creation | [AE-016 positive insert result](afta-account-sql-copy-dual-sink.md) collects safe UID/count arguments and canonical completion in both sinks, with native store/service commit/rollback, zero-row and repeated-save controls. HTTP/denied/partial-failure/concurrent and other creation paths plus production recovery remain open. |
 | HTTP replication verification | [AE-016/AE-022 controller/security-chain checks](afta-http-replication-verification.md) verify matching account/role file/database records with commit/rollback and five rejected-request controls. Production behavior and implementation counts are unchanged; group-bearing/partial-failure/concurrent flows and production recovery remain open. |
-| Security setting PUT writes | [AE-054 fixed key/row-count events](afta-security-setting-writes-dual-sink.md) collect accepted native SQL writes and completion in both sinks, without values. Five keys are allowlisted; two have service/single-key/bulk HTTP commit/rollback evidence. Deletion, other/credential settings, policy/cache/cluster effects and production recovery remain open. |
+| Security setting PUT writes | [AE-054 fixed key/row-count events](afta-security-setting-writes-dual-sink.md) collect accepted native SQL writes and completion in both sinks, without values. Five keys are allowlisted; two have service/single-key/bulk HTTP commit/rollback evidence. Later actual-row deletion evidence covers the same allowlist. Other/credential settings, policy/cache/cluster effects and production recovery remain open. |
+| Security setting deletion | [AE-054 actual returned names](afta-security-setting-deletes-dual-sink.md) preserve total row counts and collect safe allowlisted DELETE completion in both sinks. Native service/empty-value PUT/HTTP and real mapped H2 tests cover mixed/absent/repeated keys and commit/rollback. Other settings, policy/cache/cluster behavior and production recovery remain open. |
 
 ## Confirmed gap and fix
 

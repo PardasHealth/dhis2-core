@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-054 allowlisted security setting DELETE returned rows in logs and audit database.",
+  "reviewed_parent_commit": "7c91c2579c746c13d9b9606b882e18c721b5bbe8",
+  "implementation_commit": "951320090851db644dd2dcd6e1dc10c1fa886b79",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-054"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "5ca0e053bb111e2731f2b4a1a122e9c61777284ae6553148af287868c57a42f1",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/setting/SecuritySettingMutationEvent.java": "d711b34bc0faa29d0816996e281e5370958b379fe2caa935fdebcfefb93528e4",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/setting/SystemSettings.java": "fffad8b74b96c2c2bba5bd1e478a92c5f1112096350ff3c98225d5a1659369db",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecuritySettingMutationAuditListener.java": "709f374141edcedc341b004170e8bee6467b2620c56236b619251f8cbeac4538",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SecuritySettingMutationAuditTest.java": "db4e40fb21c95691c469d001dba8558145bb19c79dfb743ae462c8f39f98c988",
+    "dhis-2/dhis-services/dhis-service-setting/src/main/java/org/hisp/dhis/setting/DefaultSystemSettingsService.java": "d1e8503e712bf067f3a3bc9de3dacbda99bf60d57b51e72d5e53259a8301748b",
+    "dhis-2/dhis-services/dhis-service-setting/src/main/java/org/hisp/dhis/setting/hibernate/HibernateSystemSettingStore.java": "0db75e325907317a76480830c8f068f914ecab4f48297b1fe1c4dccc9b46d856",
+    "dhis-2/dhis-services/dhis-service-setting/src/main/resources/org/hisp/dhis/setting/SystemSetting.hbm.xml": "aff22b5a153e1230987dd1ab80ccd6f41723ce5ae51a515e828a754639d34c98",
+    "dhis-2/dhis-services/dhis-service-setting/src/test/java/org/hisp/dhis/setting/hibernate/SecuritySettingMutationStoreTest.java": "eef90cea58b746acb80da0db8dba5fcc12ef562a4cbc03788041562a5be082dd",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "14e14041632b452cfe21e715d34cee38b9cdec55141329362c7ce157223ba99f",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/SecuritySettingDeleteH2Test.java": "c5fe2f7a006cee72136021c1237cc4984ad0e52e8582b92310392dfffb01dd44",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SystemSettingsController.java": "dc9f2fead78a2a4ceacc3b3fe592c1c57e0bc6813d5e7872c36dee6a2ae394eb",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.SecuritySettingMutationAuditTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.setting.hibernate.SecuritySettingMutationStoreTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.SecuritySettingDeleteH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 154,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 200,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SecuritySettingMutationAuditTest.xml": "62bfeb690899c7ec8d2aa22a80bf1468092440f7b0f8df7bca51bce44a7c7f2f",
+    "dhis-2/dhis-services/dhis-service-setting/target/surefire-reports/TEST-org.hisp.dhis.setting.hibernate.SecuritySettingMutationStoreTest.xml": "d944691fde763dd303ee2fabc5c3c4012f72d6879858087cc10b8a1d83abe46f",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.SecuritySettingDeleteH2Test.xml": "c30190ebd427900f70e4ea04de8114d728bfef262f4941be29aea28bacb41548",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "cd45fa72a009aae3665ec8bfb3212a3f83704f93d2ae01efdaf0a7a658d9a941"
+  },
+  "baseline_kind": "Existing setting event/collector extended to actual returned deletion rows with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core,dhis-services/dhis-service-setting -am -Punit-test -Dtest=SecuritySettingMutationAuditTest,SecuritySettingMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=SecuritySettingDeleteH2Test -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-security-delete-unit.log": "31cd12f6680065f0e182d6e4329c771887ccbedea3db64616990632f5d47b0b2",
+    "afta-security-delete-h2.log": "b189f751cd3a5af242e109be288e86e9fb9dc49dd8ec14729f4bc6dcf7286e17",
+    "afta-security-delete-postgres.log": "871754482a3e146501974df2efe53d9cc453e5f4cafd344d53c886d60f8ab3bb"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      94
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers deletion of actual stored rows for the existing five-key security setting allowlist. Other/credential settings, direct/external SQL, audit file/environment configuration and provider contexts remain unverified.",
+    "The original DELETE predicate and integer count semantics are retained. PostgreSQL DELETE RETURNING or H2 OLD TABLE returns actual deleted names in the same statement; total return count includes nonallowlisted rows, but only allowlisted returned names stage events. Missing requested keys and repeated/empty deletes produce no observation.",
+    "API event adds DELETE while preserving default PUT_REQUEST construction. DELETE records have SQL_SETTING_DELETE_RETURNED_ROW scope and affectedRows=1, key/native-context UID/completion metadata only; no setting value, prior/current map, secret or arbitrary key is retained or serialized.",
+    "Native PostgreSQL covers two representative keys through service delete, service empty-value PUT, single-key HTTP DELETE and bulk HTTP DELETE, committed and rolled back. Requests mix an excluded nonsecurity row and an absent allowlisted key. Independent SQL and exact file/database JSON readback are checked.",
+    "H2 uses the real SystemSetting Hibernate mapping/session, real SQL and transactions with a mocked publisher. It proves count/filter/no-op/rollback compatibility, not canonical H2 sink delivery or a complete application context.",
+    "Unit query/config/transport/persistence collaborators are mocked. Native fixture explicitly clears existing settings caches for isolation; effective policy restoration, global/thread/query-cache coherence, cluster propagation and real-container behavior remain unverified.",
+    "Caller UID is captured from native security context before completion, SYSTEM with initiatorVerified=false. This does not establish independent actor attribution for all providers or paths.",
+    "Enclosing completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Publication/audit failure can interrupt collection of remaining deleted rows; no durable outbox, loss-free batch capture, replay, alert transport, fsync, crash survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty-one approved IDs have some bounded both-sink evidence, not twenty-one fully accepted events."
+  ]
+}
