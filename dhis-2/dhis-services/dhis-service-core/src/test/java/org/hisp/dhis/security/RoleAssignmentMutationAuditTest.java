@@ -299,6 +299,45 @@ class RoleAssignmentMutationAuditTest {
                 RoleAssignmentMutationEvent.StateScope.SQL_BULK_DELETE_RETURNED_ROW));
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.NullAndEmptySource
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"RoleUid0001"})
+  void copiedRowsRetainSourceTargetAndExplicitSqlScope(String roleUid) throws Exception {
+    listener()
+        .onApplicationEvent(
+            RoleAssignmentMutationEvent.copiedSqlRow(owner, "SourceUid01", "TargetUid01", roleUid));
+    var data = mapper.readTree(record().getData());
+    assertEquals("SourceUid01", data.get("sourceSubjectUid").asText());
+    assertEquals("TargetUid01", data.get("subjectUid").asText());
+    assertEquals("SOURCE_USER_UID_ARGUMENT", data.get("sourceSubjectSource").asText());
+    assertEquals("SQL_COPY_RETURNED_ROW", data.get("stateScope").asText());
+    assertEquals(1, data.get("affectedRows").asInt());
+    assertEquals(roleUid == null || roleUid.isBlank() ? 0 : 1, data.get("addedRoleUids").size());
+    assertTrue(data.get("removedRoleUids").isEmpty());
+    assertFalse(data.has("actorUid"));
+    assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+    assertEquals("USER_UID_ARGUMENT", data.get("targetSource").asText());
+    assertEquals(
+        roleUid == null || roleUid.isBlank()
+            ? "UNRESOLVED_SQL_RETURNED_ROLE_UID"
+            : "SQL_RETURNED_ROLE_UID",
+        data.get("roleSource").asText());
+  }
+
+  @Test
+  void copyScopeCannotBeDeclaredByAnOrdinarySnapshotConstructor() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new RoleAssignmentMutationEvent(
+                owner,
+                "TargetUid01",
+                null,
+                List.of("RoleUid0001"),
+                List.of(),
+                RoleAssignmentMutationEvent.StateScope.SQL_COPY_RETURNED_ROW));
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager

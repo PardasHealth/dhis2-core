@@ -40,9 +40,11 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
   public enum StateScope {
     PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA,
     PRE_ENTITY_INSERT_ROLE_SET,
-    SQL_BULK_DELETE_RETURNED_ROW
+    SQL_BULK_DELETE_RETURNED_ROW,
+    SQL_COPY_RETURNED_ROW
   }
 
+  private final String sourceSubjectUid;
   private final Integer affectedRows;
   private final StateScope stateScope;
   private final String subjectUid;
@@ -72,7 +74,7 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
       List<String> addedRoleUids,
       List<String> removedRoleUids,
       StateScope stateScope) {
-    this(source, subjectUid, actorUid, addedRoleUids, removedRoleUids, stateScope, null);
+    this(source, subjectUid, actorUid, addedRoleUids, removedRoleUids, stateScope, null, null);
   }
 
   /** A returned deletion row remains observable even when its role UID lookup is unavailable. */
@@ -85,7 +87,22 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
         List.of(),
         roleUid == null || roleUid.isBlank() ? List.of() : List.of(roleUid),
         StateScope.SQL_BULK_DELETE_RETURNED_ROW,
-        1);
+        1,
+        null);
+  }
+
+  /** A source/target pair and a role identity returned by an actual insert statement. */
+  public static RoleAssignmentMutationEvent copiedSqlRow(
+      Object source, String sourceSubjectUid, String targetSubjectUid, String roleUid) {
+    return new RoleAssignmentMutationEvent(
+        source,
+        targetSubjectUid,
+        null,
+        roleUid == null || roleUid.isBlank() ? List.of() : List.of(roleUid),
+        List.of(),
+        StateScope.SQL_COPY_RETURNED_ROW,
+        1,
+        sourceSubjectUid);
   }
 
   private RoleAssignmentMutationEvent(
@@ -95,13 +112,16 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
       List<String> addedRoleUids,
       List<String> removedRoleUids,
       StateScope stateScope,
-      Integer affectedRows) {
+      Integer affectedRows,
+      String sourceSubjectUid) {
     super(source);
+    this.sourceSubjectUid = sourceSubjectUid;
     this.stateScope = Objects.requireNonNull(stateScope);
     this.affectedRows = affectedRows;
-    if (stateScope == StateScope.SQL_BULK_DELETE_RETURNED_ROW
+    if ((stateScope == StateScope.SQL_BULK_DELETE_RETURNED_ROW
+            || stateScope == StateScope.SQL_COPY_RETURNED_ROW)
         && (affectedRows == null || affectedRows <= 0))
-      throw new IllegalArgumentException("SQL deletion requires a positive returned row count");
+      throw new IllegalArgumentException("SQL mutation requires a positive returned row count");
     this.subjectUid = subjectUid;
     this.actorUid = actorUid;
     this.addedRoleUids = List.copyOf(addedRoleUids);

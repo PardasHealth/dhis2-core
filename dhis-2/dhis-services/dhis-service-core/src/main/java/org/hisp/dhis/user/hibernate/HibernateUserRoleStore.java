@@ -91,7 +91,7 @@ public class HibernateUserRoleStore extends HibernateIdentifiableObjectStore<Use
 
   @Override
   public void copyRoleMemberships(@Nonnull UID sourceUserUid, @Nonnull UID targetUserUid) {
-    jdbcTemplate.update(
+    String insertSql =
         """
         INSERT INTO userrolemembers (userroleid, userid)
         SELECT m.userroleid, (SELECT userinfoid FROM userinfo WHERE uid = ?)
@@ -102,10 +102,34 @@ public class HibernateUserRoleStore extends HibernateIdentifiableObjectStore<Use
           WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
           AND userroleid = m.userroleid
         )
-        """,
-        targetUserUid.getValue(),
-        sourceUserUid.getValue(),
-        targetUserUid.getValue());
+        """;
+    String sql =
+        "WITH copied AS ("
+            + insertSql
+            + " RETURNING userroleid) "
+            + "SELECT r.uid FROM copied d LEFT JOIN userrole r ON r.userroleid = d.userroleid";
+    var factory =
+        getSession()
+            .getSessionFactory()
+            .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class);
+    if (factory.getJdbcServices().getDialect() instanceof org.hibernate.dialect.H2Dialect) {
+      sql =
+          "SELECT r.uid FROM FINAL TABLE ("
+              + insertSql
+              + ") d LEFT JOIN userrole r ON r.userroleid = d.userroleid";
+    }
+    var copiedRoleUids =
+        jdbcTemplate.queryForList(
+            sql,
+            String.class,
+            targetUserUid.getValue(),
+            sourceUserUid.getValue(),
+            targetUserUid.getValue());
+    for (String roleUid : copiedRoleUids) {
+      publisher.publishEvent(
+          RoleAssignmentMutationEvent.copiedSqlRow(
+              publisher, sourceUserUid.getValue(), targetUserUid.getValue(), roleUid));
+    }
   }
 
   @Override

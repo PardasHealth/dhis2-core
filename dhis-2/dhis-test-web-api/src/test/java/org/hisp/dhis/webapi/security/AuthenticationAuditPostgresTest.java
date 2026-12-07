@@ -2138,6 +2138,140 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     return roleAssignmentRows(uid, "SQL_BULK_DELETE_RETURNED_ROW");
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void roleMembershipCopiesHaveReturnedPairCompletionRecords(
+      boolean replicate, boolean commitChange) throws Exception {
+    var roleLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class);
+    var configuration = roleLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(roleLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            roleLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(roleLogger.getName(), isolated);
+    roleLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var roles = new java.util.ArrayList<org.hisp.dhis.user.UserRole>();
+      for (int n = 0; n < 2; n++) {
+        var role = new org.hisp.dhis.user.UserRole();
+        role.setName("PrivateCopiedRole" + n);
+        userService.addUserRole(role);
+        roles.add(role);
+      }
+      var source =
+          addUser(
+              "rolecopysource",
+              user -> {
+                user.setFirstName("PrivateCopySource");
+                user.setSurname("PrivateCopySurname");
+                user.setEmail("private-copy-source@example.org");
+                user.getUserRoles().addAll(roles);
+                userService.encodeAndSetPassword(user, "Saf€sEcre1");
+              });
+      String sourceUid = source.getUid();
+      String sourceHash = source.getPassword();
+      String existingTargetUid = null;
+      if (!replicate) {
+        var target =
+            addUser(
+                "rolecopytarget",
+                user -> {
+                  user.setFirstName("PrivateCopyTarget");
+                  user.setSurname("PrivateCopySurname");
+                  user.setEmail("private-copy-target@example.org");
+                  user.getUserRoles().add(roles.get(0));
+                  userService.encodeAndSetPassword(user, "Saf€sEcre1");
+                });
+        existingTargetUid = target.getUid();
+      }
+      var roleUids = roles.stream().map(org.hisp.dhis.user.UserRole::getUid).toList();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserRoleStore.class);
+      String targetUid;
+      if (replicate)
+        targetUid =
+            userService
+                .replicateUser(userService.getUser(sourceUid), "auditRoleReplica", "Saf€sEcre1")
+                .getUid();
+      else {
+        targetUid = existingTargetUid;
+        store.copyRoleMemberships(
+            org.hisp.dhis.common.UID.of(sourceUid), org.hisp.dhis.common.UID.of(targetUid));
+      }
+      store.copyRoleMemberships(
+          org.hisp.dhis.common.UID.of(sourceUid), org.hisp.dhis.common.UID.of(targetUid));
+      store.copyRoleMemberships(
+          org.hisp.dhis.common.UID.of(sourceUid), org.hisp.dhis.common.UID.of(sourceUid));
+      hibernateService.flushSession();
+      assertTrue(copiedRoleAssignmentRows(targetUid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var expectedCopied = replicate ? new java.util.HashSet<>(roleUids) : Set.of(roleUids.get(1));
+      var rows = copiedRoleAssignmentRows(targetUid);
+      assertEquals(expectedCopied.size(), rows.size());
+      var actualCopied = new java.util.HashSet<String>();
+      for (var row : rows) {
+        var data = mapper.readTree(row.getData());
+        assertEquals(sourceUid, data.get("sourceSubjectUid").asText());
+        assertEquals(targetUid, data.get("subjectUid").asText());
+        assertEquals("SOURCE_USER_UID_ARGUMENT", data.get("sourceSubjectSource").asText());
+        assertEquals("SQL_RETURNED_ROLE_UID", data.get("roleSource").asText());
+        assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+        assertEquals(1, data.get("affectedRows").asInt());
+        assertEquals(1, data.get("addedRoleUids").size());
+        assertTrue(actualCopied.add(data.get("addedRoleUids").get(0).asText()));
+        assertTrue(data.get("removedRoleUids").isEmpty());
+        assertEquals(commitChange ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(row.getData().contains("PrivateCopy"));
+        assertFalse(row.getData().contains(sourceHash));
+        assertFalse(row.getData().contains("auditRoleReplica"));
+        assertFalse(row.getData().contains("private-copy-source@example.org"));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      assertEquals(expectedCopied, actualCopied);
+      for (String roleUid : roleUids) {
+        assertEquals(1, membershipRoleCount(sourceUid, roleUid));
+        boolean existingPair = !replicate && roleUid.equals(roleUids.get(0));
+        assertEquals(existingPair || commitChange ? 1 : 0, membershipRoleCount(targetUid, roleUid));
+      }
+      assertEquals(
+          !replicate || commitChange ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, targetUid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(roleLogger.getName());
+      if (previous != null) configuration.addLogger(roleLogger.getName(), previous);
+      roleLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> copiedRoleAssignmentRows(String uid) {
+    return roleAssignmentRows(uid, "SQL_COPY_RETURNED_ROW");
+  }
+
   private int membershipRoleCount(String userUid, String roleUid) {
     return jdbc.queryForObject(
         "SELECT count(*) FROM userrolemembers m JOIN userinfo u ON u.userinfoid=m.userid JOIN userrole r ON r.userroleid=m.userroleid WHERE u.uid=? AND r.uid=?",

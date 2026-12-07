@@ -110,4 +110,57 @@ class BulkRoleMembershipStoreTest {
         IllegalStateException.class, () -> store.removeAllMemberships(UID.of("MemberUid01")));
     verifyNoInteractions(publisher);
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "0,false", "1,false", "2,false", "0,true", "1,true", "2,true"
+  })
+  void roleCopiesPublishOnlyReturnedRowsWithSourceAndTarget(int count, boolean h2) {
+    if (h2) when(services.getDialect()).thenReturn(new org.hibernate.dialect.H2Dialect());
+    var copied = List.of("RoleUid0001", "RoleUid0002").subList(0, count);
+    when(jdbc.queryForList(
+            anyString(), eq(String.class), eq("TargetUid01"), eq("SourceUid01"), eq("TargetUid01")))
+        .thenReturn(copied);
+    store.copyRoleMemberships(UID.of("SourceUid01"), UID.of("TargetUid01"));
+    if (count == 0) verifyNoInteractions(publisher);
+    else {
+      var events = ArgumentCaptor.forClass(RoleAssignmentMutationEvent.class);
+      verify(publisher, times(count)).publishEvent(events.capture());
+      assertEquals(
+          copied,
+          events.getAllValues().stream().map(event -> event.getAddedRoleUids().get(0)).toList());
+      for (var event : events.getAllValues()) {
+        assertEquals("SourceUid01", event.getSourceSubjectUid());
+        assertEquals("TargetUid01", event.getSubjectUid());
+        assertNull(event.getActorUid());
+        assertTrue(event.getRemovedRoleUids().isEmpty());
+        assertEquals(1, event.getAffectedRows());
+        assertEquals(
+            RoleAssignmentMutationEvent.StateScope.SQL_COPY_RETURNED_ROW, event.getStateScope());
+      }
+    }
+  }
+
+  @Test
+  void copiedRowIsNotLostWhenRoleLookupIsUnavailable() {
+    when(jdbc.queryForList(
+            anyString(), eq(String.class), eq("TargetUid01"), eq("SourceUid01"), eq("TargetUid01")))
+        .thenReturn(Collections.singletonList(null));
+    store.copyRoleMemberships(UID.of("SourceUid01"), UID.of("TargetUid01"));
+    var events = ArgumentCaptor.forClass(RoleAssignmentMutationEvent.class);
+    verify(publisher).publishEvent(events.capture());
+    assertTrue(events.getValue().getAddedRoleUids().isEmpty());
+    assertEquals(1, events.getValue().getAffectedRows());
+  }
+
+  @Test
+  void failedCopySqlDoesNotPublishCandidateRoles() {
+    when(jdbc.queryForList(
+            anyString(), eq(String.class), eq("TargetUid01"), eq("SourceUid01"), eq("TargetUid01")))
+        .thenThrow(new IllegalStateException("private-sql"));
+    assertThrows(
+        IllegalStateException.class,
+        () -> store.copyRoleMemberships(UID.of("SourceUid01"), UID.of("TargetUid01")));
+    verifyNoInteractions(publisher);
+  }
 }

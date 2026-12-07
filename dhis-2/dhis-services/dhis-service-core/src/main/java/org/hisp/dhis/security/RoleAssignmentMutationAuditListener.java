@@ -119,6 +119,9 @@ public class RoleAssignmentMutationAuditListener
     boolean sqlDelete =
         event.getStateScope()
             == RoleAssignmentMutationEvent.StateScope.SQL_BULK_DELETE_RETURNED_ROW;
+    boolean sqlCopy =
+        event.getStateScope() == RoleAssignmentMutationEvent.StateScope.SQL_COPY_RETURNED_ROW;
+    boolean sqlMutation = sqlDelete || sqlCopy;
     boolean knownTarget = event.getSubjectUid() != null && !event.getSubjectUid().isBlank();
     Map<String, Object> fields = new LinkedHashMap<>();
     fields.put("eventId", eventId);
@@ -130,13 +133,21 @@ public class RoleAssignmentMutationAuditListener
     fields.put("operation", "ROLE_ASSIGNMENT_DELTA");
     fields.put("membershipKind", "USER_ROLE");
     fields.put("stateScope", event.getStateScope().name());
-    if (sqlDelete) {
+    if (sqlMutation) {
       fields.put("affectedRows", event.getAffectedRows());
       fields.put(
           "roleSource",
-          event.getRemovedRoleUids().isEmpty()
+          (sqlCopy ? event.getAddedRoleUids() : event.getRemovedRoleUids()).isEmpty()
               ? "UNRESOLVED_SQL_RETURNED_ROLE_UID"
               : "SQL_RETURNED_ROLE_UID");
+    }
+    if (sqlCopy) {
+      boolean knownSource =
+          event.getSourceSubjectUid() != null && !event.getSourceSubjectUid().isBlank();
+      fields.put(
+          "sourceSubjectSource",
+          knownSource ? "SOURCE_USER_UID_ARGUMENT" : "UNRESOLVED_SOURCE_USER_UID_ARGUMENT");
+      if (knownSource) fields.put("sourceSubjectUid", event.getSourceSubjectUid());
     }
     fields.put("addedRoleUids", event.getAddedRoleUids());
     fields.put("removedRoleUids", event.getRemovedRoleUids());
@@ -147,14 +158,14 @@ public class RoleAssignmentMutationAuditListener
             ? initialInsert
                 ? "NATIVE_SECURITY_CONTEXT_UID_AT_INSERT"
                 : "NATIVE_SECURITY_CONTEXT_UID_AT_COLLECTION_UPDATE"
-            : sqlDelete ? "NOT_SUPPLIED_BY_BULK_OPERATION" : "UNRESOLVED_SECURITY_CONTEXT");
+            : sqlMutation ? "NOT_SUPPLIED_BY_BULK_OPERATION" : "UNRESOLVED_SECURITY_CONTEXT");
     if (knownActor) fields.put("actorUid", event.getActorUid());
     fields.put(
         "targetSource",
         knownTarget
             ? initialInsert
                 ? "ENTITY_INSERT_UID"
-                : sqlDelete ? "USER_UID_ARGUMENT" : "COLLECTION_OWNER_UID"
+                : sqlMutation ? "USER_UID_ARGUMENT" : "COLLECTION_OWNER_UID"
             : "UNRESOLVED_COLLECTION_OWNER_UID");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
     fields.put("outcome", outcome);
