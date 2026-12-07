@@ -1672,6 +1672,185 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     assertFalse(row.getData().contains("fixture-private-wrong-password"));
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "HTTP,ADD,true",
+    "HTTP,ADD,false",
+    "HTTP,REMOVE,true",
+    "HTTP,REMOVE,false",
+    "HTTP,REPLACE,true",
+    "HTTP,REPLACE,false",
+    "UPDATE,ADD,true",
+    "UPDATE,ADD,false",
+    "UPDATE,REMOVE,true",
+    "UPDATE,REMOVE,false",
+    "UPDATE,REPLACE,true",
+    "UPDATE,REPLACE,false",
+    "MERGE,ADD,true",
+    "MERGE,ADD,false",
+    "MERGE,REMOVE,true",
+    "MERGE,REMOVE,false",
+    "MERGE,REPLACE,true",
+    "MERGE,REPLACE,false",
+    "NO_ACL,ADD,true",
+    "NO_ACL,ADD,false",
+    "NO_ACL,REMOVE,true",
+    "NO_ACL,REMOVE,false",
+    "NO_ACL,REPLACE,true",
+    "NO_ACL,REPLACE,false"
+  })
+  void roleAssignmentDeltasHaveBothSinkCompletionRecords(
+      String path, String operation, boolean commitChange) throws Exception {
+    var roleLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class);
+    var configuration = roleLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(roleLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            roleLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(roleLogger.getName(), isolated);
+    roleLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var first = new org.hisp.dhis.user.UserRole();
+      first.setName("PrivateAssignmentFirst");
+      userService.addUserRole(first);
+      var second = new org.hisp.dhis.user.UserRole();
+      second.setName("PrivateAssignmentSecond");
+      userService.addUserRole(second);
+      String firstUid = first.getUid();
+      String secondUid = second.getUid();
+      var target =
+          addUser(
+              "roleaudit",
+              user -> {
+                user.setFirstName("PrivateAssignmentProfile");
+                user.setSurname("PrivateAssignmentSurname");
+                user.setEmail("private-assignment@example.org");
+                user.getUserRoles().addAll(getAdminUser().getUserRoles());
+                if (!"ADD".equals(operation)) user.getUserRoles().add(first);
+                userService.encodeAndSetPassword(user, "PrivateAssignmentPass1!");
+              });
+      String uid = target.getUid();
+      String hash = target.getPassword();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertTrue(roleAssignmentRows(uid).isEmpty());
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = userService.getUser(uid);
+      var requested = new java.util.HashSet<>(target.getUserRoles());
+      requested.removeIf(role -> role.getUid().equals(firstUid));
+      if (!"REMOVE".equals(operation)) requested.add(userService.getUserRole(secondUid));
+      // A same-identity flush before the change must not generate a delta.
+      hibernateService.flushSession();
+      assertTrue(roleAssignmentRows(uid).isEmpty());
+      if ("HTTP".equals(path)) {
+        var roles = requested.stream().map(role -> java.util.Map.of("id", role.getUid())).toList();
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                        "/api/users/" + uid)
+                    .session(authenticatedSession)
+                    .contentType("application/json-patch+json")
+                    .content(
+                        mapper.writeValueAsString(
+                            List.of(
+                                java.util.Map.of(
+                                    "op", "replace", "path", "/userRoles", "value", roles)))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+        injectAdminIntoSecurityContext();
+      } else {
+        var store = webApplicationContext.getBean(org.hisp.dhis.user.UserStore.class);
+        if ("MERGE".equals(path)) entityManager.detach(target);
+        target.getUserRoles().clear();
+        target.getUserRoles().addAll(requested);
+        switch (path) {
+          case "UPDATE" ->
+              userService.updateUser(
+                  target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "MERGE" ->
+              store.merge(target, org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+          case "NO_ACL" -> store.updateNoAcl(target);
+          default -> fail("Unexpected fixture path");
+        }
+      }
+      hibernateService.flushSession();
+      hibernateService.flushSession();
+      assertTrue(roleAssignmentRows(uid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = roleAssignmentRows(uid);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("USER_ROLE", data.get("membershipKind").asText());
+      assertEquals("ROLE_ASSIGNMENT_DELTA", data.get("operation").asText());
+      assertEquals("PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA", data.get("stateScope").asText());
+      assertEquals(commitChange ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+      assertEquals(
+          mapper.valueToTree("REMOVE".equals(operation) ? List.of() : List.of(secondUid)),
+          data.get("addedRoleUids"));
+      assertEquals(
+          mapper.valueToTree("ADD".equals(operation) ? List.of() : List.of(firstUid)),
+          data.get("removedRoleUids"));
+      assertFalse(data.get("initiatorVerified").asBoolean());
+      assertFalse(row.getData().contains("PrivateAssignment"));
+      assertFalse(row.getData().contains("private-assignment@example.org"));
+      assertFalse(row.getData().contains(hash));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      assertEquals(
+          !commitChange && !"ADD".equals(operation) ? 1 : 0, membershipRoleCount(uid, firstUid));
+      assertEquals(
+          commitChange && !"REMOVE".equals(operation) ? 1 : 0, membershipRoleCount(uid, secondUid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(roleLogger.getName());
+      if (previous != null) configuration.addLogger(roleLogger.getName(), previous);
+      roleLogger.getContext().updateLoggers();
+    }
+  }
+
+  private int membershipRoleCount(String userUid, String roleUid) {
+    return jdbc.queryForObject(
+        "SELECT count(*) FROM userrolemembers m JOIN userinfo u ON u.userinfoid=m.userid JOIN userrole r ON r.userroleid=m.userroleid WHERE u.uid=? AND r.uid=?",
+        Integer.class,
+        userUid,
+        roleUid);
+  }
+
+  private List<Audit> roleAssignmentRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-022"))
+                .klass(
+                    Set.of(
+                        org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -1688,7 +1867,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -1697,7 +1876,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
-              org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName());
+              org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName());
         });
   }
 
