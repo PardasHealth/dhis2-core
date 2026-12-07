@@ -25,6 +25,8 @@ For current activity, charts and remaining acceptance work, see the
 
 The [AE-022 role-assignment source review](afta-role-assignment-review.md) records the pre-implementation collection-specific gap for **Selected source row 1 (`FAU_GEN.1.1`)**. The review itself adds no implementation fix. The [subsequent role-set delta implementation](afta-role-assignment-dual-sink.md) supplies the bounded execution evidence.
 
+The [AE-056 scheduled-job execution source review](afta-job-execution-review.md) traces runner, independent SQL transactions and conditional hooks for **Selected source row 1 (`FAU_GEN.1.1`)**. Cancellation and persisted execution results need distinct evidence; this review adds no implementation fix or verified both-sink event.
+
 ## How to read the row references
 
 **29 (`FIA_AFL.1.1`)** means **original checklist entry 29**, whose requirement ID
