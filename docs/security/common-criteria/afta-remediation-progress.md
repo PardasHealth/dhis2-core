@@ -63,6 +63,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 7 December 2026 verification: scheduled-job runner
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [Nine passing runner decision cases](afta-job-runner-verification.md) verify control flow with mocked collaborators. Production behavior, implementation activity (83 commits), bounded both-sink event coverage (22 IDs) and acceptance counts are unchanged. Safe transition collection, native SQL outcomes and matching file/database evidence remain open.
+
+
 ## 7 December 2026 follow-up: job configuration requests
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-055, entity/metadata CRUD subset.** Collect safe job/caller UID/op requests and separate completion in both sinks without parameters or credentials. [249 passing tests, native disabled-job service/HTTP commit/rollback and role/group compatibility](afta-job-configuration-dual-sink.md) are recorded. Activity increases to **83 implementation commits**, while linked coverage remains **28/78 primary entries**. Twenty-two approved IDs now have some bounded both-sink evidence, not full acceptance. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.

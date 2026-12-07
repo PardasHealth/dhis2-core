@@ -6,6 +6,8 @@ Reviewed: **7 December 2026**. Branch: `work`. Snapshot: `0eeaa4f81cc6194107250a
 
 This is a source review and implementation plan. It supplies no new execution or both-sink evidence, adds no implementation fix and leaves requirement status and progress charts unchanged. [AE-055 configuration mutation evidence](afta-job-configuration-dual-sink.md) does not establish execution auditing.
 
+Subsequent [nine-case runner verification](afta-job-runner-verification.md) exercises these routing decisions with mocked collaborators. It does not establish native SQL outcomes or both-sink collection.
+
 ## Observed producer paths
 
 | Path | Source observation | Audit implication |

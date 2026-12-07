@@ -662,3 +662,7 @@ AFTA row without its remaining acceptance work.
 ## 72. Job configuration request collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-055, entity/metadata CRUD subset.** Dispatch accepted inherited-store and direct-Hibernate metadata requests as safe job/caller UID/op events, with canonical completion in both sinks. [Code, 249 passing tests and remaining acceptance](afta-job-configuration-dual-sink.md) include native disabled-job service/HTTP create/update/delete commit/rollback and role/group compatibility. Stateless SQL, schedule/queue/other paths, execution/failure, provider attribution and production recovery remain open. Row 1 remains Partial evidence.
+
+## AE-056 runner verification (no new implementation fix)
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [Nine actual-runner unit cases and execution record](afta-job-runner-verification.md) cover success, reported failure, exception, cancellation and abort routing with mocked collaborators. No native SQL outcome, new event producer or both-sink acceptance is established. Implementation activity remains 83 distinct commits; requirement status remains Partial evidence.

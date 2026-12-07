@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-07",
+  "type": "verification-only",
+  "verification_commit": "88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3",
+  "production_behavior_changed": false,
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-056"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "both_sink_acceptance_established": false,
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/scheduling/JobRunnerOutcomeTest.java": "b4992bd3ce8c2bdc270a7bc7bfa8079eeb21303f49010ffcc5cec8cf73cd6d02",
+    ".github/workflows/cc-audit-regression.yml": "2887e5480fde9ee56d8d30f034e131dadcaefdf27fe2cb6d1f5b032cef82dec2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/JobScheduler.java": "df657d4c96657d983a94175fa63e1e5733cf560befe5df38bd7b06933deb0190",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobSchedulerLoopService.java": "a45c2e743c3d8a78ca02b2ac66e229037e405b4e6620b839036c2230ed6e6305",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/HibernateJobConfigurationStore.java": "ca99d990784a56b21ef25e40b886ebdfd52e9dcac6e382414ca39f13c347d84a"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.scheduling.JobRunnerOutcomeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 9,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.scheduling.JobRunnerOutcomeTest.xml": "9609ba34ca4b9ff9d6192e8c9edee1d0da912f3f69f298fa58e9dd37382a6a06"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JobRunnerOutcomeTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-job-runner-unit.log": "02cca0c8ab185f2e5ec89abaf011378d76e1b6745b48aeebdb3e454b00a73fc1"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      97
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "JobScheduler is real; job, progress, loop service and settings are mocked. No scheduler background loop is started.",
+    "Tests verify runner routing and call order only, not stateless SQL commits, cancellation overrides or atomic concurrency.",
+    "No new AE-056 producer, actual log-file/database collection, outbox, loss-free delivery, deployment recovery or requirement closure is established."
+  ]
+}
