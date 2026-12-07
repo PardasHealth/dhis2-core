@@ -1488,6 +1488,137 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         .toList();
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "ADD_SERVICE,true,true",
+    "ADD_SERVICE,true,false",
+    "REPLACE_SERVICE,true,true",
+    "REPLACE_SERVICE,true,false",
+    "REPLACE_SERVICE,false,true",
+    "REPLACE_SERVICE,false,false",
+    "STORE,true,true",
+    "STORE,true,false",
+    "STORE,false,true",
+    "STORE,false,false"
+  })
+  void positiveGroupMembershipSqlChangesHaveBothSinkCompletionRecords(
+      String path, boolean add, boolean commitChange) throws Exception {
+    var membershipLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.GroupMembershipMutationAuditListener.class);
+    var configuration = membershipLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(membershipLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            membershipLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(membershipLogger.getName(), isolated);
+    membershipLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var member = createUserWithAuth("privateMembershipUser");
+      String userUid = member.getUid();
+      var group = new org.hisp.dhis.user.UserGroup();
+      group.setName("PrivateMembershipGroup");
+      if (!add) group.getMembers().add(member);
+      var groups = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupService.class);
+      groups.addUserGroup(group);
+      String groupUid = group.getUid();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertTrue(groupMembershipRows(userUid, groupUid).isEmpty());
+      assertEquals(add ? 0 : 1, membershipCount(userUid, groupUid));
+      // ORM creation is a separate baseline path; load its inverse collection from the database.
+      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      member = userService.getUser(userUid);
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupStore.class);
+      var actor = org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails();
+      var groupId = org.hisp.dhis.common.UID.of(groupUid);
+      var userId = org.hisp.dhis.common.UID.of(userUid);
+      var actorId = org.hisp.dhis.common.UID.of(actor.getUid());
+      for (int repeat = 0; repeat < 2; repeat++) {
+        switch (path) {
+          case "ADD_SERVICE" -> groups.addUserToGroups(member, List.of(groupUid), actor);
+          case "REPLACE_SERVICE" ->
+              groups.updateUserGroups(member, add ? List.of(groupId) : List.of(), actor);
+          case "STORE" -> {
+            boolean changed =
+                add
+                    ? store.addMember(groupId, userId, actorId)
+                    : store.removeMember(groupId, userId, actorId);
+            assertEquals(repeat == 0, changed);
+          }
+          default -> fail("Unexpected fixture path");
+        }
+      }
+      hibernateService.flushSession();
+      assertTrue(groupMembershipRows(userUid, groupUid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = groupMembershipRows(userUid, groupUid);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("AE-022", row.getCode());
+      assertEquals(userUid, data.get("subjectUid").asText());
+      assertEquals(groupUid, data.get("groupUid").asText());
+      assertEquals(getAdminUid(), data.get("actorUid").asText());
+      assertEquals(add ? "ADD_MEMBER" : "REMOVE_MEMBER", data.get("operation").asText());
+      assertEquals(1, data.get("affectedRows").asInt());
+      assertEquals("USER_GROUP", data.get("membershipKind").asText());
+      assertEquals(commitChange ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+      assertEquals(
+          commitChange ? (add ? 1 : 0) : (add ? 0 : 1), membershipCount(userUid, groupUid));
+      assertFalse(row.getData().contains("privateMembershipUser"));
+      assertFalse(row.getData().contains("PrivateMembershipGroup"));
+      assertFalse(data.has("members"));
+      assertFalse(data.has("password"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(membershipLogger.getName());
+      if (previous != null) configuration.addLogger(membershipLogger.getName(), previous);
+      membershipLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> groupMembershipRows(String userUid, String groupUid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-022"))
+                .klass(
+                    Set.of(
+                        org.hisp.dhis.security.GroupMembershipMutationAuditListener.class
+                            .getName()))
+                .build())
+        .stream()
+        .filter(
+            a ->
+                userUid.equals(a.getAttributes().get("subjectUid"))
+                    && groupUid.equals(a.getAttributes().get("groupUid")))
+        .toList();
+  }
+
+  private int membershipCount(String userUid, String groupUid) {
+    return jdbc.queryForObject(
+        "SELECT count(*) FROM usergroupmembers m JOIN userinfo u ON u.userinfoid=m.userid JOIN usergroup g ON g.usergroupid=m.usergroupid WHERE u.uid=? AND g.uid=?",
+        Integer.class,
+        userUid,
+        groupUid);
+  }
+
   private MvcResult login(String password, int expectedStatus) throws Exception {
     return login("admin", password, expectedStatus);
   }
@@ -1557,7 +1688,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -1565,7 +1696,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName());
+              org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
+              org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName());
         });
   }
 

@@ -37,6 +37,7 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import org.hisp.dhis.common.UID;
 import org.hisp.dhis.common.hibernate.HibernateIdentifiableObjectStore;
+import org.hisp.dhis.security.GroupMembershipMutationEvent;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.user.User;
 import org.hisp.dhis.user.UserGroup;
@@ -94,8 +95,17 @@ public class HibernateUserGroupStore extends HibernateIdentifiableObjectStore<Us
           WHERE ugm.usergroupid = ug.usergroupid AND ugm.userid = u.userinfoid
         )
         """;
-    boolean changed = jdbcTemplate.update(sql, userGroupUid.getValue(), userUid.getValue()) > 0;
+    int affectedRows = jdbcTemplate.update(sql, userGroupUid.getValue(), userUid.getValue());
+    boolean changed = affectedRows > 0;
     if (changed) {
+      publisher.publishEvent(
+          new GroupMembershipMutationEvent(
+              publisher,
+              userUid.getValue(),
+              userGroupUid.getValue(),
+              lastUpdatedByUid.getValue(),
+              GroupMembershipMutationEvent.Operation.ADD_MEMBER,
+              affectedRows));
       evictUserGroupsCollectionCache(userUid);
       updateLastUpdated(userGroupUid, lastUpdatedByUid);
     }
@@ -149,8 +159,17 @@ public class HibernateUserGroupStore extends HibernateIdentifiableObjectStore<Us
         WHERE usergroupid = (SELECT usergroupid FROM usergroup WHERE uid = ?)
         AND userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
         """;
-    boolean changed = jdbcTemplate.update(sql, userGroupUid.getValue(), userUid.getValue()) > 0;
+    int affectedRows = jdbcTemplate.update(sql, userGroupUid.getValue(), userUid.getValue());
+    boolean changed = affectedRows > 0;
     if (changed) {
+      publisher.publishEvent(
+          new GroupMembershipMutationEvent(
+              publisher,
+              userUid.getValue(),
+              userGroupUid.getValue(),
+              lastUpdatedByUid.getValue(),
+              GroupMembershipMutationEvent.Operation.REMOVE_MEMBER,
+              affectedRows));
       evictUserGroupsCollectionCache(userUid);
       updateLastUpdated(userGroupUid, lastUpdatedByUid);
     }
