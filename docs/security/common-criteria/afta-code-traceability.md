@@ -23,6 +23,8 @@ For current activity, charts and remaining acceptance work, see the
 
 **Selected source row 1 (`FAU_GEN.1.1`)** now has a [user-approved 62-event list](afta-fau-gen-1-1-approved-events.md) and an explicit requirement for **both logs and audit-database collection**. Trace verification and further fixes using `AE-001`–`AE-062` as well as source row 1. The source classifications do not establish verified event coverage. This documentation decision adds no implementation fix and leaves the current status Partial evidence.
 
+The [AE-022 role-assignment source review](afta-role-assignment-review.md) identifies the next collection-specific gap for **Selected source row 1 (`FAU_GEN.1.1`)**. It is source-review evidence, adds no implementation fix and leaves acceptance counts unchanged.
+
 ## How to read the row references
 
 **29 (`FIA_AFL.1.1`)** means **original checklist entry 29**, whose requirement ID

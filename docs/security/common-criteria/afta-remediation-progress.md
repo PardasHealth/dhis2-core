@@ -54,6 +54,10 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 7 December 2026 source review: role assignments
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022.** The [role-assignment review](afta-role-assignment-review.md) traces the owning Hibernate collection, metadata-import bypass and cache-listener boundary, and specifies the next native acceptance matrix. This is documentation/source review, not a new implementation fix or runtime verification. Activity remains **74 implementation commits**; status counts and charts are unchanged.
+
 ## 7 December 2026 follow-up: SQL group-membership changes
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-022, group-membership SQL subset.** Record positive pair changes and canonical transaction outcomes without member-list serialization. [101 passing tests completed 6 December, native commit/rollback/no-op evidence and remaining acceptance](afta-group-membership-dual-sink.md) are recorded. Twenty approved IDs have some bounded both-sink evidence, not full acceptance. Activity increases to **74 implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.

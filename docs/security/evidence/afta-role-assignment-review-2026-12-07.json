@@ -1,0 +1,64 @@
+{
+  "reviewed_commit": "749434c81cc3a6a8633c51b76ee8f89ab01e7ead",
+  "date": "2026-12-07",
+  "selected_source_rows": [
+    1
+  ],
+  "requirement": "FAU_GEN.1.1",
+  "approved_event": "AE-022",
+  "type": "source-review-only",
+  "execution_evidence": false,
+  "full_requirement_closed": false,
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "sources": {
+    "user_mapping": {
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml",
+      "sha256": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392"
+    },
+    "role_mapping": {
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserRole.hbm.xml",
+      "sha256": "214fd517b3aa346592f61f78eb7a6de26ceccb2e003861a3b8390c513d64488c"
+    },
+    "user_model": {
+      "path": "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/User.java",
+      "sha256": "7cedb650c343c6bf9d493cc17ad13525861710554a0299ff405bd98761448779"
+    },
+    "account_event": {
+      "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/UserAccountMutationEvent.java",
+      "sha256": "167c05255d55a5bcc40f20a8e5e4588c1bb69e9e192c7db7869fbec34651e6db"
+    },
+    "metadata_bundle": {
+      "path": "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java",
+      "sha256": "f40530123660b0eff86945d307fc46cfc150084052f039af2ad24658971056f0"
+    },
+    "cache_listener": {
+      "path": "dhis-2/dhis-support/dhis-support-cache-invalidation/src/main/java/org/hisp/dhis/cacheinvalidation/redis/PostCollectionCacheEventPublisher.java",
+      "sha256": "54791bfef10c27d630a87dd87494e4edfb51d862e68fab73ed85a78cfb143baf"
+    },
+    "cache_registration": {
+      "path": "dhis-2/dhis-support/dhis-support-cache-invalidation/src/main/java/org/hisp/dhis/cacheinvalidation/redis/CacheInvalidationPreStartupRoutine.java",
+      "sha256": "d98e92a5dd7936f5da28077524ac44c3c7b48261eb74c2c01a14dec1c7af1dd5"
+    },
+    "audit_registration": {
+      "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/listener/HibernateListenerConfigurer.java",
+      "sha256": "ba7ac14359a3b408f9fc7c50d1028c43b4cd9fc04887a79bf46d2c02ba662a68"
+    }
+  },
+  "findings": [
+    "User.userRoles owns userrolemembers; UserRole.members is inverse.",
+    "Account mutation events carry account UID/caller/operation, not role-pair deltas.",
+    "Metadata import uses direct Hibernate session writes and emits general account mutation events.",
+    "Reviewed collection cache listener compares collection sizes and publishes Redis invalidation messages; it is not canonical audit collection. Equal-cardinality replacement requires identity comparison.",
+    "Reviewed legacy audit registration wires entity insert/update/delete/load events, not collection event callbacks."
+  ],
+  "remaining_acceptance": [
+    "Native role add/remove/replacement and initial assignments, including equal-cardinality replacement and no-ops.",
+    "HTTP metadata and direct managed/merge paths, committed and rolled back after flush.",
+    "Exact role-pair UID records in both required sinks, independently checked against SQL.",
+    "Collection recreate/remove, missing snapshots, owner deletion, bulk SQL and external paths.",
+    "Production collection, failure recovery and contextual actor attribution."
+  ]
+}
