@@ -30,12 +30,19 @@
 package org.hisp.dhis.security;
 
 import java.util.List;
+import java.util.Objects;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
-/** Immutable UID-only delta captured before an existing role collection is updated. */
+/** Immutable UID-only role assignment snapshot with an explicit observation scope. */
 @Getter
 public class RoleAssignmentMutationEvent extends ApplicationEvent {
+  public enum StateScope {
+    PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA,
+    PRE_ENTITY_INSERT_ROLE_SET
+  }
+
+  private final StateScope stateScope;
   private final String subjectUid;
   private final String actorUid;
   private final List<String> addedRoleUids;
@@ -47,7 +54,24 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
       String actorUid,
       List<String> addedRoleUids,
       List<String> removedRoleUids) {
+    this(
+        source,
+        subjectUid,
+        actorUid,
+        addedRoleUids,
+        removedRoleUids,
+        StateScope.PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA);
+  }
+
+  public RoleAssignmentMutationEvent(
+      Object source,
+      String subjectUid,
+      String actorUid,
+      List<String> addedRoleUids,
+      List<String> removedRoleUids,
+      StateScope stateScope) {
     super(source);
+    this.stateScope = Objects.requireNonNull(stateScope);
     this.subjectUid = subjectUid;
     this.actorUid = actorUid;
     this.addedRoleUids = List.copyOf(addedRoleUids);

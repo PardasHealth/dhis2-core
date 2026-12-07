@@ -1829,6 +1829,126 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void initialRoleAssignmentsHaveBothSinkInsertCompletionRecords(boolean http, boolean commitCreate)
+      throws Exception {
+    var roleLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class);
+    var configuration = roleLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(roleLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            roleLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(roleLogger.getName(), isolated);
+    roleLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var expectedRoleUids =
+          getAdminUser().getUserRoles().stream()
+              .map(org.hisp.dhis.user.UserRole::getUid)
+              .sorted()
+              .toList();
+      assertFalse(expectedRoleUids.isEmpty());
+      org.hisp.dhis.user.User target;
+      if (http) {
+        var body =
+            java.util.Map.of(
+                "username",
+                "auditInitialRoleTarget",
+                "firstName",
+                "PrivateInitialFirst",
+                "surname",
+                "PrivateInitialSurname",
+                "password",
+                "Saf€sEcre1",
+                "email",
+                "private-initial@example.org",
+                "userRoles",
+                expectedRoleUids.stream().map(uid -> java.util.Map.of("id", uid)).toList());
+        mvc.perform(
+                post("/api/users")
+                    .session(authenticatedSession)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(body)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        201,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+        injectAdminIntoSecurityContext();
+        target = userService.getUserByUsername("auditInitialRoleTarget");
+      } else {
+        target =
+            addUser(
+                "initialroleaudit",
+                user -> {
+                  user.setFirstName("PrivateInitialFirst");
+                  user.setSurname("PrivateInitialSurname");
+                  user.setEmail("private-initial@example.org");
+                  user.getUserRoles().addAll(getAdminUser().getUserRoles());
+                  userService.encodeAndSetPassword(user, "Saf€sEcre1");
+                });
+      }
+      assertNotNull(target);
+      String uid = target.getUid();
+      String hash = target.getPassword();
+      // Saving the assigned-ID user again is not another insert action.
+      userService.addUser(target);
+      hibernateService.flushSession();
+      assertTrue(initialRoleAssignmentRows(uid).isEmpty());
+      if (commitCreate) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = initialRoleAssignmentRows(uid);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("PRE_ENTITY_INSERT_ROLE_SET", data.get("stateScope").asText());
+      assertEquals("ENTITY_INSERT_UID", data.get("targetSource").asText());
+      assertEquals(commitCreate ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+      assertEquals(mapper.valueToTree(expectedRoleUids), data.get("addedRoleUids"));
+      assertTrue(data.get("removedRoleUids").isEmpty());
+      assertFalse(data.get("initiatorVerified").asBoolean());
+      assertFalse(row.getData().contains("PrivateInitial"));
+      assertFalse(row.getData().contains("private-initial@example.org"));
+      assertFalse(row.getData().contains(hash));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      for (String roleUid : expectedRoleUids)
+        assertEquals(commitCreate ? 1 : 0, membershipRoleCount(uid, roleUid));
+      assertEquals(
+          commitCreate ? 1 : 0,
+          jdbc.queryForObject("SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(roleLogger.getName());
+      if (previous != null) configuration.addLogger(roleLogger.getName(), previous);
+      roleLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> initialRoleAssignmentRows(String uid) {
+    return roleAssignmentRows(uid, "PRE_ENTITY_INSERT_ROLE_SET");
+  }
+
   private int membershipRoleCount(String userUid, String roleUid) {
     return jdbc.queryForObject(
         "SELECT count(*) FROM userrolemembers m JOIN userinfo u ON u.userinfoid=m.userid JOIN userrole r ON r.userroleid=m.userroleid WHERE u.uid=? AND r.uid=?",
@@ -1838,6 +1958,10 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
   }
 
   private List<Audit> roleAssignmentRows(String uid) {
+    return roleAssignmentRows(uid, "PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA");
+  }
+
+  private List<Audit> roleAssignmentRows(String uid, String stateScope) {
     return repository
         .query(
             AuditQuery.builder()
@@ -1848,6 +1972,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
                 .build())
         .stream()
         .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+        .filter(row -> stateScope.equals(row.getAttributes().get("stateScope")))
         .toList();
   }
 

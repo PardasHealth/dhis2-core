@@ -114,6 +114,8 @@ public class RoleAssignmentMutationAuditListener
     String eventId = "AE-022";
     String recordId = UUID.randomUUID().toString();
     Instant occurredAt = Instant.now();
+    boolean initialInsert =
+        event.getStateScope() == RoleAssignmentMutationEvent.StateScope.PRE_ENTITY_INSERT_ROLE_SET;
     boolean knownTarget = event.getSubjectUid() != null && !event.getSubjectUid().isBlank();
     Map<String, Object> fields = new LinkedHashMap<>();
     fields.put("eventId", eventId);
@@ -124,18 +126,23 @@ public class RoleAssignmentMutationAuditListener
     fields.put("initiatorVerified", false);
     fields.put("operation", "ROLE_ASSIGNMENT_DELTA");
     fields.put("membershipKind", "USER_ROLE");
-    fields.put("stateScope", "PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA");
+    fields.put("stateScope", event.getStateScope().name());
     fields.put("addedRoleUids", event.getAddedRoleUids());
     fields.put("removedRoleUids", event.getRemovedRoleUids());
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
     fields.put(
         "actorSource",
         knownActor
-            ? "NATIVE_SECURITY_CONTEXT_UID_AT_COLLECTION_UPDATE"
+            ? initialInsert
+                ? "NATIVE_SECURITY_CONTEXT_UID_AT_INSERT"
+                : "NATIVE_SECURITY_CONTEXT_UID_AT_COLLECTION_UPDATE"
             : "UNRESOLVED_SECURITY_CONTEXT");
     if (knownActor) fields.put("actorUid", event.getActorUid());
     fields.put(
-        "targetSource", knownTarget ? "COLLECTION_OWNER_UID" : "UNRESOLVED_COLLECTION_OWNER_UID");
+        "targetSource",
+        knownTarget
+            ? initialInsert ? "ENTITY_INSERT_UID" : "COLLECTION_OWNER_UID"
+            : "UNRESOLVED_COLLECTION_OWNER_UID");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
     fields.put("outcome", outcome);
     fields.put("completionScope", observed ? "ENCLOSING_SPRING_TRANSACTION" : "UNVERIFIED");
@@ -156,6 +163,7 @@ public class RoleAssignmentMutationAuditListener
       attributes.put("outcome", outcome);
       attributes.put("operation", "ROLE_ASSIGNMENT_DELTA");
       attributes.put("membershipKind", "USER_ROLE");
+      attributes.put("stateScope", event.getStateScope().name());
       if (knownTarget) attributes.put("subjectUid", event.getSubjectUid());
       Audit audit =
           Audit.builder()

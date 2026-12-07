@@ -244,6 +244,25 @@ class RoleAssignmentMutationAuditTest {
         () -> new RoleAssignmentMutationEvent(owner, "MemberUid01", null, List.of(), List.of()));
   }
 
+  @Test
+  void initialRoleSetHasAnExplicitScopeInBothPayloadAndAttributes() throws Exception {
+    listener()
+        .onApplicationEvent(
+            new RoleAssignmentMutationEvent(
+                owner,
+                "MemberUid01",
+                "ActorUid001",
+                List.of("RoleUid0001"),
+                List.of(),
+                RoleAssignmentMutationEvent.StateScope.PRE_ENTITY_INSERT_ROLE_SET));
+    var audit = record();
+    var data = mapper.readTree(audit.getData());
+    assertEquals("PRE_ENTITY_INSERT_ROLE_SET", data.get("stateScope").asText());
+    assertEquals("PRE_ENTITY_INSERT_ROLE_SET", audit.getAttributes().get("stateScope"));
+    assertEquals("NATIVE_SECURITY_CONTEXT_UID_AT_INSERT", data.get("actorSource").asText());
+    assertEquals("ENTITY_INSERT_UID", data.get("targetSource").asText());
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager
