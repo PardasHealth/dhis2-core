@@ -8,6 +8,8 @@ This source review narrows the next implementation gap. It adds no executable co
 
 The [subsequent implementation and tests](afta-role-assignment-dual-sink.md) address existing owning role-set updates. Initial assignments and collection recreation/removal remain open. The findings below describe the reviewed pre-implementation snapshot.
 
+Subsequent [initial native user role assignment collection](afta-initial-role-assignment-dual-sink.md) adds insert-action evidence. The review/results below retain their original scope; collection recreation/removal and other paths remain open.
+
 ## Source findings
 
 | Source | Finding |

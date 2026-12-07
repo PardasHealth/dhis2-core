@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, existing role-set update subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [initial native user role assignment collection](afta-initial-role-assignment-dual-sink.md) adds insert-action evidence. The review/results below retain their original scope; collection recreation/removal and other paths remain open.
+
 ## Collection observation and safe records
 
 The [source review](afta-role-assignment-review.md) identified the owning `User.userRoles` collection and why entity CRUD/cache messages do not prove assignment auditing. `RoleAssignmentCollectionAuditListener` now registers once on the owning Hibernate factory's PRE_COLLECTION_UPDATE group. It selects only `User.userRoles`, compares the old set snapshot with current role UIDs, and copies sorted added/removed UID differences before Hibernate replaces the snapshot. Equal-size replacement is detected; unchanged identities produce no event. Initial assignment and collection recreation/removal are separate, unverified paths.

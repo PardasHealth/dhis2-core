@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-022 initial native user role assignments in logs and audit database.",
+  "reviewed_parent_commit": "76a73a80c66824ef512c09018305afeb71ec09b3",
+  "implementation_commit": "3c467a4dea6555fee86ffdcce4bfbb912006c0ff",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-022"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "32d2de878a5fcb44c466be0b72170918e62a285eb71a31d6691c16899b52cea3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InitialRoleAssignmentAuditListener.java": "8e49c6a9f3dbf523bb0b67b7823aedc21d2c7bc45fab3da9b3ca2772b9be6e83",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditListener.java": "5bfe8838baabf872e5dbabd3f0c020512e2d0522eddd94d482407c55030e9ee9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationAuditListener.java": "62a690cd153361197a1350ffffb9d7bcf4b537c10b842f149c85df516765adc7",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationEvent.java": "8583178de5a1d44e6ad873c38c66deb2533dd2fe1d329519640ec08438da6978",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserRole.hbm.xml": "214fd517b3aa346592f61f78eb7a6de26ceccb2e003861a3b8390c513d64488c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/InitialRoleAssignmentAuditTest.java": "348f031feda14d5360198dfce91c87b17a99c9793b0008dde553edaf5e67bde8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditTest.java": "020a7dd53f95ec03873a589b457acf77cc95b0bbba2df0c2a24415c2a33b0b9d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentMutationAuditTest.java": "4d9298ad25ff0449dc0086eb0b8d1c645c82a53db306561f5a1a22cefd5f1180",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "563585a0cc1df10552d11b1b98a676f6d3b4a1283911cb723b149d9162536696",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.InitialRoleAssignmentAuditTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentMutationAuditTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentCollectionAuditTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 142,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.InitialRoleAssignmentAuditTest.xml": "289bea23f12ef0ed280b2d29f01fcca83bff126ebb40d949924c55e60fd9ddee",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentMutationAuditTest.xml": "ca1c4475d72e4acc83c55034deb4bd91f69fbade54d508deb586c49e18e7e0db",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentCollectionAuditTest.xml": "d68fec08d539e6e8f534f6da2b81eaf3d931cdf6a2642a90f5c82fe56d911e51",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "6f11b03ebd19fab8c9e5cf86903db914a893bee26ae23a2a61d9e752ad5ebe74"
+  },
+  "baseline_kind": "New PRE_INSERT observer with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=InitialRoleAssignmentAuditTest,RoleAssignmentMutationAuditTest,RoleAssignmentCollectionAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-initial-role-unit.log": "151fd6740e7c8b1dd204aa792894540d026b1e5c9cf2d5f6f050a6da3ff5ce88",
+    "afta-initial-role-postgres.log": "fff887d2b2ba01d3aa3e6cb9d8df62af58a0dc0b1d06408c2741cd2c086de158"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      87
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Captures role UID sets in native User PRE_INSERT action state, not inferred empty membership for an existing user or collection recreation. Existing role-set update evidence is a separate scope.",
+    "A staged insert role set is not proof of per-statement affected rows, completed user creation or final authorization propagation. Enclosing Spring transaction outcomes retain separate commit/rollback/unknown/read-only/savepoint/unverified labels.",
+    "Unknown/malformed insert state produces a fixed diagnostic instead of guessed assignments. The observer never vetoes the user insert; runtime audit-observer failures are contained without private provider causes. No loss-free collection or retry guarantee is added.",
+    "Native HTTP metadata and direct user creation cover committed and rolled-back inserts with independent SQL checks and exact file/database readback. A repeated save does not produce another initial-assignment record.",
+    "Unit transport/config/persistence collaborators are mocked. Other creation/import paths, collection recreation/removal, owner deletion, bulk/direct SQL, group ORM assignments and external providers remain unverified.",
+    "Actor is a contextual native security-principal UID at insert observation, SYSTEM initiator with initiatorVerified=false; request/provider attribution outside tested contexts remains unverified.",
+    "REQUIRES_NEW completion writes cannot undo an already committed target. Spring can log/suppress completion failures; no durable outbox, replay, alert transport, fsync, crash-survival or production recovery guarantee is added.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}

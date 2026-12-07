@@ -21,6 +21,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 
 | Review question | Document |
 | --- | --- |
+| Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
 | Are positive SQL group-membership pair changes collected without member lists? | [Row 1 / AE-022 group subset: UID/row-count completion evidence](afta-group-membership-dual-sink.md) |
 | Are enable/disable flag updates distinguished from general account requests? | [Row 1 / AE-019: selected Hibernate completion snapshots in both sinks](afta-account-status-completion-dual-sink.md) |
