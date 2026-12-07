@@ -37,8 +37,11 @@ import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import org.hisp.dhis.HibernateNativeStore;
+import org.hisp.dhis.setting.SecuritySettingMutationEvent;
 import org.hisp.dhis.setting.SystemSetting;
 import org.hisp.dhis.setting.SystemSettingStore;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -46,7 +49,13 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class HibernateSystemSettingStore extends HibernateNativeStore<SystemSetting>
-    implements SystemSettingStore {
+    implements SystemSettingStore, ApplicationEventPublisherAware {
+  private ApplicationEventPublisher publisher;
+
+  @Override
+  public void setApplicationEventPublisher(ApplicationEventPublisher publisher) {
+    this.publisher = publisher;
+  }
 
   public HibernateSystemSettingStore(EntityManager em) {
     super(em, SystemSetting.class);
@@ -69,13 +78,23 @@ public class HibernateSystemSettingStore extends HibernateNativeStore<SystemSett
             .setParameter("key", key)
             .setParameter("value", value)
             .executeUpdate();
-    if (updated > 0) return;
+    if (updated > 0) {
+      publishAcceptedWrite(key, updated);
+      return;
+    }
     sql =
         "insert into systemsetting (systemsettingid, name, value) (select nextval('hibernate_sequence'), :key, :value)";
-    nativeSynchronizedQuery(sql)
-        .setParameter("key", key)
-        .setParameter("value", value)
-        .executeUpdate();
+    int inserted =
+        nativeSynchronizedQuery(sql)
+            .setParameter("key", key)
+            .setParameter("value", value)
+            .executeUpdate();
+    publishAcceptedWrite(key, inserted);
+  }
+
+  private void publishAcceptedWrite(String key, int affectedRows) {
+    if (publisher != null && affectedRows > 0 && SecuritySettingMutationEvent.isAudited(key))
+      publisher.publishEvent(new SecuritySettingMutationEvent(publisher, key, affectedRows));
   }
 
   @Override

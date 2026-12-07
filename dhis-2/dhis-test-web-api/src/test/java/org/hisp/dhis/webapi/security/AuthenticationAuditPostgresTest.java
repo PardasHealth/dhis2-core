@@ -2670,6 +2670,203 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         .toList();
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "SERVICE,minPasswordLength,15,true",
+    "SERVICE,minPasswordLength,15,false",
+    "SERVICE,keyLockMultipleFailedLogins,true,true",
+    "SERVICE,keyLockMultipleFailedLogins,true,false",
+    "HTTP_SINGLE,minPasswordLength,15,true",
+    "HTTP_SINGLE,minPasswordLength,15,false",
+    "HTTP_SINGLE,keyLockMultipleFailedLogins,true,true",
+    "HTTP_SINGLE,keyLockMultipleFailedLogins,true,false",
+    "HTTP_BULK,minPasswordLength,15,true",
+    "HTTP_BULK,minPasswordLength,15,false",
+    "HTTP_BULK,keyLockMultipleFailedLogins,true,true",
+    "HTTP_BULK,keyLockMultipleFailedLogins,true,false"
+  })
+  void allowlistedSecuritySettingPutsHaveBothSinkSqlCompletionRecords(
+      String path, String key, String value, boolean commitWrite) throws Exception {
+    var settings = webApplicationContext.getBean(org.hisp.dhis.setting.SystemSettingsService.class);
+    var settingLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.SecuritySettingMutationAuditListener.class);
+    var config = settingLogger.getContext().getConfiguration();
+    var prior = config.getLoggers().get(settingLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            settingLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(settingLogger.getName(), isolated);
+    settingLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      assertEquals(
+          0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM systemsetting WHERE name=?", Integer.class, key));
+      for (int repeat = 0; repeat < 2; repeat++) {
+        switch (path) {
+          case "SERVICE" ->
+              settings.putAll(
+                  java.util.Map.of(key, value, "applicationTitle", "private-setting-marker"));
+          case "HTTP_SINGLE" ->
+              mvc.perform(
+                      post("/api/systemSettings/" + key)
+                          .session(authenticatedSession)
+                          .contentType(MediaType.TEXT_PLAIN)
+                          .content(value))
+                  .andExpect(
+                      result ->
+                          assertEquals(
+                              200,
+                              result.getResponse().getStatus(),
+                              result.getResponse().getContentAsString()));
+          case "HTTP_BULK" ->
+              mvc.perform(
+                      post("/api/systemSettings")
+                          .session(authenticatedSession)
+                          .contentType(MediaType.APPLICATION_JSON)
+                          .content(
+                              mapper.writeValueAsString(
+                                  java.util.Map.of(
+                                      key, value, "applicationTitle", "private-setting-marker"))))
+                  .andExpect(
+                      result ->
+                          assertEquals(
+                              200,
+                              result.getResponse().getStatus(),
+                              result.getResponse().getContentAsString()));
+          default -> fail("Unexpected fixture path");
+        }
+        injectAdminIntoSecurityContext();
+      }
+      hibernateService.flushSession();
+      assertTrue(securitySettingRows(key).isEmpty());
+      if (commitWrite) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = securitySettingRows(key);
+      assertEquals(2, rows.size());
+      assertEquals(2, rows.stream().map(Audit::getUid).distinct().count());
+      for (var row : rows) {
+        var data = mapper.readTree(row.getData());
+        assertEquals("AE-054", row.getCode());
+        assertEquals(key, data.get("settingKey").asText());
+        assertEquals("PUT_REQUEST", data.get("operation").asText());
+        assertEquals("SQL_SETTING_PUT_RESULT", data.get("stateScope").asText());
+        assertEquals(1, data.get("affectedRows").asInt());
+        assertEquals(getAdminUid(), data.get("actorUid").asText());
+        assertEquals(commitWrite ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(data.has("value"));
+        assertFalse(data.has("settings"));
+        assertFalse(data.has("password"));
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertFalse(row.getData().contains("private-setting-marker"));
+        assertFalse(row.getData().contains("applicationTitle"));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      assertEquals(
+          commitWrite ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM systemsetting WHERE name=?", Integer.class, key));
+      if (commitWrite)
+        assertEquals(
+            value,
+            jdbc.queryForObject("SELECT value FROM systemsetting WHERE name=?", String.class, key));
+    } finally {
+      try {
+        resetCommittedFixtures();
+      } finally {
+        settings.clearCurrentSettings();
+        org.springframework.test.util.ReflectionTestUtils.setField(settings, "allSettings", null);
+        config.removeLogger(settingLogger.getName());
+        if (prior != null) config.addLogger(settingLogger.getName(), prior);
+        settingLogger.getContext().updateLoggers();
+      }
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "INVALID_KEY,404",
+    "INVALID_VALUE,400",
+    "NO_AUTHORITY,403"
+  })
+  void rejectedSecuritySettingRequestsDoNotProduceAcceptedWriteRecords(
+      String rejection, int expectedStatus) throws Exception {
+    var settings = webApplicationContext.getBean(org.hisp.dhis.setting.SystemSettingsService.class);
+    try {
+      injectAdminIntoSecurityContext();
+      var limited = createUserWithAuth("settingLimited", "F_USER_VIEW");
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var loginResult =
+          "NO_AUTHORITY".equals(rejection)
+              ? login(limited.getUsername(), "district", 200)
+              : login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      String key = "INVALID_KEY".equals(rejection) ? "private-invalid-key" : "minPasswordLength";
+      String value = "INVALID_VALUE".equals(rejection) ? "private-invalid-value" : "15";
+      mvc.perform(
+              post("/api/systemSettings/" + key)
+                  .session(authenticatedSession)
+                  .contentType(MediaType.TEXT_PLAIN)
+                  .content(value))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      expectedStatus,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertTrue(securitySettingRows("minPasswordLength").isEmpty());
+      assertEquals(
+          0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM systemsetting WHERE name IN (?,?)",
+              Integer.class,
+              "minPasswordLength",
+              "private-invalid-key"));
+    } finally {
+      try {
+        resetCommittedFixtures();
+      } finally {
+        settings.clearCurrentSettings();
+        org.springframework.test.util.ReflectionTestUtils.setField(settings, "allSettings", null);
+      }
+    }
+  }
+
+  private List<Audit> securitySettingRows(String key) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-054"))
+                .klass(
+                    Set.of(
+                        org.hisp.dhis.security.SecuritySettingMutationAuditListener.class
+                            .getName()))
+                .build())
+        .stream()
+        .filter(row -> key.equals(row.getAttributes().get("settingKey")))
+        .toList();
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -2686,7 +2883,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -2696,7 +2893,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
               org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
               org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName());
+              org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName());
         });
   }
 
