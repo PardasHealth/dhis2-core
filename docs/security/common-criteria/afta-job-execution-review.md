@@ -10,6 +10,8 @@ Subsequent [nine-case runner verification](afta-job-runner-verification.md) exer
 
 Subsequent [committed-start implementation](afta-job-start-dual-sink.md) adds safe collection at the actual store commit boundary. The original review below remains historical; finish/failure/cancellation and deployment acceptance remain open.
 
+Subsequent [exact committed finish implementation](afta-job-finish-dual-sink.md) adds requested/returned status, cancellation-flag override and actual-runner finish file/database evidence. Earlier review/test results retain their historical scope; remaining deployment and other-path acceptance stays open.
+
 ## Observed producer paths
 
 | Path | Source observation | Audit implication |

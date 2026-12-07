@@ -6,6 +6,8 @@ Verified: **7 December 2026**. Branch: `work`. Implementation: [`3265d535c6`](ht
 
 Subsequent [actual-runner verification](afta-job-runner-native-verification.md) adds successful/reported-failure execution, SQL finish-state and accepted-start file/database checks. Original results below retain their own scope; finish/failure event collection remains open.
 
+Subsequent [exact committed finish implementation](afta-job-finish-dual-sink.md) adds requested/returned status, cancellation-flag override and actual-runner finish file/database evidence. Earlier review/test results retain their historical scope; remaining deployment and other-path acceptance stays open.
+
 `HibernateJobConfigurationStore.tryStart` keeps its guarded SQL and transaction helper. Only a positive row count returned after the independent stateless transaction commits publishes `JobStartEvent`. The immutable event retains only the supplied job UID. Zero rows or a caught statement/commit failure produce no accepted-start event; an unknown commit acknowledgement remains unresolved.
 
 `JobStartAuditListener` collects synchronously in its owning application context, using the existing global sink switches and REQUIRES_NEW audit persistence. It writes identical canonical log/database JSON with AE-056, JOB_START, SQL_START_COMMITTED, START_ACCEPTED and STORE_OWNED_STATELESS_TRANSACTION. Collection is immediate even inside an unrelated Spring transaction; rolling back that transaction must not relabel or erase the independently committed start. SYSTEM and initiatorVerified=false do not invent requester identity. No job name, parameters, schedule, queue, progress, exception detail or credential is retained.

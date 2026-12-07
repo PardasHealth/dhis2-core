@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`3265d535c6`. Subsequent documentation-only commits do not change that code.
+`3f1091f07c`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 73 recent implementation fixes to selected checklist
+This guide traces the 74 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -128,6 +128,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-054 setting deletion subset | Applied 7 December: actual deleted names, preserved counts and both-sink completion | [9513200908](https://github.com/PardasHealth/dhis2-core/commit/951320090851db644dd2dcd6e1dc10c1fa886b79) | [Setting deletion trace](afta-security-setting-deletes-dual-sink.md), [200-test execution record](../evidence/afta-security-setting-deletes-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-055 job CRUD subset | Applied 7 December: safe job/caller UID/op requests and both-sink completion | [0cd6c5feb9](https://github.com/PardasHealth/dhis2-core/commit/0cd6c5feb9d934350d050fa3a97287c548b34040) | [Job configuration trace](afta-job-configuration-dual-sink.md), [249-test execution record](../evidence/afta-job-configuration-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-056 accepted-start subset | Applied 7 December: safe UID-only committed admission and immediate both-sink collection | [3265d535c6](https://github.com/PardasHealth/dhis2-core/commit/3265d535c6f5d89e09b2069060b6a579dcd6d540) | [Start collection trace](afta-job-start-dual-sink.md), [185-test execution record](../evidence/afta-job-start-dual-sink-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-056 exact finish subset | Applied 7 December: safe requested/returned execution status and immediate both-sink collection | [3f1091f07c](https://github.com/PardasHealth/dhis2-core/commit/3f1091f07cf2397cd94802de76c6f1f807604b1d) | [Finish trace](afta-job-finish-dual-sink.md), [222-test execution record](../evidence/afta-job-finish-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -675,3 +676,7 @@ AFTA row without its remaining acceptance work.
 ## AE-056 actual-runner verification (no new implementation fix)
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [168 passing PostgreSQL/file cases](afta-job-runner-native-verification.md) include four actual-runner successful/reported-failure commit/rollback controls with SQL execution status, rescheduled state and matching accepted-start records. SQL outcomes are separate from audit finish/failure acceptance, which remains open. No production behavior or implementation count changes; requirement status remains Partial evidence.
+
+## 74. Exact committed scheduler finish collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056, native finish subset.** [222 passing cases and remaining acceptance](afta-job-finish-dual-sink.md) verify requested/returned status, cancellation overrides and immediate both-sink collection after the store-owned commit. Actual runner success/reported-failure, native enclosing commit/rollback/no-op and real H2 compatibility are recorded. Runtime collection failures preserve committed finish results with a fixed diagnostic. Concurrent/active cancellation, other paths and production recovery remain open; requirement status remains Partial evidence.

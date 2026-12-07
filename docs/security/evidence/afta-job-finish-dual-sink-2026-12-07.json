@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-07",
+  "implementation_commit": "3f1091f07cf2397cd94802de76c6f1f807604b1d",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-056"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "11cf304c5db5f92e33c965afd6fa94c6461334c720b6aa995723d00c5b91ec05",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobSchedulerLoopService.java": "a45c2e743c3d8a78ca02b2ac66e229037e405b4e6620b839036c2230ed6e6305",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/HibernateJobConfigurationStore.java": "5f1ba62691ac1374041d0940125e384213ea8097d984d097a4fbeafb53af6350",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/JobScheduler.java": "df657d4c96657d983a94175fa63e1e5733cf560befe5df38bd7b06933deb0190",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/TestJob.java": "6ddc63702c1dd0f754cb667daecde32923598ca8f93de1c03e2133b8b83c1bdb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobFinishAuditListener.java": "410e110402f9adf8b05e42d6ccbf1e6cc1265d9f0b061697fecee6e29d6a067f",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobFinishEvent.java": "62ba55f92d9e4ca079933334eda5d4606f45c74f75c7ce1462b6ae19a17a6002",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartAuditListener.java": "9c79dbeb2b4964cbfa2beb349fbe0af6d64b8c2fcab390ac346dc9b805bc5951",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/scheduling/hibernate/JobConfiguration.hbm.xml": "c1b8d329852237d977f8a160e2d99cdd9cbee0eda719d3bc3e243ff32c715f5c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/JobFinishAuditTest.java": "aa7a705487bc78cea630c0944085558c80593222c7eba53c2fd2ec627ba395fe",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/JobFinishStoreTest.java": "208529f10b9dcccd389b215d04ec8cce18c417d2d7e4a8600ef08cb85862e6fe",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql": "be7a0f9d9ecbfeac36b9e7ed9f627dc61bdaa1025996fb0c550ee1a29d4ba5ce",
+    "dhis-2/dhis-support/dhis-support-hibernate/src/main/java/org/hisp/dhis/HibernateNativeStore.java": "79b913770080c93f3d6cf67399cfc3ebd56d1190ec1f987dbada032eff44be33",
+    "dhis-2/dhis-support/dhis-support-test/src/main/resources/postgresTestDhis.conf": "765df5a7c34cdca99578c0bb35f6b7ab5a2534e300e40fa5a88887cff2c81fc7",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "f7716b6a04c25093dfc60bd793b76b3187b8b412543c02a29a0c85d396c94315",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/JobFinishH2Test.java": "56f7a5c1685f7f374ce5e7a9c6fd7aed9e0c4b3fdf864396740b25c122f90156",
+    "dhis-2/pom.xml": "76e74bcaf00419ed4e2ae7af8ed2de5d129f6e0b292c9548b17c6832a01f6899",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.JobFinishAuditTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.JobFinishStoreTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.JobStartAuditTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.JobStartStoreTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.scheduling.JobRunnerOutcomeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.JobFinishH2Test",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 180,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 222,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobFinishAuditTest.xml": "c47dbb14fe956ad785d46bb7b323464277d218bc34ff074845fb2f2f9873a283",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobFinishStoreTest.xml": "043cbf3af2d709186db105e875f61215c5446029af5d827cb3b28b82b59cb020",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobStartAuditTest.xml": "b79478c69efa9132b79556e15fb1d6a567a335b831f8132a9d2962768aaa9c3c",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.JobStartStoreTest.xml": "4287f93963c721b419ac791ee54e26e79a580fee428457dd6b8e372d0c960833",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.scheduling.JobRunnerOutcomeTest.xml": "695398eec9236e9e21e8b303b2f3e2a8602bcd13a7eb56844413fb08d1387908",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.JobFinishH2Test.xml": "ecb2123a06f91fc1054430cc46a0521da33454b80482f28096167164008a53b7",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "f0a0f3feb792a70b05198c4808bb69787f3a774a55434daed1e7ba27141c2481"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=JobFinishAuditTest,JobFinishStoreTest,JobStartAuditTest,JobStartStoreTest,JobRunnerOutcomeTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=JobFinishH2Test -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-job-finish-unit.log": "cabb2e59c433379d6ee6d8a1e89210f922da4ca268adee428bf4795755199afc",
+    "afta-job-finish-h2.log": "b897b90086d85bb253587a9fc1a206498353e2cded8ac2abcaa4bfc449eafca8",
+    "afta-job-finish-postgres.log": "cdba5eb7b472769e58b33a0318752aa5bb7652d2394b198d70361da99ef85fc7"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      102
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers positive finish transitions through HibernateJobConfigurationStore.tryFinish; records requested enum and actual returned last execution status after its store-owned stateless commit. Scheduling status is separate from execution outcome.",
+    "Hibernate 5.6 StatelessSession bulk cache cleanup is retained, with a warmed native entity-cache readback check. UPDATE predicate and assignments are retained; PostgreSQL RETURNING and H2 FINAL TABLE collect exact results in the same statement. Native tests exercise existing cancellation override, not a concurrent cancellation race.",
+    "Events retain only job UID and fixed enum statuses. Unexpected returned text becomes an unresolved marker, not copied database content. SYSTEM is contextual scheduler identity, not verified requester attribution.",
+    "Collection follows committed target write; runtime publication failure emits a fixed diagnostic and preserves true finish result. Statement/commit errors retain existing false-result behavior; uncertain commit acknowledgement remains unresolved.",
+    "Native PostgreSQL covers 12 requested-status/cancellation/enclosing-outcome combinations, no repeated-finish record, plus four actual-runner success/reported-failure cases with exact start and finish file/database matching and SQL status. Other exception/denied/abnormal paths remain open.",
+    "H2 exercises actual StatelessSession/native SQL with a minimal JobConfiguration mapping and mocked publisher/ACL. Unit transport/config/persistence/Hibernate collaborators are mocked. H2 checks are not both-sink evidence.",
+    "CI static selection/required-suite checks do not claim hosted execution. No new schema migration is introduced; native fixture loads the existing production scheduler migration.",
+    "Background timers, active cancellation delivery, queues, other jobs/platform producers, attribution, cluster behavior, production collection/recovery and all approved event paths remain open. No outbox, loss-free delivery, replay, fsync or crash survival is established.",
+    "FAU_GEN.1.1 remains Partial; 23 approved IDs have some bounded both-sink evidence, not full acceptance."
+  ]
+}

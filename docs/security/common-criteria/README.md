@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Do finish records reflect the actual persisted result when cancellation overrides the requested status? | [Row 1 / AE-056 exact committed finish](afta-job-finish-dual-sink.md) |
 | Is an accepted job start collected after its independent SQL commit? | [Row 1 / AE-056 committed-start subset](afta-job-start-dual-sink.md) |
 | Are scheduled-job configuration requests collected without job parameters or credentials? | [Row 1 / AE-055 safe UID/op and completion evidence](afta-job-configuration-dual-sink.md) |
 | Do security setting deletions record only actual removed keys without values? | [Row 1 / AE-054 deletion/count/completion evidence](afta-security-setting-deletes-dual-sink.md) |

@@ -8,6 +8,8 @@ Verified: **7 December 2026**. Branch: `work`. Verification commit: `1db8c5248d7
 
 Each actual run produces one matching canonical accepted-start JSON record in the collected UTF-8 log file and PostgreSQL audit table. The record remains JOB_START / START_ACCEPTED with STORE_OWNED_STATELESS_TRANSACTION scope, independent of the enclosing outcome. It excludes the private fixture job name and parameter message. The fixture loads the existing production scheduler migration to supply native-only fields absent from Hibernate-generated schema.
 
+Subsequent [exact committed finish implementation](afta-job-finish-dual-sink.md) adds requested/returned status, cancellation-flag override and actual-runner finish file/database evidence. Earlier review/test results retain their historical scope; remaining deployment and other-path acceptance stays open.
+
 | Code or record | Link |
 | --- | --- |
 | Four actual runner cases and existing 164-case regression coverage | [Native integration fixture](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java) |

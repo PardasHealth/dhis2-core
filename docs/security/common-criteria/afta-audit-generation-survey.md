@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3265d535c6`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3f1091f07c`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -43,6 +43,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3265d535c6`.
 | Job execution/failure source review | [AE-056 runner and SQL outcome distinctions](afta-job-execution-review.md) identify conditional full-object hooks, cancellation labelled FAILED and independent committed transitions. This is source review only; canonical both-sink execution evidence remains open. |
 | Committed job start | [AE-056 accepted admission](afta-job-start-dual-sink.md) adds UID-only immediate collection after the independent stateless start commit, with native PostgreSQL/file readback and enclosing commit/rollback independence. Actual execution and finish/failure/cancellation remain open. |
 | Actual runner verification | [AE-056 native successful/reported-failure runs](afta-job-runner-native-verification.md) verify SQL outcome/rescheduling and matching accepted-start file/database records through enclosing commit/rollback. This is verification-only; finish/failure event collection remains open. |
+| Exact job finish status | [AE-056 committed finish](afta-job-finish-dual-sink.md) adds safe requested/returned enums, native cancellation override/no-op/enclosing outcomes, actual-runner finish file/database checks and real H2 SQL. Active/concurrent/abnormal/other paths and production recovery remain open. |
 
 ## Confirmed gap and fix
 
