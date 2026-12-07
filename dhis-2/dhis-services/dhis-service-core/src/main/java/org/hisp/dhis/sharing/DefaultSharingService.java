@@ -92,30 +92,38 @@ public class DefaultSharingService implements SharingService {
               .setErrorKlass(entityClass));
     }
 
+    if (objectReport.hasErrorReports()) return objectReport;
+
+    Sharing currentSharing = entity.getSharing();
+    Sharing candidate = new Sharing();
+    candidate.setPublicAccess(currentSharing.getPublicAccess());
+
     // ---------------------------------------------------------------------
     // Ignore publicAccess if user is not allowed to make objects public
     // ---------------------------------------------------------------------
 
     Schema schema = schemaService.getSchema(entityClass);
 
-    if (aclService.canMakePublic(CurrentUserUtil.getCurrentUserDetails(), entity)) {
-      entity.getSharing().setPublicAccess(sharing.getPublicAccess());
+    boolean canMakePublic =
+        aclService.canMakePublic(CurrentUserUtil.getCurrentUserDetails(), entity);
+    if (canMakePublic) {
+      candidate.setPublicAccess(sharing.getPublicAccess());
     }
 
     if (!schema.isDataShareable()) {
-      if (AccessStringHelper.hasDataSharing(entity.getSharing().getPublicAccess())) {
+      if (AccessStringHelper.hasDataSharing(candidate.getPublicAccess())) {
         objectReport.addErrorReport(
             new ErrorReport(Sharing.class, ErrorCode.E3016).setErrorKlass(entityClass));
       }
     }
 
-    entity.getSharing().setOwner(sharing.getOwner());
+    candidate.setOwner(sharing.getOwner());
 
     // --------------------------------------
     // Handle UserGroupAccesses
     // --------------------------------------
 
-    entity.getSharing().getUserGroups().clear();
+    candidate.getUserGroups().clear();
 
     if (sharing.hasUserGroupAccesses()) {
       for (UserGroupAccess sharingUserGroupAccess : sharing.getUserGroups().values()) {
@@ -135,7 +143,7 @@ public class DefaultSharingService implements SharingService {
         UserGroup userGroup = userGroupService.getUserGroup(sharingUserGroupAccess.getId());
 
         if (userGroup != null) {
-          entity.getSharing().addUserGroupAccess(sharingUserGroupAccess);
+          candidate.addUserGroupAccess(sharingUserGroupAccess);
         }
       }
     }
@@ -144,7 +152,7 @@ public class DefaultSharingService implements SharingService {
     // Handle UserAccesses
     // --------------------------------------
 
-    entity.getSharing().getUsers().clear();
+    candidate.getUsers().clear();
 
     if (sharing.hasUserAccesses()) {
       for (UserAccess sharingUserAccess : sharing.getUsers().values()) {
@@ -164,10 +172,20 @@ public class DefaultSharingService implements SharingService {
         User sharingUser = userService.getUser(sharingUserAccess.getId());
 
         if (sharingUser != null) {
-          entity.getSharing().addUserAccess(sharingUserAccess);
+          candidate.addUserAccess(sharingUserAccess);
         }
       }
     }
+
+    if (objectReport.hasErrorReports()) return objectReport;
+
+    // Keep the existing sharing object, but apply only a fully validated candidate.
+    if (canMakePublic) currentSharing.setPublicAccess(candidate.getPublicAccess());
+    currentSharing.setOwner(candidate.getOwner());
+    currentSharing.getUserGroups().clear();
+    currentSharing.getUserGroups().putAll(candidate.getUserGroups());
+    currentSharing.getUsers().clear();
+    currentSharing.getUsers().putAll(candidate.getUsers());
 
     manager.updateNoAcl(entity);
 

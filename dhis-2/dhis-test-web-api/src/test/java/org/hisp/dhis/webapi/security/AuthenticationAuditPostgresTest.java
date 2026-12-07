@@ -3842,6 +3842,230 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "INVALID_PUBLIC,false",
+    "INVALID_PUBLIC,true",
+    "INVALID_USER,false",
+    "INVALID_USER,true",
+    "INVALID_GROUP,false",
+    "INVALID_GROUP,true",
+    "DATA_PUBLIC,false",
+    "DATA_PUBLIC,true",
+    "DATA_USER,false",
+    "DATA_USER,true",
+    "DATA_GROUP,false",
+    "DATA_GROUP,true"
+  })
+  void rejectedTypedSharingDoesNotMutateMemoryOrCommittedJson(String rejection, boolean http)
+      throws Exception {
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      int recordsBefore = accessMutationRows(uid).size();
+      var requested = sharingValidationRequest(fixture);
+      switch (rejection) {
+        case "INVALID_PUBLIC" -> requested.setPublicAccess("invalid!");
+        case "INVALID_USER" ->
+            requested.getUsers().get(fixture.grant().getUid()).setAccess("invalid!");
+        case "INVALID_GROUP" ->
+            requested.getUserGroups().get(fixture.group().getUid()).setAccess("invalid!");
+        case "DATA_PUBLIC" -> requested.setPublicAccess("r-r-----");
+        case "DATA_USER" ->
+            requested.getUsers().get(fixture.grant().getUid()).setAccess("r-r-----");
+        case "DATA_GROUP" ->
+            requested.getUserGroups().get(fixture.group().getUid()).setAccess("r-r-----");
+        default -> fail("Unknown fixture rejection");
+      }
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                        "/api/userGroups/" + uid + "/sharing")
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(requested)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        409,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else {
+        var report =
+            webApplicationContext
+                .getBean(org.hisp.dhis.sharing.SharingService.class)
+                .saveSharing(org.hisp.dhis.user.UserGroup.class, fixture.target(), requested);
+        assertTrue(report.hasErrorReports());
+      }
+      assertEquals(memoryBefore, mapper.valueToTree(fixture.target().getSharing()));
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          before,
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
+      assertEquals(recordsBefore, accessMutationRows(uid).size());
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
+  @org.junit.jupiter.api.Test
+  void deniedSharingServiceDoesNotWriteThroughNoAclUpdate() throws Exception {
+    try {
+      var fixture = sharingValidationFixture(true);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      int recordsBefore = accessMutationRows(uid).size();
+      injectSecurityContextUser(fixture.limited());
+      var report =
+          webApplicationContext
+              .getBean(org.hisp.dhis.sharing.SharingService.class)
+              .saveSharing(
+                  org.hisp.dhis.user.UserGroup.class,
+                  fixture.target(),
+                  sharingValidationRequest(fixture));
+      assertTrue(
+          report.hasErrorReport(
+              error -> error.getErrorCode() == org.hisp.dhis.feedback.ErrorCode.E3014));
+      assertEquals(memoryBefore, mapper.valueToTree(fixture.target().getSharing()));
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          before,
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
+      assertEquals(recordsBefore, accessMutationRows(uid).size());
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "false,false",
+    "false,true",
+    "true,false",
+    "true,true"
+  })
+  void validTypedSharingStillRespectsCommitAndRollback(boolean http, boolean commit)
+      throws Exception {
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var requested = sharingValidationRequest(fixture);
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                        "/api/userGroups/" + uid + "/sharing")
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(requested)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        204,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else
+        assertFalse(
+            webApplicationContext
+                .getBean(org.hisp.dhis.sharing.SharingService.class)
+                .saveSharing(org.hisp.dhis.user.UserGroup.class, fixture.target(), requested)
+                .hasErrorReports());
+      hibernateService.flushSession();
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (commit) {
+        assertEquals(fixture.grant().getUid(), actual.get("owner").asText());
+        assertEquals("r-------", actual.get("public").asText());
+        assertTrue(actual.get("users").has(fixture.grant().getUid()));
+        assertTrue(actual.get("userGroups").has(fixture.group().getUid()));
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
+  private record SharingValidationFixture(
+      org.hisp.dhis.user.UserGroup target,
+      org.hisp.dhis.user.User grant,
+      org.hisp.dhis.user.UserGroup group,
+      org.hisp.dhis.user.User limited,
+      MockHttpSession session) {}
+
+  private SharingValidationFixture sharingValidationFixture(boolean denied) throws Exception {
+    var loginResult = login("district", 200);
+    var session = (MockHttpSession) loginResult.getRequest().getSession(false);
+    assertNotNull(session);
+    injectAdminIntoSecurityContext();
+    var grant = createUserWithAuth("sharingValidationGrant");
+    var limited = denied ? createUserWithAuth("sharingValidationDenied", "F_USER_VIEW") : null;
+    var groups = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupService.class);
+    var group = new org.hisp.dhis.user.UserGroup();
+    group.setName("PrivateSharingRecipientGroup");
+    groups.addUserGroup(group);
+    var target = new org.hisp.dhis.user.UserGroup();
+    target.setName("PrivateSharingValidationTarget");
+    groups.addUserGroup(target);
+    target.getSharing().setOwner(getAdminUid());
+    target.getSharing().setPublicAccess("--------");
+    target
+        .getSharing()
+        .addUserAccess(new org.hisp.dhis.user.sharing.UserAccess("r-------", getAdminUid()));
+    target
+        .getSharing()
+        .addUserGroupAccess(
+            new org.hisp.dhis.user.sharing.UserGroupAccess("r-------", group.getUid()));
+    groups.updateUserGroup(target);
+    assertFalse(
+        webApplicationContext
+            .getBean(org.hisp.dhis.schema.SchemaService.class)
+            .getSchema(org.hisp.dhis.user.UserGroup.class)
+            .isDataShareable());
+    String uid = target.getUid();
+    hibernateService.flushSession();
+    TestTransaction.flagForCommit();
+    TestTransaction.end();
+    TestTransaction.start();
+    injectAdminIntoSecurityContext();
+    return new SharingValidationFixture(groups.getUserGroup(uid), grant, group, limited, session);
+  }
+
+  private org.hisp.dhis.user.sharing.Sharing sharingValidationRequest(
+      SharingValidationFixture fixture) {
+    var sharing = new org.hisp.dhis.user.sharing.Sharing();
+    sharing.setOwner(fixture.grant().getUid());
+    sharing.setPublicAccess("r-------");
+    sharing.addUserAccess(
+        new org.hisp.dhis.user.sharing.UserAccess("r-------", fixture.grant().getUid()));
+    sharing.addUserGroupAccess(
+        new org.hisp.dhis.user.sharing.UserGroupAccess("r-------", fixture.group().getUid()));
+    return sharing;
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
