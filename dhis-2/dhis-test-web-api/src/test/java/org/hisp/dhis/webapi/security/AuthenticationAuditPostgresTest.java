@@ -1034,6 +1034,252 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+  void httpReplicationHasAccountAndRoleRecordsInBothSinks(boolean commitCreate) throws Exception {
+    var prior = captureSqlMutationLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var source =
+          addUser(
+              "httpreplicasource",
+              user -> {
+                user.setFirstName("PrivateHttpCopyFirst");
+                user.setSurname("PrivateHttpCopySurname");
+                user.setEmail("private-http-copy@example.org");
+                user.getUserRoles().addAll(getAdminUser().getUserRoles());
+                userService.encodeAndSetPassword(user, "Saf€sEcre1");
+              });
+      String sourceUid = source.getUid();
+      String sourceHash = source.getPassword();
+      var expectedRoleUids =
+          source.getUserRoles().stream()
+              .map(org.hisp.dhis.user.UserRole::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      assertFalse(expectedRoleUids.isEmpty());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var response =
+          mvc.perform(
+                  post("/api/users/" + sourceUid + "/replica")
+                      .session(authenticatedSession)
+                      .contentType(MediaType.APPLICATION_JSON)
+                      .content(
+                          mapper.writeValueAsString(
+                              java.util.Map.of(
+                                  "username", "auditHttpReplica", "password", "Saf€sEcre1"))))
+              .andExpect(
+                  result ->
+                      assertEquals(
+                          201,
+                          result.getResponse().getStatus(),
+                          result.getResponse().getContentAsString()))
+              .andReturn();
+      assertTrue(response.getResponse().getContentAsString().contains("User replica created"));
+      injectAdminIntoSecurityContext();
+      var target = userService.getUserByUsername("auditHttpReplica");
+      assertNotNull(target);
+      String targetUid = target.getUid();
+      String targetHash = target.getPassword();
+      hibernateService.flushSession();
+      assertTrue(userAccountRows(targetUid).isEmpty());
+      assertTrue(copiedRoleAssignmentRows(targetUid).isEmpty());
+      if (commitCreate) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var accountRows = userAccountRows(targetUid);
+      assertEquals(1, accountRows.size());
+      String outcome = commitCreate ? "COMMITTED" : "ROLLED_BACK";
+      assertUserAccountRecord(
+          accountRows.get(0), targetUid, "AE-016", "SQL_COPY_INSERT", outcome, sourceHash);
+      assertHttpReplicationPayload(
+          accountRows.get(0), sourceUid, targetUid, outcome, sourceHash, targetHash);
+      var roleRows = copiedRoleAssignmentRows(targetUid);
+      assertEquals(expectedRoleUids.size(), roleRows.size());
+      var actual = new java.util.HashSet<String>();
+      for (var row : roleRows) {
+        var data = mapper.readTree(row.getData());
+        assertEquals("SQL_COPY_RETURNED_ROW", data.get("stateScope").asText());
+        assertEquals(1, data.get("addedRoleUids").size());
+        assertTrue(actual.add(data.get("addedRoleUids").get(0).asText()));
+        assertHttpReplicationPayload(row, sourceUid, targetUid, outcome, sourceHash, targetHash);
+      }
+      assertEquals(expectedRoleUids, actual);
+      for (String roleUid : expectedRoleUids) {
+        assertEquals(1, membershipRoleCount(sourceUid, roleUid));
+        assertEquals(commitCreate ? 1 : 0, membershipRoleCount(targetUid, roleUid));
+      }
+      assertEquals(
+          commitCreate ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, targetUid));
+    } finally {
+      resetCommittedFixtures();
+      restoreSqlMutationLoggers(prior);
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {
+        "NO_USERNAME",
+        "NO_PASSWORD",
+        "DUPLICATE_USERNAME",
+        "WEAK_PASSWORD",
+        "NO_AUTHORITY"
+      })
+  void rejectedHttpReplicationDoesNotProduceSuccessfulSqlMutationRecords(String rejection)
+      throws Exception {
+    var prior = captureSqlMutationLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var source = createUserWithAuth("httpRejectedSource");
+      String sourceUid = source.getUid();
+      var limited = createUserWithAuth("httpLimitedReplica", "F_USER_VIEW");
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var loginResult =
+          "NO_AUTHORITY".equals(rejection)
+              ? login(limited.getUsername(), "district", 200)
+              : login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      var body = new java.util.HashMap<String, String>();
+      body.put("username", "auditHttpRejectedReplica");
+      body.put("password", "Saf€sEcre1");
+      switch (rejection) {
+        case "NO_USERNAME" -> body.remove("username");
+        case "NO_PASSWORD" -> body.remove("password");
+        case "DUPLICATE_USERNAME" -> body.put("username", source.getUsername());
+        case "WEAK_PASSWORD" -> body.put("password", "short");
+      }
+      int initialUsers = jdbc.queryForObject("SELECT count(*) FROM userinfo", Integer.class);
+      mvc.perform(
+              post("/api/users/" + sourceUid + "/replica")
+                  .session(authenticatedSession)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(mapper.writeValueAsString(body)))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      "NO_AUTHORITY".equals(rejection) ? 403 : 409,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      injectAdminIntoSecurityContext();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          initialUsers, jdbc.queryForObject("SELECT count(*) FROM userinfo", Integer.class));
+      assertEquals(
+          0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM userinfo WHERE username=?",
+              Integer.class,
+              "auditHttpRejectedReplica"));
+      assertTrue(
+          repository
+              .query(
+                  AuditQuery.builder()
+                      .code(Set.of("AE-016"))
+                      .klass(
+                          Set.of(
+                              org.hisp.dhis.security.UserAccountMutationAuditListener.class
+                                  .getName()))
+                      .build())
+              .stream()
+              .noneMatch(row -> "SQL_COPY_INSERT".equals(row.getAttributes().get("operation"))));
+      assertTrue(
+          repository
+              .query(
+                  AuditQuery.builder()
+                      .code(Set.of("AE-022"))
+                      .klass(
+                          Set.of(
+                              org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class
+                                  .getName()))
+                      .build())
+              .stream()
+              .noneMatch(
+                  row -> "SQL_COPY_RETURNED_ROW".equals(row.getAttributes().get("stateScope"))));
+      assertTrue(
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .noneMatch(
+                  line ->
+                      line.contains("SQL_COPY_INSERT") || line.contains("SQL_COPY_RETURNED_ROW")));
+    } finally {
+      resetCommittedFixtures();
+      restoreSqlMutationLoggers(prior);
+    }
+  }
+
+  private java.util.Map<String, org.apache.logging.log4j.core.config.LoggerConfig>
+      captureSqlMutationLoggers() {
+    var config = logger.getContext().getConfiguration();
+    var prior = new java.util.HashMap<String, org.apache.logging.log4j.core.config.LoggerConfig>();
+    for (Class<?> type :
+        List.of(
+            org.hisp.dhis.security.UserAccountMutationAuditListener.class,
+            org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class)) {
+      String name = type.getName();
+      prior.put(name, config.getLoggers().get(name));
+      var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+      isolated.addAppender(capture, null, null);
+      isolated.addAppender(logFileAppender, null, null);
+      config.addLogger(name, isolated);
+    }
+    logger.getContext().updateLoggers();
+    return prior;
+  }
+
+  private void restoreSqlMutationLoggers(
+      java.util.Map<String, org.apache.logging.log4j.core.config.LoggerConfig> prior) {
+    var config = logger.getContext().getConfiguration();
+    prior.forEach(
+        (name, originalConfig) -> {
+          config.removeLogger(name);
+          if (originalConfig != null) config.addLogger(name, originalConfig);
+        });
+    logger.getContext().updateLoggers();
+  }
+
+  private void assertHttpReplicationPayload(
+      Audit row,
+      String sourceUid,
+      String targetUid,
+      String outcome,
+      String sourceHash,
+      String targetHash)
+      throws Exception {
+    var data = mapper.readTree(row.getData());
+    assertEquals(sourceUid, data.get("sourceSubjectUid").asText());
+    assertEquals(targetUid, data.get("subjectUid").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertEquals(1, data.get("affectedRows").asInt());
+    assertFalse(row.getData().contains(sourceHash));
+    assertFalse(row.getData().contains(targetHash));
+    assertFalse(row.getData().contains("PrivateHttpCopy"));
+    assertFalse(row.getData().contains("private-http-copy@example.org"));
+    assertFalse(row.getData().contains("auditHttpReplica"));
+    assertFalse(row.getData().contains("Saf€sEcre1"));
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
   private List<Audit> userAccountRows(String uid) {
     return repository
         .query(

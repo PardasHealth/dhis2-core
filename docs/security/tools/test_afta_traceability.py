@@ -1,12 +1,14 @@
 """Negative checks for evidence links used to assess the selected AFTA list."""
 import copy
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import render_afta_traceability as trace
+import render_afta_selected_review as review
 
 
 class AftaTraceabilityTest(unittest.TestCase):
@@ -77,6 +79,56 @@ class AftaTraceabilityTest(unittest.TestCase):
                 with patch.object(trace, 'ROOT', root), patch.object(trace, 'SECURITY', root):
                     with self.assertRaisesRegex(ValueError, 'does not report executed passing'):
                         trace.evidence_index()
+
+    def verification_fixture(self):
+        data = copy.deepcopy(self.data)
+        followup = data['rows'][0]['implementation_followups'][0]
+        key = 'f' * 40
+        data['rows'][0].setdefault('verification_followups', []).append({
+            'date': '2026-12-07', 'trace': followup['trace'],
+            'verification_commit': key, 'full_requirement_closed': False})
+        records = copy.deepcopy(self.records)
+        records[key] = copy.deepcopy(records[followup['implementation_commit']])
+        records[key]['record'] = 'docs/security/evidence/afta-verification-fixture.json'
+        return data, records, key
+
+    def test_verification_links_evidence_without_increasing_implementation_activity(self):
+        data, records, _ = self.verification_fixture()
+        rows = trace.build(data, records)
+        self.assertIn('afta-verification-fixture.json', rows[0]['dated_evidence'])
+        self.assertEqual(len(review.implementation_progress(self.data)[0]),
+                         len(review.implementation_progress(data)[0]))
+
+    def test_verification_cannot_claim_requirement_closure(self):
+        data, records, _ = self.verification_fixture()
+        data['rows'][0]['verification_followups'][-1]['full_requirement_closed'] = True
+        with self.assertRaisesRegex(ValueError, 'Closure requires separate acceptance'):
+            trace.build(data, records)
+
+    def test_verification_requires_a_dated_execution_record(self):
+        data, records, key = self.verification_fixture()
+        records.pop(key)
+        with self.assertRaisesRegex(ValueError, 'Missing dated evidence'):
+            trace.build(data, records)
+
+    def test_verification_records_bind_passing_suites_to_source_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'evidence').mkdir()
+            relative = 'dhis-2/module/src/test/java/example/SecurityTest.java'
+            source = root / relative
+            source.parent.mkdir(parents=True)
+            source.write_text('class SecurityTest {}')
+            (root / 'evidence/afta-verification.json').write_text(json.dumps({
+                'verification_commit': 'e' * 40,
+                'source_sha256': {relative: hashlib.sha256(source.read_bytes()).hexdigest()},
+                'suites': [{'class': 'example.SecurityTest', 'tests': 1, 'skipped': 0,
+                            'failures': 0, 'errors': 0}]}))
+            with patch.object(trace, 'ROOT', root), patch.object(trace, 'SECURITY', root):
+                record = trace.evidence_index()['e' * 40]
+                self.assertEqual([relative], record['tests'])
+                self.assertEqual([], record['drift'])
+                self.assertEqual([], record['unhashed'])
 
 
 if __name__ == '__main__':

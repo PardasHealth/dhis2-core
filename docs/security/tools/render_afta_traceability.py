@@ -30,7 +30,7 @@ def evidence_index():
     records = {}
     for path in sorted((SECURITY / 'evidence').glob('afta-*.json')):
         data = json.loads(path.read_text())
-        commit = data.get('implementation_commit')
+        commit = data.get('implementation_commit') or data.get('verification_commit')
         if not commit:
             continue
         require(re.fullmatch(r'[0-9a-f]{40}', commit), f'Invalid commit: {path}')
@@ -96,13 +96,18 @@ def build(data, records):
         followups = list(row.get('implementation_followups', []))
         if row.get('implementation_followup'):
             followups.append(row['implementation_followup'])
+        verification = list(row.get('verification_followups', []))
+        for followup in verification:
+            require('verification_commit' in followup and not followup.get('implementation_commit'),
+                    f'Verification must not declare implementation activity: row {row["row"]}')
+        followups.extend(verification)
         for followup in followups:
             require(followup['full_requirement_closed'] is False,
                     f'Closure requires separate acceptance review: row {row["row"]}')
             trace = (OUTPUT / followup['trace']).relative_to(ROOT).as_posix()
             local(trace)
             traces.add(trace)
-            commit = followup['implementation_commit']
+            commit = followup.get('implementation_commit') or followup['verification_commit']
             require(commit in records, f'Missing dated evidence for {commit}')
             record = records[commit]
             tests.update(record['tests'])
