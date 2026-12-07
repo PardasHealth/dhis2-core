@@ -3010,6 +3010,259 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         .toList();
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void jobConfigurationCrudHasBothSinkRequestCompletionRecords(boolean http, boolean commitChanges)
+      throws Exception {
+    var prior = captureJobConfigurationLogger();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var service =
+          webApplicationContext.getBean(org.hisp.dhis.scheduling.JobConfigurationService.class);
+      var target = createAuditJobConfiguration(http, authenticatedSession, "PrivateJobConfigName");
+      String uid = target.getUid();
+      hibernateService.flushSession();
+      assertTrue(jobConfigurationRows(uid).isEmpty());
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(1, jobConfigurationRows(uid).size());
+      assertJobConfigurationRecord(
+          jobConfigurationRows(uid).get(0), uid, "NEW_ENTITY_SAVE", "COMMITTED");
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                        "/api/jobConfigurations/" + uid)
+                    .session(authenticatedSession)
+                    .contentType("application/json-patch+json")
+                    .content(
+                        mapper.writeValueAsString(
+                            List.of(
+                                java.util.Map.of(
+                                    "op",
+                                    "replace",
+                                    "path",
+                                    "/name",
+                                    "value",
+                                    "PrivateUpdatedJobConfig")))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else {
+        target = service.getJobConfigurationByUid(uid);
+        target.setName("PrivateUpdatedJobConfig");
+        service.updateJobConfiguration(target);
+      }
+      injectAdminIntoSecurityContext();
+      hibernateService.flushSession();
+      assertEquals(1, jobConfigurationRows(uid).size());
+      if (commitChanges) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(2, jobConfigurationRows(uid).size());
+      assertJobConfigurationRecord(
+          jobConfigurationRows(uid).stream()
+              .filter(row -> "UPDATE_REQUEST".equals(row.getAttributes().get("operation")))
+              .findFirst()
+              .orElseThrow(),
+          uid,
+          "UPDATE_REQUEST",
+          commitChanges ? "COMMITTED" : "ROLLED_BACK");
+      assertEquals(
+          commitChanges ? "PrivateUpdatedJobConfig" : "PrivateJobConfigName",
+          jdbc.queryForObject("SELECT name FROM jobconfiguration WHERE uid=?", String.class, uid));
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      if (http)
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                        "/api/jobConfigurations/" + uid)
+                    .session(authenticatedSession))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else service.deleteJobConfiguration(service.getJobConfigurationByUid(uid));
+      injectAdminIntoSecurityContext();
+      hibernateService.flushSession();
+      assertEquals(2, jobConfigurationRows(uid).size());
+      if (commitChanges) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(3, jobConfigurationRows(uid).size());
+      assertJobConfigurationRecord(
+          jobConfigurationRows(uid).stream()
+              .filter(row -> "DELETE_REQUEST".equals(row.getAttributes().get("operation")))
+              .findFirst()
+              .orElseThrow(),
+          uid,
+          "DELETE_REQUEST",
+          commitChanges ? "COMMITTED" : "ROLLED_BACK");
+      assertEquals(
+          commitChanges ? 0 : 1,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM jobconfiguration WHERE uid=?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      restoreJobConfigurationLogger(prior);
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void jobConfigurationCreationHasBothSinkCommitAndRollbackRecords(
+      boolean http, boolean commitCreate) throws Exception {
+    var prior = captureJobConfigurationLogger();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      var target =
+          createAuditJobConfiguration(http, authenticatedSession, "PrivateJobCreationName");
+      String uid = target.getUid();
+      hibernateService.flushSession();
+      assertTrue(jobConfigurationRows(uid).isEmpty());
+      if (commitCreate) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = jobConfigurationRows(uid);
+      assertEquals(1, rows.size());
+      assertJobConfigurationRecord(
+          rows.get(0), uid, "NEW_ENTITY_SAVE", commitCreate ? "COMMITTED" : "ROLLED_BACK");
+      assertEquals(
+          commitCreate ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM jobconfiguration WHERE uid=?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      restoreJobConfigurationLogger(prior);
+    }
+  }
+
+  private org.hisp.dhis.scheduling.JobConfiguration createAuditJobConfiguration(
+      boolean http, MockHttpSession session, String name) throws Exception {
+    if (http) {
+      var body =
+          java.util.Map.of(
+              "name",
+              name,
+              "jobType",
+              "TEST",
+              "cronExpression",
+              "0 0 0 * * ?",
+              "enabled",
+              false,
+              "jobParameters",
+              java.util.Map.of("failWithMessage", "private-job-parameter-marker"));
+      mvc.perform(
+              post("/api/jobConfigurations")
+                  .session(session)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(mapper.writeValueAsString(body)))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      201,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      injectAdminIntoSecurityContext();
+      return webApplicationContext
+          .getBean(org.hisp.dhis.common.IdentifiableObjectManager.class)
+          .getByName(org.hisp.dhis.scheduling.JobConfiguration.class, name);
+    }
+    var job =
+        new org.hisp.dhis.scheduling.JobConfiguration(name, org.hisp.dhis.scheduling.JobType.TEST);
+    job.setEnabled(false);
+    job.setCronExpression("0 0 0 * * ?");
+    var parameters = new org.hisp.dhis.scheduling.parameters.TestJobParameters();
+    parameters.setFailWithMessage("private-job-parameter-marker");
+    job.setJobParameters(parameters);
+    webApplicationContext
+        .getBean(org.hisp.dhis.scheduling.JobConfigurationService.class)
+        .addJobConfiguration(job);
+    return job;
+  }
+
+  private org.apache.logging.log4j.core.config.LoggerConfig captureJobConfigurationLogger() {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName();
+    var prior = config.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    return prior;
+  }
+
+  private void restoreJobConfigurationLogger(
+      org.apache.logging.log4j.core.config.LoggerConfig prior) {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName();
+    config.removeLogger(name);
+    if (prior != null) config.addLogger(name, prior);
+    logger.getContext().updateLoggers();
+  }
+
+  private List<Audit> jobConfigurationRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-055"))
+                .klass(
+                    Set.of(
+                        org.hisp.dhis.security.JobConfigurationMutationAuditListener.class
+                            .getName()))
+                .build())
+        .stream()
+        .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
+  private void assertJobConfigurationRecord(Audit row, String uid, String operation, String outcome)
+      throws Exception {
+    var data = mapper.readTree(row.getData());
+    assertEquals("AE-055", row.getCode());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(getAdminUid(), data.get("actorUid").asText());
+    assertEquals(operation, data.get("operation").asText());
+    assertEquals(outcome, data.get("outcome").asText());
+    assertEquals("ACCEPTED_JOB_CONFIGURATION_REQUEST", data.get("stateScope").asText());
+    assertFalse(data.has("jobParameters"));
+    assertFalse(data.has("parameters"));
+    assertFalse(data.has("name"));
+    assertFalse(data.has("cronExpression"));
+    assertFalse(row.getData().contains("PrivateJob"));
+    assertFalse(row.getData().contains("private-job-parameter-marker"));
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -3026,7 +3279,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -3037,7 +3290,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
               org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
               org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName());
+              org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
+              org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName());
         });
   }
 

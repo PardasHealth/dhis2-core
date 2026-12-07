@@ -65,11 +65,13 @@ import org.hisp.dhis.period.UsesPeriodRelations;
 import org.hisp.dhis.preheat.Preheat;
 import org.hisp.dhis.preheat.PreheatParams;
 import org.hisp.dhis.preheat.PreheatService;
+import org.hisp.dhis.scheduling.JobConfiguration;
 import org.hisp.dhis.scheduling.JobProgress;
 import org.hisp.dhis.schema.MetadataMergeParams;
 import org.hisp.dhis.schema.MetadataMergeService;
 import org.hisp.dhis.schema.SchemaService;
 import org.hisp.dhis.security.ApiTokenMutationEvent;
+import org.hisp.dhis.security.JobConfigurationMutationEvent;
 import org.hisp.dhis.security.UserAccessMutationEvent;
 import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.apikey.ApiToken;
@@ -105,7 +107,8 @@ public class DefaultObjectBundleService
         || !(object instanceof ApiToken
             || object instanceof User
             || object instanceof UserRole
-            || object instanceof UserGroup)) return;
+            || object instanceof UserGroup
+            || object instanceof JobConfiguration)) return;
     var caller = bundle.getUserDetails();
     String actorUid = caller == null ? null : caller.getUid();
     if (object instanceof ApiToken) {
@@ -130,6 +133,19 @@ public class DefaultObjectBundleService
       auditEventPublisher.publishEvent(
           new UserAccountMutationEvent(
               auditEventPublisher, object.getUid(), actorUid, accountOperation));
+    } else if (object instanceof JobConfiguration) {
+      var jobOperation =
+          switch (operation) {
+            case CREATE -> JobConfigurationMutationEvent.Operation.NEW_ENTITY_SAVE;
+            case UPDATE -> JobConfigurationMutationEvent.Operation.UPDATE_REQUEST;
+            case DELETE -> JobConfigurationMutationEvent.Operation.DELETE_REQUEST;
+            default ->
+                throw new IllegalArgumentException(
+                    "Unsupported job configuration mutation operation");
+          };
+      auditEventPublisher.publishEvent(
+          new JobConfigurationMutationEvent(
+              auditEventPublisher, object.getUid(), actorUid, jobOperation));
     } else {
       var accessOperation =
           switch (operation) {

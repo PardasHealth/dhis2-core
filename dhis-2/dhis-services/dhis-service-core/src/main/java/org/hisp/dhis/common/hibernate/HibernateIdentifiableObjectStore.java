@@ -59,6 +59,8 @@ import org.hisp.dhis.dbms.DbmsManager;
 import org.hisp.dhis.feedback.ErrorCode;
 import org.hisp.dhis.hibernate.JpaQueryParameters;
 import org.hisp.dhis.query.JpaQueryUtils;
+import org.hisp.dhis.scheduling.JobConfiguration;
+import org.hisp.dhis.security.JobConfigurationMutationEvent;
 import org.hisp.dhis.security.UserAccessMutationEvent;
 import org.hisp.dhis.security.UserAccountMutationEvent;
 import org.hisp.dhis.security.acl.AccessStringHelper;
@@ -106,8 +108,20 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
     return transientIdentifiableProperties;
   }
 
-  private void publishAccessMutation(
+  private void publishAdministrativeMutation(
       T object, UserDetails caller, UserAccessMutationEvent.Operation operation) {
+    if (object instanceof JobConfiguration) {
+      var jobOperation =
+          switch (operation) {
+            case NEW_ENTITY_SAVE -> JobConfigurationMutationEvent.Operation.NEW_ENTITY_SAVE;
+            case UPDATE_REQUEST -> JobConfigurationMutationEvent.Operation.UPDATE_REQUEST;
+            case DELETE_REQUEST -> JobConfigurationMutationEvent.Operation.DELETE_REQUEST;
+          };
+      publisher.publishEvent(
+          new JobConfigurationMutationEvent(
+              publisher, object.getUid(), caller.getUid(), jobOperation));
+      return;
+    }
     UserAccessMutationEvent.SubjectKind kind;
     if (object instanceof UserRole) kind = UserAccessMutationEvent.SubjectKind.USER_ROLE;
     else if (object instanceof UserGroup) kind = UserAccessMutationEvent.SubjectKind.USER_GROUP;
@@ -172,7 +186,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_CREATE);
     getSession().saveOrUpdate(object);
-    publishAccessMutation(
+    publishAdministrativeMutation(
         object,
         userDetails,
         creation
@@ -206,7 +220,8 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_UPDATE);
     getSession().update(object);
-    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
+    publishAdministrativeMutation(
+        object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   @Override
@@ -229,7 +244,8 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
 
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_UPDATE);
     getSession().merge(object);
-    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
+    publishAdministrativeMutation(
+        object, userDetails, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   private void setFields(T object, UserDetails userDetails) {
@@ -266,7 +282,8 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
     AuditLogUtil.infoWrapper(log, username, object, AuditLogUtil.ACTION_DELETE);
 
     super.delete(object);
-    publishAccessMutation(object, userDetails, UserAccessMutationEvent.Operation.DELETE_REQUEST);
+    publishAdministrativeMutation(
+        object, userDetails, UserAccessMutationEvent.Operation.DELETE_REQUEST);
   }
 
   @CheckForNull
@@ -392,7 +409,7 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
               caller.getUid(),
               UserAccountMutationEvent.Operation.UPDATE_REQUEST));
     }
-    publishAccessMutation(object, caller, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
+    publishAdministrativeMutation(object, caller, UserAccessMutationEvent.Operation.UPDATE_REQUEST);
   }
 
   /** Uses query since name property might not be unique. */
