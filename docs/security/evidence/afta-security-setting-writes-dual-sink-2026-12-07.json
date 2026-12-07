@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-054 allowlisted security setting PUT SQL writes in logs and audit database.",
+  "reviewed_parent_commit": "167b99fe1c59bef7b1be67e66029ce6a363cff47",
+  "implementation_commit": "223b617bc87ca2f907452e04f1928f61a432827e",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-054"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "65770471a68ecb2de1e3f3188f906f3b200bf49f77911af78ee501bf5c789bcb",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/setting/SecuritySettingMutationEvent.java": "9016d546cfa49f1aebc9c91814a236c025e27d1abff2a55f5f0a1e5529504226",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/setting/SystemSettings.java": "fffad8b74b96c2c2bba5bd1e478a92c5f1112096350ff3c98225d5a1659369db",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecuritySettingMutationAuditListener.java": "28786038dffc1d02d19d568aa07a9300b341bcd378182be154efd07d95ea3b48",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SecuritySettingMutationAuditTest.java": "21a612998f0750a4ee9fa8cdbb2e8ae5f4c2e421721dc627caffbee3eead7bd8",
+    "dhis-2/dhis-services/dhis-service-setting/pom.xml": "acfc61acbcfd704a883aeda03b3e2d79d35fbfbc86aa406b9ec98393483cc9fb",
+    "dhis-2/dhis-services/dhis-service-setting/src/main/java/org/hisp/dhis/setting/DefaultSystemSettingsService.java": "d1e8503e712bf067f3a3bc9de3dacbda99bf60d57b51e72d5e53259a8301748b",
+    "dhis-2/dhis-services/dhis-service-setting/src/main/java/org/hisp/dhis/setting/hibernate/HibernateSystemSettingStore.java": "d5453df8844acec0a1225bf2b178fd8b1355a6a62d7b0192d3532bd51241f2e5",
+    "dhis-2/dhis-services/dhis-service-setting/src/test/java/org/hisp/dhis/setting/hibernate/SecuritySettingMutationStoreTest.java": "c34fec237c2cbe54e44733f614b492c1079055efe1df7d282d2841250fb837ed",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "010cfd1c2be07f63d7da6877b4c684c78b8909fb3c2697bcf661e438cc2c6632",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SystemSettingsController.java": "dc9f2fead78a2a4ceacc3b3fe592c1c57e0bc6813d5e7872c36dee6a2ae394eb",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.SecuritySettingMutationAuditTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.setting.hibernate.SecuritySettingMutationStoreTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 138,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 171,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SecuritySettingMutationAuditTest.xml": "b242fd42c2e3af3db7e374fadb70306ec7ca87b10a48d93efa3544aef2afc899",
+    "dhis-2/dhis-services/dhis-service-setting/target/surefire-reports/TEST-org.hisp.dhis.setting.hibernate.SecuritySettingMutationStoreTest.xml": "b6ff23b827efb54ab087ce68e87c16cc70997f4bf02cd3b70e058d4a370667be",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "e064570e89a1fbfffecd7269b0a089a8decd4673e8a35fbb5a7a621320f330b0"
+  },
+  "baseline_kind": "New positive SQL setting-write producer/API event/collector with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core,dhis-services/dhis-service-setting -am -Punit-test -Dtest=SecuritySettingMutationAuditTest,SecuritySettingMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-security-settings-unit.log": "3c83826e466f540206749979e1ba6b0b5e7564d26467be0c5820fc5d7f029be3",
+    "afta-security-settings-postgres.log": "661cd007fede4f0dd7e58dd92a18fb0b5e27abdbe8aeeb1214f9b0e0957c5295"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      93
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers accepted native PUT/upsert SQL writes for five fixed keys only: minPasswordLength, maxPasswordLength, keyAccountRecovery, keyLockMultipleFailedLogins and keyCanGrantOwnUserAuthorityGroups. Deletion, other system/security settings, confidential credential settings, server file/environment changes and direct/external SQL remain unverified.",
+    "The original update-then-insert SQL and service validation/cache/authority behavior are retained. Positive affected-row counts observe accepted writes; repeated same-value writes produce separate PUT_REQUEST records, not semantic value-change claims. Zero rows and SQL failure do not publish accepted-write observations.",
+    "API event contains only an allowlisted key and positive row count. The canonical collector adds safe operation/completion metadata and a native security-context UID captured before completion; no setting value, prior/current map, secret, credential or arbitrary key is retained or serialized.",
+    "Actor is contextual native principal UID, SYSTEM initiator with initiatorVerified=false. Anonymous/opaque/provider contexts and attribution outside tested native flows remain unverified.",
+    "Native PostgreSQL covers two representative keys through service, single-key HTTP and bulk HTTP paths, committed and rolled back, with repeated writes and nonsecurity mixed-map exclusion. Independent SQL and exact file/database JSON readback are checked.",
+    "Rejected key/value/authority requests have no accepted-write records and no target setting row; this does not establish denial/failure-event collection for AE-024, AE-006 or AE-062.",
+    "Unit transport/config/persistence/query collaborators are mocked. Native fixture clears existing global/thread-local settings caches for isolation; it does not establish rollback/cache coherence, effective policy propagation, real-container behavior or clustered invalidation. H2 was not rerun because SQL is unchanged.",
+    "System-setting writes are not modification of audit deployment configuration under AE-003. Both global sinks, existing schema and effective INFO routing remain deployment acceptance requirements.",
+    "Enclosing completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Publication/audit failure can leave completed writes without durable collection; no outbox, loss-free capture, replay, alert transport, fsync, crash survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty-one approved IDs have some bounded both-sink evidence, not twenty-one fully accepted events."
+  ]
+}

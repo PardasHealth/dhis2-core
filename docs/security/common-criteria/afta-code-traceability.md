@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`f3c921cc6b`. Subsequent documentation-only commits do not change that code.
+`223b617bc8`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the sixty-nine recent implementation fixes to selected checklist
+This guide traces the seventy recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -122,6 +122,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-022 bulk role subset | Applied 7 December: exact deleted role row identities/count and both-sink completion | [c44366b85b](https://github.com/PardasHealth/dhis2-core/commit/c44366b85b42ae228f2593903d4ebabc53dd726d) | [Bulk role trace](afta-bulk-role-membership-dual-sink.md), [166-test execution record](../evidence/afta-bulk-role-membership-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-022 SQL copy subset | Applied 7 December: inserted role rows, safe source/target UIDs and both-sink completion | [41cd025e84](https://github.com/PardasHealth/dhis2-core/commit/41cd025e840e73a841cd79edaedbe1cc6df95b00) | [Role-copy trace](afta-role-membership-copy-dual-sink.md), [184-test execution record](../evidence/afta-role-membership-copy-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-016 SQL replication subset | Applied 7 December: positive account SQL copy UID/count snapshot and both-sink completion | [3035dd731f](https://github.com/PardasHealth/dhis2-core/commit/3035dd731f9b81ff65d94539602691761e1280f5) | [Account SQL-copy trace](afta-account-sql-copy-dual-sink.md), [164-test execution record](../evidence/afta-account-sql-copy-dual-sink-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-054 setting PUT subset | Applied 7 December: safe five-key SQL write observations and both-sink completion | [223b617bc8](https://github.com/PardasHealth/dhis2-core/commit/223b617bc87ca2f907452e04f1928f61a432827e) | [Security setting trace](afta-security-setting-writes-dual-sink.md), [171-test execution record](../evidence/afta-security-setting-writes-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -645,3 +646,7 @@ AFTA row without its remaining acceptance work.
 ## HTTP replication verification (no new implementation fix)
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved events: AE-016 and AE-022, HTTP replication subset.** [123 passing PostgreSQL/file cases and remaining acceptance](afta-http-replication-verification.md) include seven new security-chain HTTP commit/rollback and rejected-request controls. Verification records are indexed separately from implementation follow-ups, with source hashes and closure safeguards. Production behavior is unchanged; implementation activity remains 80 distinct commits. Requirement status remains Partial evidence.
+
+## 70. Allowlisted security-setting write collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-054, five-key PUT subset.** Observe positive native update/insert results as key/count-only events and collect native-context UID/completion in both sinks. [Code, 171 passing tests and remaining acceptance](afta-security-setting-writes-dual-sink.md) include service/single-key/bulk HTTP commit/rollback, repeated/mixed-map and rejected-request controls. Deletion, other/credential settings, effective policy/cache/cluster behavior, audit file/environment configuration and production recovery remain open. Row 1 remains Partial evidence.

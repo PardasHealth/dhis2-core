@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Are selected security-setting writes collected without setting values or secrets? | [Row 1 / AE-054 five-key SQL write and completion evidence](afta-security-setting-writes-dual-sink.md) |
 | Are HTTP replication records and rejected-request controls verified through the security chain? | [Row 1 / AE-016 and AE-022 HTTP verification](afta-http-replication-verification.md) |
 | Does raw-SQL account replication produce safe creation records in both sinks? | [Row 1 / AE-016 SQL result and completion evidence](afta-account-sql-copy-dual-sink.md) |
 | Are copied role records tied only to inserted pairs, with separate source/target UIDs? | [Row 1 / AE-022 SQL role-copy scope and completion evidence](afta-role-membership-copy-dual-sink.md) |
