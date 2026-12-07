@@ -39,9 +39,11 @@ import org.springframework.context.ApplicationEvent;
 public class RoleAssignmentMutationEvent extends ApplicationEvent {
   public enum StateScope {
     PRE_COLLECTION_UPDATE_SNAPSHOT_DELTA,
-    PRE_ENTITY_INSERT_ROLE_SET
+    PRE_ENTITY_INSERT_ROLE_SET,
+    SQL_BULK_DELETE_RETURNED_ROW
   }
 
+  private final Integer affectedRows;
   private final StateScope stateScope;
   private final String subjectUid;
   private final String actorUid;
@@ -70,13 +72,41 @@ public class RoleAssignmentMutationEvent extends ApplicationEvent {
       List<String> addedRoleUids,
       List<String> removedRoleUids,
       StateScope stateScope) {
+    this(source, subjectUid, actorUid, addedRoleUids, removedRoleUids, stateScope, null);
+  }
+
+  /** A returned deletion row remains observable even when its role UID lookup is unavailable. */
+  public static RoleAssignmentMutationEvent deletedSqlRow(
+      Object source, String subjectUid, String roleUid) {
+    return new RoleAssignmentMutationEvent(
+        source,
+        subjectUid,
+        null,
+        List.of(),
+        roleUid == null || roleUid.isBlank() ? List.of() : List.of(roleUid),
+        StateScope.SQL_BULK_DELETE_RETURNED_ROW,
+        1);
+  }
+
+  private RoleAssignmentMutationEvent(
+      Object source,
+      String subjectUid,
+      String actorUid,
+      List<String> addedRoleUids,
+      List<String> removedRoleUids,
+      StateScope stateScope,
+      Integer affectedRows) {
     super(source);
     this.stateScope = Objects.requireNonNull(stateScope);
+    this.affectedRows = affectedRows;
+    if (stateScope == StateScope.SQL_BULK_DELETE_RETURNED_ROW
+        && (affectedRows == null || affectedRows <= 0))
+      throw new IllegalArgumentException("SQL deletion requires a positive returned row count");
     this.subjectUid = subjectUid;
     this.actorUid = actorUid;
     this.addedRoleUids = List.copyOf(addedRoleUids);
     this.removedRoleUids = List.copyOf(removedRoleUids);
-    if (this.addedRoleUids.isEmpty() && this.removedRoleUids.isEmpty())
+    if (this.addedRoleUids.isEmpty() && this.removedRoleUids.isEmpty() && affectedRows == null)
       throw new IllegalArgumentException("Role assignment delta must not be empty");
   }
 }

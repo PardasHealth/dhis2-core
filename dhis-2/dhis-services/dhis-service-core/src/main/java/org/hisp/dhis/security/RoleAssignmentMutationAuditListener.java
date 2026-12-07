@@ -116,6 +116,9 @@ public class RoleAssignmentMutationAuditListener
     Instant occurredAt = Instant.now();
     boolean initialInsert =
         event.getStateScope() == RoleAssignmentMutationEvent.StateScope.PRE_ENTITY_INSERT_ROLE_SET;
+    boolean sqlDelete =
+        event.getStateScope()
+            == RoleAssignmentMutationEvent.StateScope.SQL_BULK_DELETE_RETURNED_ROW;
     boolean knownTarget = event.getSubjectUid() != null && !event.getSubjectUid().isBlank();
     Map<String, Object> fields = new LinkedHashMap<>();
     fields.put("eventId", eventId);
@@ -127,6 +130,14 @@ public class RoleAssignmentMutationAuditListener
     fields.put("operation", "ROLE_ASSIGNMENT_DELTA");
     fields.put("membershipKind", "USER_ROLE");
     fields.put("stateScope", event.getStateScope().name());
+    if (sqlDelete) {
+      fields.put("affectedRows", event.getAffectedRows());
+      fields.put(
+          "roleSource",
+          event.getRemovedRoleUids().isEmpty()
+              ? "UNRESOLVED_SQL_RETURNED_ROLE_UID"
+              : "SQL_RETURNED_ROLE_UID");
+    }
     fields.put("addedRoleUids", event.getAddedRoleUids());
     fields.put("removedRoleUids", event.getRemovedRoleUids());
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
@@ -136,12 +147,14 @@ public class RoleAssignmentMutationAuditListener
             ? initialInsert
                 ? "NATIVE_SECURITY_CONTEXT_UID_AT_INSERT"
                 : "NATIVE_SECURITY_CONTEXT_UID_AT_COLLECTION_UPDATE"
-            : "UNRESOLVED_SECURITY_CONTEXT");
+            : sqlDelete ? "NOT_SUPPLIED_BY_BULK_OPERATION" : "UNRESOLVED_SECURITY_CONTEXT");
     if (knownActor) fields.put("actorUid", event.getActorUid());
     fields.put(
         "targetSource",
         knownTarget
-            ? initialInsert ? "ENTITY_INSERT_UID" : "COLLECTION_OWNER_UID"
+            ? initialInsert
+                ? "ENTITY_INSERT_UID"
+                : sqlDelete ? "USER_UID_ARGUMENT" : "COLLECTION_OWNER_UID"
             : "UNRESOLVED_COLLECTION_OWNER_UID");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
     fields.put("outcome", outcome);

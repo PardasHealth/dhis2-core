@@ -2035,6 +2035,109 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     return roleAssignmentRows(uid, "PRE_ENTITY_INSERT_ROLE_SET");
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void bulkRoleMembershipDeletionHasExactPairCompletionRecords(
+      boolean deleteUser, boolean commitChange) throws Exception {
+    var roleLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class);
+    var configuration = roleLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(roleLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            roleLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(roleLogger.getName(), isolated);
+    roleLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var roles = new java.util.HashSet<org.hisp.dhis.user.UserRole>();
+      for (int n = 0; n < 2; n++) {
+        var role = new org.hisp.dhis.user.UserRole();
+        role.setName("PrivateBulkRole" + n);
+        userService.addUserRole(role);
+        roles.add(role);
+      }
+      var target =
+          addUser(
+              "bulkroleaudit",
+              user -> {
+                user.setFirstName("PrivateBulkRoleProfile");
+                user.setSurname("PrivateBulkRoleSurname");
+                user.setEmail("private-bulk-role@example.org");
+                user.getUserRoles().addAll(roles);
+                userService.encodeAndSetPassword(user, "Saf€sEcre1");
+              });
+      String uid = target.getUid();
+      String hash = target.getPassword();
+      var roleUids = roles.stream().map(org.hisp.dhis.user.UserRole::getUid).sorted().toList();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertTrue(bulkRoleAssignmentRows(uid).isEmpty());
+      for (String roleUid : roleUids) assertEquals(1, membershipRoleCount(uid, roleUid));
+      webApplicationContext.getBean(org.hisp.dhis.cache.HibernateCacheManager.class).clearCache();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserRoleStore.class);
+      if (deleteUser) userService.deleteUser(userService.getUser(uid));
+      else store.removeAllMemberships(org.hisp.dhis.common.UID.of(uid));
+      store.removeAllMemberships(org.hisp.dhis.common.UID.of(uid));
+      hibernateService.flushSession();
+      assertTrue(bulkRoleAssignmentRows(uid).isEmpty());
+      if (commitChange) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = bulkRoleAssignmentRows(uid);
+      assertEquals(2, rows.size());
+      var actualRoleUids = new java.util.HashSet<String>();
+      for (var row : rows) {
+        var data = mapper.readTree(row.getData());
+        assertEquals(1, data.get("affectedRows").asInt());
+        assertEquals(1, data.get("removedRoleUids").size());
+        assertTrue(actualRoleUids.add(data.get("removedRoleUids").get(0).asText()));
+        assertTrue(data.get("addedRoleUids").isEmpty());
+        assertEquals("SQL_RETURNED_ROLE_UID", data.get("roleSource").asText());
+        assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+        assertEquals("USER_UID_ARGUMENT", data.get("targetSource").asText());
+        assertFalse(data.has("actorUid"));
+        assertEquals(commitChange ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(row.getData().contains("PrivateBulkRole"));
+        assertFalse(row.getData().contains("private-bulk-role@example.org"));
+        assertFalse(row.getData().contains(hash));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      assertEquals(new java.util.HashSet<>(roleUids), actualRoleUids);
+      for (String roleUid : roleUids)
+        assertEquals(commitChange ? 0 : 1, membershipRoleCount(uid, roleUid));
+      assertEquals(
+          deleteUser && commitChange ? 0 : 1,
+          jdbc.queryForObject("SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(roleLogger.getName());
+      if (previous != null) configuration.addLogger(roleLogger.getName(), previous);
+      roleLogger.getContext().updateLoggers();
+    }
+  }
+
+  private List<Audit> bulkRoleAssignmentRows(String uid) {
+    return roleAssignmentRows(uid, "SQL_BULK_DELETE_RETURNED_ROW");
+  }
+
   private int membershipRoleCount(String userUid, String roleUid) {
     return jdbc.queryForObject(
         "SELECT count(*) FROM userrolemembers m JOIN userinfo u ON u.userinfoid=m.userid JOIN userrole r ON r.userroleid=m.userroleid WHERE u.uid=? AND r.uid=?",

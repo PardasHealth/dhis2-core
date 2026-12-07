@@ -35,6 +35,7 @@ import org.hibernate.query.Query;
 import org.hisp.dhis.common.UID;
 import org.hisp.dhis.common.hibernate.HibernateIdentifiableObjectStore;
 import org.hisp.dhis.dataset.DataSet;
+import org.hisp.dhis.security.RoleAssignmentMutationEvent;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.user.UserRole;
 import org.hisp.dhis.user.UserRoleStore;
@@ -58,9 +59,34 @@ public class HibernateUserRoleStore extends HibernateIdentifiableObjectStore<Use
 
   @Override
   public void removeAllMemberships(@Nonnull UID userUid) {
-    jdbcTemplate.update(
-        "DELETE FROM userrolemembers WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)",
-        userUid.getValue());
+    // Resolve identities from the rows deleted by this statement, not candidate pre-reads.
+    String sql =
+        """
+        WITH removed AS (
+          DELETE FROM userrolemembers
+          WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
+          RETURNING userroleid
+        )
+        SELECT r.uid FROM removed d LEFT JOIN userrole r ON r.userroleid = d.userroleid
+        """;
+    var factory =
+        getSession()
+            .getSessionFactory()
+            .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class);
+    if (factory.getJdbcServices().getDialect() instanceof org.hibernate.dialect.H2Dialect) {
+      sql =
+          """
+          SELECT r.uid FROM OLD TABLE (
+            DELETE FROM userrolemembers
+            WHERE userid = (SELECT userinfoid FROM userinfo WHERE uid = ?)
+          ) d LEFT JOIN userrole r ON r.userroleid = d.userroleid
+          """;
+    }
+    var removedRoleUids = jdbcTemplate.queryForList(sql, String.class, userUid.getValue());
+    for (String roleUid : removedRoleUids) {
+      publisher.publishEvent(
+          RoleAssignmentMutationEvent.deletedSqlRow(publisher, userUid.getValue(), roleUid));
+    }
   }
 
   @Override

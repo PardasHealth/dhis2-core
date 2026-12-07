@@ -263,6 +263,42 @@ class RoleAssignmentMutationAuditTest {
     assertEquals("ENTITY_INSERT_UID", data.get("targetSource").asText());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.NullAndEmptySource
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"RoleUid0001"})
+  void returnedDeletionRowsHaveExplicitSqlEvidenceEvenWithoutALookupUid(String roleUid)
+      throws Exception {
+    listener()
+        .onApplicationEvent(
+            RoleAssignmentMutationEvent.deletedSqlRow(owner, "MemberUid01", roleUid));
+    var data = mapper.readTree(record().getData());
+    boolean known = roleUid != null && !roleUid.isBlank();
+    assertEquals("SQL_BULK_DELETE_RETURNED_ROW", data.get("stateScope").asText());
+    assertEquals(1, data.get("affectedRows").asInt());
+    assertEquals("NOT_SUPPLIED_BY_BULK_OPERATION", data.get("actorSource").asText());
+    assertEquals("USER_UID_ARGUMENT", data.get("targetSource").asText());
+    assertEquals(
+        known ? "SQL_RETURNED_ROLE_UID" : "UNRESOLVED_SQL_RETURNED_ROLE_UID",
+        data.get("roleSource").asText());
+    assertEquals(known ? 1 : 0, data.get("removedRoleUids").size());
+    assertFalse(data.has("actorUid"));
+    assertTrue(data.get("addedRoleUids").isEmpty());
+  }
+
+  @Test
+  void snapshotsCannotClaimSqlDeletionEvidenceWithoutAReturnedRow() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new RoleAssignmentMutationEvent(
+                owner,
+                "MemberUid01",
+                null,
+                List.of(),
+                List.of("RoleUid0001"),
+                RoleAssignmentMutationEvent.StateScope.SQL_BULK_DELETE_RETURNED_ROW));
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager
