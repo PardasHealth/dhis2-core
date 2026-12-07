@@ -6,6 +6,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 Subsequent [AE-016 SQL replication account creation](afta-account-sql-copy-dual-sink.md) adds positive-insert and enclosing completion evidence for native store/service paths. The original results below retain their own scope; HTTP/denied/partial-failure/concurrent replication and other creation paths remain open.
 
+Subsequent [HTTP replication verification](afta-http-replication-verification.md) adds real-security-chain commit/rollback and rejected-request controls for the existing producers. The original implementation results below retain their own scope; group-bearing, post-write failure/concurrent and production acceptance remain open.
+
 ## Inserted rows, source and target
 
 `HibernateUserRoleStore.copyRoleMemberships` previously copied role pairs without a canonical assignment event. It now retains the original INSERT SELECT, NOT EXISTS guard and parameter order, returning only inserted role rows from the same statement. PostgreSQL uses INSERT RETURNING; H2 uses FINAL TABLE. A LEFT JOIN resolves role UIDs without losing positive row evidence when lookup data is missing. Duplicate/self/empty-source copies produce no change event.

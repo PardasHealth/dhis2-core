@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-016, SQL replication creation subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [HTTP replication verification](afta-http-replication-verification.md) adds real-security-chain commit/rollback and rejected-request controls for the existing producers. The original implementation results below retain their own scope; group-bearing, post-write failure/concurrent and production acceptance remain open.
+
 ## Positive SQL result and separate completion
 
 The [role-copy review and evidence](afta-role-membership-copy-dual-sink.md) identified a separate raw-SQL account-creation gap. `HibernateUserStore.insertUserCopy` now stages an immutable event only after the existing INSERT returns a positive affected-row count, before the caller continues replication. The SQL, arguments and integer return behavior are retained. Missing-source/zero-row results and failed prerequisite lookups or SQL do not stage creation observations.

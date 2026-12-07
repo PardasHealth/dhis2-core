@@ -1,7 +1,7 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`3035dd731f`. Subsequent documentation-only commits do not change that code.
+`f3c921cc6b`. Subsequent documentation-only commits do not change that code.
 
 This guide traces the sixty-nine recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
@@ -641,3 +641,7 @@ AFTA row without its remaining acceptance work.
 ## 69. SQL replication account-creation collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-016, SQL replication creation subset.** Observe positive insert results with safe source/new-target/acting-user UIDs and collect separate completion in both sinks. [Code, 164 passing tests and remaining acceptance](afta-account-sql-copy-dual-sink.md) include native store/service commit/rollback, missing-source zero rows and repeated-save controls. This addresses the earlier replication account-creation gap for these bounded paths; HTTP/denied/partial-failure/concurrent flows, ancillary actions, other creation paths and production recovery remain open. Row 1 remains Partial evidence.
+
+## HTTP replication verification (no new implementation fix)
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved events: AE-016 and AE-022, HTTP replication subset.** [123 passing PostgreSQL/file cases and remaining acceptance](afta-http-replication-verification.md) include seven new security-chain HTTP commit/rollback and rejected-request controls. Verification records are indexed separately from implementation follow-ups, with source hashes and closure safeguards. Production behavior is unchanged; implementation activity remains 80 distinct commits. Requirement status remains Partial evidence.

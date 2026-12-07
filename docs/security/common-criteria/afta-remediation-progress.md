@@ -60,6 +60,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 7 December 2026 verification: HTTP replication
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved events: AE-016 and AE-022.** [123 passing PostgreSQL/file cases](afta-http-replication-verification.md) include seven new HTTP security-chain commit/rollback and rejected-request controls. No production behavior changed, so activity remains **80 implementation commits** and linked coverage **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**; chart counts are unchanged. Group-bearing/partial-failure/concurrent flows, denial-event collection and production recovery remain open.
+
+
 ## 7 December 2026 follow-up: SQL replication account creation
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-016, SQL replication creation subset.** Collect positive SQL account insert results with safe UID/count arguments and separate completion in both sinks. [164 passing tests, native store/service commit/rollback, zero-row/repeated-save controls and remaining acceptance](afta-account-sql-copy-dual-sink.md) are recorded. Activity increases to **80 implementation commits**, while linked coverage remains **28/78 primary entries**. Twenty approved IDs have some bounded both-sink evidence, not full acceptance. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
