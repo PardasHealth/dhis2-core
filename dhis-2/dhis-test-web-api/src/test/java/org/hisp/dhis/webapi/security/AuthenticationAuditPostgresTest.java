@@ -119,6 +119,10 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
   @Autowired private AuditRepository repository;
   @Autowired private JdbcTemplate jdbc;
   @Autowired private PlatformTransactionManager transactions;
+
+  @jakarta.persistence.PersistenceContext
+  private jakarta.persistence.EntityManager finishEntityManager;
+
   private final ObjectMapper mapper = new ObjectMapper();
   private final Capture capture = new Capture();
   @TempDir private Path logDirectory;
@@ -3373,6 +3377,13 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     isolated.addAppender(capture, null, null);
     isolated.addAppender(logFileAppender, null, null);
     config.addLogger(name, isolated);
+    String finishName = org.hisp.dhis.security.JobFinishAuditListener.class.getName();
+    var priorFinish = config.getLoggers().get(finishName);
+    var finishLogger =
+        new org.apache.logging.log4j.core.config.LoggerConfig(finishName, Level.INFO, false);
+    finishLogger.addAppender(capture, null, null);
+    finishLogger.addAppender(logFileAppender, null, null);
+    config.addLogger(finishName, finishLogger);
     logger.getContext().updateLoggers();
     try {
       jdbc.execute(
@@ -3423,6 +3434,27 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
           "SCHEDULED",
           jdbc.queryForObject(
               "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      var finishRows =
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(finishName)).build())
+              .stream()
+              .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+              .toList();
+      assertEquals(1, finishRows.size());
+      var finish = finishRows.get(0);
+      var finishData = mapper.readTree(finish.getData());
+      assertEquals("JOB_FINISH", finishData.get("operation").asText());
+      assertEquals(failRun ? "FAILED" : "COMPLETED", finishData.get("databaseStatus").asText());
+      assertEquals(failRun ? "FAILED" : "COMPLETED", finishData.get("requestedStatus").asText());
+      assertFalse(finish.getData().contains("PrivateNativeRunnerName"));
+      assertFalse(finish.getData().contains("private-job-parameter-marker"));
+      String finishMessage = "SECURITY_AUDIT_RECORD " + finish.getData();
+      assertEquals(1, capture.messages.stream().filter(finishMessage::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(finishMessage::equals)
+              .count());
       var rows =
           repository.query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build());
       rows =
@@ -3464,6 +3496,155 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               .count());
     } finally {
       resetCommittedFixtures();
+      config.removeLogger(finishName);
+      if (priorFinish != null) config.addLogger(finishName, priorFinish);
+      config.removeLogger(name);
+      if (prior != null) config.addLogger(name, prior);
+      logger.getContext().updateLoggers();
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "COMPLETED,false,false",
+    "COMPLETED,false,true",
+    "COMPLETED,true,false",
+    "COMPLETED,true,true",
+    "FAILED,false,false",
+    "FAILED,false,true",
+    "FAILED,true,false",
+    "FAILED,true,true",
+    "STOPPED,false,false",
+    "STOPPED,false,true",
+    "STOPPED,true,false",
+    "STOPPED,true,true"
+  })
+  void committedJobFinishHasReturnedStatusRecordsIndependentOfOuterCompletion(
+      String requested, boolean cancel, boolean commitOuter) throws Exception {
+    var config = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.JobFinishAuditListener.class.getName();
+    var prior = config.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    try {
+      jdbc.execute(
+          new ClassPathResource(
+                  "org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql")
+              .getContentAsString(StandardCharsets.UTF_8));
+      var loginResult = login("district", 200);
+      injectAdminIntoSecurityContext();
+      var target =
+          createAuditJobConfiguration(
+              false,
+              (MockHttpSession) loginResult.getRequest().getSession(false),
+              "PrivateJobFinishName");
+      target.setEnabled(true);
+      target.setJobStatus(org.hisp.dhis.scheduling.JobStatus.SCHEDULED);
+      webApplicationContext
+          .getBean(org.hisp.dhis.scheduling.JobConfigurationService.class)
+          .updateJobConfiguration(target);
+      hibernateService.flushSession();
+      String uid = target.getUid();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var store =
+          webApplicationContext.getBean(org.hisp.dhis.scheduling.JobConfigurationStore.class);
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          true,
+          jdbc.queryForObject(
+              "SELECT enabled FROM jobconfiguration WHERE uid=?", Boolean.class, uid));
+      assertTrue(store.tryStart(org.hisp.dhis.common.UID.of(uid)));
+      if (cancel) assertTrue(store.tryCancel(org.hisp.dhis.common.UID.of(uid)));
+      try (var cacheReader = finishEntityManager.getEntityManagerFactory().createEntityManager()) {
+        cacheReader.getTransaction().begin();
+        assertEquals(
+            org.hisp.dhis.scheduling.JobStatus.NOT_STARTED,
+            cacheReader
+                .find(org.hisp.dhis.scheduling.JobConfiguration.class, target.getId())
+                .getLastExecutedStatus());
+        cacheReader.getTransaction().commit();
+      }
+      assertTrue(
+          finishEntityManager
+              .getEntityManagerFactory()
+              .getCache()
+              .contains(org.hisp.dhis.scheduling.JobConfiguration.class, target.getId()));
+      finishEntityManager.clear();
+      assertTrue(
+          store.tryFinish(
+              org.hisp.dhis.common.UID.of(uid),
+              org.hisp.dhis.scheduling.JobStatus.valueOf(requested)));
+      String expected = cancel ? "STOPPED" : requested;
+      assertEquals(
+          expected,
+          finishEntityManager
+              .find(org.hisp.dhis.scheduling.JobConfiguration.class, target.getId())
+              .getLastExecutedStatus()
+              .name());
+      finishEntityManager.clear();
+      assertEquals(
+          expected,
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertFalse(
+          store.tryFinish(
+              org.hisp.dhis.common.UID.of(uid), org.hisp.dhis.scheduling.JobStatus.COMPLETED));
+      var rows =
+          repository.query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build());
+      rows =
+          rows.stream().filter(row -> uid.equals(row.getAttributes().get("subjectUid"))).toList();
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("JOB_FINISH", data.get("operation").asText());
+      assertEquals("SQL_FINISH_RETURNED_STATUS", data.get("stateScope").asText());
+      assertEquals("FINISH_ACCEPTED", data.get("outcome").asText());
+      assertEquals("STORE_OWNED_STATELESS_TRANSACTION", data.get("completionScope").asText());
+      assertEquals(requested, data.get("requestedStatus").asText());
+      assertEquals(expected, data.get("databaseStatus").asText());
+      assertFalse(data.has("actorUid"));
+      assertFalse(row.getData().contains("PrivateJobFinishName"));
+      assertFalse(row.getData().contains("private-job-parameter-marker"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      if (commitOuter) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          expected,
+          jdbc.queryForObject(
+              "SELECT lastexecutedstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          "SCHEDULED",
+          jdbc.queryForObject(
+              "SELECT jobstatus FROM jobconfiguration WHERE uid=?", String.class, uid));
+      assertEquals(
+          1,
+          repository
+              .query(AuditQuery.builder().code(Set.of("AE-056")).klass(Set.of(name)).build())
+              .stream()
+              .filter(a -> uid.equals(a.getAttributes().get("subjectUid")))
+              .count());
+    } finally {
+      resetCommittedFixtures();
       config.removeLogger(name);
       if (prior != null) config.addLogger(name, prior);
       logger.getContext().updateLoggers();
@@ -3486,7 +3667,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -3499,7 +3680,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
               org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
               org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.JobStartAuditListener.class.getName());
+              org.hisp.dhis.security.JobStartAuditListener.class.getName(),
+              org.hisp.dhis.security.JobFinishAuditListener.class.getName());
         });
   }
 

@@ -495,13 +495,59 @@ public class HibernateJobConfigurationStore
         where uid = :id
         and jobstatus = 'RUNNING'
         """;
-    return runWriteInStatelessSession(
-            q ->
-                nativeSynchronizedQuery(q, sql)
-                    .setParameter("id", jobId.getValue())
-                    .setParameter("status", status.name())
-                    .executeUpdate())
-        > 0;
+    var returned = new java.util.concurrent.atomic.AtomicReference<JobStatus>();
+    boolean finished =
+        runWriteInStatelessSession(
+                q -> {
+                  boolean h2 =
+                      getSession()
+                              .getSessionFactory()
+                              .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class)
+                              .getJdbcServices()
+                              .getDialect()
+                          instanceof org.hibernate.dialect.H2Dialect;
+                  String returningSql =
+                      h2
+                          ? "SELECT lastexecutedstatus FROM FINAL TABLE (" + sql + ")"
+                          : sql + " RETURNING lastexecutedstatus";
+                  var returningQuery =
+                      nativeSynchronizedQuery(q, returningSql)
+                          .setParameter("id", jobId.getValue())
+                          .setParameter("status", status.name());
+                  // Returning rows uses the native select path. Preserve the cache cleanup
+                  // that Hibernate 5.6 performs for executeUpdate on a StatelessSession,
+                  // including schema-qualified spaces resolved by the entity mapping.
+                  var sessionImplementor =
+                      (org.hibernate.engine.spi.SharedSessionContractImplementor) q;
+                  var cleanup =
+                      new org.hibernate.action.internal.BulkOperationCleanupAction(
+                          sessionImplementor,
+                          new java.util.HashSet<>(returningQuery.getSynchronizedQuerySpaces()));
+                  cleanup
+                      .getAfterTransactionCompletionProcess()
+                      .doAfterTransactionCompletion(true, sessionImplementor);
+                  List<?> results = returningQuery.getResultList();
+                  if (!results.isEmpty() && results.get(0) instanceof String value) {
+                    try {
+                      returned.set(JobStatus.valueOf(value));
+                    } catch (IllegalArgumentException ex) {
+                      // Do not serialize an unexpected database value into a security record.
+                    }
+                  }
+                  return results.size();
+                })
+            > 0;
+    if (finished) {
+      try {
+        publisher.publishEvent(
+            new org.hisp.dhis.security.JobFinishEvent(
+                publisher, jobId.getValue(), status, returned.get()));
+      } catch (RuntimeException ex) {
+        log.error(
+            "SECURITY_AUDIT_COLLECTION_FAILURE eventId=AE-056 phase=FINISH action=CONTINUE_COMMITTED_FINISH");
+      }
+    }
+    return finished;
   }
 
   @Override
