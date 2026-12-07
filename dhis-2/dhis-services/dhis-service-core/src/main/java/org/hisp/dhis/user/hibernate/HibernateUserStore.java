@@ -883,8 +883,9 @@ public class HibernateUserStore extends HibernateIdentifiableObjectStore<User>
                 Long.class,
                 actingUserUid.getValue()));
 
-    return jdbcTemplate.update(
-        """
+    int affectedRows =
+        jdbcTemplate.update(
+            """
         INSERT INTO userinfo (
           userinfoid,
           surname, firstname, email, phonenumber, uid, code,
@@ -931,14 +932,24 @@ public class HibernateUserStore extends HibernateIdentifiableObjectStore<User>
         FROM userinfo
         WHERE uid = ?
         """,
-        newId,
-        newUid.getValue(),
-        actingUserId,
-        actingUserId,
-        username,
-        encodedPassword,
-        newUuid,
-        sourceUid.getValue());
+            newId,
+            newUid.getValue(),
+            actingUserId,
+            actingUserId,
+            username,
+            encodedPassword,
+            newUuid,
+            sourceUid.getValue());
+    if (affectedRows > 0) {
+      publisher.publishEvent(
+          UserAccountMutationEvent.copiedSqlRows(
+              publisher,
+              sourceUid.getValue(),
+              newUid.getValue(),
+              actingUserUid.getValue(),
+              affectedRows));
+    }
+    return affectedRows;
   }
 
   @Override

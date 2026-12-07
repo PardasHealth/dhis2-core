@@ -909,6 +909,131 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,true",
+    "true,false",
+    "false,true",
+    "false,false"
+  })
+  void sqlAccountCopiesHaveBothSinkCreationCompletionRecords(
+      boolean replicate, boolean commitCreate) throws Exception {
+    var accountLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.UserAccountMutationAuditListener.class);
+    var configuration = accountLogger.getContext().getConfiguration();
+    var previous = configuration.getLoggers().get(accountLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            accountLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(accountLogger.getName(), isolated);
+    accountLogger.getContext().updateLoggers();
+    try {
+      injectAdminIntoSecurityContext();
+      var source =
+          addUser(
+              "accountcopysource",
+              user -> {
+                user.setFirstName("PrivateAccountCopyFirst");
+                user.setSurname("PrivateAccountCopySurname");
+                user.setEmail("private-account-copy@example.org");
+                user.getUserRoles().addAll(getAdminUser().getUserRoles());
+                userService.encodeAndSetPassword(user, "Saf€sEcre1");
+              });
+      String sourceUid = source.getUid();
+      String sourceHash = source.getPassword();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      String targetUid;
+      String targetHash;
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserStore.class);
+      if (replicate) {
+        var target =
+            userService.replicateUser(
+                userService.getUser(sourceUid), "auditSqlAccountReplica", "Saf€sEcre1");
+        targetUid = target.getUid();
+        targetHash = target.getPassword();
+        // An assigned-ID save must not add another creation event.
+        userService.addUser(target);
+      } else {
+        var targetId = org.hisp.dhis.common.UID.generate();
+        targetUid = targetId.getValue();
+        targetHash = sourceHash;
+        assertEquals(
+            1,
+            store.insertUserCopy(
+                org.hisp.dhis.common.UID.of(sourceUid),
+                targetId,
+                java.util.UUID.randomUUID(),
+                "auditSqlAccountReplica",
+                targetHash,
+                org.hisp.dhis.common.UID.of(getAdminUid())));
+      }
+      var missingTarget = org.hisp.dhis.common.UID.generate();
+      assertEquals(
+          0,
+          store.insertUserCopy(
+              org.hisp.dhis.common.UID.generate(),
+              missingTarget,
+              java.util.UUID.randomUUID(),
+              "auditMissingAccountReplica",
+              sourceHash,
+              org.hisp.dhis.common.UID.of(getAdminUid())));
+      hibernateService.flushSession();
+      assertTrue(userAccountRows(targetUid).isEmpty());
+      assertTrue(userAccountRows(missingTarget.getValue()).isEmpty());
+      if (commitCreate) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = userAccountRows(targetUid);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      assertUserAccountRecord(
+          row,
+          targetUid,
+          "AE-016",
+          "SQL_COPY_INSERT",
+          commitCreate ? "COMMITTED" : "ROLLED_BACK",
+          sourceHash);
+      var data = mapper.readTree(row.getData());
+      assertEquals("SQL_COPY_INSERT_RESULT", data.get("stateScope").asText());
+      assertEquals(sourceUid, data.get("sourceSubjectUid").asText());
+      assertEquals(1, data.get("affectedRows").asInt());
+      assertEquals("ACTING_USER_UID_ARGUMENT", data.get("actorSource").asText());
+      assertEquals("NEW_USER_UID_ARGUMENT", data.get("targetSource").asText());
+      assertEquals("SOURCE_USER_UID_ARGUMENT", data.get("sourceSubjectSource").asText());
+      assertFalse(row.getData().contains(targetHash));
+      assertFalse(row.getData().contains("PrivateAccountCopy"));
+      assertFalse(row.getData().contains("private-account-copy@example.org"));
+      assertFalse(row.getData().contains("auditSqlAccountReplica"));
+      assertTrue(userAccountRows(missingTarget.getValue()).isEmpty());
+      assertEquals(
+          commitCreate ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM userinfo WHERE uid=?", Integer.class, targetUid));
+      assertEquals(
+          0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM userinfo WHERE uid=?",
+              Integer.class,
+              missingTarget.getValue()));
+      assertEquals(
+          sourceHash,
+          jdbc.queryForObject(
+              "SELECT password FROM userinfo WHERE uid=?", String.class, sourceUid));
+    } finally {
+      resetCommittedFixtures();
+      configuration.removeLogger(accountLogger.getName());
+      if (previous != null) configuration.addLogger(accountLogger.getName(), previous);
+      accountLogger.getContext().updateLoggers();
+    }
+  }
+
   private List<Audit> userAccountRows(String uid) {
     return repository
         .query(

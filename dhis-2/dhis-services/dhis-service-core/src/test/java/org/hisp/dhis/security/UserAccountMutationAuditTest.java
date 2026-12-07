@@ -228,11 +228,15 @@ class UserAccountMutationAuditTest {
   void safeMetadataAndOperationSurviveWithoutSerializingEntities(
       UserAccountMutationEvent.Operation op) throws Exception {
     listener()
-        .onApplicationEvent(new UserAccountMutationEvent(owner, "AccountUid1", "ActorUid001", op));
+        .onApplicationEvent(
+            op == UserAccountMutationEvent.Operation.SQL_COPY_INSERT
+                ? UserAccountMutationEvent.copiedSqlRows(
+                    owner, "SourceUid01", "AccountUid1", "ActorUid001", 1)
+                : new UserAccountMutationEvent(owner, "AccountUid1", "ActorUid001", op));
     var audit = record();
     assertEquals(
         switch (op) {
-          case NEW_ENTITY_SAVE -> "AE-016";
+          case NEW_ENTITY_SAVE, SQL_COPY_INSERT -> "AE-016";
           case UPDATE_REQUEST -> "AE-017";
           case DELETE_REQUEST -> "AE-018";
         },
@@ -244,6 +248,52 @@ class UserAccountMutationAuditTest {
     assertFalse(data.has("code"));
     assertFalse(data.has("token"));
     assertFalse(data.has("attributes"));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {1, 2})
+  void positiveSqlCopyRecordsKeepOnlyUidArgumentsAndResultCount(int rows) throws Exception {
+    listener()
+        .onApplicationEvent(
+            UserAccountMutationEvent.copiedSqlRows(
+                owner, "SourceUid01", "TargetUid01", "ActorUid001", rows));
+    var audit = record();
+    var data = mapper.readTree(audit.getData());
+    assertEquals("AE-016", audit.getCode());
+    assertEquals("SQL_COPY_INSERT", data.get("operation").asText());
+    assertEquals("SQL_COPY_INSERT_RESULT", data.get("stateScope").asText());
+    assertEquals(rows, data.get("affectedRows").asInt());
+    assertEquals("SourceUid01", data.get("sourceSubjectUid").asText());
+    assertEquals("TargetUid01", data.get("subjectUid").asText());
+    assertEquals("ACTING_USER_UID_ARGUMENT", data.get("actorSource").asText());
+    assertEquals("NEW_USER_UID_ARGUMENT", data.get("targetSource").asText());
+    assertEquals("SOURCE_USER_UID_ARGUMENT", data.get("sourceSubjectSource").asText());
+    assertEquals("SQL_COPY_INSERT_RESULT", audit.getAttributes().get("stateScope"));
+    assertEquals("SourceUid01", audit.getAttributes().get("sourceSubjectUid"));
+    assertFalse(data.has("password"));
+    assertFalse(data.has("username"));
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, -1})
+  void nonpositiveSqlCopiesCannotBeDeclaredAsCreation(int rows) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            UserAccountMutationEvent.copiedSqlRows(
+                owner, "SourceUid01", "TargetUid01", "ActorUid001", rows));
+  }
+
+  @Test
+  void ordinaryConstructorsCannotClaimASqlCopyResult() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new UserAccountMutationEvent(
+                owner,
+                "TargetUid01",
+                "ActorUid001",
+                UserAccountMutationEvent.Operation.SQL_COPY_INSERT));
   }
 
   private void transaction(boolean readOnly) {

@@ -47,6 +47,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class UserAccountMutationStoreTest {
+  private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
   private final EntityManager em = mock(EntityManager.class);
   private final Session session = mock(Session.class);
   private final ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
@@ -61,12 +62,7 @@ class UserAccountMutationStoreTest {
     CurrentUserUtil.injectUserInSecurityContext(actor);
     store =
         new HibernateUserStore(
-            em,
-            mock(JdbcTemplate.class),
-            publisher,
-            acl,
-            mock(SchemaService.class),
-            mock(QueryCacheManager.class));
+            em, jdbc, publisher, acl, mock(SchemaService.class), mock(QueryCacheManager.class));
   }
 
   @AfterEach
@@ -245,5 +241,63 @@ class UserAccountMutationStoreTest {
     other.updateNoAcl(orgUnit);
     verify(session).update(orgUnit);
     verifyNoInteractions(publisher);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 2})
+  void onlyPositiveAccountCopySqlResultsPublishUidMetadata(int rows) {
+    sqlLookups();
+    when(jdbc.update(anyString(), any(Object[].class))).thenReturn(rows);
+    assertEquals(rows, copyAccount());
+    if (rows == 0) verifyNoInteractions(publisher);
+    else {
+      var events = ArgumentCaptor.forClass(UserAccountMutationEvent.class);
+      verify(publisher).publishEvent(events.capture());
+      var event = events.getValue();
+      assertEquals("SourceUid01", event.getSourceSubjectUid());
+      assertEquals("TargetUid01", event.getSubjectUid());
+      assertEquals("ActorUid001", event.getActorUid());
+      assertEquals(rows, event.getAffectedRows());
+      assertEquals(UserAccountMutationEvent.Operation.SQL_COPY_INSERT, event.getOperation());
+      assertSame(publisher, event.getSource());
+    }
+  }
+
+  @Test
+  void failedAccountCopySqlDoesNotPublishACreation() {
+    sqlLookups();
+    when(jdbc.update(anyString(), any(Object[].class)))
+        .thenThrow(new IllegalStateException("private-sql"));
+    assertThrows(IllegalStateException.class, this::copyAccount);
+    verifyNoInteractions(publisher);
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+  void prerequisiteLookupFailureDoesNotPublishACreation(boolean sequence) {
+    sqlLookups();
+    if (sequence)
+      when(jdbc.queryForObject(anyString(), eq(Long.class)))
+          .thenThrow(new IllegalStateException("private-sequence"));
+    else
+      when(jdbc.queryForObject(anyString(), eq(Long.class), eq("ActorUid001")))
+          .thenThrow(new IllegalStateException("private-actor-lookup"));
+    assertThrows(IllegalStateException.class, this::copyAccount);
+    verifyNoInteractions(publisher);
+  }
+
+  private void sqlLookups() {
+    when(jdbc.queryForObject(anyString(), eq(Long.class))).thenReturn(41L);
+    when(jdbc.queryForObject(anyString(), eq(Long.class), eq("ActorUid001"))).thenReturn(1L);
+  }
+
+  private int copyAccount() {
+    return store.insertUserCopy(
+        org.hisp.dhis.common.UID.of("SourceUid01"),
+        org.hisp.dhis.common.UID.of("TargetUid01"),
+        java.util.UUID.randomUUID(),
+        "private-replica-name",
+        "private-encoded-password",
+        org.hisp.dhis.common.UID.of("ActorUid001"));
   }
 }

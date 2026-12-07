@@ -33,22 +33,57 @@ import java.util.Objects;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
-/** A staged user-account operation containing UIDs only, never account credentials. */
+/**
+ * A staged user-account operation containing UIDs and SQL result counts only, never account
+ * credentials.
+ */
 @Getter
 public class UserAccountMutationEvent extends ApplicationEvent {
   public enum Operation {
     NEW_ENTITY_SAVE,
+    SQL_COPY_INSERT,
     UPDATE_REQUEST,
     DELETE_REQUEST
   }
 
+  private final String sourceSubjectUid;
+  private final Integer affectedRows;
   private final String subjectUid;
   private final String actorUid;
   private final Operation operation;
 
   public UserAccountMutationEvent(
       Object owner, String subjectUid, String actorUid, Operation operation) {
+    this(owner, subjectUid, actorUid, operation, null, null);
+  }
+
+  public static UserAccountMutationEvent copiedSqlRows(
+      Object owner,
+      String sourceSubjectUid,
+      String targetSubjectUid,
+      String actorUid,
+      int affectedRows) {
+    return new UserAccountMutationEvent(
+        owner,
+        targetSubjectUid,
+        actorUid,
+        Operation.SQL_COPY_INSERT,
+        sourceSubjectUid,
+        affectedRows);
+  }
+
+  private UserAccountMutationEvent(
+      Object owner,
+      String subjectUid,
+      String actorUid,
+      Operation operation,
+      String sourceSubjectUid,
+      Integer affectedRows) {
     super(owner);
+    if (operation == Operation.SQL_COPY_INSERT && (affectedRows == null || affectedRows <= 0))
+      throw new IllegalArgumentException("Account SQL copy requires positive inserted rows");
+    this.sourceSubjectUid = sourceSubjectUid;
+    this.affectedRows = affectedRows;
     this.subjectUid = subjectUid;
     this.actorUid = actorUid;
     this.operation = Objects.requireNonNull(operation);

@@ -113,12 +113,15 @@ public class UserAccountMutationAuditListener
       boolean databaseEnabled) {
     String eventId =
         switch (event.getOperation()) {
-          case NEW_ENTITY_SAVE -> "AE-016";
+          case NEW_ENTITY_SAVE, SQL_COPY_INSERT -> "AE-016";
           case UPDATE_REQUEST -> "AE-017";
           case DELETE_REQUEST -> "AE-018";
         };
     String recordId = UUID.randomUUID().toString();
     Instant occurredAt = Instant.now();
+    boolean sqlCopy = event.getOperation() == UserAccountMutationEvent.Operation.SQL_COPY_INSERT;
+    boolean knownSource =
+        event.getSourceSubjectUid() != null && !event.getSourceSubjectUid().isBlank();
     boolean knownTarget = event.getSubjectUid() != null && !event.getSubjectUid().isBlank();
     Map<String, Object> fields = new LinkedHashMap<>();
     fields.put("eventId", eventId);
@@ -128,11 +131,26 @@ public class UserAccountMutationAuditListener
     fields.put("actor", "SYSTEM");
     fields.put("initiatorVerified", false);
     fields.put("operation", event.getOperation().name());
+    if (sqlCopy) {
+      fields.put("stateScope", "SQL_COPY_INSERT_RESULT");
+      fields.put("affectedRows", event.getAffectedRows());
+      fields.put(
+          "sourceSubjectSource",
+          knownSource ? "SOURCE_USER_UID_ARGUMENT" : "UNRESOLVED_SOURCE_USER_UID_ARGUMENT");
+      if (knownSource) fields.put("sourceSubjectUid", event.getSourceSubjectUid());
+    }
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
-    fields.put("actorSource", knownActor ? "NATIVE_CALLER_UID" : "UNRESOLVED_NATIVE_CALLER");
+    fields.put(
+        "actorSource",
+        knownActor
+            ? sqlCopy ? "ACTING_USER_UID_ARGUMENT" : "NATIVE_CALLER_UID"
+            : "UNRESOLVED_NATIVE_CALLER");
     if (knownActor) fields.put("actorUid", event.getActorUid());
     fields.put(
-        "targetSource", knownTarget ? "ACCOUNT_METADATA_UID" : "UNRESOLVED_ACCOUNT_METADATA_UID");
+        "targetSource",
+        knownTarget
+            ? sqlCopy ? "NEW_USER_UID_ARGUMENT" : "ACCOUNT_METADATA_UID"
+            : "UNRESOLVED_ACCOUNT_METADATA_UID");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
     fields.put("outcome", outcome);
     fields.put("completionScope", observed ? "ENCLOSING_SPRING_TRANSACTION" : "UNVERIFIED");
@@ -152,6 +170,10 @@ public class UserAccountMutationAuditListener
       attributes.put("recordId", recordId);
       attributes.put("outcome", outcome);
       attributes.put("operation", event.getOperation().name());
+      if (sqlCopy) {
+        attributes.put("stateScope", "SQL_COPY_INSERT_RESULT");
+        if (knownSource) attributes.put("sourceSubjectUid", event.getSourceSubjectUid());
+      }
       if (knownTarget) attributes.put("subjectUid", event.getSubjectUid());
       Audit audit =
           Audit.builder()
