@@ -1,6 +1,6 @@
 # AFTA remediation implementation progress
 
-Updated: **6 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
+Updated: **7 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.
 
@@ -8,9 +8,9 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Current progress snapshot
 
-Latest recorded implementation: **6 December 2026**. Branch: `work`.
+Latest recorded implementation: **7 December 2026**. Branch: `work`.
 
-**73 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**74 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,24 +19,19 @@ Latest recorded implementation: **6 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-06-73)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-07-74)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-06-73)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-07-74)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
-### Work recorded on 6 December 2026
+### Work recorded on 7 December 2026
 
 Test totals belong to each linked execution record and overlap across fixes; do not sum them as unique tests.
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
-| 1 (`FAU_GEN.1.1`) | [d54b83553c](https://github.com/PardasHealth/dhis2-core/commit/d54b83553cc31eb373ffed32379df07e4564d957) | [Account disabled-flag completion records in both required sinks](afta-account-status-completion-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [6b1aba46de](https://github.com/PardasHealth/dhis2-core/commit/6b1aba46de0a098322d36eb0f780ed4f3cba2261) | [Role and group mutation records in both required sinks](afta-role-group-mutation-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [cdc0bd9ea7](https://github.com/PardasHealth/dhis2-core/commit/cdc0bd9ea7450b995ce746872a280a6aa75df061) | [Token mutation records in both required sinks](afta-token-mutation-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [d012e3ef60](https://github.com/PardasHealth/dhis2-core/commit/d012e3ef60e3b59af48655effe7440b7ab636854) | [Two-factor configuration records in both required sinks](afta-two-factor-mutation-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [c1a600ef83](https://github.com/PardasHealth/dhis2-core/commit/c1a600ef83c86408485445b3a45a21719162d0b5) | [User-account lifecycle records in both required sinks](afta-user-account-lifecycle-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [77d0932625](https://github.com/PardasHealth/dhis2-core/commit/77d09326255f0dc3f2c7835eece4d05040c5f0ab) | [User-account modification records in both required sinks](afta-user-account-modification-dual-sink.md) |
+| 1 (`FAU_GEN.1.1`) | [72380663bc](https://github.com/PardasHealth/dhis2-core/commit/72380663bc85c79c25e8521fdfb9a3b6b041a036) | [SQL group-membership records in both required sinks](afta-group-membership-dual-sink.md) |
 
 ### Remaining gaps and acceptance
 
@@ -58,6 +53,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 7 December 2026 follow-up: SQL group-membership changes
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-022, group-membership SQL subset.** Record positive pair changes and canonical transaction outcomes without member-list serialization. [101 passing tests completed 6 December, native commit/rollback/no-op evidence and remaining acceptance](afta-group-membership-dual-sink.md) are recorded. Twenty approved IDs have some bounded both-sink evidence, not full acceptance. Activity increases to **74 implementation commits**, while linked coverage remains **28/78 primary entries**. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 6 December 2026 follow-up: account enable/disable flags
 

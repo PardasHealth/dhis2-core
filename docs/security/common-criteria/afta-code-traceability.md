@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **6 December 2026**. Branch: `work`. Reviewed code snapshot:
-`d54b83553c`. Subsequent documentation-only commits do not change that code.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
+`72380663bc`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the sixty-two recent implementation fixes to selected checklist
+This guide traces the sixty-three recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -113,6 +113,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-017 | Applied 6 December: safe account update/merge/internal/metadata request snapshots and both-sink completion collection | [77d0932625](https://github.com/PardasHealth/dhis2-core/commit/77d09326255f0dc3f2c7835eece4d05040c5f0ab) | [Account modification trace](afta-user-account-modification-dual-sink.md), [74-test execution record](../evidence/afta-user-account-modification-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-020/AE-021 | Applied 6 December: safe role/group CRUD requests and transaction-outcome collection in both sinks | [6b1aba46de](https://github.com/PardasHealth/dhis2-core/commit/6b1aba46de0a098322d36eb0f780ed4f3cba2261) | [Role/group trace](afta-role-group-mutation-dual-sink.md), [135-test execution record](../evidence/afta-role-group-mutation-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-019 | Applied 6 December: safe disabled-flag Hibernate completion snapshots and canonical both-sink records | [d54b83553c](https://github.com/PardasHealth/dhis2-core/commit/d54b83553cc31eb373ffed32379df07e4564d957) | [Account status trace](afta-account-status-completion-dual-sink.md), [88-test execution record](../evidence/afta-account-status-completion-dual-sink-2026-12-06.json) |
+| 1: `FAU_GEN.1.1`; AE-022 group subset | Applied 7 December: positive SQL membership pair snapshots and canonical completion collection | [72380663bc](https://github.com/PardasHealth/dhis2-core/commit/72380663bc85c79c25e8521fdfb9a3b6b041a036) | [Membership trace](afta-group-membership-dual-sink.md), [101-test execution record](../evidence/afta-group-membership-dual-sink-2026-12-06.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -604,3 +605,7 @@ AFTA row without its remaining acceptance work.
 ## 62. Account enable/disable completion collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-019.** Observe selected disabled-flag update-action snapshots and collect confirmed/nonconfirmed completion records without profile serialization. [Code, 88 passing tests and remaining acceptance](afta-account-status-completion-dual-sink.md) include sixteen native flag-direction/path/commit/rollback cases. SQL/bulk/external paths, missing/pre-flush evidence and production recovery remain open. Row 1 remains Partial evidence.
+
+## 63. SQL group-membership change collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-022, group-membership SQL subset.** Stage positive add/remove pair changes before cache/timestamp work and collect safe UID/row-count completion records in both sinks. [Code, 101 passing tests and remaining acceptance](afta-group-membership-dual-sink.md) include native service/store commit/rollback and no-op controls. Role assignments, ORM/bulk/cascade paths and production recovery remain open. Row 1 remains Partial evidence.
