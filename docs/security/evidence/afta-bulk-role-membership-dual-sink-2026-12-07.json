@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-022 exact bulk user-role membership deletions in logs and audit database.",
+  "reviewed_parent_commit": "7a19a0e86cccd934345cdb59c90c715990f11444",
+  "implementation_commit": "c44366b85b42ae228f2593903d4ebabc53dd726d",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-022"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "080d83fd30b61426d44f54128b7a7389e687022406c771eda6ec458a0872948e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InitialRoleAssignmentAuditListener.java": "8e49c6a9f3dbf523bb0b67b7823aedc21d2c7bc45fab3da9b3ca2772b9be6e83",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditListener.java": "5bfe8838baabf872e5dbabd3f0c020512e2d0522eddd94d482407c55030e9ee9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationAuditListener.java": "b74066fff75a8dcb012b5c3b2dd6a2db2e566fca20d9f59855febc2173dee87d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationEvent.java": "fe4646a34c03bbcbf19e17c58ea80482d60a66efa369fcff8a5ed8b403fb5bc9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/UserRoleDeletionHandler.java": "447a92d2ca25b6ce374376959adf627f123eee1c69afbbabf3bd93ded01378e2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserRoleStore.java": "4025b37823b28f04a1eab3edc0d46499e3389a121dedc08581535e8efdc0d432",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserRole.hbm.xml": "214fd517b3aa346592f61f78eb7a6de26ceccb2e003861a3b8390c513d64488c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/BulkRoleMembershipStoreTest.java": "2def5f260a45a961ea6588c000778039ce5bd30fdd15c894bc6ef0107710febb",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/InitialRoleAssignmentAuditTest.java": "348f031feda14d5360198dfce91c87b17a99c9793b0008dde553edaf5e67bde8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditTest.java": "020a7dd53f95ec03873a589b457acf77cc95b0bbba2df0c2a24415c2a33b0b9d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentMutationAuditTest.java": "520ba58a5afc435b7dfbe9b999ed3096a11ba884063709ab14df1ab8cae94bf1",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "4b2b85d73d1f4fd2a2e9065e75b5fd2985acad9edf06d17a3b520be6fff718cb",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/BulkGroupMembershipH2Test.java": "f3ca742c13f79468c5d8cefadba5e360edaf20104d0a25b8be885f5a52493bec",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/BulkRoleMembershipH2Test.java": "cfa927342943a2918800b906eb9c141c97a001fe44e3e42cdf5a75cfc75b122f",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.BulkRoleMembershipStoreTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentMutationAuditTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.InitialRoleAssignmentAuditTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentCollectionAuditTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.BulkRoleMembershipH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 108,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 166,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.BulkRoleMembershipStoreTest.xml": "8283b24b18889de91153e90d43fda5d739f671a3f961af02e925cd0ec28cfc0b",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentMutationAuditTest.xml": "099eb6596af58e166d874923034487a1ac4c7efbb98bf6eb2fbce395c0c2df44",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.InitialRoleAssignmentAuditTest.xml": "c0c0e341bfb77147918f9e797dd6fe61caf5474dac3a5509396758c733a5346d",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentCollectionAuditTest.xml": "b9588514b220c1f6f8d3bebf6c88c286be81b2cf503c97dfcf7af4e2f6ea5d11",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.BulkRoleMembershipH2Test.xml": "851822b06d47b02a90383c339bb7c8bd1645ec6a9bd30a5202d67382ae877f7c",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test.xml": "9d4eb834918c62d8e702e032deb975b462f9b52e91c21cec87b40f2b63d4ac82",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "f5e238c2ba00aef64f54edbbe4e9e3f028f2a37b3f9c153d94d3ad4ba57aa93d"
+  },
+  "baseline_kind": "New role bulk returned-row producer with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=BulkRoleMembershipStoreTest,RoleAssignmentMutationAuditTest,InitialRoleAssignmentAuditTest,RoleAssignmentCollectionAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=BulkRoleMembershipH2Test,BulkGroupMembershipH2Test -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-bulk-role-unit.log": "db0cf04d02756edf01cf29506994c24edd1d82e5d3b1a168a5a7dd3cf5e9ddd4",
+    "afta-bulk-role-h2.log": "1a027d96bb9f8a162b2a3cf01835ec5dbd9f46d24eb370347cadeb176134635e",
+    "afta-bulk-role-postgres.log": "c94f90e0356e325c7eccf73ac016bf89e95b96f635193d1653235d4eefc5c913"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      90
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers UserRoleStore.removeAllMemberships SQL deletion and its user-deletion handler path only. Role copying, role-object/group-object deletion, collection recreation/removal, other SQL/ORM/import paths and external providers remain unverified.",
+    "The original DELETE target predicate is retained. PostgreSQL DELETE RETURNING or H2 OLD TABLE returns actual deleted row identities in the same statement. LEFT JOIN preserves deletion when a role lookup is missing; a positive returned row still generates a record with unresolved role identity rather than an invented UID.",
+    "One canonical record per returned row, SQL_BULK_DELETE_RETURNED_ROW scope and affectedRows=1. The method has no caller parameter; actorUid is absent and actorSource=NOT_SUPPLIED_BY_BULK_OPERATION. No independent actor attribution is claimed.",
+    "Native PostgreSQL covers two role pairs for direct-store and user-service deletion, committed and rolled back, plus repeated no-op deletion. Independent SQL and exact file/database readback are checked.",
+    "H2 compatibility uses real minimal-schema SQL/transactions with mocked Hibernate metadata/publisher. A deliberately missing role lookup tests preserved deletion/unresolved UID behavior; it is not proof of tamper handling or canonical collection on a full H2 application schema.",
+    "Existing bulk cache and role-copy behavior is unchanged; no new cache eviction, distributed invalidation or other mutation-path guarantee is added.",
+    "Enclosing Spring completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Returned deletion rows are statement evidence, not final authorization state.",
+    "Publication/audit failure can interrupt remaining batch collection. No durable outbox, loss-free batch capture, replay, alert transport, fsync, crash-survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}

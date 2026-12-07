@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, bulk user-group deletion subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [bulk user-role deletion collection](afta-bulk-role-membership-dual-sink.md) adds the role store and its user-deletion handler path. The group results below retain their original scope; role copying and other mutation paths remain open.
+
 ## Actual deleted pair rows
 
 `HibernateUserGroupStore.removeAllMemberships` previously deleted membership rows without a canonical assignment event. It now retains the original target DELETE predicate and returns group identities from that same statement. PostgreSQL uses a DELETE RETURNING data-modifying CTE; the H2 dialect uses OLD TABLE. A LEFT JOIN resolves group UIDs without excluding deletion of a row whose group lookup is missing. This avoids auditing a pre-read of candidate pairs as if they were deleted.
