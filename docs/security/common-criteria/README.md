@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Are copied role records tied only to inserted pairs, with separate source/target UIDs? | [Row 1 / AE-022 SQL role-copy scope and completion evidence](afta-role-membership-copy-dual-sink.md) |
 | Are bulk user-role deletions tied to actual removed rows, including missing UID lookups? | [Row 1 / AE-022 bulk role SQL count, scope and completion evidence](afta-bulk-role-membership-dual-sink.md) |
 | Are bulk user-group deletion records tied to actual removed rows? | [Row 1 / AE-022 bulk group pair and completion evidence](afta-bulk-group-membership-dual-sink.md) |
 | Are positive SQL group-membership pair changes collected without member lists? | [Row 1 / AE-022 group subset: UID/row-count completion evidence](afta-group-membership-dual-sink.md) |

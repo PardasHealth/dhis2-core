@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-022 inserted user-role membership copy rows in logs and audit database.",
+  "reviewed_parent_commit": "ec07eeecaf51fe0ebe83e272a441a51b63c34110",
+  "implementation_commit": "41cd025e840e73a841cd79edaedbe1cc6df95b00",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-022"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "fa7c7972b39fa31a2e4a28d7dee021cccb7dc6c3407e0b905ee2b6723875d963",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InitialRoleAssignmentAuditListener.java": "8e49c6a9f3dbf523bb0b67b7823aedc21d2c7bc45fab3da9b3ca2772b9be6e83",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditListener.java": "5bfe8838baabf872e5dbabd3f0c020512e2d0522eddd94d482407c55030e9ee9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationAuditListener.java": "54cb5a5c1285c84fe9dcca68d656cfa7f460e4485d317776f18c87eed05530e2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationEvent.java": "c99c006e3628440a6d019a3e6b8ace7cc2ba56c85c587f797721baf649d528f4",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserService.java": "a01558cf46c98e800677c96f7561aa59bcff71e237373277f3649615fb703ef6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/UserRoleDeletionHandler.java": "447a92d2ca25b6ce374376959adf627f123eee1c69afbbabf3bd93ded01378e2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserRoleStore.java": "6d8c94d1c033a98316a32cf52e603a792e063862f3e810f75bdbc681e433143a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserStore.java": "2e8e64d1aa24a849caefe38facc7822210fdcba5f854a22ff9e6326fa8efbda8",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserRole.hbm.xml": "214fd517b3aa346592f61f78eb7a6de26ceccb2e003861a3b8390c513d64488c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/BulkRoleMembershipStoreTest.java": "50360d5120d5e9d60044c327a7307773cb259a54a584efdac30e4bb6cf201966",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/InitialRoleAssignmentAuditTest.java": "348f031feda14d5360198dfce91c87b17a99c9793b0008dde553edaf5e67bde8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditTest.java": "020a7dd53f95ec03873a589b457acf77cc95b0bbba2df0c2a24415c2a33b0b9d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentMutationAuditTest.java": "6dcd859dd9af4dd7ac043d6b2b841c5ba7742b8b21ca482fcebefd597f0948fc",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "e40870831a27f9b3fd5d6ba31bb6470fd3250a51613e1da5623d48cf2f667c8d",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/BulkGroupMembershipH2Test.java": "f3ca742c13f79468c5d8cefadba5e360edaf20104d0a25b8be885f5a52493bec",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/BulkRoleMembershipH2Test.java": "cfa927342943a2918800b906eb9c141c97a001fe44e3e42cdf5a75cfc75b122f",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/RoleMembershipCopyH2Test.java": "64992f81ab7c636f376010a613081c3a99762d4ba5cd1406597523e3ee34bd19",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.BulkRoleMembershipStoreTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentMutationAuditTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.InitialRoleAssignmentAuditTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentCollectionAuditTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.RoleMembershipCopyH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.BulkRoleMembershipH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 184,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.BulkRoleMembershipStoreTest.xml": "8ea5e23f829c78f8c20b60a4e504ed0b87aa9890c80d80ff92f4bee95af50a2f",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentMutationAuditTest.xml": "08ecd17f742d17c0bffa1433bee2702e13ebf4d45f99cd99465616bad28b8568",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.InitialRoleAssignmentAuditTest.xml": "7576fd0174f3d5c2323c542994fcfe9b665ad4f54029dd9197dffa1093f7747f",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentCollectionAuditTest.xml": "ec95104dae6b19094bd89faa98534e6be2e76c9a1d128ef8dbe39c5a6cd1f404",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.RoleMembershipCopyH2Test.xml": "2363035c5b79474bb44f35e205db3d8f784918c2ce5c9bf2953a0aa6760a7d7f",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.BulkRoleMembershipH2Test.xml": "913d174eee81b1dba531e38557b66d3e4e6c43e87e3f380ccac006631ecaf7bf",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test.xml": "3f9f655d32a5e9bcd66a00df4ee6599cfd73c86e0db8a959b650ad19c230837c",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "f4f6b5301083855810caaef5214481b1d07ee94abba00493a194315fe14cd6e7"
+  },
+  "baseline_kind": "New role-copy returned-row producer with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=BulkRoleMembershipStoreTest,RoleAssignmentMutationAuditTest,InitialRoleAssignmentAuditTest,RoleAssignmentCollectionAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=RoleMembershipCopyH2Test,BulkRoleMembershipH2Test,BulkGroupMembershipH2Test -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-role-copy-unit.log": "79b09ec06329325879f084a738975bae6d06d6551110ed55b2531dd61d0a5751",
+    "afta-role-copy-h2.log": "5f5fc952a9395f9ccd9de8dd83cf137bb84459118c930517e9c71061e9e81493",
+    "afta-role-copy-postgres.log": "65b399ecc9c47f9b25672b8651b1b913bed1e0d62a4a2f13e3f0ec73dc3f7dc3"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      91
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers UserRoleStore.copyRoleMemberships SQL insertion and the native user-service replication path only. HTTP replication, rejected/concurrent copies, other import/ORM/SQL/external paths and collection/object deletion remain unverified.",
+    "The original INSERT SELECT and NOT EXISTS predicates and parameter order are retained. PostgreSQL INSERT RETURNING or H2 FINAL TABLE returns only inserted row identities in the same statement; duplicate, self and empty-source copies do not generate change records.",
+    "One canonical record per returned row with SQL_COPY_RETURNED_ROW scope and affectedRows=1. Source/target user UIDs are contextual method arguments, not actor identity. The method has no caller parameter; actorUid is absent and actorSource=NOT_SUPPLIED_BY_BULK_OPERATION.",
+    "Missing role UID lookup still produces a positive-row record with unresolved identity. A copied source UID is retained separately from the target UID; no user/role object, name, authority, profile, password or member set is retained or serialized.",
+    "Native PostgreSQL covers direct store with an existing target pair and service replication into a new account, committed and rolled back. Independent SQL checks every source/target pair and target existence; file/database JSON matches exactly. Repeated and self-copy controls add no records.",
+    "H2 uses real minimal-schema SQL/transactions with mocked Hibernate metadata/publisher, including missing role lookup, duplicate/self/missing-source copies and unaffected source/other users. This is SQL compatibility, not canonical H2 collection, tamper acceptance or a full application schema.",
+    "Replication roles are not replication account creation: DefaultUserService.replicateUser separately invokes HibernateUserStore.insertUserCopy raw SQL, whose AE-016 canonical producer/collection remains unverified. Ancillary replication actions and group copies are separate acceptance work.",
+    "Existing SQL-copy cache and authorization behavior is unchanged; no new cache eviction, distributed invalidation, permission, retry or concurrency guarantee is added.",
+    "Enclosing Spring completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. Publication/audit failure can interrupt remaining batch collection; no durable outbox, loss-free batch capture, replay, alert transport, fsync, crash-survival or production recovery guarantee is added.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}

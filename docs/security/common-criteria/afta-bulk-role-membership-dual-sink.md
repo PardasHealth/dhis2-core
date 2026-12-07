@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Branch: `work`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, bulk user-role deletion subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent [SQL role-copy collection](afta-role-membership-copy-dual-sink.md) adds inserted-row evidence for the role-copy store and native replication path. The deletion results below retain their original scope; HTTP/rejected/concurrent copies and other lifecycle paths remain open.
+
 ## Returned SQL rows and explicit scope
 
 `HibernateUserRoleStore.removeAllMemberships` previously deleted role pairs without a canonical assignment event. It now retains the original target DELETE predicate and returns role identities from the same statement, using PostgreSQL DELETE RETURNING or the H2 OLD TABLE equivalent. A LEFT JOIN resolves role UIDs without excluding deletion when lookup data is missing. Empty results and repeated deletes publish no change.
