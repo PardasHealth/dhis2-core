@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `72380663bc`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `a588899104`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -30,6 +30,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `72380663bc`.
 | Role/group CRUD | [AE-020/AE-021 safe requests](afta-role-group-mutation-dual-sink.md) add store/metadata-import kind/UID records and native HTTP/service commit/rollback evidence. Assignment/sharing, SQL/bulk/external paths and production recovery remain open. |
 | Account enable/disable flag | [AE-019 completion snapshots](afta-account-status-completion-dual-sink.md) observe selected Hibernate update actions with confirmed/nonconfirmed outcomes and safe Boolean/UID projection. SQL/bulk/external paths, missing/pre-flush evidence and production acceptance remain open. |
 | SQL group-membership changes | [AE-022 positive pair changes](afta-group-membership-dual-sink.md) stage UID/row-count snapshots before cache/timestamp work and collect completion in both sinks. Role assignments, ORM/bulk/cascade paths and production recovery remain open. |
+| Existing role collection assignments | [AE-022 safe role UID deltas](afta-role-assignment-dual-sink.md) collect staged differences and enclosing completion in both sinks, including equal-size replacement. Initial/recreated/removed collections, bulk/external paths and production recovery remain open. |
 
 ## Confirmed gap and fix
 

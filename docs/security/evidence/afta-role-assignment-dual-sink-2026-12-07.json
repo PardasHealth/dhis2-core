@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-022 existing role collection delta subset in logs and audit database.",
+  "reviewed_parent_commit": "192c22df78d1ef0906760d9c72489ef6caee6c17",
+  "implementation_commit": "a588899104d1f150d3350cdbeb0bc8ed3d4d3c43",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-022"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "c1a5036196d20edab92f6263301e2d038573482bc5ce764283e72c7969ef3b4b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditListener.java": "5bfe8838baabf872e5dbabd3f0c020512e2d0522eddd94d482407c55030e9ee9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationAuditListener.java": "6c29de225669f0f5faf07bd709ffeafe58d4bbc826bdad8e80f5df03fb5e0dce",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/RoleAssignmentMutationEvent.java": "1896adc9706b1c4911d48f46b8a78f067b3449bcc66ffb67a8a102e8a23f6a8b",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserRole.hbm.xml": "214fd517b3aa346592f61f78eb7a6de26ceccb2e003861a3b8390c513d64488c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentCollectionAuditTest.java": "020a7dd53f95ec03873a589b457acf77cc95b0bbba2df0c2a24415c2a33b0b9d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/RoleAssignmentMutationAuditTest.java": "489691ddc4fcc5b5e5d519530a24af3be62a9e47f2b1465ac99fa6c5e80e16b9",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "468667cc331af291963ad9e46e7d23d37982d2b67bf1d75f7a84a8b9d15c8a50",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentMutationAuditTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.RoleAssignmentCollectionAuditTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 124,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentMutationAuditTest.xml": "0e7472e297e569ac858371d5e953e2a71d8b673c77e0a5c3eeeb290850707147",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.RoleAssignmentCollectionAuditTest.xml": "1b8317ede88b8768e7d595904b2b767007212520752cf69bbbfecd7175a6d1f7",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "b0bd052eae5498e71935747f0bd302297375b0bf4318e61188759e753c72a5bf"
+  },
+  "baseline_kind": "New collection producer/event/collector, feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=RoleAssignmentMutationAuditTest,RoleAssignmentCollectionAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-role-unit.log": "9be3b0768da643c16bb2bacd710fc11da8ad9f029fd4b379893ba983a783341f",
+    "afta-role-postgres.log": "dee5f59c0df09712e0a19fd11d044978b7bd62ab0660d60c4489bf88a3b90b03"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      86
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Existing owning User.userRoles PRE_COLLECTION_UPDATE snapshot deltas only. Initial assignment, collection recreation/removal, owner deletion, bulk SQL and external writes are not established.",
+    "Set identity differences, including equal-cardinality replacement, are captured before snapshot replacement. These are staged deltas, not independent per-statement affected-row counts or final authorization state.",
+    "Unknown/malformed snapshots produce fixed diagnostics rather than inferred empty sets. Producer runtime failures are contained to preserve existing mutation behavior; no retry or loss-free collection guarantee is added.",
+    "Enclosing Spring completion has separate commit/rollback/unknown/read-only/savepoint/unverified labels. A later action or flush can supersede an earlier delta. No globally final or exactly-once role state is claimed.",
+    "Actor is a native security-context UID at collection observation, SYSTEM initiator with initiatorVerified=false; request/provider attribution outside tested contexts remains unverified.",
+    "Native paths cover HTTP metadata patch, user update, detached merge and internal no-ACL update with add/remove/equal-size replacement and committed/rolled-back transactions. SQL and actual flushed file/database records are checked.",
+    "Unit collaborators are mocked. Native no-op/repeated-flush controls do not establish all collection lifecycle paths.",
+    "REQUIRES_NEW completion writes cannot undo an already committed target. Spring can log/suppress completion failures; no durable outbox, replay, alert transport, fsync, crash survival or production recovery guarantee is added.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}

@@ -4,6 +4,8 @@ Updated: **7 December 2026**. Tests completed: **6 December 2026**. Branch: `wor
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-022, group-membership SQL subset. Required sinks: both logs and audit database. Status: Partial evidence.**
 
+Subsequent work adds [existing role-set delta collection](afta-role-assignment-dual-sink.md). The scope and test results below describe the SQL group-membership fix; its role-assignment limitation is historical, with the remaining role paths detailed in the later trace.
+
 ## Positive pair changes and scope
 
 `HibernateUserGroupStore.addMember/removeMember` bypass Hibernate collection events with UID-based SQL. These methods now stage an immutable event only when the statement reports a positive affected-row count. Duplicate adds, absent removals and missing pair rows remain no-ops without an assignment-change record. Existing SQL and boolean return behavior are retained.

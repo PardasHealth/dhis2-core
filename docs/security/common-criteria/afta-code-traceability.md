@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`72380663bc`. Subsequent documentation-only commits do not change that code.
+`a588899104`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the sixty-three recent implementation fixes to selected checklist
+This guide traces the sixty-four recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -23,7 +23,7 @@ For current activity, charts and remaining acceptance work, see the
 
 **Selected source row 1 (`FAU_GEN.1.1`)** now has a [user-approved 62-event list](afta-fau-gen-1-1-approved-events.md) and an explicit requirement for **both logs and audit-database collection**. Trace verification and further fixes using `AE-001`–`AE-062` as well as source row 1. The source classifications do not establish verified event coverage. This documentation decision adds no implementation fix and leaves the current status Partial evidence.
 
-The [AE-022 role-assignment source review](afta-role-assignment-review.md) identifies the next collection-specific gap for **Selected source row 1 (`FAU_GEN.1.1`)**. It is source-review evidence, adds no implementation fix and leaves acceptance counts unchanged.
+The [AE-022 role-assignment source review](afta-role-assignment-review.md) records the pre-implementation collection-specific gap for **Selected source row 1 (`FAU_GEN.1.1`)**. The review itself adds no implementation fix. The [subsequent role-set delta implementation](afta-role-assignment-dual-sink.md) supplies the bounded execution evidence.
 
 ## How to read the row references
 
@@ -116,6 +116,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-020/AE-021 | Applied 6 December: safe role/group CRUD requests and transaction-outcome collection in both sinks | [6b1aba46de](https://github.com/PardasHealth/dhis2-core/commit/6b1aba46de0a098322d36eb0f780ed4f3cba2261) | [Role/group trace](afta-role-group-mutation-dual-sink.md), [135-test execution record](../evidence/afta-role-group-mutation-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-019 | Applied 6 December: safe disabled-flag Hibernate completion snapshots and canonical both-sink records | [d54b83553c](https://github.com/PardasHealth/dhis2-core/commit/d54b83553cc31eb373ffed32379df07e4564d957) | [Account status trace](afta-account-status-completion-dual-sink.md), [88-test execution record](../evidence/afta-account-status-completion-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-022 group subset | Applied 7 December: positive SQL membership pair snapshots and canonical completion collection | [72380663bc](https://github.com/PardasHealth/dhis2-core/commit/72380663bc85c79c25e8521fdfb9a3b6b041a036) | [Membership trace](afta-group-membership-dual-sink.md), [101-test execution record](../evidence/afta-group-membership-dual-sink-2026-12-06.json) |
+| 1: `FAU_GEN.1.1`; AE-022 role subset | Applied 7 December: safe existing role-set UID differences and canonical completion collection | [a588899104](https://github.com/PardasHealth/dhis2-core/commit/a588899104d1f150d3350cdbeb0bc8ed3d4d3c43) | [Role assignment trace](afta-role-assignment-dual-sink.md), [124-test execution record](../evidence/afta-role-assignment-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -611,3 +612,7 @@ AFTA row without its remaining acceptance work.
 ## 63. SQL group-membership change collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Selected approved event: AE-022, group-membership SQL subset.** Stage positive add/remove pair changes before cache/timestamp work and collect safe UID/row-count completion records in both sinks. [Code, 101 passing tests and remaining acceptance](afta-group-membership-dual-sink.md) include native service/store commit/rollback and no-op controls. Role assignments, ORM/bulk/cascade paths and production recovery remain open. Row 1 remains Partial evidence.
+
+## 64. Existing role-assignment delta collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, existing role-set subset.** Observe added/removed role UIDs before Hibernate snapshot replacement and collect enclosing completion in both sinks. [Code, 124 passing tests and remaining acceptance](afta-role-assignment-dual-sink.md) include native HTTP/update/merge/internal add/remove/equal-size replacement commit/rollback. Initial/recreated/removed collections, bulk/external paths and production recovery remain open. Row 1 remains Partial evidence.

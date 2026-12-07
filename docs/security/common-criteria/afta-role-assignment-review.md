@@ -6,6 +6,8 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed commit: `749434c81cc3a6a8
 
 This source review narrows the next implementation gap. It adds no executable coverage, implementation fix or accepted event. The existing [SQL group-membership evidence](afta-group-membership-dual-sink.md) remains a separate bounded subset.
 
+The [subsequent implementation and tests](afta-role-assignment-dual-sink.md) address existing owning role-set updates. Initial assignments and collection recreation/removal remain open. The findings below describe the reviewed pre-implementation snapshot.
+
 ## Source findings
 
 | Source | Finding |
