@@ -126,6 +126,10 @@ public class SecuritySettingMutationAuditListener
       boolean logEnabled,
       boolean databaseEnabled) {
     String eventId = "AE-054";
+    String stateScope =
+        event.getOperation() == SecuritySettingMutationEvent.Operation.DELETE
+            ? "SQL_SETTING_DELETE_RETURNED_ROW"
+            : "SQL_SETTING_PUT_RESULT";
     String recordId = UUID.randomUUID().toString();
     Instant occurredAt = Instant.now();
     Map<String, Object> fields = new LinkedHashMap<>();
@@ -135,8 +139,8 @@ public class SecuritySettingMutationAuditListener
     fields.put("stagedAt", Instant.ofEpochMilli(event.getTimestamp()).toString());
     fields.put("actor", "SYSTEM");
     fields.put("initiatorVerified", false);
-    fields.put("operation", "PUT_REQUEST");
-    fields.put("stateScope", "SQL_SETTING_PUT_RESULT");
+    fields.put("operation", event.getOperation().name());
+    fields.put("stateScope", stateScope);
     fields.put("settingKey", event.getSettingKey());
     fields.put("affectedRows", event.getAffectedRows());
     boolean knownActor = actorUid != null && !actorUid.isBlank();
@@ -164,8 +168,8 @@ public class SecuritySettingMutationAuditListener
       attributes.put("eventId", eventId);
       attributes.put("recordId", recordId);
       attributes.put("outcome", outcome);
-      attributes.put("operation", "PUT_REQUEST");
-      attributes.put("stateScope", "SQL_SETTING_PUT_RESULT");
+      attributes.put("operation", event.getOperation().name());
+      attributes.put("stateScope", stateScope);
       attributes.put("settingKey", event.getSettingKey());
       Audit audit =
           Audit.builder()

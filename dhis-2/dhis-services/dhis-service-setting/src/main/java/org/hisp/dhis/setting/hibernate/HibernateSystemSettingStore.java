@@ -79,7 +79,7 @@ public class HibernateSystemSettingStore extends HibernateNativeStore<SystemSett
             .setParameter("value", value)
             .executeUpdate();
     if (updated > 0) {
-      publishAcceptedWrite(key, updated);
+      publishAcceptedMutation(key, updated, SecuritySettingMutationEvent.Operation.PUT_REQUEST);
       return;
     }
     sql =
@@ -89,18 +89,33 @@ public class HibernateSystemSettingStore extends HibernateNativeStore<SystemSett
             .setParameter("key", key)
             .setParameter("value", value)
             .executeUpdate();
-    publishAcceptedWrite(key, inserted);
+    publishAcceptedMutation(key, inserted, SecuritySettingMutationEvent.Operation.PUT_REQUEST);
   }
 
-  private void publishAcceptedWrite(String key, int affectedRows) {
+  private void publishAcceptedMutation(
+      String key, int affectedRows, SecuritySettingMutationEvent.Operation operation) {
     if (publisher != null && affectedRows > 0 && SecuritySettingMutationEvent.isAudited(key))
-      publisher.publishEvent(new SecuritySettingMutationEvent(publisher, key, affectedRows));
+      publisher.publishEvent(
+          new SecuritySettingMutationEvent(publisher, key, affectedRows, operation));
   }
 
   @Override
   public int delete(@Nonnull Set<String> keys) {
     if (keys.isEmpty()) return 0;
-    String sql = "delete from systemsetting where name in :keys";
-    return nativeSynchronizedQuery(sql).setParameterList("keys", keys).executeUpdate();
+    // Return actual deleted names so absent or nonsecurity requested keys are not misreported.
+    String sql =
+        "WITH removed AS (DELETE FROM systemsetting WHERE name IN :keys RETURNING name) SELECT name FROM removed";
+    var factory =
+        getSession()
+            .getSessionFactory()
+            .unwrap(org.hibernate.engine.spi.SessionFactoryImplementor.class);
+    if (factory.getJdbcServices().getDialect() instanceof org.hibernate.dialect.H2Dialect)
+      sql = "SELECT name FROM OLD TABLE (DELETE FROM systemsetting WHERE name IN :keys)";
+    @SuppressWarnings("unchecked")
+    java.util.List<String> deletedKeys =
+        nativeSynchronizedQuery(sql).setParameterList("keys", keys).getResultList();
+    for (String key : deletedKeys)
+      publishAcceptedMutation(key, 1, SecuritySettingMutationEvent.Operation.DELETE);
+    return deletedKeys.size();
   }
 }

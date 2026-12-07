@@ -2852,6 +2852,149 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "SERVICE_DELETE,minPasswordLength,15,true",
+    "SERVICE_DELETE,minPasswordLength,15,false",
+    "SERVICE_DELETE,keyLockMultipleFailedLogins,true,true",
+    "SERVICE_DELETE,keyLockMultipleFailedLogins,true,false",
+    "SERVICE_EMPTY_PUT,minPasswordLength,15,true",
+    "SERVICE_EMPTY_PUT,minPasswordLength,15,false",
+    "SERVICE_EMPTY_PUT,keyLockMultipleFailedLogins,true,true",
+    "SERVICE_EMPTY_PUT,keyLockMultipleFailedLogins,true,false",
+    "HTTP_SINGLE,minPasswordLength,15,true",
+    "HTTP_SINGLE,minPasswordLength,15,false",
+    "HTTP_SINGLE,keyLockMultipleFailedLogins,true,true",
+    "HTTP_SINGLE,keyLockMultipleFailedLogins,true,false",
+    "HTTP_BULK,minPasswordLength,15,true",
+    "HTTP_BULK,minPasswordLength,15,false",
+    "HTTP_BULK,keyLockMultipleFailedLogins,true,true",
+    "HTTP_BULK,keyLockMultipleFailedLogins,true,false"
+  })
+  void allowlistedSettingDeletesHaveReturnedKeyCompletionRecords(
+      String path, String key, String value, boolean commitDelete) throws Exception {
+    var settings = webApplicationContext.getBean(org.hisp.dhis.setting.SystemSettingsService.class);
+    var settingLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.SecuritySettingMutationAuditListener.class);
+    var config = settingLogger.getContext().getConfiguration();
+    var prior = config.getLoggers().get(settingLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            settingLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    config.addLogger(settingLogger.getName(), isolated);
+    settingLogger.getContext().updateLoggers();
+    try {
+      var loginResult = login("district", 200);
+      var authenticatedSession = (MockHttpSession) loginResult.getRequest().getSession(false);
+      assertNotNull(authenticatedSession);
+      injectAdminIntoSecurityContext();
+      settings.putAll(
+          java.util.Map.of(key, value, "applicationTitle", "private-delete-setting-marker"));
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          1,
+          securitySettingRows(key).stream()
+              .filter(row -> "PUT_REQUEST".equals(row.getAttributes().get("operation")))
+              .count());
+      assertTrue(securitySettingDeleteRows(key).isEmpty());
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      for (int repeat = 0; repeat < 2; repeat++) {
+        switch (path) {
+          case "SERVICE_DELETE" ->
+              settings.deleteAll(Set.of(key, "applicationTitle", "maxPasswordLength"));
+          case "SERVICE_EMPTY_PUT" ->
+              settings.putAll(
+                  java.util.Map.of(key, "", "applicationTitle", "", "maxPasswordLength", ""));
+          case "HTTP_SINGLE" ->
+              mvc.perform(
+                      org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                              "/api/systemSettings/" + key)
+                          .session(authenticatedSession))
+                  .andExpect(
+                      result ->
+                          assertEquals(
+                              204,
+                              result.getResponse().getStatus(),
+                              result.getResponse().getContentAsString()));
+          case "HTTP_BULK" ->
+              mvc.perform(
+                      org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                              "/api/systemSettings")
+                          .param("key", key, "applicationTitle", "maxPasswordLength")
+                          .session(authenticatedSession))
+                  .andExpect(
+                      result ->
+                          assertEquals(
+                              204,
+                              result.getResponse().getStatus(),
+                              result.getResponse().getContentAsString()));
+          default -> fail("Unexpected fixture path");
+        }
+        injectAdminIntoSecurityContext();
+      }
+      hibernateService.flushSession();
+      assertTrue(securitySettingDeleteRows(key).isEmpty());
+      if (commitDelete) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var rows = securitySettingDeleteRows(key);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("SQL_SETTING_DELETE_RETURNED_ROW", data.get("stateScope").asText());
+      assertEquals(key, data.get("settingKey").asText());
+      assertEquals(1, data.get("affectedRows").asInt());
+      assertEquals(getAdminUid(), data.get("actorUid").asText());
+      assertEquals(commitDelete ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+      assertFalse(data.has("value"));
+      assertFalse(data.has("settings"));
+      assertFalse(row.getData().contains("private-delete-setting-marker"));
+      assertFalse(row.getData().contains("applicationTitle"));
+      assertTrue(securitySettingDeleteRows("maxPasswordLength").isEmpty());
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      assertEquals(
+          commitDelete ? 0 : 1,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM systemsetting WHERE name=?", Integer.class, key));
+      if (!commitDelete)
+        assertEquals(
+            value,
+            jdbc.queryForObject("SELECT value FROM systemsetting WHERE name=?", String.class, key));
+      assertEquals(
+          commitDelete && !"HTTP_SINGLE".equals(path) ? 0 : 1,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM systemsetting WHERE name='applicationTitle'", Integer.class));
+    } finally {
+      try {
+        resetCommittedFixtures();
+      } finally {
+        settings.clearCurrentSettings();
+        org.springframework.test.util.ReflectionTestUtils.setField(settings, "allSettings", null);
+        config.removeLogger(settingLogger.getName());
+        if (prior != null) config.addLogger(settingLogger.getName(), prior);
+        settingLogger.getContext().updateLoggers();
+      }
+    }
+  }
+
+  private List<Audit> securitySettingDeleteRows(String key) {
+    return securitySettingRows(key).stream()
+        .filter(row -> "DELETE".equals(row.getAttributes().get("operation")))
+        .toList();
+  }
+
   private List<Audit> securitySettingRows(String key) {
     return repository
         .query(

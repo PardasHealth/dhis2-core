@@ -29,6 +29,7 @@
  */
 package org.hisp.dhis.setting;
 
+import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
@@ -36,6 +37,12 @@ import org.springframework.context.ApplicationEvent;
 /** An accepted SQL write to an allowlisted security key; values and settings maps are excluded. */
 @Getter
 public class SecuritySettingMutationEvent extends ApplicationEvent {
+  public enum Operation {
+    PUT_REQUEST,
+    DELETE
+  }
+
+  private final Operation operation;
   private static final Set<String> AUDITED_KEYS =
       Set.of(
           "minPasswordLength",
@@ -47,7 +54,13 @@ public class SecuritySettingMutationEvent extends ApplicationEvent {
   private final int affectedRows;
 
   public SecuritySettingMutationEvent(Object source, String settingKey, int affectedRows) {
+    this(source, settingKey, affectedRows, Operation.PUT_REQUEST);
+  }
+
+  public SecuritySettingMutationEvent(
+      Object source, String settingKey, int affectedRows, Operation operation) {
     super(source);
+    this.operation = Objects.requireNonNull(operation);
     if (!isAudited(settingKey) || affectedRows <= 0)
       throw new IllegalArgumentException(
           "Security setting observation requires an allowlisted key and positive SQL rows");

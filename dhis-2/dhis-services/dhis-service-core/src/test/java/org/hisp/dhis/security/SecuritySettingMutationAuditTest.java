@@ -274,6 +274,28 @@ class SecuritySettingMutationAuditTest {
     assertEquals("NATIVE_SECURITY_CONTEXT_UID_AT_SETTING_WRITE", data.get("actorSource").asText());
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 2})
+  void deletedRowsHaveTheirOwnScopeAndCompletionLabels(int status) throws Exception {
+    transaction(false);
+    listener()
+        .onApplicationEvent(
+            new SecuritySettingMutationEvent(
+                owner, "minPasswordLength", 1, SecuritySettingMutationEvent.Operation.DELETE));
+    verifyNoInteractions(persistence);
+    complete(status);
+    var audit = record();
+    var data = mapper.readTree(audit.getData());
+    assertEquals("DELETE", data.get("operation").asText());
+    assertEquals("SQL_SETTING_DELETE_RETURNED_ROW", data.get("stateScope").asText());
+    assertEquals("SQL_SETTING_DELETE_RETURNED_ROW", audit.getAttributes().get("stateScope"));
+    assertEquals(
+        status == 0 ? "COMMITTED" : status == 1 ? "ROLLED_BACK" : "COMPLETION_UNKNOWN",
+        data.get("outcome").asText());
+    assertFalse(data.has("value"));
+    assertFalse(data.has("settings"));
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager
