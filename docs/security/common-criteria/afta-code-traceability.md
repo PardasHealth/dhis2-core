@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`3c467a4dea`. Subsequent documentation-only commits do not change that code.
+`9ac2cbc2be`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the sixty-five recent implementation fixes to selected checklist
+This guide traces the sixty-six recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -118,6 +118,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-022 group subset | Applied 7 December: positive SQL membership pair snapshots and canonical completion collection | [72380663bc](https://github.com/PardasHealth/dhis2-core/commit/72380663bc85c79c25e8521fdfb9a3b6b041a036) | [Membership trace](afta-group-membership-dual-sink.md), [101-test execution record](../evidence/afta-group-membership-dual-sink-2026-12-06.json) |
 | 1: `FAU_GEN.1.1`; AE-022 role subset | Applied 7 December: safe existing role-set UID differences and canonical completion collection | [a588899104](https://github.com/PardasHealth/dhis2-core/commit/a588899104d1f150d3350cdbeb0bc8ed3d4d3c43) | [Role assignment trace](afta-role-assignment-dual-sink.md), [124-test execution record](../evidence/afta-role-assignment-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-022 initial role subset | Applied 7 December: safe native insert-action role UIDs and both-sink completion | [3c467a4dea](https://github.com/PardasHealth/dhis2-core/commit/3c467a4dea6555fee86ffdcce4bfbb912006c0ff) | [Initial role trace](afta-initial-role-assignment-dual-sink.md), [142-test execution record](../evidence/afta-initial-role-assignment-dual-sink-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-022 bulk group subset | Applied 7 December: exact deleted pair UIDs and both-sink completion | [9ac2cbc2be](https://github.com/PardasHealth/dhis2-core/commit/9ac2cbc2beaf3be0123b815966e607aab8492e72) | [Bulk group trace](afta-bulk-group-membership-dual-sink.md), [144-test execution record](../evidence/afta-bulk-group-membership-dual-sink-2026-12-07.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -621,3 +622,7 @@ AFTA row without its remaining acceptance work.
 ## 65. Initial native user role-assignment collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, initial native user role-set subset.** Observe safe role UIDs in User PRE_INSERT action state, preserve explicit initial/update scopes and collect completion in both sinks. [Code, 142 passing tests and remaining acceptance](afta-initial-role-assignment-dual-sink.md) include native HTTP/direct creation commit/rollback, SQL/file/database readback and repeated-save controls. Other initial/import paths, collection recreation/removal, owner deletion, group ORM/bulk/external paths and production recovery remain open. Row 1 remains Partial evidence.
+
+## 66. Bulk user-group membership deletion collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-022, bulk user-group deletion subset.** Return actual deleted pair identities in the same statement and collect safe per-pair completion in both sinks, with explicitly absent caller attribution. [Code, 144 passing tests and remaining acceptance](afta-bulk-group-membership-dual-sink.md) include native store/user-deletion commit/rollback/no-op and real H2 SQL compatibility controls. Role bulk deletion/copying, group ORM/other SQL/external paths, batch recovery and distributed cache behavior remain open. Row 1 remains Partial evidence.

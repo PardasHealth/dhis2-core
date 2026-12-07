@@ -6,6 +6,8 @@ Updated: **7 December 2026**. Tests completed: **6 December 2026**. Branch: `wor
 
 Subsequent work adds [existing role-set delta collection](afta-role-assignment-dual-sink.md). The scope and test results below describe the SQL group-membership fix; its role-assignment limitation is historical, with the remaining role paths detailed in the later trace.
 
+Subsequent [bulk user-group deletion collection](afta-bulk-group-membership-dual-sink.md) addresses the removeAllMemberships path and its user-deletion handler. The single-pair results below retain their original scope; other assignment/cascade paths remain open.
+
 ## Positive pair changes and scope
 
 `HibernateUserGroupStore.addMember/removeMember` bypass Hibernate collection events with UID-based SQL. These methods now stage an immutable event only when the statement reports a positive affected-row count. Duplicate adds, absent removals and missing pair rows remain no-ops without an assignment-change record. Existing SQL and boolean return behavior are retained.

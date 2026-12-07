@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3c467a4dea`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `9ac2cbc2be`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -29,9 +29,10 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3c467a4dea`.
 | User-account modification | [AE-017 update request collection](afta-user-account-modification-dual-sink.md) covers service, merge, internal and metadata-import calls without profile serialization. Token metadata updates are not lifecycle events. Bulk/SQL/external paths, distinct transitions and production recovery remain open. |
 | Role/group CRUD | [AE-020/AE-021 safe requests](afta-role-group-mutation-dual-sink.md) add store/metadata-import kind/UID records and native HTTP/service commit/rollback evidence. Assignment/sharing, SQL/bulk/external paths and production recovery remain open. |
 | Account enable/disable flag | [AE-019 completion snapshots](afta-account-status-completion-dual-sink.md) observe selected Hibernate update actions with confirmed/nonconfirmed outcomes and safe Boolean/UID projection. SQL/bulk/external paths, missing/pre-flush evidence and production acceptance remain open. |
-| SQL group-membership changes | [AE-022 positive pair changes](afta-group-membership-dual-sink.md) stage UID/row-count snapshots before cache/timestamp work and collect completion in both sinks. Role assignments, ORM/bulk/cascade paths and production recovery remain open. |
-| Existing role collection assignments | [AE-022 safe role UID deltas](afta-role-assignment-dual-sink.md) collect staged differences and enclosing completion in both sinks, including equal-size replacement. Initial/recreated/removed collections, bulk/external paths and production recovery remain open. |
-| Initial native user role assignments | [AE-022 insert-action role UIDs](afta-initial-role-assignment-dual-sink.md) collect explicit initial scope and enclosing completion in both sinks. Other creation/import paths, recreated/removed collections, bulk/external paths and production recovery remain open. |
+| SQL group-membership changes | [AE-022 positive pair changes](afta-group-membership-dual-sink.md) stage UID/row-count snapshots before cache/timestamp work and collect completion in both sinks. Later role and bulk-deletion rows cover subsequent subsets. Group ORM/other SQL/cascade, role collection lifecycle and production recovery remain open. |
+| Existing role collection assignments | [AE-022 safe role UID deltas](afta-role-assignment-dual-sink.md) collect staged differences and enclosing completion in both sinks, including equal-size replacement. Initial native role sets have separate evidence below. Recreated/removed collections, role bulk/external paths and production recovery remain open. |
+| Initial native user role assignments | [AE-022 insert-action role UIDs](afta-initial-role-assignment-dual-sink.md) collect explicit initial scope and enclosing completion in both sinks. Other creation/import paths, recreated/removed collections, role bulk/external paths and production recovery remain open. |
+| Bulk user-group membership deletion | [AE-022 exact deleted pair rows](afta-bulk-group-membership-dual-sink.md) collect per-pair completion in both sinks, with PostgreSQL/native and H2 SQL compatibility evidence. Role deletion/copying, other SQL/ORM/external paths and production recovery remain open. |
 
 ## Confirmed gap and fix
 

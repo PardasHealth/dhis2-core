@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-07",
+  "scope": "Selected source row 1 FAU_GEN.1.1; approved event AE-022 exact bulk user-group membership deletions in logs and audit database.",
+  "reviewed_parent_commit": "b91c6f797672ea54241ec36fd23e082455e786fc",
+  "implementation_commit": "9ac2cbc2beaf3be0123b815966e607aab8492e72",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-022"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "cc1ce1228e5b69251ce1401f215279acbd89c231e0178c70268f6f93516df1cc",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/GroupMembershipMutationAuditListener.java": "0fa0470233f146181b2443914909f6bc3c6d9577212d7854fd4d4755b791d2b1",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/GroupMembershipMutationEvent.java": "f51e746bdb83c2a6fe6da407cfaba3465e00328ec3e38288e70a72536b3f9807",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/UserGroupDeletionHandler.java": "af21c6c4f788f01417e7d30a3255121ceaef2bd2ffe10e574e179f716f634936",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/hibernate/HibernateUserGroupStore.java": "f6ead2f97fea9e7e2a400aa25c1ba60ab8fbc0b34939a5f42873321d17cb29b1",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/User.hbm.xml": "26052c58c15aeedca65151a2af3a6ce8e6651f80f76a309166706a4517a3f392",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml": "ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/GroupMembershipMutationAuditTest.java": "958829f8c964e38f725ca484e6d866069101ad6e485b398bed62256071186fa6",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/GroupMembershipMutationStoreTest.java": "7e217f0965a395dde0ea847deb3e19763e6d796ae73f7f3993d619f08f08b87b",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "1e9d6902d38040d6c1978cb17eee3797faed2d377da19c4970c07cd25df41a2d",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/BulkGroupMembershipH2Test.java": "f3ca742c13f79468c5d8cefadba5e360edaf20104d0a25b8be885f5a52493bec",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.GroupMembershipMutationAuditTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.GroupMembershipMutationStoreTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 144,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.GroupMembershipMutationAuditTest.xml": "f4580602cdd989e9d64b08b3e7893465934bb8f10a8a8ba26accc4ece89f36af",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.GroupMembershipMutationStoreTest.xml": "1f703461a7a67a29a50c556eaa0518ec818f5131afa806cfd13484a2de5652e4",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.BulkGroupMembershipH2Test.xml": "876b52a9f1c59ec193316e99499a2e502ced3796132beb315d06c1a70931ea71",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "dacf5a3961f923c57ea8c31037414bac4a0cedb8669f182845cd8c950d8d4368"
+  },
+  "baseline_kind": "New bulk returned-row producer with feature and compatibility cases; no executable failing-parent baseline is claimed.",
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=GroupMembershipMutationAuditTest,GroupMembershipMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=BulkGroupMembershipH2Test -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-bulk-group-unit.log": "6fbfaa85a305e96b5e347b4c1ae02e3c93797c9cd693b3d910ab23411efd7056",
+    "afta-bulk-group-h2.log": "38106edc0ae49700a167ec7ff6f2fce856e531e7ad59eac17c553b16f57ad92a",
+    "afta-bulk-group-postgres.log": "540879fe9217802c60da814cc81e91b9e72f7dcb91597996600d706aa4d51dc9"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      88
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers removeAllMemberships user-group SQL deletion and its user-deletion handler path only. Other bulk/direct SQL, group ORM mutations, role-membership deletion/copying and external providers remain unverified.",
+    "The original DELETE predicate is retained. PostgreSQL data-modifying CTE DELETE RETURNING, or H2 OLD TABLE for its dialect, returns actual deleted row identities in the same statement; no candidate pre-read or inferred row count is used. LEFT JOIN preserves deletion when group lookup is missing; an unavailable UID is not invented.",
+    "One canonical record per returned pair row, affectedRows=1, operation REMOVE_ALL_MEMBERSHIPS. The method has no caller parameter; actorUid is absent and actorSource=NOT_SUPPLIED_BY_BULK_OPERATION. No independent actor attribution is claimed.",
+    "Native PostgreSQL covers two pair rows for direct-store and user-service deletion, committed and rolled back, plus repeated no-op deletion. Independent SQL and exact file/database readback are checked.",
+    "The H2 compatibility tests use real minimal-schema SQL/transactions and mocked Hibernate dialect metadata/event publisher. They do not prove canonical audit collection on H2 or a full application schema.",
+    "Existing bulk cache/timestamp behavior is preserved; no new cache eviction, distributed invalidation or group timestamp update guarantee is added.",
+    "Enclosing Spring completion retains distinct commit/rollback/unknown/read-only/savepoint/unverified outcomes. The positive deletion result is statement evidence, not final authorization state.",
+    "A publication or audit failure can interrupt collection of remaining batch records; no durable outbox, loss-free batch capture, replay, alert transport, fsync, crash-survival or production recovery guarantee is added. REQUIRES_NEW completion writes cannot undo an already committed target; Spring can log/suppress completion failures.",
+    "FAU_GEN.1.1 remains Partial; twenty approved IDs have some bounded both-sink evidence, not twenty fully accepted events."
+  ]
+}
