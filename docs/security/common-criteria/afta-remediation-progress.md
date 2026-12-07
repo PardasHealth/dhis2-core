@@ -64,6 +64,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 7 December 2026 verification: actual scheduled-job runner
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [168 passing PostgreSQL/file cases](afta-job-runner-native-verification.md) include four actual-runner successful/reported-failure commit/rollback checks. Exact start records match both sinks and SQL confirms execution outcome separately. No production change: activity remains **84 implementation commits**, bounded coverage **23 event IDs**, status **45 partial, 8 gaps, 25 unresolved, 0 closed**. Finish/failure/cancellation auditing and production acceptance remain open.
+
+
 ## 7 December 2026 follow-up: committed job starts
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056, accepted-start subset.** [185 passing cases](afta-job-start-dual-sink.md) include native immediate file/database readback through enclosing commit/rollback and repeated-admission controls. Activity increases to **84 implementation commits**; **23 approved IDs** now have some bounded both-sink evidence. Primary status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**. Actual execution, finish/failure/cancellation and production recovery remain open.

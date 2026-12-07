@@ -42,6 +42,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3265d535c6`.
 | Job configuration CRUD | [AE-055 UID/op-only requests](afta-job-configuration-dual-sink.md) cover inherited stores and separate metadata writes with both-sink completion, native disabled-job service/HTTP commit/rollback and compatibility evidence. Stateless SQL, schedule/queue/other paths and execution/failure remain separate acceptance work. |
 | Job execution/failure source review | [AE-056 runner and SQL outcome distinctions](afta-job-execution-review.md) identify conditional full-object hooks, cancellation labelled FAILED and independent committed transitions. This is source review only; canonical both-sink execution evidence remains open. |
 | Committed job start | [AE-056 accepted admission](afta-job-start-dual-sink.md) adds UID-only immediate collection after the independent stateless start commit, with native PostgreSQL/file readback and enclosing commit/rollback independence. Actual execution and finish/failure/cancellation remain open. |
+| Actual runner verification | [AE-056 native successful/reported-failure runs](afta-job-runner-native-verification.md) verify SQL outcome/rescheduling and matching accepted-start file/database records through enclosing commit/rollback. This is verification-only; finish/failure event collection remains open. |
 
 ## Confirmed gap and fix
 

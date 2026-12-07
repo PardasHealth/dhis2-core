@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-07",
+  "type": "verification-only",
+  "verification_commit": "1db8c5248d7dc0274e40dc2d87144db8f9d2585f",
+  "production_behavior_changed": false,
+  "tested_implementation_commits": [
+    "3265d535c6f5d89e09b2069060b6a579dcd6d540"
+  ],
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-056"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "d64e842a44389de4c8c63b061c78038b45c955d1c6d10af5a96c062ee67e2e9d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/JobScheduler.java": "df657d4c96657d983a94175fa63e1e5733cf560befe5df38bd7b06933deb0190",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobSchedulerLoopService.java": "a45c2e743c3d8a78ca02b2ac66e229037e405b4e6620b839036c2230ed6e6305",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/HibernateJobConfigurationStore.java": "673b25ff821ddf95ee74073a34084f0dc2fae9c44ffa96a6620c4523052ceaac",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/TestJob.java": "6ddc63702c1dd0f754cb667daecde32923598ca8f93de1c03e2133b8b83c1bdb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartEvent.java": "a4ee395a7ab2b7939cc7c9e2d9bff816a09cdfb249a8ccf8c8a19b766c8dc955",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartAuditListener.java": "9c79dbeb2b4964cbfa2beb349fbe0af6d64b8c2fcab390ac346dc9b805bc5951",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/scheduling/parameters/TestJobParameters.java": "e12229bf162cf53acdee0c77c87b0d336127b5f90424485f6fb4a091ecd4475d",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.41/V2_41_22__jobconfiguration_db_sync.sql": "be7a0f9d9ecbfeac36b9e7ed9f627dc61bdaa1025996fb0c550ee1a29d4ba5ce",
+    ".github/workflows/cc-audit-regression.yml": "2fd32f5ada09baa59a882416596de2207e8b4d94c80dafadbb4d7edca97534ce",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 168,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "b7de2b117a82f81f109100e2a3fc0eeb1a9de6d704ce7b0a18d4ef077c8865a5"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-job-runner-native-postgres.log": "e9d9dd31701a4203dd009cfdbd10a2a15bb4a2ba23ce32b24a5da2f994f7a39f"
+  },
+  "limitations": [
+    "Verification-only actual runner/loop/store/TEST-job integration; no production implementation or finish-event producer added.",
+    "Four new cases cover successful and reported failed runs through enclosing commit/rollback. Exact start records match collected UTF-8 file and PostgreSQL audit rows; independent SQL checks last execution outcome and rescheduled state.",
+    "The canonical AE-056 record still represents accepted start, not the execution finish/failure outcome. SQL status evidence is separate from required audit event collection.",
+    "No background scheduler, timer, queue, concurrent cancellation, exception/denied paths, cluster behavior, crash survival or production recovery acceptance is established.",
+    "Existing production scheduler migration supplies unmapped native columns. The controlled TEST job uses no simulated waits and synthetic private markers; audit payload excludes those markers.",
+    "FAU_GEN.1.1 remains Partial; implementation activity remains 84 commits and 23 IDs retain some bounded both-sink evidence."
+  ]
+}

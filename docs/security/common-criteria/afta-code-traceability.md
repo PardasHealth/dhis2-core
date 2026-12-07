@@ -671,3 +671,7 @@ AFTA row without its remaining acceptance work.
 ## 73. Committed scheduler start collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056, accepted-start subset.** [185 passing cases and remaining acceptance](afta-job-start-dual-sink.md) verify safe UID-only collection after the store-owned start transaction commits, exact PostgreSQL/file readback and independence from enclosing commit/rollback. Runtime collection failures preserve accepted admission with a fixed diagnostic. Actual execution, finish/failure/cancellation and delivery/recovery remain open. Requirement status remains Partial evidence.
+
+## AE-056 actual-runner verification (no new implementation fix)
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-056.** [168 passing PostgreSQL/file cases](afta-job-runner-native-verification.md) include four actual-runner successful/reported-failure commit/rollback controls with SQL execution status, rescheduled state and matching accepted-start records. SQL outcomes are separate from audit finish/failure acceptance, which remains open. No production behavior or implementation count changes; requirement status remains Partial evidence.
