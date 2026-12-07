@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Can a rejected typed sharing request still change the object? | [Row 1 / AE-023 candidate-first validation and state checks](afta-sharing-validation-boundary.md) |
 | Which sharing/permission paths need explicit AE-023 evidence? | [Row 1 / sharing source review](afta-sharing-permissions-review.md) |
 | Do finish records reflect the actual persisted result when cancellation overrides the requested status? | [Row 1 / AE-056 exact committed finish](afta-job-finish-dual-sink.md) |
 | Is an accepted job start collected after its independent SQL commit? | [Row 1 / AE-056 committed-start subset](afta-job-start-dual-sink.md) |

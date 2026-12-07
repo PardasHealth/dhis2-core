@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3f1091f07c`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `211d9994f9`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -46,6 +46,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3f1091f07c`.
 | Exact job finish status | [AE-056 committed finish](afta-job-finish-dual-sink.md) adds safe requested/returned enums, native cancellation override/no-op/enclosing outcomes, actual-runner finish file/database checks and real H2 SQL. Active/concurrent/abnormal/other paths and production recovery remain open. |
 | Exception/cancellation verification | [AE-056 controlled native checks](afta-job-exception-cancellation-verification.md) add FAILED/STOPPED routing and exact start/finish file/database matching through enclosing outcomes. Notifications and the cancellation resolver are mocked; no production implementation change or background/concurrent acceptance is claimed. |
 | Sharing/permission source review | [AE-023 write and validation boundaries](afta-sharing-permissions-review.md) map legacy, typed, bulk, cascade and raw SQL paths. Existing diagnostics include names and do not establish canonical both-sink acceptance; native validation/persistence and safe delta/request semantics remain open. |
+| Typed sharing validation | [AE-023 candidate-first preparation](afta-sharing-validation-boundary.md) rejects error reports before mutation/updateNoAcl, with native committed-state and valid-outcome checks plus baseline/unit/H2 controls. No explicit AE-023 event or both-sink acceptance is added; legacy and other paths remain open. |
 
 ## Confirmed gap and fix
 

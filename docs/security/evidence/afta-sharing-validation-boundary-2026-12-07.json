@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-07",
+  "implementation_commit": "211d9994f92aeb496cc04b0f03371514486cb359",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "both_sink_acceptance_established": false,
+  "new_both_sink_event_ids": [],
+  "scope": "typed sharing validation boundary before AE-023 accepted-change production",
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "23587b36138d2b5fe93fbd2d0c3a2d454147b791642ea24f28f8514775891326",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/sharing/Sharing.java": "13257a095e66d2396e94f6cee668d61dfab9d821c67f22ebff63ebb23720577f",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "3714932613bf42a07f4f55f13509d6f0dcd4b630af4426e15da7d480e6c15c3a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/sharing/DefaultSharingService.java": "a0c4650302b95c6588e447ed10613a1d50c99102e4d4b324ece134afa1cae53e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml": "ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/sharing/SharingValidationBoundaryTest.java": "70cef2b9c47b99631186e2f0d169776839d5365f7fa219c33cf075f2d6f578ea",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/AbstractCrudControllerTest.java": "11888fb21a09c7cb9cb8e7f80939e9bb2927d6837aadc12fda90847a3b8b5137",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "e0826820b91766fb5ea0a56aa1ab358fe35e30ffddc2d3b08279ab2527e21e41",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "caf83fafbd11fadb856f0cd3ba80f64ba9d860b5ba84100650b2c0bf6c939a6a",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.sharing.SharingValidationBoundaryTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.AbstractCrudControllerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "tests": 201,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 216,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.sharing.SharingValidationBoundaryTest.xml": "5670277169b2146f75965844e89137fff9bb77d64ff9533216fd0fdafd8500ab",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.AbstractCrudControllerTest.xml": "df07eb30798a56ef22e1730d0b94dd83be4f6c066d414e8cf730160cdf6735f8",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "204b7e1696c8f905abd276f434f5ac56190fd772e9395b3bcdd858dd2788f8c7"
+  },
+  "baseline": {
+    "reviewed_commit": "f77cbcdd9b7133c0b51b979dbf1f5cace33b9842",
+    "production_sha256": "0a88cf0d0791ca438a0e395239af168cba5a9e2ec37efff2b6ffa9e7f9a07ef9",
+    "test_sha256": "70cef2b9c47b99631186e2f0d169776839d5365f7fa219c33cf075f2d6f578ea",
+    "report_sha256": "6ff15f4e9ce11dc0597d9c45e8eb9e5b9d471a5b09adf7ffcef0b4b20c8dbff8",
+    "suite": {
+      "tests": 11,
+      "failures": 8,
+      "errors": 0,
+      "skipped": 0
+    },
+    "execution_log_sha256": "7089c9d05c6cb1815559816a6987e235684fe49f565aead541bf6dec968b3a83",
+    "test_overlay_note": "New regression test was run against the existing production source; its fingerprint is identical to the final unit test."
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=SharingValidationBoundaryTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=AbstractCrudControllerTest#testSetSharing*+testSharingDisplayName -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-sharing-validation-unit.log": "4b6a53c9c88e2171fa05c440792614c3a3a341c9fba82c8aa8b94d981e57078b",
+    "afta-sharing-validation-h2.log": "f50a2467ec4856c48d88c0a4da71d7beda8b60e8580d49bf3aa215c9cd1619af",
+    "afta-sharing-validation-postgres.log": "9e8b85018b7cbd11249c8ad745312e478384f832282e0351452d031ac19a3391"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      103
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "h2_compatibility_methods_selected_locally": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Preparatory AE-023 validation fix, not a new permission-change event producer. It adds no new both-sink event coverage and does not close FAU_GEN.1.1.",
+    "DefaultSharingService typed/direct paths now validate candidate state before changing the entity or calling updateNoAcl. Legacy SharingController, bulk metadata import, cascade and raw SQL paths retain separate acceptance.",
+    "Existing successful public-access policy, owner application, resolved grant handling, ignored unresolved references, sharing object identity and transaction behavior are retained in bounded tests. No owner-grant authorization policy or new transaction is introduced.",
+    "Eight new rejection controls failed against existing production source before the fix, with the overlaid test source fingerprint recorded. That baseline is not a claim that the parent commit already contains the new test file.",
+    "Native PostgreSQL covers six invalid/unsupported mask cases through direct service and typed HTTP with rejected transactions deliberately committed, actual denied manage access through direct service, and valid service/HTTP commit/rollback. Independent JSONB and in-memory state plus generic group-record counts are checked.",
+    "Default-object rejection, public-policy denial and unresolved references have mocked unit controls; they are not all native-provider acceptance. Four H2 methods provide existing typed-sharing compatibility only.",
+    "No explicit AE-023 both-sink production, broad sharing delta/no-op semantics, denied-event collection, legacy error atomicity, notification transport, cluster behavior, crash survival or production recovery is established.",
+    "CI selects/requires the new unit class and existing native fixture; four H2 compatibility methods were selected locally. Static checks do not claim hosted success.",
+    "Implementation activity rises to 86 commits; bounded both-sink event count remains 23 and FAU_GEN.1.1 remains Partial evidence."
+  ]
+}

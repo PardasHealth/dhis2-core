@@ -6,6 +6,8 @@ Reviewed: **7 December 2026**. Branch: `work`. Snapshot: `c7aeb6ca00d4a62d329b21
 
 This review maps producer and validation boundaries. It adds no implementation fix, execution evidence, both-sink event acceptance or progress-count increase. **FAU_GEN.1.1 remains Partial evidence; AE-023 per-event both-sink acceptance remains open.**
 
+Subsequent [typed-service validation fix](afta-sharing-validation-boundary.md) validates a separate candidate before entity mutation and has rejected-state/valid-outcome tests. Original findings below retain the reviewed snapshot; explicit AE-023 production and the other write paths remain open.
+
 ## Observed paths
 
 | Path | Source observation | Acceptance implication |
