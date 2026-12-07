@@ -8,6 +8,8 @@ Verified: **7 December 2026**. Branch: `work`. Verification commit: `88bc65e1e0a
 
 The runner attempts `finishRunSuccess` in `finally` after an admitted job. These unit checks do not prove that the database rejects a second finish, that persisted outcomes match requested statuses, or that concurrent cancellation cannot override the requested result. Those require native SQL/runner evidence described in the source review. No background scheduling is started.
 
+Subsequent [committed-start collection](afta-job-start-dual-sink.md) adds native store/file/database evidence. The nine runner unit cases below retain their original scope; actual job execution and finish/failure/cancellation collection remain open.
+
 | Code or record | Link |
 | --- | --- |
 | Actual runner | [JobScheduler](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/JobScheduler.java) |

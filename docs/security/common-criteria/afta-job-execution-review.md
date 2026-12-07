@@ -8,6 +8,8 @@ This is a source review and implementation plan. It supplies no new execution or
 
 Subsequent [nine-case runner verification](afta-job-runner-verification.md) exercises these routing decisions with mocked collaborators. It does not establish native SQL outcomes or both-sink collection.
 
+Subsequent [committed-start implementation](afta-job-start-dual-sink.md) adds safe collection at the actual store commit boundary. The original review below remains historical; finish/failure/cancellation and deployment acceptance remain open.
+
 ## Observed producer paths
 
 | Path | Source observation | Audit implication |

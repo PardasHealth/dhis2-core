@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code: `0cd6c5feb9`.
+Updated: **7 December 2026**. Branch: `work`. Reviewed code: `3265d535c6`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -41,6 +41,7 @@ Updated: **7 December 2026**. Branch: `work`. Reviewed code: `0cd6c5feb9`.
 | Security setting deletion | [AE-054 actual returned names](afta-security-setting-deletes-dual-sink.md) preserve total row counts and collect safe allowlisted DELETE completion in both sinks. Native service/empty-value PUT/HTTP and real mapped H2 tests cover mixed/absent/repeated keys and commit/rollback. Other settings, policy/cache/cluster behavior and production recovery remain open. |
 | Job configuration CRUD | [AE-055 UID/op-only requests](afta-job-configuration-dual-sink.md) cover inherited stores and separate metadata writes with both-sink completion, native disabled-job service/HTTP commit/rollback and compatibility evidence. Stateless SQL, schedule/queue/other paths and execution/failure remain separate acceptance work. |
 | Job execution/failure source review | [AE-056 runner and SQL outcome distinctions](afta-job-execution-review.md) identify conditional full-object hooks, cancellation labelled FAILED and independent committed transitions. This is source review only; canonical both-sink execution evidence remains open. |
+| Committed job start | [AE-056 accepted admission](afta-job-start-dual-sink.md) adds UID-only immediate collection after the independent stateless start commit, with native PostgreSQL/file readback and enclosing commit/rollback independence. Actual execution and finish/failure/cancellation remain open. |
 
 ## Confirmed gap and fix
 
