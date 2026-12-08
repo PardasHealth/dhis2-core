@@ -4066,6 +4066,137 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     return sharing;
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "INVALID_PUBLIC,POST",
+    "INVALID_PUBLIC,PUT",
+    "INVALID_GROUP,POST",
+    "INVALID_GROUP,PUT",
+    "INVALID_USER,POST",
+    "INVALID_USER,PUT"
+  })
+  void legacySharingValidationErrorsDoNotPersistManagedState(String rejection, String verb)
+      throws Exception {
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      var body = legacySharingValidationBody(fixture, "r-------");
+      @SuppressWarnings("unchecked")
+      var object = (java.util.Map<String, Object>) body.get("object");
+      if (rejection.equals("INVALID_PUBLIC")) object.put("publicAccess", "invalid!");
+      else {
+        String key = rejection.equals("INVALID_GROUP") ? "userGroupAccesses" : "userAccesses";
+        @SuppressWarnings("unchecked")
+        var entries = (List<java.util.Map<String, Object>>) object.get(key);
+        entries.get(0).put("access", "invalid!");
+      }
+      var request =
+          verb.equals("POST")
+              ? post("/api/sharing")
+              : org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                  "/api/sharing");
+      mvc.perform(
+              request
+                  .param("type", "userGroup")
+                  .param("id", uid)
+                  .session(fixture.session())
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(mapper.writeValueAsString(body)))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      409,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      var memoryAfter = mapper.valueToTree(fixture.target().getSharing());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(
+          before,
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
+      assertEquals(memoryBefore, memoryAfter);
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({"POST,false", "POST,true", "PUT,false", "PUT,true"})
+  void validLegacySharingRetainsDataMaskNormalizationAndTransactionOutcome(
+      String verb, boolean commit) throws Exception {
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var request =
+          verb.equals("POST")
+              ? post("/api/sharing")
+              : org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                  "/api/sharing");
+      mvc.perform(
+              request
+                  .param("type", "userGroup")
+                  .param("id", uid)
+                  .session(fixture.session())
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(
+                      mapper.writeValueAsString(legacySharingValidationBody(fixture, "r-r-----"))))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      200,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      hibernateService.flushSession();
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (commit) {
+        assertEquals(getAdminUid(), actual.get("owner").asText());
+        assertEquals("r-------", actual.get("public").asText());
+        assertEquals(
+            "r-------", actual.get("users").get(fixture.grant().getUid()).get("access").asText());
+        assertEquals(
+            "r-------",
+            actual.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
+  private java.util.Map<String, Object> legacySharingValidationBody(
+      SharingValidationFixture fixture, String access) {
+    var object = new java.util.LinkedHashMap<String, Object>();
+    object.put("publicAccess", access);
+    object.put(
+        "userAccesses",
+        List.of(
+            new java.util.LinkedHashMap<String, Object>(
+                java.util.Map.of("id", fixture.grant().getUid(), "access", access))));
+    object.put(
+        "userGroupAccesses",
+        List.of(
+            new java.util.LinkedHashMap<String, Object>(
+                java.util.Map.of("id", fixture.group().getUid(), "access", access))));
+    return java.util.Map.of("object", object);
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);

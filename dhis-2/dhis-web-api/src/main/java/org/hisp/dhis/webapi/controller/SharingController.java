@@ -254,27 +254,25 @@ public class SharingController {
     // Ignore publicAccess if user is not allowed to make objects public
     // ---------------------------------------------------------------------
 
+    var currentSharing = object.getSharing();
+    var candidate = new org.hisp.dhis.user.sharing.Sharing();
+    candidate.setPublicAccess(currentSharing.getPublicAccess());
+
     Schema schema = schemaService.getSchema(sharingClass);
 
-    if (aclService.canMakePublic(currentUserDetails, object)) {
-      object.getSharing().setPublicAccess(sharing.getObject().getPublicAccess());
+    boolean canMakePublic = aclService.canMakePublic(currentUserDetails, object);
+    if (canMakePublic) {
+      candidate.setPublicAccess(sharing.getObject().getPublicAccess());
     }
 
     if (!schema.isDataShareable()) {
-      if (AccessStringHelper.hasDataSharing(object.getSharing().getPublicAccess())) {
-        object
-            .getSharing()
-            .setPublicAccess(
-                AccessStringHelper.disableDataSharing(object.getSharing().getPublicAccess()));
+      if (AccessStringHelper.hasDataSharing(candidate.getPublicAccess())) {
+        candidate.setPublicAccess(
+            AccessStringHelper.disableDataSharing(candidate.getPublicAccess()));
       }
     }
 
-    if (object.getCreatedBy() == null && currentUserDetails != null) {
-      User user = entityManager.getReference(User.class, currentUserDetails.getId());
-      object.setCreatedBy(user);
-    }
-
-    object.getSharing().getUserGroups().clear();
+    candidate.getUserGroups().clear();
 
     for (SharingUserGroupAccess sharingUserGroupAccess :
         sharing.getObject().getUserGroupAccesses()) {
@@ -297,11 +295,11 @@ public class SharingController {
 
       if (userGroup != null) {
         userGroupAccess.setUserGroup(userGroup);
-        object.getSharing().addUserGroupAccess(userGroupAccess);
+        candidate.addUserGroupAccess(userGroupAccess);
       }
     }
 
-    object.getSharing().getUsers().clear();
+    candidate.getUsers().clear();
 
     for (SharingUserAccess sharingUserAccess : sharing.getObject().getUserAccesses()) {
       UserAccess userAccess = new UserAccess();
@@ -323,8 +321,24 @@ public class SharingController {
 
       if (sharingUser != null) {
         userAccess.setUser(sharingUser);
-        object.getSharing().addUserAccess(userAccess);
+        candidate.addUserAccess(userAccess);
       }
+    }
+
+    // Apply validated settings together; keep the sharing owner and existing instance.
+    if (canMakePublic
+        || !java.util.Objects.equals(
+            candidate.getPublicAccess(), currentSharing.getPublicAccess())) {
+      currentSharing.setPublicAccess(candidate.getPublicAccess());
+    }
+    currentSharing.getUserGroups().clear();
+    currentSharing.getUserGroups().putAll(candidate.getUserGroups());
+    currentSharing.getUsers().clear();
+    currentSharing.getUsers().putAll(candidate.getUsers());
+
+    if (object.getCreatedBy() == null && currentUserDetails != null) {
+      User user = entityManager.getReference(User.class, currentUserDetails.getId());
+      object.setCreatedBy(user);
     }
 
     manager.updateNoAcl(object);
