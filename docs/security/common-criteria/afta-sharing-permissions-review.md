@@ -8,6 +8,8 @@ This review maps producer and validation boundaries. It adds no implementation f
 
 Subsequent [typed-service validation fix](afta-sharing-validation-boundary.md) validates a separate candidate before entity mutation and has rejected-state/valid-outcome tests. Original findings below retain the reviewed snapshot; explicit AE-023 production and the other write paths remain open.
 
+Subsequent [legacy validation fix](afta-legacy-sharing-validation-boundary.md) prevents persisted sharing changes after late access-mask conflicts, with POST/PUT baseline and state/normalization tests. Earlier findings retain their reviewed snapshot; explicit AE-023 production, other write paths and deployment acceptance remain open.
+
 ## Observed paths
 
 | Path | Source observation | Acceptance implication |

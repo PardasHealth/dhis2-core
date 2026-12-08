@@ -8,9 +8,9 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Current progress snapshot
 
-Latest recorded implementation: **7 December 2026**. Branch: `work`.
+Latest recorded implementation: **8 December 2026**. Branch: `work`.
 
-**86 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**87 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,31 +19,19 @@ Latest recorded implementation: **7 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-07-86)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-08-87)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-07-86)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-08-87)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
-### Work recorded on 7 December 2026
+### Work recorded on 8 December 2026
 
 Test totals belong to each linked execution record and overlap across fixes; do not sum them as unique tests.
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
-| 1 (`FAU_GEN.1.1`) | [211d9994f9](https://github.com/PardasHealth/dhis2-core/commit/211d9994f92aeb496cc04b0f03371514486cb359) | [AE-023 preparation: validate typed sharing before mutation](afta-sharing-validation-boundary.md) |
-| 1 (`FAU_GEN.1.1`) | [3265d535c6](https://github.com/PardasHealth/dhis2-core/commit/3265d535c6f5d89e09b2069060b6a579dcd6d540) | [AE-056 committed start collection in both sinks](afta-job-start-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [3f1091f07c](https://github.com/PardasHealth/dhis2-core/commit/3f1091f07cf2397cd94802de76c6f1f807604b1d) | [AE-056 exact committed finish records in both sinks](afta-job-finish-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [223b617bc8](https://github.com/PardasHealth/dhis2-core/commit/223b617bc87ca2f907452e04f1928f61a432827e) | [Allowlisted security-setting writes in both required sinks](afta-security-setting-writes-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [9ac2cbc2be](https://github.com/PardasHealth/dhis2-core/commit/9ac2cbc2beaf3be0123b815966e607aab8492e72) | [Bulk user-group membership deletions in both required sinks](afta-bulk-group-membership-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [c44366b85b](https://github.com/PardasHealth/dhis2-core/commit/c44366b85b42ae228f2593903d4ebabc53dd726d) | [Bulk user-role membership deletions in both required sinks](afta-bulk-role-membership-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [a588899104](https://github.com/PardasHealth/dhis2-core/commit/a588899104d1f150d3350cdbeb0bc8ed3d4d3c43) | [Existing role-assignment deltas in both required sinks](afta-role-assignment-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [3c467a4dea](https://github.com/PardasHealth/dhis2-core/commit/3c467a4dea6555fee86ffdcce4bfbb912006c0ff) | [Initial user role assignments in both required sinks](afta-initial-role-assignment-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [0cd6c5feb9](https://github.com/PardasHealth/dhis2-core/commit/0cd6c5feb9d934350d050fa3a97287c548b34040) | [Job configuration requests in both required sinks](afta-job-configuration-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [72380663bc](https://github.com/PardasHealth/dhis2-core/commit/72380663bc85c79c25e8521fdfb9a3b6b041a036) | [SQL group-membership records in both required sinks](afta-group-membership-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [3035dd731f](https://github.com/PardasHealth/dhis2-core/commit/3035dd731f9b81ff65d94539602691761e1280f5) | [SQL replication account creation in both required sinks](afta-account-sql-copy-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [41cd025e84](https://github.com/PardasHealth/dhis2-core/commit/41cd025e840e73a841cd79edaedbe1cc6df95b00) | [SQL role-membership copies in both required sinks](afta-role-membership-copy-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [9513200908](https://github.com/PardasHealth/dhis2-core/commit/951320090851db644dd2dcd6e1dc10c1fa886b79) | [Security setting deletion records in both required sinks](afta-security-setting-deletes-dual-sink.md) |
+| 1 (`FAU_GEN.1.1`) | [0a3ba225c5](https://github.com/PardasHealth/dhis2-core/commit/0a3ba225c578cd60959c55cd4df76609392017eb) | [AE-023 preparation: legacy sharing validation boundary](afta-legacy-sharing-validation-boundary.md) |
 
 ### Remaining gaps and acceptance
 
@@ -65,6 +53,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 8 December 2026 follow-up: legacy sharing validation
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, legacy validation preparation.** [223 passing cases and native four-failure baseline](afta-legacy-sharing-validation-boundary.md) verify committed-409 state protection, owner/mask normalization and valid outcomes. Activity rises to **87 implementation commits**; bounded both-sink coverage stays **23 IDs** because no AE-023 producer is added. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**. Other paths, safe event generation and production acceptance remain open.
+
 
 ## 7 December 2026 follow-up: typed sharing validation
 

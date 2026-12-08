@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-08",
+  "implementation_commit": "0a3ba225c578cd60959c55cd4df76609392017eb",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "both_sink_acceptance_established": false,
+  "new_both_sink_event_ids": [],
+  "scope": "legacy sharing access-mask validation boundary before AE-023 production",
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "23587b36138d2b5fe93fbd2d0c3a2d454147b791642ea24f28f8514775891326",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/sharing/DefaultSharingService.java": "a0c4650302b95c6588e447ed10613a1d50c99102e4d4b324ece134afa1cae53e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml": "ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/SharingControllerTest.java": "bcf3ca9ccf8ff4265a3ecea0971abc7be16df6c217ba2b7fb204c623af06d269",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "c8b95bc6e933e4e84839f1c0634cf4b4c69be0009a523e4159977e1396f66670",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SharingController.java": "8c64168994891f0b2c6d15da458829b1c19beb73d367a88e21528d7a8f9abc0b",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/webdomain/sharing/SharingObject.java": "d7ef23a6119c74f1ec8257b0f177c04fabcd2866643a20af883d97fadd3e4b45",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/SharingControllerTest.java": "5230160c4876ae77ea862c2ddcd316e1ea174fcd2636bb82095bc09a069cde5b",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.controller.SharingControllerTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.SharingControllerTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 211,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 223,
+  "runtime_verification_completed_utc": "2026-12-07T18:04:36Z",
+  "report_sha256": {
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.SharingControllerTest.xml": "f7f44867dbe786165814197d08ccbc8da9cbf97d70fa9d9b55592afffe52734b",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.SharingControllerTest.xml": "34ba2567d9b3ab4c4fb7ba2616790acaa76dbce12935d477196253fa02a78c3c",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "00d74c7f53bb05f352c2c334578bdbe61051186009a2f1d939c61da2c564bd47"
+  },
+  "baseline": {
+    "reviewed_commit": "ae686dcd0f2e233975ca786b6326aa1a91d34501",
+    "production_sha256": "56d0a98d8035199c711f0d5846c1df88a5724fe8cc4f1c36de2622767cb683bb",
+    "test_sha256": "c8b95bc6e933e4e84839f1c0634cf4b4c69be0009a523e4159977e1396f66670",
+    "report_sha256": "32c9196d277b7b6d9ddb474888e419acd3eee13006a44315145a4cded7a4933a",
+    "suite": {
+      "tests": 6,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    "execution_log_sha256": "a02f61beebce8255f6e43a607556f477050f8fa20d5e29a297a39a751dbd33d2",
+    "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest#legacySharingValidationErrorsDoNotPersistManagedState -Dsurefire.failIfNoSpecifiedTests=false test",
+    "test_overlay_note": "New regression method overlaid on earlier source; baseline failure is the committed JSONB state assertion after the HTTP 409."
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-web-api -am -Punit-test -Dtest=SharingControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=SharingControllerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-legacy-sharing-unit.log": "23d7c851451fdd3de4df01b1ee17e74dc46185d2115f1cf351d737d5beb83f62",
+    "afta-legacy-sharing-h2.log": "edfbfdf5da4149fa8412e9f23469434707fd22951df8ab2db53d6fccf9a21fbd",
+    "afta-legacy-sharing-postgres.log": "89b4372f326f9e8d6e86db9413daddc84dd03c4b55b17c25622e228864397cf9"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      103
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "native_fixture_required": true,
+    "controller_compatibility_selected_locally": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Legacy POST/PUT access-mask validation fix in preparation for AE-023 generation; no explicit event producer or new both-sink event acceptance is added.",
+    "Native baseline commits after HTTP 409: four late group/user validation cases changed stored sharing JSON, while two early public-mask controls passed. New overlaid test and earlier source hashes are bound in the baseline record.",
+    "Candidate validation defers public/map changes and missing-creator repair. Existing owner/object identity, manage/public permission checks, unknown-reference handling and legacy data-mask normalization are retained by code and bounded controls; no new transaction or permission policy is introduced.",
+    "Native cases cover UserGroup POST/PUT conflicts plus valid data-mask normalization under commit/rollback. Null-creator repair, other object types and secondary synchronization failures do not have complete native acceptance here.",
+    "Three existing mocked early-guard unit cases and nine existing H2 controller cases provide compatibility. Both module paths are recorded because their test classes share one fully qualified name.",
+    "Late persistence/secondary failures are not made globally atomic. Bulk/cascade/raw SQL writes, safe explicit AE-023 deltas, no-op/denied-event collection, cache/cluster and production recovery remain open.",
+    "CI selects/requires the existing native fixture with new cases; unit/H2 legacy controller compatibility was selected locally. Static checks do not claim hosted success.",
+    "Implementation activity rises to 87 commits; 23 IDs retain bounded both-sink evidence and FAU_GEN.1.1 remains Partial."
+  ]
+}

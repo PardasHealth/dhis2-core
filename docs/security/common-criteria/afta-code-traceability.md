@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
-Updated: **7 December 2026**. Branch: `work`. Reviewed code snapshot:
-`211d9994f9`. Subsequent documentation-only commits do not change that code.
+Updated: **8 December 2026**. Branch: `work`. Reviewed code snapshot:
+`0a3ba225c5`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 75 recent implementation fixes to selected checklist
+This guide traces the 76 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -132,6 +132,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-056 accepted-start subset | Applied 7 December: safe UID-only committed admission and immediate both-sink collection | [3265d535c6](https://github.com/PardasHealth/dhis2-core/commit/3265d535c6f5d89e09b2069060b6a579dcd6d540) | [Start collection trace](afta-job-start-dual-sink.md), [185-test execution record](../evidence/afta-job-start-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-056 exact finish subset | Applied 7 December: safe requested/returned execution status and immediate both-sink collection | [3f1091f07c](https://github.com/PardasHealth/dhis2-core/commit/3f1091f07cf2397cd94802de76c6f1f807604b1d) | [Finish trace](afta-job-finish-dual-sink.md), [222-test execution record](../evidence/afta-job-finish-dual-sink-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-023 validation preparation | Applied 7 December: reject typed sharing errors before entity changes/persistence | [211d9994f9](https://github.com/PardasHealth/dhis2-core/commit/211d9994f92aeb496cc04b0f03371514486cb359) | [Validation trace](afta-sharing-validation-boundary.md), [216-test execution record](../evidence/afta-sharing-validation-boundary-2026-12-07.json) |
+| 1: `FAU_GEN.1.1`; AE-023 legacy validation preparation | Applied 7 December: defer managed-state writes until all masks validate | [0a3ba225c5](https://github.com/PardasHealth/dhis2-core/commit/0a3ba225c578cd60959c55cd4df76609392017eb) | [Legacy validation trace](afta-legacy-sharing-validation-boundary.md), [223-test execution record](../evidence/afta-legacy-sharing-validation-boundary-2026-12-08.json) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -691,3 +692,7 @@ AFTA row without its remaining acceptance work.
 ## 75. Typed sharing validation before accepted changes
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, validation preparation.** [216 passing cases and earlier eight-failure baseline](afta-sharing-validation-boundary.md) bind a candidate-first guard to rejected-state/valid-outcome evidence. Rejected typed/direct requests leave sharing unchanged and add no generic group mutation record; no explicit AE-023 producer or both-sink acceptance is added. Legacy/bulk/cascade/SQL and deployment acceptance remain open; requirement status remains Partial evidence.
+
+## 76. Legacy sharing validation before accepted changes
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, legacy validation preparation.** [223 passing cases and native four-failure baseline](afta-legacy-sharing-validation-boundary.md) bind a candidate-first controller to committed-409 state protection and retained legacy mask normalization/transaction behavior. No explicit AE-023 producer or both-sink acceptance is added. Bulk/cascade/SQL, other failures and deployment acceptance remain open; requirement status remains Partial evidence.
