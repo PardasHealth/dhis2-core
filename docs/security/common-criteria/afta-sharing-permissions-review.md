@@ -52,3 +52,17 @@ The hashes bind the review to the snapshot above; they are not test report hashe
 | [Existing sharing diagnostic](../../../dhis-2/dhis-api/src/main/java/org/hisp/dhis/util/SharingUtils.java) | `4d72a6c3ccc865713249e001bcc89651b99d21e4247951d0b5d847b7b447ff86` |
 | [Sharing JSON comparison](../../../dhis-2/dhis-support/dhis-support-hibernate/src/main/java/org/hisp/dhis/hibernate/jsonb/type/SharingJsonBinaryType.java) | `71ee7f21b5f839484385df188473bdf3fdd83e9fee402d6491b5faf2c3f7a2e8` |
 | [Example persisted sharing mapping](../../../dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml) | `ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf` |
+
+## 9 December follow-up: bulk and cascade acceptance
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** Source-only review after the permission-field collector, at `c51e67aaf38cff9faee20c875ad2901637876071`. This adds no runtime acceptance or implementation-count increase. The requirement remains Partial evidence.
+
+Bulk sharing's controller-level `atomic` guard returns before import when patch reports contain errors; otherwise it obtains metadata import parameters from the request and forces UPDATE strategy. Patch-stage atomic handling and downstream metadata import outcomes must be verified separately. Test mixed valid/invalid targets with atomic true/false, import dry-run, no-op and enclosing commit/rollback. Inspect each persisted sharing value and correlate only actual supported PRE_UPDATE observations with both collected sinks; an import report alone is insufficient.
+
+Cascade sharing returns before merge for atomic reports containing errors and for dry-run requests. Accepted targets are merged in memory, so native Hibernate dirty checking, rather than a per-target service call, is the important observation boundary. Verify target-by-target changes, no-op and rollback, including a target that needs both a user grant and a group grant. `mergeSharing` joins the two merge calls with short-circuit `||`: a true user-merge result skips the group-merge call in that invocation. This source finding requires a regression test against the intended cascade behavior before claiming a confirmed defect or fix. Do not equate reported updated-object counts with complete permission changes.
+
+| Reviewed source | SHA-256 at this follow-up |
+| --- | --- |
+| [Bulk controller](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java) | `caf83fafbd11fadb856f0cd3ba80f64ba9d860b5ba84100650b2c0bf6c939a6a` |
+| [Cascade service](../../../dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java) | `7545d14a1033c25e1490ab0f549e1f54e575bc6628c12f0f688b6204dcf6195e` |
+| [Metadata bundle](../../../dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java) | `49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb` |
