@@ -149,6 +149,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-024/023 HTTP verification only | Verified 9 December: typed precheck and persisted-Dashboard report routing without duplicates | [1ed175182f](https://github.com/PardasHealth/dhis2-core/commit/1ed175182f9aef691881f55105c3ba7d8a48a1e4) | [265-case execution and remaining acceptance](afta-http-denial-routing-verification.md); no implementation-count change |
 | 1: `FAU_GEN.1.1`; AE-024 filter/CSRF subset | Applied 9 December: fixed filter classifications, distinct scope and current-default delegation | [8e7bc8be74](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615) | [314-case execution and remaining acceptance](afta-filter-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024 main entry-point subset | Applied 9 December: fixed authentication-required observation, distinct scope and existing response behavior | [418ed9359f](https://github.com/PardasHealth/dhis2-core/commit/418ed9359f069a5f75692a569434d53d66bdcc6d) | [332-case execution and remaining acceptance](afta-authentication-entry-point-dual-sink.md) |
+| 1: `FAU_GEN.1.1`; AE-007/008 HTTP Basic verification only | Verified 9 December: valid/wrong Basic credentials, JSON/XML response and commit/rollback without AE-024 duplicates | [ddb2a30070](https://github.com/PardasHealth/dhis2-core/commit/ddb2a30070690ba3b064ef8c3280f3659d095b73) | [279-case execution and remaining acceptance](afta-basic-authentication-verification.md); no implementation-count change |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -768,3 +769,7 @@ AFTA row without its remaining acceptance work.
 ## 86. Main authentication-required entry-point collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [332 passing cases](afta-authentication-entry-point-dual-sink.md) bind fixed entry-point classification and safe native UID to unchanged JSON/redirect behavior, real file/database/transaction controls and enabled/disabled CSRF compatibility. Independent provider/chain/session and production acceptance remains open. Requirement remains Partial evidence.
+
+## Verification follow-up: HTTP Basic authentication
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-007/008.** [Eight new cases within 279 passing PostgreSQL cases](afta-basic-authentication-verification.md) verify real Basic valid/wrong credential outcomes, existing JSON/XML response distinctions, file/database matching, rollback survival and no AE-024 duplicate. Verification-only; implementation/event-ID counts remain unchanged. Broader acceptance remains open.

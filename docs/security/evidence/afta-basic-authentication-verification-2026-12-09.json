@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-09",
+  "verification_commit": "ddb2a30070690ba3b064ef8c3280f3659d095b73",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-007",
+    "AE-008"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "e8fc9c89dcdb263e5c947c7fbc4e8222ce46ea902e67d34f0461b0b4de469d13",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationAuditListener.java": "b77540be39e327f27f24fa102b88007cc68f61cd2ec0550279161beaa1367f59",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/basic/HttpBasicWebAuthenticationDetailsSource.java": "96723477c67364f41ca0ed3814fa8ed35ec1299917e75fb2324228daf9e8d9fc",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/basic/HttpBasicWebAuthenticationDetails.java": "73395728c1ea1a525f8fe7f064886bc33b5c9f8260a15f6991822560f44a8920",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/FormLoginBasicAuthenticationEntryPoint.java": "f6c238abb905690cca6b50ccb6bd63dc696ad72c01d5d409353be2912c69ddac",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/Http401LoginUrlAuthenticationEntryPoint.java": "15f37923fc4756db176a01c4ea4dd46934318d1ad6a615d6ee508caea17f66f8",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java": "55f0cf6b1ab74c53b915c08aa0f5628d86e75e673fe40b84695a61748a29ebf1",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java": "b925aa111ed42278018a4a78aa0660a6d6d4220f8c6c8bb08902086c8951ac36",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java": "20ea4076241495b8a162ac43ffe8c55b8faeee5292ab58b5aef80bd555ef44ba",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/user/MeController.java": "90d078b99a61ecb4d34a11fbb6fccfcf2160174a3af8567b872e8146b9291c3e",
+    ".github/workflows/cc-audit-regression.yml": "af894e3d5aa352723f470f8a209bac0ed2632dec270e182c6eca1750a249771c",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 279,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 279,
+  "new_native_cases": 8,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "c6ba72edc1f12657fe7fdcd99123a4f981bc4bba8fd59e7fe6ab7dd6bc9c82c0"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest#httpBasicOutcomesReachBothSinksWithoutEntryPointDuplicates -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-basic-auth-targeted-final.log": "e3f626595a0c4de6c8cf04bc655917abb8ccafc27adcaa3a12f8dda5acb98c37",
+    "afta-basic-auth-postgres.log": "053d6584a556973e2b4f91079c56dedb6df8b7bd828d6d134e1b89fc2b596e9e"
+  },
+  "limitations": [
+    "Verification-only, no production implementation change. Eight new native cases cross HTTP Basic valid/wrong credentials, JSON/XML Accept negotiation and surrounding commit/rollback. The focused run is repeated in 279 full cases and not added again.",
+    "Actual Basic filter, configured authentication manager, provider events and independent canonical collector yield exactly one AE-007 or AE-008 record, matching real UTF-8 file/decompressed audit database JSON before and after completion. No AE-024 web/report duplicate appears in these paths.",
+    "Successful authentication retains native subject UID; bad credentials have no subject UID and attempted actor is not asserted as authenticated identity. Servlet-resolved remote address is retained while forged forwarding value, encoded Basic credentials, password and arbitrary request markers are excluded.",
+    "Wrong credentials retain JSON/XML 401 response and no redirect; valid credentials yield JSON 200 or XML 406 at the protected endpoint, while the authentication event remains AE-007 SUCCESS. This does not close disabled/locked/expired accounts, malformed/non-ASCII/missing Basic headers, external providers, 2FA Basic policy, remember-me/session behavior, deployments or recovery.",
+    "Existing CI selects and requires this native fixture; no new hosted execution, failing-parent baseline or production recovery is claimed. FAU_GEN.1.1 stays Partial with 97 implementation commits and 25 IDs retaining some bounded both-sink evidence."
+  ]
+}

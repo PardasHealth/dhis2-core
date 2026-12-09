@@ -26,3 +26,5 @@ Six new actual-chain cases cross anonymous AJAX, browser and public requests wit
 CI selects and requires the new unit class alongside existing native fixtures; selectors, YAML and embedded Python were checked locally. Hosted execution is not claimed. Basic/form/JWT/PAT/OIDC, authorization-server and other chains, remember-me/session behavior, async/error dispatch, resource attribution, future producer deduplication, deployed contexts and production recovery remain open. Audit outages can leave either required sink unconfirmed; no durable outbox, replay, loss-free delivery or crash survival is established.
 
 **FAU_GEN.1.1 remains Partial evidence; 25 event IDs retain some bounded both-sink evidence, not full acceptance.**
+
+Subsequent [HTTP Basic verification](afta-basic-authentication-verification.md) checks actual valid/wrong credentials, JSON/XML responses, exact file/database matching and rollback survival without AE-024 duplicates. This verification-only extension does not close other Basic/provider/session/deployment paths.

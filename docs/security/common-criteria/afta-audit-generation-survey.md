@@ -62,6 +62,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `418ed9359f`.
 | HTTP denial routing verification | [AE-024 typed/cascade route checks](afta-http-denial-routing-verification.md) distinguish MVC precheck 403 from E3001 report 200, with no duplicate observations, separate AE-023 completion and SQL state. Six new cases within 265 passing PostgreSQL cases; no implementation-count change. |
 | Filter/CSRF denial collection | [AE-024 main-chain observations](afta-filter-denial-dual-sink.md) preserve current-default responses with distinct fixed scope and native UID; 314 cases cover enabled cookie/header/sinks/state/transactions plus default-disabled compatibility. Broader acceptance remains open. |
 | Authentication-required entry point | [Main-chain AE-024 observation](afta-authentication-entry-point-dual-sink.md) preserves JSON/redirect behavior with distinct fixed scope and native UID; 332 cases include actual anonymous protected/public response, file/database and transaction checks. Independent producer and broader acceptance remains open. |
+| HTTP Basic authentication verification | [AE-007/008 actual-chain checks](afta-basic-authentication-verification.md) verify valid/wrong credentials, JSON/XML failure response, file/database/transaction controls and no AE-024 duplicate. Eight new cases within 279 passing PostgreSQL cases; no implementation-count change. |
 
 ## Confirmed gap and fix
 

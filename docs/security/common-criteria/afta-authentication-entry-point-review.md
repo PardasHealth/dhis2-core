@@ -39,3 +39,5 @@ These hashes bind source observations to the snapshot; they are not test report 
 | [Canonical denial collector](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java) | `b925aa111ed42278018a4a78aa0660a6d6d4220f8c6c8bb08902086c8951ac36` |
 
 Subsequent [main entry-point implementation and execution](afta-authentication-entry-point-dual-sink.md) adds distinct fixed classification and both-sink response/transaction controls. This dated review retains its pre-implementation source scope; independent producer and broader deployment acceptance remains open.
+
+Subsequent [HTTP Basic verification](afta-basic-authentication-verification.md) checks actual valid/wrong credentials, JSON/XML responses, exact file/database matching and rollback survival without AE-024 duplicates. This verification-only extension does not close other Basic/provider/session/deployment paths.

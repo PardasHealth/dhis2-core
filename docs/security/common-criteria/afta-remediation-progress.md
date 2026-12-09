@@ -63,6 +63,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 verification: HTTP Basic authentication
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-007/008.** [279 passing PostgreSQL cases](afta-basic-authentication-verification.md) include eight new actual Basic valid/wrong-credential JSON/XML/transaction controls, exact file/database matching and no AE-024 duplicate. Verification-only: **97 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 follow-up: authentication-required entry point
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [332 passing cases](afta-authentication-entry-point-dual-sink.md) add fixed entry-point scope, preserved JSON/redirect behavior and actual-chain both-sink/transaction controls. Activity rises to **97 implementation commits**; **25 event IDs** retain some bounded both-sink evidence. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**; independent providers/chains/session/deployment acceptance remains open.
