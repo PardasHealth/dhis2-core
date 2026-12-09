@@ -27,6 +27,8 @@ The [AE-022 role-assignment source review](afta-role-assignment-review.md) recor
 
 The [AE-056 scheduled-job execution source review](afta-job-execution-review.md) traces runner, independent SQL transactions and conditional hooks for **Selected source row 1 (`FAU_GEN.1.1`)**. Cancellation and persisted execution results need distinct evidence; this review adds no implementation fix or verified both-sink event.
 
+The [AE-036 ownership-transfer source review](afta-tracker-ownership-transfer-review.md) separates the explicit transfer manager, previous ownership history, generic tracker updates and temporary override for **Selected source row 1 (`FAU_GEN.1.1`)**. It adds no implementation fix or verified transfer event.
+
 The [AE-003 audit-configuration source review](afta-audit-configuration-change-review.md) maps requested/loaded/effective setting boundaries and existing internal property mutation for **Selected source row 1 (`FAU_GEN.1.1`)**. It adds no implementation fix or verified modification event.
 
 The [AE-024 authentication entry-point source review](afta-authentication-entry-point-review.md) separates the main 401/redirect boundary from independent Basic, JWT/PAT and authorization-server paths for **Selected source row 1 (`FAU_GEN.1.1`)**. It adds no implementation fix or runtime acceptance.
