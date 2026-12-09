@@ -58,6 +58,10 @@ import org.hisp.dhis.tracker.model.TrackedEntity;
 import org.hisp.dhis.tracker.model.TrackedEntityProgramOwner;
 import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,6 +84,8 @@ public class DefaultTrackerOwnershipManager implements TrackerOwnershipManager {
   private final ProgramService programService;
   private final IdentifiableObjectManager manager;
   private final AclService aclService;
+
+  @Autowired private ApplicationEventPublisher auditPublisher;
 
   public DefaultTrackerOwnershipManager(
       UserService userService,
@@ -171,6 +177,9 @@ public class DefaultTrackerOwnershipManager implements TrackerOwnershipManager {
               trackedEntity.getUid(), programUid, orgUnitUid));
     }
 
+    TrackerOwnershipTransferEvent observation =
+        transferObservation(trackedEntity, program, teProgramOwner.getOrganisationUnit(), orgUnit);
+
     ProgramOwnershipHistory programOwnershipHistory =
         new ProgramOwnershipHistory(
             program,
@@ -182,6 +191,40 @@ public class DefaultTrackerOwnershipManager implements TrackerOwnershipManager {
 
     trackedEntityProgramOwnerService.updateTrackedEntityProgramOwner(
         hibernateTrackedEntity, program, orgUnit);
+    if (observation != null) {
+      try {
+        auditPublisher.publishEvent(observation);
+      } catch (RuntimeException e) {
+        log.error("OWNERSHIP_TRANSFER_OBSERVER_FAILURE eventId=AE-036 action=RECORD_NOT_CONFIRMED");
+      }
+    }
+  }
+
+  private TrackerOwnershipTransferEvent transferObservation(
+      TrackedEntity trackedEntity,
+      Program program,
+      OrganisationUnit oldOwner,
+      OrganisationUnit newOwner) {
+    try {
+      var authentication = SecurityContextHolder.getContext().getAuthentication();
+      String uid =
+          authentication != null
+                  && authentication.isAuthenticated()
+                  && !(authentication instanceof AnonymousAuthenticationToken)
+                  && authentication.getPrincipal() instanceof UserDetails caller
+              ? caller.getUid()
+              : null;
+      return new TrackerOwnershipTransferEvent(
+          auditPublisher,
+          uid,
+          trackedEntity.getUid(),
+          program.getUid(),
+          oldOwner.getUid(),
+          newOwner.getUid());
+    } catch (RuntimeException e) {
+      log.error("OWNERSHIP_TRANSFER_SNAPSHOT_FAILURE eventId=AE-036 action=RECORD_NOT_CONFIRMED");
+      return null;
+    }
   }
 
   @Override
