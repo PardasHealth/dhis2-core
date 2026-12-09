@@ -66,3 +66,5 @@ Cascade sharing returns before merge for atomic reports containing errors and fo
 | [Bulk controller](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java) | `caf83fafbd11fadb856f0cd3ba80f64ba9d860b5ba84100650b2c0bf6c939a6a` |
 | [Cascade service](../../../dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java) | `7545d14a1033c25e1490ab0f549e1f54e575bc6628c12f0f688b6204dcf6195e` |
 | [Metadata bundle](../../../dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java) | `49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb` |
+
+Subsequent [cascade merge regression and fix](afta-cascade-grant-merge.md) confirms the skipped-group case with one failing baseline test and eight passing final cases. The review above retains its historical scope; native cascade persistence and both-sink acceptance remain open.

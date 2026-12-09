@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`3cae05dbf1`. Subsequent documentation-only commits do not change that code.
+`ea79b25c3d`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 77 recent implementation fixes to selected checklist
+This guide traces the 78 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -134,6 +134,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-023 validation preparation | Applied 7 December: reject typed sharing errors before entity changes/persistence | [211d9994f9](https://github.com/PardasHealth/dhis2-core/commit/211d9994f92aeb496cc04b0f03371514486cb359) | [Validation trace](afta-sharing-validation-boundary.md), [216-test execution record](../evidence/afta-sharing-validation-boundary-2026-12-07.json) |
 | 1: `FAU_GEN.1.1`; AE-023 legacy validation preparation | Applied 7 December: defer managed-state writes until all masks validate | [0a3ba225c5](https://github.com/PardasHealth/dhis2-core/commit/0a3ba225c578cd60959c55cd4df76609392017eb) | [Legacy validation trace](afta-legacy-sharing-validation-boundary.md), [223-test execution record](../evidence/afta-legacy-sharing-validation-boundary-2026-12-08.json) |
 | 1: `FAU_GEN.1.1`; AE-023 supported ORM subset | Applied 9 December: immutable permission-field flags/counts and both-sink completion | [3cae05dbf1](https://github.com/PardasHealth/dhis2-core/commit/3cae05dbf1386d75be9c6319155f5649906ea62c) | [Permission-field trace](afta-sharing-permission-dual-sink.md), [267-test execution record](../evidence/afta-sharing-permission-dual-sink-2026-12-09.json) |
+| 1: `FAU_GEN.1.1`; AE-023 cascade preparation | Applied 9 December: run both grant-family merges | [ea79b25c3d](https://github.com/PardasHealth/dhis2-core/commit/ea79b25c3d1640b469de7c886cbeacfd58f1992b) | [Eight-case regression and one-failure baseline](afta-cascade-grant-merge.md) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -701,3 +702,7 @@ AFTA row without its remaining acceptance work.
 ## 77. Sharing permission-field request collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, supported ORM subset.** [267 passing cases and remaining acceptance](afta-sharing-permission-dual-sink.md) bind immutable field flags/counts to synchronous both-sink completion, native typed/legacy/direct SQL/file/database checks and no-change/rejection controls. Per-update projections do not retain Sharing objects, raw masks or recipient lists. Initial/unsupported/bulk/cascade/SQL, effective authorization and production acceptance remain open; requirement status remains Partial evidence.
+
+## 78. Cascade merges both grant families
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, cascade preparation.** [Eight passing unit cases and a one-failure baseline](afta-cascade-grant-merge.md) verify independent user/group merges and retained access/dry-run/denial/no-op behavior. Actual cascade persistence and both-sink acceptance remain open. Requirement remains Partial evidence.

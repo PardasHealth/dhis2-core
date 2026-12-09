@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "ea79b25c3d1640b469de7c886cbeacfd58f1992b",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "scope": "Cascade permission mutation preparation; not new both-sink acceptance",
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java": "c1ba3ca53e0f00ac1963c5a3b4fb34890d1a3fbe49ebfed02723a39f960223a3",
+    "dhis-2/dhis-services/dhis-service-reporting/src/test/java/org/hisp/dhis/dashboard/impl/CascadeSharingGrantMergeTest.java": "37237edf8c42fbed247f6894eb8bfa1ea569ca2ef01e311c4f9c73ee73cba58e",
+    ".github/workflows/cc-audit-regression.yml": "b147fbf6a63aed8c0c7e120c2e96d67e7cc1c43c03f364ff453951351b1aa5e9",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.dashboard.impl.CascadeSharingGrantMergeTest",
+      "module": "dhis-2/dhis-services/dhis-service-reporting",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 8,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-reporting/target/surefire-reports/TEST-org.hisp.dhis.dashboard.impl.CascadeSharingGrantMergeTest.xml": "8d8b64cbfc75936973af9efb1b5b78b42dd6e92223c452f337f92b029567ce82"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-reporting -am -Punit-test -Dtest=CascadeSharingGrantMergeTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-cascade-unit.log": "62949ded8deab1e3b4e21e22e6086340401b5ac174ce356190b827be6a53dad9"
+  },
+  "baseline": {
+    "implementation_snapshot": "830c57746115b68724d50e58ca89eb24a7012600",
+    "test_source_overlay": true,
+    "source_sha256": {
+      "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java": "7545d14a1033c25e1490ab0f549e1f54e575bc6628c12f0f688b6204dcf6195e",
+      "dhis-2/dhis-services/dhis-service-reporting/src/test/java/org/hisp/dhis/dashboard/impl/CascadeSharingGrantMergeTest.java": "37237edf8c42fbed247f6894eb8bfa1ea569ca2ef01e311c4f9c73ee73cba58e"
+    },
+    "tests": 8,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "report_sha256": "5be9657acad82529ec36e993cf4a2bd8d76316ba9f55ce66193551ff53789e35",
+    "execution_log_sha256": "67e19e17a4a6652b0c1c4e14d4b5ba9a17049cfa7f63197aac5f873a15a0e7a7",
+    "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-reporting -am -Punit-test -Dtest=CascadeSharingGrantMergeTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "failure": "Both grant families absent: expected group grant is missing after user grant merge."
+  },
+  "ci_static_validation": {
+    "yaml_and_embedded_python_parsed": true,
+    "eight_case_guard_executed_locally": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Public service method exercised with actual Dashboard, Visualization and Sharing values; ACL, schema and object-manager dependencies mocked.",
+    "No database, HTTP, Hibernate callback or collected audit sink is exercised by this suite.",
+    "No change to the collector or new event ID acceptance; 24 event IDs retain some bounded both-sink evidence from earlier work.",
+    "Other cascade object types, mixed-object atomic/partial failures, transaction commit/rollback, concurrent changes and deployment recovery remain open.",
+    "FAU_GEN.1.1 remains Partial evidence; no full requirement closure."
+  ]
+}

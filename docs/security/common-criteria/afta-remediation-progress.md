@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **9 December 2026**. Branch: `work`.
 
-**88 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**89 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **9 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-88)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-89)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-88)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-89)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -31,6 +31,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
+| 1 (`FAU_GEN.1.1`) | [ea79b25c3d](https://github.com/PardasHealth/dhis2-core/commit/ea79b25c3d1640b469de7c886cbeacfd58f1992b) | [AE-023 cascade user and group grant merge](afta-cascade-grant-merge.md) |
 | 1 (`FAU_GEN.1.1`) | [3cae05dbf1](https://github.com/PardasHealth/dhis2-core/commit/3cae05dbf1386d75be9c6319155f5649906ea62c) | [AE-023 permission-field requests in both sinks](afta-sharing-permission-dual-sink.md) |
 
 ### Remaining gaps and acceptance
@@ -53,6 +54,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 9 December 2026 follow-up: cascade grant-family merge
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023 preparation.** [Eight passing unit cases and one failing baseline case](afta-cascade-grant-merge.md) verify that one cascade invocation merges both grant families. Activity rises to **89 implementation commits**; **24 event IDs** retain some bounded both-sink evidence. This suite adds no sink acceptance. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 9 December 2026 follow-up: sharing permission-field requests
 
