@@ -465,7 +465,12 @@ public abstract class AbstractCrudController<
     ImportReport importReport =
         importService.importMetadata(params, new MetadataObjects().addObject(persistedObject));
 
-    postDeleteEntity(uid);
+    TypeReport deletionReport = importReport.getTypeReport(getEntityClass());
+    if (deletionReport != null
+        && deletionReport.getStats().deleted() > 0
+        && !deletionReport.hasErrorReports()) {
+      postDeleteEntity(uid);
+    }
 
     return objectReport(importReport);
   }

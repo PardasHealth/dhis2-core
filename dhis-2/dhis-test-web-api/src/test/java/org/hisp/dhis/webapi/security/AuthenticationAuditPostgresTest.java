@@ -5012,4 +5012,72 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       restoreSharingPermissionLogger(prior);
     }
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "false,false",
+    "false,true",
+    "true,false",
+    "true,true"
+  })
+  void userGroupDeleteHookPreservesSharingWhenImportIsVetoed(boolean blocked, boolean commit)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String groupUid = fixture.group().getUid();
+      String targetUid = fixture.target().getUid();
+      if (blocked) {
+        var configurations =
+            webApplicationContext.getBean(org.hisp.dhis.configuration.ConfigurationService.class);
+        var config = configurations.getConfiguration();
+        config.setFeedbackRecipients(fixture.group());
+        configurations.setConfiguration(config);
+        hibernateService.flushSession();
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+        TestTransaction.start();
+        injectAdminIntoSecurityContext();
+      }
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      int permissionRecordsBefore = sharingPermissionRows(targetUid).size();
+      mvc.perform(
+              org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                      "/api/userGroups/" + groupUid)
+                  .session(fixture.session()))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      blocked ? 409 : 200,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      hibernateService.flushSession();
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      assertEquals(
+          blocked || !commit ? 1 : 0,
+          jdbc.queryForObject(
+              "SELECT count(*) FROM usergroup WHERE uid=?", Integer.class, groupUid));
+      if (blocked || !commit) assertEquals(before, actual);
+      else {
+        assertFalse(actual.get("userGroups").has(groupUid));
+        assertEquals(before.get("users"), actual.get("users"));
+        assertEquals(before.get("owner"), actual.get("owner"));
+        assertEquals(before.get("public"), actual.get("public"));
+      }
+      // Raw SQL cleanup remains a separate instrumentation gap, not an ORM AE-023 projection.
+      assertEquals(permissionRecordsBefore, sharingPermissionRows(targetUid).size());
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
 }
