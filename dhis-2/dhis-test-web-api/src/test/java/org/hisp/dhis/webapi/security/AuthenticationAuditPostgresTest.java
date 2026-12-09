@@ -5711,6 +5711,90 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "true,false,false", "true,false,true", "true,true,false", "true,true,true",
+    "false,false,false", "false,false,true", "false,true,false", "false,true,true"
+  })
+  void httpBasicOutcomesReachBothSinksWithoutEntryPointDuplicates(
+      boolean success, boolean xml, boolean commit) throws Exception {
+    try {
+      clearSecurityContext();
+      String password = success ? "district" : "fixture-private-wrong-password";
+      String encoded =
+          java.util.Base64.getEncoder()
+              .encodeToString(("admin:" + password).getBytes(StandardCharsets.UTF_8));
+      var response =
+          mvc.perform(
+                  org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/me")
+                      .header("Authorization", "Basic " + encoded)
+                      .header("X-Forwarded-For", "198.51.100.99")
+                      .header("X-Audit-Private", "PrivateBasicHeader")
+                      .param("auditPrivateMarker", "PrivateBasicQuery")
+                      .accept(xml ? MediaType.APPLICATION_XML : MediaType.APPLICATION_JSON)
+                      .with(
+                          request -> {
+                            request.setRemoteAddr("203.0.113.24");
+                            return request;
+                          }))
+              .andReturn()
+              .getResponse();
+      // Authentication success is independent of the endpoint representation result.
+      assertEquals(
+          success ? (xml ? 406 : 200) : 401, response.getStatus(), response.getContentAsString());
+      assertNull(response.getRedirectedUrl());
+      if (!success) {
+        assertTrue(
+            response
+                .getContentType()
+                .contains(
+                    xml ? MediaType.APPLICATION_XML_VALUE : MediaType.APPLICATION_JSON_VALUE));
+        if (xml) assertTrue(response.getContentAsString().contains("Unauthorized"));
+        else
+          assertEquals(
+              "Unauthorized",
+              mapper.readTree(response.getContentAsString()).get("message").asText());
+      }
+      String eventId = success ? "AE-007" : "AE-008";
+      String outcome = success ? "SUCCESS" : "FAILURE";
+      assertBoth(eventId, outcome);
+      var rows =
+          repository.query(
+              AuditQuery.builder()
+                  .code(Set.of("AE-007", "AE-008"))
+                  .klass(Set.of(AuthenticationAuditListener.class.getName()))
+                  .build());
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      for (String secret : List.of(encoded, "PrivateBasic", "Authorization", "/api/"))
+        assertFalse(row.getData().contains(secret));
+      var data = mapper.readTree(row.getData());
+      assertEquals("UsernamePasswordAuthenticationToken", data.get("authenticationType").asText());
+      if (success) assertEquals(getAdminUid(), data.get("subjectUid").asText());
+      else assertFalse(data.has("subjectUid"));
+      for (String field :
+          List.of("credentials", "password", "headers", "query", "uri", "exception"))
+        assertFalse(data.has(field));
+      assertTrue(denialRows().isEmpty());
+      assertTrue(permissionReportDenialRows().isEmpty());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertBoth(eventId, outcome);
+      var retained =
+          repository.query(
+              AuditQuery.builder()
+                  .code(Set.of("AE-007", "AE-008"))
+                  .klass(Set.of(AuthenticationAuditListener.class.getName()))
+                  .build());
+      assertEquals(List.of(row.getUid()), retained.stream().map(Audit::getUid).toList());
+      assertTrue(denialRows().isEmpty());
+      assertTrue(permissionReportDenialRows().isEmpty());
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
+
   private List<Audit> denialRows() {
     return repository.query(
         AuditQuery.builder()
