@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Can a rejected group deletion remove sharing grants? | [Row 1 / AE-023 native regression and post-delete guard](afta-delete-hook-boundary.md) |
 | Does deleting a user group invoke raw-SQL permission cleanup? | [Row 1 / AE-023 source flow and remaining SQL acceptance](afta-sharing-sql-maintenance-review.md) |
 | Can bulk sharing import a valid subset despite an overall request error? | [Row 1 / AE-023 HTTP bulk UserGroup verification](afta-bulk-sharing-permission-verification.md) |
 | Does mixed-target cascade preserve denied targets and atomic outcomes? | [Row 1 / AE-023 limited-user native verification](afta-cascade-mixed-permission-verification.md) |

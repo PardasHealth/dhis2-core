@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`ea79b25c3d`. Subsequent documentation-only commits do not change that code.
+`9012baaffe`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 78 recent implementation fixes to selected checklist
+This guide traces the 79 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -138,6 +138,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-023 cascade verification only | Verified 9 December: native Visualization apply/dry-run/no-op and enclosing outcomes | [09ebe45c39](https://github.com/PardasHealth/dhis2-core/commit/09ebe45c399ca0cf25379b8c30c614f4a9422606) | [228-case execution and remaining acceptance](afta-cascade-permission-verification.md); no implementation-count change |
 | 1: `FAU_GEN.1.1`; AE-023 mixed-target verification only | Verified 9 December: real limited-user ACL, atomic denial and best-effort outcomes | [769fb7ebe5](https://github.com/PardasHealth/dhis2-core/commit/769fb7ebe5d1e9ad6ca87e9408ec455d92c6e8b2) | [232-case execution and remaining acceptance](afta-cascade-mixed-permission-verification.md); no implementation-count change |
 | 1: `FAU_GEN.1.1`; AE-023 HTTP bulk verification only | Verified 9 December: UserGroup valid/mixed-ID atomic/best-effort and VALIDATE outcomes | [826f2aa34a](https://github.com/PardasHealth/dhis2-core/commit/826f2aa34ac7689a716ec96cb0f88c5f25b111e7) | [240-case execution and remaining acceptance](afta-bulk-sharing-permission-verification.md); no implementation-count change |
+| 1: `FAU_GEN.1.1`; AE-023 delete preparation | Applied 9 December: gate cleanup on positive error-free target-type deletion report | [9012baaffe](https://github.com/PardasHealth/dhis2-core/commit/9012baaffe2d538518cc8d0cdc0ce49d1b1cc5ba) | [246-case execution and native one-failure baseline](afta-delete-hook-boundary.md); SQL collection remains open |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -721,3 +722,7 @@ AFTA row without its remaining acceptance work.
 ## Verification follow-up: HTTP bulk UserGroup sharing
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** [Eight new cases within 240 passing PostgreSQL cases](afta-bulk-sharing-permission-verification.md) bind real HTTP patch/metadata import to valid/mixed-ID atomic/best-effort/VALIDATE commit/rollback, matching file/database JSON and SQL state. Verification-only; implementation/event-ID counts remain unchanged. Broader acceptance remains open.
+
+## 79. Post-delete hook report boundary
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023 preparation.** [246 passing cases and native failing baseline](afta-delete-hook-boundary.md) verify that a real deletion veto preserves group sharing on enclosing commit, with accepted/rollback controls and H2 compatibility. Successful raw-SQL cleanup still lacks an ORM permission projection; no new sink acceptance. Requirement remains Partial evidence.

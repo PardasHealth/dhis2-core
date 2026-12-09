@@ -76,3 +76,5 @@ Subsequent [mixed-target native cascade verification](afta-cascade-mixed-permiss
 Subsequent [HTTP bulk UserGroup sharing verification](afta-bulk-sharing-permission-verification.md) adds eight valid/mixed-ID atomic/best-effort/VALIDATE commit/rollback cases with matching file/database records and independent SQL state. Earlier results retain their original scope; broader path and production acceptance remain open.
 
 Subsequent [raw-SQL maintenance source review](afta-sharing-sql-maintenance-review.md) establishes the user-group HTTP delete-hook invocation, maps unconditional table updates without exact changed-object results, and identifies returned-import-error hook ordering for regression testing. This is source-only; no new runtime acceptance or implementation-count increase. Earlier observations retain their historical scope.
+
+Subsequent [post-delete report guard](afta-delete-hook-boundary.md) preserves sharing after a real configured-group deletion veto, with native commit/rollback and accepted-delete controls. Raw-SQL both-sink collection remains open.

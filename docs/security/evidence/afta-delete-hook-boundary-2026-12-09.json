@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "9012baaffe2d538518cc8d0cdc0ce49d1b1cc5ba",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "scope": "Deletion validation preparation; raw SQL permission instrumentation remains open",
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "dfa216364286e719a2cb3a83ed543609c1ba342fcc7036482882776b3750c075",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "36186a875f30f8ae875d23910f23aa22757dfb0f1caa428b905c202ed3b56981",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/AbstractCrudControllerTest.java": "11888fb21a09c7cb9cb8e7f80939e9bb2927d6837aadc12fda90847a3b8b5137",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/user/UserGroupController.java": "3785d6637ae43bdb527d1e67ffd1700c377ca87c20577f53c6f8f713c1e09316",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/configuration/ConfigurationDeletionHandler.java": "2f996f77f53d201373877f3b00e49d00b5ffd10cdded093ba4a60a463b7b9624",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/DefaultIdentifiableObjectManager.java": "98789f810fc3dece4af1569602352b61b6b4efa2b2d64a6eada3c2a00863567d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "3714932613bf42a07f4f55f13509d6f0dcd4b630af4426e15da7d480e6c15c3a",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb",
+    ".github/workflows/cc-audit-regression.yml": "b147fbf6a63aed8c0c7e120c2e96d67e7cc1c43c03f364ff453951351b1aa5e9",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.controller.AbstractCrudControllerTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 244,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 246,
+  "new_native_cases": 4,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.AbstractCrudControllerTest.xml": "b3e638df121cb69efe597ac42f2b63b2f92abc4f5c03f16082db3d44afabfd8c",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "fcd2e41c2505c2e8658ddc73e0a827745590ce93be225a1e5bc61efec000b028"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=AbstractCrudControllerTest#testDeleteObject* -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-delete-hook-h2.log": "31233cc981806c01402b31588b9af7b771c3afabbf92d6eeaae53040d92c808d",
+    "afta-delete-hook-postgres.log": "9e11417573a9a9519a2ad1cfe58e3f1c3a2218bc77f1d68e7976bb4d931d293d"
+  },
+  "baseline": {
+    "implementation_snapshot": "21015b8b1c609414a669aa166fd0b128b688a210",
+    "test_source_overlay": true,
+    "source_sha256": {
+      "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "caf83fafbd11fadb856f0cd3ba80f64ba9d860b5ba84100650b2c0bf6c939a6a",
+      "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "dfa216364286e719a2cb3a83ed543609c1ba342fcc7036482882776b3750c075"
+    },
+    "tests": 4,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "report_sha256": "7c01a48da7bb13a338166ddaf4a33cdf48b9e250262610919c19888e7c9a03f5",
+    "execution_log_sha256": "f551cb5963d9d2a9cf913d259766ed4506b747610232d2df59f93724a039fb5e",
+    "command": "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest#userGroupDeleteHookPreservesSharingWhenImportIsVetoed -Dsurefire.failIfNoSpecifiedTests=false test",
+    "failure": "Configured feedback-recipient group survives HTTP 409 but its grant is removed from another group after enclosing commit."
+  },
+  "limitations": [
+    "Four native cases exercise real user-group HTTP deletion with configured feedback-recipient veto or accepted deletion, crossed with enclosing commit/rollback. No veto/import collaborator is mocked.",
+    "Base controller runs postDeleteEntity only with a present target-type report, positive deleted count and no errors in that report. This does not claim per-SQL success or committed state.",
+    "Independent PostgreSQL checks verify group existence, rejected/rolled-back sharing preservation and successful committed removal. Two existing H2 delete/not-found methods provide compatibility.",
+    "Existing native fixture is selected and required in CI; H2 compatibility is selected locally, and hosted success is not claimed.",
+    "Successful raw-SQL cleanup still emits no ORM AE-023 projection; these cases explicitly retain that instrumentation gap. No new both-sink acceptance or event-ID count is claimed.",
+    "Other post-delete hooks, malformed/partial reports, raw SQL exact-row capture, cache/session, concurrency, collection failure and production recovery remain open.",
+    "FAU_GEN.1.1 remains Partial; 24 event IDs retain some bounded both-sink evidence."
+  ]
+}

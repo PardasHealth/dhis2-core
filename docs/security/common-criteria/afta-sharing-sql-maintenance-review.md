@@ -31,3 +31,5 @@ These hashes bind source observations to the snapshot; they are not execution re
 | [Schema enumeration/transaction](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/DefaultIdentifiableObjectManager.java) | `98789f810fc3dece4af1569602352b61b6b4efa2b2d64a6eada3c2a00863567d` |
 | [Raw SQL cleanup](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java) | `3714932613bf42a07f4f55f13509d6f0dcd4b630af4426e15da7d480e6c15c3a` |
 | [Existing cleanup test](../../../dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/common/IdentifiableObjectManagerTest.java) | `dd672fb1b042611a317a53bab293937f2f6c4a663424068dd8f9cf8757c2816e` |
+
+Subsequent [native delete-hook regression and guard](afta-delete-hook-boundary.md) confirms the returned-error persistence defect with one failing baseline case and fixes the hook boundary. Successful raw-SQL permission instrumentation and broader acceptance remain open; the source observations above retain their reviewed snapshot.
