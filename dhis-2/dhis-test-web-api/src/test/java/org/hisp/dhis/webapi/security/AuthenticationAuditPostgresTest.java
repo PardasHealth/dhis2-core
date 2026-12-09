@@ -3868,6 +3868,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
       var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
       int permissionRecordsBefore = sharingPermissionRows(uid).size();
+      int reportDenialsBefore = permissionReportDenialRows().size();
       int recordsBefore = accessMutationRows(uid).size();
       var requested = sharingValidationRequest(fixture);
       switch (rejection) {
@@ -3914,13 +3915,27 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
       assertEquals(recordsBefore, accessMutationRows(uid).size());
       assertEquals(permissionRecordsBefore, sharingPermissionRows(uid).size());
+      assertEquals(reportDenialsBefore, permissionReportDenialRows().size());
     } finally {
       resetCommittedFixtures();
     }
   }
 
-  @org.junit.jupiter.api.Test
-  void deniedSharingServiceDoesNotWriteThroughNoAclUpdate() throws Exception {
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void deniedSharingServiceDoesNotWriteThroughNoAclUpdate(boolean commit) throws Exception {
+    var deniedLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.security.PermissionReportDenialAuditListener.class);
+    var configuration = deniedLogger.getContext().getConfiguration();
+    var prior = configuration.getLoggers().get(deniedLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            deniedLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(deniedLogger.getName(), isolated);
+    deniedLogger.getContext().updateLoggers();
     try {
       var fixture = sharingValidationFixture(true);
       String uid = fixture.target().getUid();
@@ -3932,6 +3947,10 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       int permissionRecordsBefore = sharingPermissionRows(uid).size();
       int recordsBefore = accessMutationRows(uid).size();
       injectSecurityContextUser(fixture.limited());
+      var baseline =
+          permissionReportDenialRows().stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
       var report =
           webApplicationContext
               .getBean(org.hisp.dhis.sharing.SharingService.class)
@@ -3943,8 +3962,50 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
           report.hasErrorReport(
               error -> error.getErrorCode() == org.hisp.dhis.feedback.ErrorCode.E3014));
       assertEquals(memoryBefore, mapper.valueToTree(fixture.target().getSharing()));
+      var added =
+          permissionReportDenialRows().stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, added.size());
+      var denied = added.get(0);
+      var data = mapper.readTree(denied.getData());
+      assertEquals("AE-024", denied.getCode());
+      assertEquals("DENIED", data.get("outcome").asText());
+      assertEquals("ACCESS_DENIED", data.get("operation").asText());
+      assertEquals("SHARING_MANAGE_DENIED", data.get("denialKind").asText());
+      assertEquals("E3014", data.get("permissionErrorCode").asText());
+      assertEquals("PERMISSION_ERROR_REPORT", data.get("observationScope").asText());
+      assertEquals("DENIAL_OBSERVATION", data.get("completionScope").asText());
+      assertEquals(fixture.limited().getUid(), data.get("actorUid").asText());
+      assertEquals(fixture.limited().getUid(), data.get("evaluatedUid").asText());
+      assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+      assertEquals("NATIVE_PERMISSION_CHECK_ARGUMENT", data.get("evaluationSource").asText());
+      assertFalse(data.get("initiatorVerified").asBoolean());
+      assertTrue(data.get("transactionObserved").asBoolean());
+      for (String secret :
+          List.of(
+              uid,
+              fixture.grant().getUid(),
+              fixture.group().getUid(),
+              "PrivateSharing",
+              "sharingValidationDenied",
+              "rw------",
+              "r-------",
+              "district")) assertFalse(denied.getData().contains(secret));
+      for (String field :
+          List.of(
+              "subjectUid", "uri", "query", "headers", "body", "exception", "message", "sharing"))
+        assertFalse(data.has(field));
+      String message = "SECURITY_AUDIT_RECORD " + denied.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
       hibernateService.flushSession();
-      TestTransaction.flagForCommit();
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
       TestTransaction.end();
       assertEquals(
           before,
@@ -3953,8 +4014,20 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
       assertEquals(recordsBefore, accessMutationRows(uid).size());
       assertEquals(permissionRecordsBefore, sharingPermissionRows(uid).size());
+      var after =
+          permissionReportDenialRows().stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, after.size());
+      assertEquals(denied.getUid(), after.get(0).getUid());
     } finally {
-      resetCommittedFixtures();
+      try {
+        resetCommittedFixtures();
+      } finally {
+        configuration.removeLogger(deniedLogger.getName());
+        if (prior != null) configuration.addLogger(deniedLogger.getName(), prior);
+        deniedLogger.getContext().updateLoggers();
+      }
     }
   }
 
@@ -4553,6 +4626,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
             org.hisp.dhis.security.JobStartAuditListener.class.getName(),
             org.hisp.dhis.security.JobFinishAuditListener.class.getName(),
+            org.hisp.dhis.security.PermissionReportDenialAuditListener.class.getName(),
             org.hisp.dhis.webapi.security.AccessDeniedAuditListener.class.getName(),
             org.hisp.dhis.security.SharingPermissionAuditListener.class.getName()
           };
@@ -5476,6 +5550,15 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         AuditQuery.builder()
             .code(Set.of("AE-024"))
             .klass(Set.of(org.hisp.dhis.webapi.security.AccessDeniedAuditListener.class.getName()))
+            .build());
+  }
+
+  private List<Audit> permissionReportDenialRows() {
+    return repository.query(
+        AuditQuery.builder()
+            .code(Set.of("AE-024"))
+            .klass(
+                Set.of(org.hisp.dhis.security.PermissionReportDenialAuditListener.class.getName()))
             .build());
   }
 }

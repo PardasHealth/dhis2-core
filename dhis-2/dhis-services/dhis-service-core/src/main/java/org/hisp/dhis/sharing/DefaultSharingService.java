@@ -43,6 +43,8 @@ import org.hisp.dhis.program.ProgramStage;
 import org.hisp.dhis.program.ProgramType;
 import org.hisp.dhis.schema.Schema;
 import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.PermissionReportDenialEvent;
+import org.hisp.dhis.security.PermissionReportDenialObserver;
 import org.hisp.dhis.security.acl.AccessStringHelper;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.user.CurrentUserUtil;
@@ -70,6 +72,8 @@ public class DefaultSharingService implements SharingService {
 
   @Nonnull private final SchemaService schemaService;
 
+  @Nonnull private final PermissionReportDenialObserver denialObserver;
+
   @Override
   public <T extends IdentifiableObject> ObjectReport saveSharing(
       @Nonnull Class<T> entityClass, @Nonnull T entity, @Nonnull Sharing sharing) {
@@ -81,9 +85,12 @@ public class DefaultSharingService implements SharingService {
               .setErrorKlass(entityClass));
     }
 
-    if (!aclService.canManage(CurrentUserUtil.getCurrentUserDetails(), entity)) {
+    var evaluatedUser = CurrentUserUtil.getCurrentUserDetails();
+    if (!aclService.canManage(evaluatedUser, entity)) {
       objectReport.addErrorReport(
           new ErrorReport(Sharing.class, ErrorCode.E3014).setErrorKlass(entityClass));
+      denialObserver.observe(
+          PermissionReportDenialEvent.Kind.SHARING_MANAGE_DENIED, evaluatedUser.getUid());
     }
 
     if (!AccessStringHelper.isValid(sharing.getPublicAccess())) {

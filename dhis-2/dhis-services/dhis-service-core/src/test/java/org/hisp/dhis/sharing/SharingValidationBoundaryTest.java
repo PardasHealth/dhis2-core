@@ -53,8 +53,10 @@ class SharingValidationBoundaryTest {
   private final SchemaService schemas = mock(SchemaService.class);
   private final Schema schema = mock(Schema.class);
   private final UserDetails caller = mock(UserDetails.class);
+  private final org.hisp.dhis.security.PermissionReportDenialObserver denialObserver =
+      mock(org.hisp.dhis.security.PermissionReportDenialObserver.class);
   private final DefaultSharingService service =
-      new DefaultSharingService(acl, manager, groups, users, schemas);
+      new DefaultSharingService(acl, manager, groups, users, schemas, denialObserver);
   private UserGroup target;
   private Sharing original;
 
@@ -127,6 +129,12 @@ class SharingValidationBoundaryTest {
     assertEquals(Set.of("OldUser0001"), original.getUsers().keySet());
     assertEquals(Set.of("OldGroup001"), original.getUserGroups().keySet());
     verify(manager, never()).updateNoAcl(any());
+    if (condition.equals("DENIED"))
+      verify(denialObserver)
+          .observe(
+              org.hisp.dhis.security.PermissionReportDenialEvent.Kind.SHARING_MANAGE_DENIED,
+              caller.getUid());
+    else verifyNoInteractions(denialObserver);
   }
 
   @ParameterizedTest
@@ -141,6 +149,7 @@ class SharingValidationBoundaryTest {
     assertEquals(Set.of("NewUser0001"), original.getUsers().keySet());
     assertEquals(Set.of("NewGroup001"), original.getUserGroups().keySet());
     verify(manager).updateNoAcl(target);
+    verifyNoInteractions(denialObserver);
   }
 
   @Test
@@ -152,6 +161,7 @@ class SharingValidationBoundaryTest {
     assertTrue(original.getUsers().isEmpty());
     assertTrue(original.getUserGroups().isEmpty());
     verify(manager).updateNoAcl(target);
+    verifyNoInteractions(denialObserver);
   }
 
   private Sharing request() {
