@@ -4570,4 +4570,149 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       messages.add(event.getMessage().getFormattedMessage());
     }
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "APPLY,false",
+    "APPLY,true",
+    "DRY_RUN,false",
+    "DRY_RUN,true",
+    "NOOP,false",
+    "NOOP,true"
+  })
+  void cascadeSharingHasMatchingNativePermissionRecords(String mode, boolean commit)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      var manager =
+          webApplicationContext.getBean(org.hisp.dhis.common.IdentifiableObjectManager.class);
+      var target = org.hisp.dhis.test.TestBase.createVisualization('C');
+      target.setName("PrivateCascadeVisualization");
+      var initial =
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(getAdminUid())
+              .publicAccess("--------")
+              .build();
+      if (mode.equals("NOOP")) {
+        initial.addUserAccess(
+            new org.hisp.dhis.user.sharing.UserAccess("rw------", fixture.grant().getUid()));
+        initial.addUserGroupAccess(
+            new org.hisp.dhis.user.sharing.UserGroupAccess("rw------", fixture.group().getUid()));
+      }
+      target.setSharing(initial);
+      manager.save(target, false);
+      String uid = target.getUid();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      target = manager.get(org.hisp.dhis.visualization.Visualization.class, uid);
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, uid));
+      var baseline =
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      var source =
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(getAdminUid())
+              .publicAccess("--------")
+              .build()
+              .addUserAccess(
+                  new org.hisp.dhis.user.sharing.UserAccess("rw------", fixture.grant().getUid()))
+              .addUserGroupAccess(
+                  new org.hisp.dhis.user.sharing.UserGroupAccess(
+                      "rw------", fixture.group().getUid()));
+      var dashboard = new org.hisp.dhis.dashboard.Dashboard();
+      dashboard.setSharing(source);
+      var item = new org.hisp.dhis.dashboard.DashboardItem();
+      item.setVisualization(target);
+      dashboard.setItems(List.of(item));
+      var params = new org.hisp.dhis.sharing.CascadeSharingParameters();
+      params.setUser(org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
+      params.setDryRun(mode.equals("DRY_RUN"));
+      var report =
+          webApplicationContext
+              .getBean(org.hisp.dhis.sharing.CascadeSharingService.class)
+              .cascadeSharing(dashboard, params);
+      assertFalse(report.hasErrors());
+      assertEquals(mode.equals("NOOP") ? 0 : 1, report.getUpdateObjects().size());
+      if (mode.equals("APPLY")) {
+        assertEquals(
+            "r-------", target.getSharing().getUsers().get(fixture.grant().getUid()).getAccess());
+        assertEquals(
+            "r-------",
+            target.getSharing().getUserGroups().get(fixture.group().getUid()).getAccess());
+      }
+      assertEquals("rw------", source.getUsers().get(fixture.grant().getUid()).getAccess());
+      assertEquals("rw------", source.getUserGroups().get(fixture.group().getUid()).getAccess());
+      // Cascade mutates the managed target in place; no explicit manager update call follows it.
+      hibernateService.flushSession();
+      assertEquals(baseline.size(), sharingPermissionRows(uid).size());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var added =
+          sharingPermissionRows(uid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(mode.equals("APPLY") ? 1 : 0, added.size());
+      if (mode.equals("APPLY")) {
+        var row = added.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals("AE-023", row.getCode());
+        assertEquals(uid, data.get("subjectUid").asText());
+        assertEquals("org.hisp.dhis.visualization.Visualization", data.get("subjectType").asText());
+        assertEquals(getAdminUid(), data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertEquals("SHARING_PERMISSION_UPDATE_REQUEST", data.get("operation").asText());
+        assertEquals("PRE_ENTITY_UPDATE_PERMISSION_FIELDS", data.get("stateScope").asText());
+        assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+        assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(data.get("ownerChanged").asBoolean());
+        assertFalse(data.get("publicAccessChanged").asBoolean());
+        assertTrue(data.get("userAccessChanged").asBoolean());
+        assertTrue(data.get("userGroupAccessChanged").asBoolean());
+        assertEquals(0, data.get("previousUserGrantCount").asInt());
+        assertEquals(1, data.get("newUserGrantCount").asInt());
+        assertEquals(0, data.get("previousGroupGrantCount").asInt());
+        assertEquals(1, data.get("newGroupGrantCount").asInt());
+        for (String secret :
+            List.of(
+                "PrivateCascade",
+                fixture.grant().getUid(),
+                fixture.group().getUid(),
+                "rw------",
+                "r-------")) assertFalse(row.getData().contains(secret));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, uid));
+      if (mode.equals("APPLY") && commit) {
+        assertEquals(getAdminUid(), actual.get("owner").asText());
+        assertEquals("--------", actual.get("public").asText());
+        assertEquals(
+            "r-------", actual.get("users").get(fixture.grant().getUid()).get("access").asText());
+        assertEquals(
+            "r-------",
+            actual.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
 }
