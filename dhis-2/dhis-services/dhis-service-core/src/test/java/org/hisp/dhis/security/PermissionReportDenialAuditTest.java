@@ -91,7 +91,10 @@ class PermissionReportDenialAuditTest {
   @CsvSource({
     "SHARING_MANAGE_DENIED,true,true",
     "SHARING_MANAGE_DENIED,true,false",
-    "SHARING_MANAGE_DENIED,false,true"
+    "SHARING_MANAGE_DENIED,false,true",
+    "CASCADE_UPDATE_DENIED,true,true",
+    "CASCADE_UPDATE_DENIED,true,false",
+    "CASCADE_UPDATE_DENIED,false,true"
   })
   void canonicalDenialsHonorIndependentSinks(
       PermissionReportDenialEvent.Kind kind, boolean logs, boolean database) throws Exception {
@@ -115,7 +118,9 @@ class PermissionReportDenialAuditTest {
     var data = mapper.readTree(payload);
     assertEquals("ActorUid001", data.get("actorUid").asText());
     assertEquals("Evaluated01", data.get("evaluatedUid").asText());
-    assertEquals("E3014", data.get("permissionErrorCode").asText());
+    assertEquals(
+        kind == PermissionReportDenialEvent.Kind.SHARING_MANAGE_DENIED ? "E3014" : "E3001",
+        data.get("permissionErrorCode").asText());
     assertEquals("NATIVE_PERMISSION_CHECK_ARGUMENT", data.get("evaluationSource").asText());
     assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
     assertEquals("ACCESS_DENIED", data.get("operation").asText());

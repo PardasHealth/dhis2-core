@@ -61,6 +61,8 @@ import org.hisp.dhis.indicator.Indicator;
 import org.hisp.dhis.legend.LegendSet;
 import org.hisp.dhis.program.ProgramStage;
 import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.PermissionReportDenialEvent;
+import org.hisp.dhis.security.PermissionReportDenialObserver;
 import org.hisp.dhis.security.acl.AccessStringHelper;
 import org.hisp.dhis.security.acl.AclService;
 import org.hisp.dhis.sharing.AccessObject;
@@ -85,6 +87,8 @@ public class DefaultCascadeSharingService implements CascadeSharingService {
   private final SchemaService schemaService;
 
   private final AclService aclService;
+
+  private final PermissionReportDenialObserver denialObserver;
 
   @Override
   @Transactional
@@ -807,6 +811,9 @@ public class DefaultCascadeSharingService implements CascadeSharingService {
                   ErrorCode.E3001,
                   parameters,
                   object.getUid()));
+      denialObserver.observe(
+          PermissionReportDenialEvent.Kind.CASCADE_UPDATE_DENIED,
+          parameters.getUser() == null ? null : parameters.getUser().getUid());
       return false;
     }
 

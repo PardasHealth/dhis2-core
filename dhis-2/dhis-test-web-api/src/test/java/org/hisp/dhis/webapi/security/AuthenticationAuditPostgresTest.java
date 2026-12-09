@@ -4712,6 +4712,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       var item = new org.hisp.dhis.dashboard.DashboardItem();
       item.setVisualization(target);
       dashboard.setItems(List.of(item));
+      int reportDenialsBefore = permissionReportDenialRows().size();
       var params = new org.hisp.dhis.sharing.CascadeSharingParameters();
       params.setUser(org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails());
       params.setDryRun(mode.equals("DRY_RUN"));
@@ -4720,6 +4721,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               .getBean(org.hisp.dhis.sharing.CascadeSharingService.class)
               .cascadeSharing(dashboard, params);
       assertFalse(report.hasErrors());
+      assertEquals(reportDenialsBefore, permissionReportDenialRows().size());
       assertEquals(mode.equals("NOOP") ? 0 : 1, report.getUpdateObjects().size());
       if (mode.equals("APPLY")) {
         assertEquals(
@@ -4806,6 +4808,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
   void mixedCascadePermissionsRespectAtomicDenialAndBothSinks(boolean atomic, boolean commit)
       throws Exception {
     var prior = captureSharingPermissionLogger();
+    var priorDenial = capturePermissionReportDenialLogger();
     try {
       var fixture = sharingValidationFixture(true);
       var manager =
@@ -4874,11 +4877,66 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       var params = new org.hisp.dhis.sharing.CascadeSharingParameters();
       params.setUser(caller);
       params.setAtomic(atomic);
+      var denialBaseline =
+          permissionReportDenialRows().stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
       var report =
           webApplicationContext
               .getBean(org.hisp.dhis.sharing.CascadeSharingService.class)
               .cascadeSharing(dashboard, params);
       assertTrue(report.hasErrors());
+      assertTrue(
+          report.getErrorReports().stream()
+              .anyMatch(error -> error.getErrorCode() == org.hisp.dhis.feedback.ErrorCode.E3001));
+      var deniedObservations =
+          permissionReportDenialRows().stream()
+              .filter(row -> !denialBaseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, deniedObservations.size());
+      var deniedObservation = deniedObservations.get(0);
+      var denialData = mapper.readTree(deniedObservation.getData());
+      assertEquals("DENIED", denialData.get("outcome").asText());
+      assertEquals("ACCESS_DENIED", denialData.get("operation").asText());
+      assertEquals("CASCADE_UPDATE_DENIED", denialData.get("denialKind").asText());
+      assertEquals("E3001", denialData.get("permissionErrorCode").asText());
+      assertEquals("PERMISSION_ERROR_REPORT", denialData.get("observationScope").asText());
+      assertEquals("DENIAL_OBSERVATION", denialData.get("completionScope").asText());
+      assertEquals(fixture.limited().getUid(), denialData.get("actorUid").asText());
+      assertEquals(fixture.limited().getUid(), denialData.get("evaluatedUid").asText());
+      assertEquals("NATIVE_THREAD_UID_SNAPSHOT", denialData.get("actorSource").asText());
+      assertEquals("NATIVE_PERMISSION_CHECK_ARGUMENT", denialData.get("evaluationSource").asText());
+      assertFalse(denialData.get("initiatorVerified").asBoolean());
+      assertTrue(denialData.get("transactionObserved").asBoolean());
+      for (String secret :
+          List.of(
+              allowedUid,
+              deniedUid,
+              fixture.grant().getUid(),
+              fixture.group().getUid(),
+              "PrivateMixed",
+              "sharingValidationDenied",
+              "rw------",
+              "r-------",
+              "district")) assertFalse(deniedObservation.getData().contains(secret));
+      for (String field :
+          List.of(
+              "subjectUid",
+              "uri",
+              "query",
+              "headers",
+              "body",
+              "exception",
+              "message",
+              "sharing",
+              "parameters")) assertFalse(denialData.has(field));
+      String denialMessage = "SECURITY_AUDIT_RECORD " + deniedObservation.getData();
+      assertEquals(1, capture.messages.stream().filter(denialMessage::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(denialMessage::equals)
+              .count());
       assertEquals(1, report.getErrorReports().size());
       assertEquals(atomic ? 0 : 1, report.getUpdateObjects().size());
       if (!atomic) {
@@ -4901,6 +4959,12 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       if (commit) TestTransaction.flagForCommit();
       else TestTransaction.flagForRollback();
       TestTransaction.end();
+      var denialsAfter =
+          permissionReportDenialRows().stream()
+              .filter(row -> !denialBaseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, denialsAfter.size());
+      assertEquals(deniedObservation.getUid(), denialsAfter.get(0).getUid());
       var allowedRows =
           sharingPermissionRows(allowedUid).stream()
               .filter(row -> !baseline.contains(row.getUid()))
@@ -4968,6 +5032,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     } finally {
       resetCommittedFixtures();
       restoreSharingPermissionLogger(prior);
+      restorePermissionReportDenialLogger(priorDenial);
     }
   }
 
@@ -5560,5 +5625,26 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             .klass(
                 Set.of(org.hisp.dhis.security.PermissionReportDenialAuditListener.class.getName()))
             .build());
+  }
+
+  private org.apache.logging.log4j.core.config.LoggerConfig capturePermissionReportDenialLogger() {
+    var configuration = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.PermissionReportDenialAuditListener.class.getName();
+    var prior = configuration.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    return prior;
+  }
+
+  private void restorePermissionReportDenialLogger(
+      org.apache.logging.log4j.core.config.LoggerConfig prior) {
+    var configuration = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.PermissionReportDenialAuditListener.class.getName();
+    configuration.removeLogger(name);
+    if (prior != null) configuration.addLogger(name, prior);
+    logger.getContext().updateLoggers();
   }
 }

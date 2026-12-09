@@ -99,7 +99,7 @@ public class PermissionReportDenialAuditListener
     fields.put(
         "actorSource", knownActor ? "NATIVE_THREAD_UID_SNAPSHOT" : "UNRESOLVED_NATIVE_THREAD");
     if (knownActor) fields.put("actorUid", event.getActorUid());
-    fields.put("permissionErrorCode", "E3014");
+    fields.put("permissionErrorCode", event.getKind().getPermissionErrorCode());
     boolean knownEvaluation = event.getEvaluatedUid() != null && !event.getEvaluatedUid().isBlank();
     fields.put(
         "evaluationSource",
@@ -122,7 +122,7 @@ public class PermissionReportDenialAuditListener
       attributes.put("outcome", "DENIED");
       attributes.put("operation", "ACCESS_DENIED");
       attributes.put("denialKind", event.getKind().name());
-      attributes.put("permissionErrorCode", "E3014");
+      attributes.put("permissionErrorCode", event.getKind().getPermissionErrorCode());
       attributes.put("observationScope", "PERMISSION_ERROR_REPORT");
       Audit audit =
           Audit.builder()

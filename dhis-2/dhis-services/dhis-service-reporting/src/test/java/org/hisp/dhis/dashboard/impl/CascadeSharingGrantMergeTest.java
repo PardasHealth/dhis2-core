@@ -51,8 +51,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 class CascadeSharingGrantMergeTest {
   private final AclService acl = mock(AclService.class);
   private final SchemaService schemas = mock(SchemaService.class, RETURNS_DEEP_STUBS);
+  private final org.hisp.dhis.security.PermissionReportDenialObserver denialObserver =
+      mock(org.hisp.dhis.security.PermissionReportDenialObserver.class);
   private final DefaultCascadeSharingService service =
-      new DefaultCascadeSharingService(mock(IdentifiableObjectManager.class), schemas, acl);
+      new DefaultCascadeSharingService(
+          mock(IdentifiableObjectManager.class), schemas, acl, denialObserver);
   private final Visualization target = new Visualization();
   private final Dashboard dashboard = new Dashboard();
   private final CascadeSharingParameters params = new CascadeSharingParameters();
@@ -95,6 +98,7 @@ class CascadeSharingGrantMergeTest {
     assertEquals("rw------", dashboard.getSharing().getUserGroups().get("GrantGroup1").getAccess());
     assertEquals(existingUser && existingGroup ? 0 : 1, report.getUpdateObjects().size());
     assertEquals("--------", target.getSharing().getPublicAccess());
+    verifyNoInteractions(denialObserver);
   }
 
   @Test
@@ -103,6 +107,7 @@ class CascadeSharingGrantMergeTest {
     var report = service.cascadeSharing(dashboard, params);
     assertEquals(1, report.getUpdateObjects().size());
     assertEmptyGrants();
+    verifyNoInteractions(denialObserver);
   }
 
   @Test
@@ -111,6 +116,9 @@ class CascadeSharingGrantMergeTest {
     params.setAtomic(true);
     assertTrue(service.cascadeSharing(dashboard, params).hasErrors());
     assertEmptyGrants();
+    verify(denialObserver)
+        .observe(
+            org.hisp.dhis.security.PermissionReportDenialEvent.Kind.CASCADE_UPDATE_DENIED, null);
   }
 
   @Test
@@ -118,6 +126,7 @@ class CascadeSharingGrantMergeTest {
     target.getSharing().setPublicAccess("r-------");
     assertTrue(service.cascadeSharing(dashboard, params).getUpdateObjects().isEmpty());
     assertEmptyGrants();
+    verifyNoInteractions(denialObserver);
   }
 
   @Test
@@ -126,6 +135,7 @@ class CascadeSharingGrantMergeTest {
     dashboard.getSharing().getUserGroups().get("GrantGroup1").setAccess("--------");
     assertTrue(service.cascadeSharing(dashboard, params).getUpdateObjects().isEmpty());
     assertEmptyGrants();
+    verifyNoInteractions(denialObserver);
   }
 
   private void assertEmptyGrants() {

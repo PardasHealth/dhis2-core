@@ -37,7 +37,18 @@ import org.springframework.context.ApplicationEvent;
 @Getter
 public class PermissionReportDenialEvent extends ApplicationEvent {
   public enum Kind {
-    SHARING_MANAGE_DENIED
+    SHARING_MANAGE_DENIED("E3014"),
+    CASCADE_UPDATE_DENIED("E3001");
+
+    private final String permissionErrorCode;
+
+    Kind(String permissionErrorCode) {
+      this.permissionErrorCode = permissionErrorCode;
+    }
+
+    public String getPermissionErrorCode() {
+      return permissionErrorCode;
+    }
   }
 
   private final String actorUid;
