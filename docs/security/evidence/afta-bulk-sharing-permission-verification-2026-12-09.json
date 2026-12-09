@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-09",
+  "verification_commit": "826f2aa34ac7689a716ec96cb0f88c5f25b111e7",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "01953e6bae5fca32f1b92e870de4e607fc542637fd3c32f2f4daff28138d6a35",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "caf83fafbd11fadb856f0cd3ba80f64ba9d860b5ba84100650b2c0bf6c939a6a",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataImportService.java": "62d7897ce550c7c4a40b7398c89f325b5154b7ae0d0ad002c5dd1f4e5e902b17",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java": "49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/jsonpatch/BulkPatchManager.java": "8d0d0760bab46697e5a52a0a679d300f12c2a2f3b82a12f2651a9aa7fe58198c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/jsonpatch/JsonPatchManager.java": "95a97f9991ea4ac2e9386183b7f74d76784462fe08e643bef9ad08acbb9acc28",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionAuditListener.java": "3c1851685569fdd966c07b62483ec2d4c56987306a685e8fe6596117771ed8b0",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionUpdateProducer.java": "2dee7c21baec7fc4c1e77e260e5350405445396eb6ebfea2d853b850fdd41e3f",
+    ".github/workflows/cc-audit-regression.yml": "b147fbf6a63aed8c0c7e120c2e96d67e7cc1c43c03f364ff453951351b1aa5e9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml": "ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 240,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 240,
+  "new_cases": 8,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "6e2e9acf27ac56bcd313940d6a72fefbebace36977995c51bde3b9ed33dbd5dc"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-bulk-sharing-postgres.log": "98ded8e10ad61ea0c7fc4c73c12f56c703a20291fdf2650947bdaf9c61733313"
+  },
+  "limitations": [
+    "Eight new cases exercise PATCH /api/userGroups/sharing: valid, mixed missing-ID atomic, mixed missing-ID best-effort and importMode=VALIDATE, each with enclosing commit/rollback.",
+    "Uses actual native admin HTTP session, security chain, patch/metadata import/bundle pipeline, Hibernate dirty checking, PostgreSQL JSONB and collected UTF-8 logs. Business audit scopes remain disabled.",
+    "Valid and mixed best-effort import paths stage one supported permission projection; mixed paths return HTTP 409 even when the valid subset is imported. Atomic patch rejection and VALIDATE add no projection or sharing change.",
+    "Matching canonical JSON includes explicit native caller provenance, flags/counts and enclosing outcome, not raw recipients/masks/names. Enclosing completion is not an all-target import success, net effective-access or per-SQL guarantee.",
+    "Other types, multiple valid targets, metadata/sharing route, patch/import validation failures, denied access, concurrency/savepoints, collection-failure recovery, cache/cluster and production acceptance remain open.",
+    "Verification-only: 89 implementation commits, 24 IDs with some bounded both-sink evidence and FAU_GEN.1.1 Partial status remain unchanged."
+  ]
+}

@@ -52,6 +52,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `ea79b25c3d`.
 | Cascade mutation preparation | [AE-023 user/group merge fix](afta-cascade-grant-merge.md) runs both mutating grant merges independently; eight unit cases pass after one baseline failure. No new sink acceptance. |
 | Cascade runtime verification | [AE-023 native Visualization path](afta-cascade-permission-verification.md) has six new outcome/no-change controls within 228 passing PostgreSQL cases, matching file/database records and independent SQL state. Broader acceptance remains open; no implementation-count change. |
 | Mixed-target cascade authorization | [AE-023 real limited-user checks](afta-cascade-mixed-permission-verification.md) verify atomic denial and best-effort outcomes across commit/rollback, matching file/database JSON and SQL readback. Four new cases within 232 passing PostgreSQL cases; no implementation-count change. |
+| HTTP bulk sharing verification | [AE-023 UserGroup patch/import checks](afta-bulk-sharing-permission-verification.md) verify valid/mixed-ID atomic/best-effort/VALIDATE outcomes with matching file/database JSON and SQL readback. Eight new cases within 240 passing PostgreSQL cases; no implementation-count change. |
 
 ## Confirmed gap and fix
 

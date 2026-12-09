@@ -72,3 +72,5 @@ Subsequent [cascade merge regression and fix](afta-cascade-grant-merge.md) confi
 Subsequent [native Visualization cascade verification](afta-cascade-permission-verification.md) covers apply/dry-run/no-op across commit/rollback. Broader target, multi-target, HTTP/bulk and recovery acceptance remain open.
 
 Subsequent [mixed-target native cascade verification](afta-cascade-mixed-permission-verification.md) adds four limited-user atomic/best-effort commit/rollback cases with exact file/database matching and independent SQL state. Earlier results retain their original scope; broader path and production acceptance remain open.
+
+Subsequent [HTTP bulk UserGroup sharing verification](afta-bulk-sharing-permission-verification.md) adds eight valid/mixed-ID atomic/best-effort/VALIDATE commit/rollback cases with matching file/database records and independent SQL state. Earlier results retain their original scope; broader path and production acceptance remain open.

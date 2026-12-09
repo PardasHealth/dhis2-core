@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Can bulk sharing import a valid subset despite an overall request error? | [Row 1 / AE-023 HTTP bulk UserGroup verification](afta-bulk-sharing-permission-verification.md) |
 | Does mixed-target cascade preserve denied targets and atomic outcomes? | [Row 1 / AE-023 limited-user native verification](afta-cascade-mixed-permission-verification.md) |
 | Does cascade dirty checking produce both-sink records for a persisted target? | [Row 1 / AE-023 bounded native Visualization verification](afta-cascade-permission-verification.md) |
 | Can cascade sharing merge both user and group grants in one invocation? | [Row 1 / AE-023 cascade regression and fix](afta-cascade-grant-merge.md) |
