@@ -61,6 +61,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 source review: security-filter denials
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024.** [Source/dependency review](afta-filter-denial-review.md) separates optional CSRF/filter handling from entry-point and session responses, and defines enabled-context runtime checks. No implementation or execution acceptance is added: **95 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 verification: HTTP denial routing
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024/023.** [265 passing PostgreSQL cases](afta-http-denial-routing-verification.md) include six new native typed-precheck and persisted-Dashboard mixed-report routing checks, no duplicate collection, exact file/database matching and SQL state across commit/rollback. Verification-only: **95 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
