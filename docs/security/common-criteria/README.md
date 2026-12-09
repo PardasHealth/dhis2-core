@@ -24,6 +24,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
 | Are enabled CSRF denials collected without changing the default-off policy? | [Row 1 / AE-024 main filter/CSRF collection and compatibility](afta-filter-denial-dual-sink.md) |
+| Is an explicit ownership-transfer observation producer available? | [Row 1 / AE-036 immutable producer; collector still pending](afta-tracker-ownership-transfer-producer.md) |
 | Does ownership history prove an AE-036 transfer reached both audit sinks? | [Row 1 / tracked-entity ownership-transfer source boundaries](afta-tracker-ownership-transfer-review.md) |
 | Does loading an audit setting prove its modification was audited? | [Row 1 / AE-003 configuration-change boundaries and acceptance](afta-audit-configuration-change-review.md) |
 | Are HTTP Basic login outcomes collected in both sinks without denial duplicates? | [Row 1 / AE-007/008 native Basic verification](afta-basic-authentication-verification.md) |

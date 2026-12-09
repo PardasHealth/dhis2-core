@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **9 December 2026**. Branch: `work`.
 
-**97 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**98 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **9 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-97)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-98)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-97)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-98)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -41,6 +41,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 | 1 (`FAU_GEN.1.1`) | [4b5e8bf75d](https://github.com/PardasHealth/dhis2-core/commit/4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771) | [AE-024 cascade E3001 denials in both sinks](afta-cascade-report-denial-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [8e7bc8be74](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615) | [AE-024 security-filter and CSRF denials in both sinks](afta-filter-denial-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [16dc0af129](https://github.com/PardasHealth/dhis2-core/commit/16dc0af129df365c38e5287e699b1749098f7fee) | [AE-024 sharing manage E3014 denials in both sinks](afta-sharing-manage-denial-dual-sink.md) |
+| 1 (`FAU_GEN.1.1`) | [f9c96c0405](https://github.com/PardasHealth/dhis2-core/commit/f9c96c0405f573bc8ae5445740ed9bcd904cf252) | [AE-036 immutable ownership-transfer observation producer](afta-tracker-ownership-transfer-producer.md) |
 
 ### Remaining gaps and acceptance
 
@@ -62,6 +63,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 9 December 2026 follow-up: ownership-transfer producer foundation
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-036.** [43 passing producer/compatibility cases](afta-tracker-ownership-transfer-producer.md) add immutable native IDs and normal-return publication while preserving history and failure behavior. Activity rises to **98 implementation commits**; **25 event IDs** retain some bounded both-sink evidence. AE-036 collection is pending. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**.
+
 
 ## 9 December 2026 source review: tracker ownership transfer
 

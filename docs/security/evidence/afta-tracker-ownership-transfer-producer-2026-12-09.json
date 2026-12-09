@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "f9c96c0405f573bc8ae5445740ed9bcd904cf252",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-036"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "both_sink_acceptance_established": false,
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "861456058db199bea4cb51ed99fcdfc0b6e47d1ca311c2fde8eb18e8551cb15f",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/ownership/TrackerOwnershipTransferManagerTest.java": "8a5d5f48419137ac1dd160843539e8851d31e2899ed9b6a4f6661993476fece6",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/DefaultTrackedEntityProgramOwnerService.java": "4fdbf963cbb66cc04b48154d35bf51d19f9f2324d0d9783ee457e215da11f169",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManager.java": "611eeaf175ef92da3191bd2212d13c177f8cf932b5f5d31628d4b1d15867e38e",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/ProgramOwnershipHistory.java": "1bead6f7aca870b3e3806fa6ba622bea73bcbf454d01c7e4a40cd601fb9c77a6",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferEvent.java": "79cc8511a1775f55cb8fb076269d120da0e536543495f44cc8203c20df12b56e",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManagerTest.java": "96bc4c547c51dfb882799e13ca415de2c9cc3b2f7036cdd2c98b67f4d94be1ce",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferPublicationTest.java": "5d18f7b083aee9be72a6a23e6b26ff9a83ae9bd9496ab89471d8a49955c4bf0e",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.tracker.acl.TrackerOwnershipTransferPublicationTest",
+      "module": "dhis-2/dhis-tracker",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.tracker.acl.DefaultTrackerOwnershipManagerTest",
+      "module": "dhis-2/dhis-tracker",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.tracker.ownership.TrackerOwnershipTransferManagerTest",
+      "module": "dhis-2/dhis-test-integration",
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 43,
+  "report_sha256": {
+    "dhis-2/dhis-tracker/target/surefire-reports/TEST-org.hisp.dhis.tracker.acl.TrackerOwnershipTransferPublicationTest.xml": "27189fe72e8f863a4cbddd9db42fe411189296847a649ef88068140730b56044",
+    "dhis-2/dhis-tracker/target/surefire-reports/TEST-org.hisp.dhis.tracker.acl.DefaultTrackerOwnershipManagerTest.xml": "818e4845e28923df0dbf977cea29a0a9a9200d5672300a4095f2722c8d79891d",
+    "dhis-2/dhis-test-integration/target/surefire-reports/TEST-org.hisp.dhis.tracker.ownership.TrackerOwnershipTransferManagerTest.xml": "231b73890c6884b57a916a1b642d7ba53e0e36917ea3fd604304704b34767eb2"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-tracker -am -Punit-test -Dtest=TrackerOwnershipTransferPublicationTest,DefaultTrackerOwnershipManagerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-integration -am -Pintegration-test -Dtest=TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-ownership-producer-unit-final.log": "f1edab8be39c0a212b3d165913c049a3aa73735a96d889d5f02b458e425f8580",
+    "afta-ownership-producer-postgres.log": "cc222fa5b45877c018c0a8c51b1240efb128f254d2dd440952080f3a6eda7b14"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      115
+    ],
+    "producer_and_existing_manager_unit_classes_selected_and_required": true,
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Producer foundation only: explicit manager transfer publishes immutable IDs after owner update returns normally. No AE-036 collector, canonical log/database record, transaction-completion integration or both-sink acceptance is implemented here.",
+    "Old owner UID and native authenticated thread actor UID are frozen before mutation. Previous-interval createdBy remains unchanged and is not borrowed as initiating actor. Unsupported/missing/unauthenticated identity stays unresolved.",
+    "Eleven unit cases with mocked collaborators verify identifier freeze/order, unchanged history, rejected/missing/same-owner paths, checked update exception preservation and observer/snapshot failure containment. Existing two manager unit cases and PostgreSQL transfer fixture provide compatibility evidence, not native event/collection acceptance.",
+    "Generic tracker auditing and history remain unchanged; no duplicate-collection, actor-wide or production recovery claim is made. Direct service/create-or-update/import/SQL and temporary override paths are not covered by this producer.",
+    "No failing-parent baseline or hosted CI execution is claimed. FAU_GEN.1.1 remains Partial; 25 IDs retain some bounded both-sink evidence and AE-036 is not added to that count."
+  ]
+}

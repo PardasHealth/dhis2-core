@@ -44,3 +44,5 @@ These bind source observations to the snapshot; they are not test report hashes.
 | [Existing manager unit fixture, not executed here](../../../dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManagerTest.java) | `96bc4c547c51dfb882799e13ca415de2c9cc3b2f7036cdd2c98b67f4d94be1ce` |
 | [Existing PostgreSQL transfer fixture, not executed here](../../../dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/ownership/TrackerOwnershipTransferManagerTest.java) | `8a5d5f48419137ac1dd160843539e8851d31e2899ed9b6a4f6661993476fece6` |
 | [Existing HTTP ownership fixture, not executed here](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/tracker/ownership/TrackerOwnershipControllerTest.java) | `67d548628d7ebe3c05335f5e83fe0e5abfbd963dcf854da63d7e0c2e18f48529` |
+
+Subsequent [immutable explicit-transfer producer](afta-tracker-ownership-transfer-producer.md) stages native identifiers and publishes only after normal update return, with unit and existing native compatibility checks. It adds no collector or canonical both-sink acceptance; the broader plan remains open.
