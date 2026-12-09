@@ -94,7 +94,10 @@ class AccessDeniedAuditTest {
     "APPLICATION_FORBIDDEN,true,false",
     "APPLICATION_FORBIDDEN,false,true",
     "SPRING_ACCESS_DENIED,true,false",
-    "SPRING_ACCESS_DENIED,false,true"
+    "SPRING_ACCESS_DENIED,false,true",
+    "FILTER_ACCESS_DENIED,true,true",
+    "CSRF_MISSING_TOKEN,true,true",
+    "CSRF_INVALID_TOKEN,true,true"
   })
   void canonicalDenialsHonorIndependentSinks(
       AccessDeniedAuditEvent.Kind kind, boolean logs, boolean database) throws Exception {
@@ -119,7 +122,12 @@ class AccessDeniedAuditTest {
     assertEquals("ACCESS_DENIED", data.get("operation").asText());
     assertEquals("DENIED", data.get("outcome").asText());
     assertEquals("DENIAL_OBSERVATION", data.get("completionScope").asText());
-    assertEquals("MVC_EXCEPTION_HANDLER", data.get("observationScope").asText());
+    assertEquals(
+        kind == AccessDeniedAuditEvent.Kind.APPLICATION_FORBIDDEN
+                || kind == AccessDeniedAuditEvent.Kind.SPRING_ACCESS_DENIED
+            ? "MVC_EXCEPTION_HANDLER"
+            : "SECURITY_FILTER",
+        data.get("observationScope").asText());
     assertFalse(data.get("initiatorVerified").asBoolean());
     for (String field :
         List.of("request", "uri", "query", "headers", "body", "exception", "message", "subjectUid"))

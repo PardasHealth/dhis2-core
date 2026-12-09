@@ -48,7 +48,7 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** AE-024 MVC denial observations; the denial is not an accepted mutation. */
+/** AE-024 web denial observations; the denial is not an accepted mutation. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -88,7 +88,7 @@ public class AccessDeniedAuditListener implements ApplicationListener<AccessDeni
     fields.put("operation", "ACCESS_DENIED");
     fields.put("outcome", "DENIED");
     fields.put("denialKind", event.getKind().name());
-    fields.put("observationScope", "MVC_EXCEPTION_HANDLER");
+    fields.put("observationScope", event.getKind().getObservationScope());
     fields.put("completionScope", "DENIAL_OBSERVATION");
     fields.put(
         "transactionObserved", TransactionSynchronizationManager.isActualTransactionActive());
@@ -113,7 +113,7 @@ public class AccessDeniedAuditListener implements ApplicationListener<AccessDeni
       attributes.put("outcome", "DENIED");
       attributes.put("operation", "ACCESS_DENIED");
       attributes.put("denialKind", event.getKind().name());
-      attributes.put("observationScope", "MVC_EXCEPTION_HANDLER");
+      attributes.put("observationScope", event.getKind().getObservationScope());
       Audit audit =
           Audit.builder()
               .auditScope(AuditScope.API)

@@ -33,12 +33,25 @@ import java.util.Objects;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
-/** Safe immutable MVC denial metadata, without requests, exceptions or denied values. */
+/** Safe immutable denial metadata, without requests, exceptions or denied values. */
 @Getter
 public class AccessDeniedAuditEvent extends ApplicationEvent {
   public enum Kind {
-    APPLICATION_FORBIDDEN,
-    SPRING_ACCESS_DENIED
+    APPLICATION_FORBIDDEN("MVC_EXCEPTION_HANDLER"),
+    SPRING_ACCESS_DENIED("MVC_EXCEPTION_HANDLER"),
+    FILTER_ACCESS_DENIED("SECURITY_FILTER"),
+    CSRF_MISSING_TOKEN("SECURITY_FILTER"),
+    CSRF_INVALID_TOKEN("SECURITY_FILTER");
+
+    private final String observationScope;
+
+    Kind(String observationScope) {
+      this.observationScope = observationScope;
+    }
+
+    public String getObservationScope() {
+      return observationScope;
+    }
   }
 
   private final String actorUid;

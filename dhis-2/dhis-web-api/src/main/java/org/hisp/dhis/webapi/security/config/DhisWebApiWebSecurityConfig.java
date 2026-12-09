@@ -125,6 +125,9 @@ public class DhisWebApiWebSecurityConfig {
 
   @Autowired private DhisConfigurationProvider dhisConfig;
 
+  @Autowired
+  private org.hisp.dhis.webapi.security.AuditingAccessDeniedHandler auditingAccessDeniedHandler;
+
   @Autowired private DefaultAuthenticationEventPublisher authenticationEventPublisher;
 
   @Autowired private Dhis2JwtAuthenticationManagerResolver dhis2JwtAuthenticationManagerResolver;
@@ -430,7 +433,10 @@ public class DhisWebApiWebSecurityConfig {
                             dhisCustomAuthorizationRequestResolver)));
 
     http.exceptionHandling(
-        exceptionHandling -> exceptionHandling.authenticationEntryPoint(entryPoint()));
+        exceptionHandling ->
+            exceptionHandling
+                .authenticationEntryPoint(entryPoint())
+                .accessDeniedHandler(auditingAccessDeniedHandler));
 
     /// LOGOUT //////////////////
     http.logout(

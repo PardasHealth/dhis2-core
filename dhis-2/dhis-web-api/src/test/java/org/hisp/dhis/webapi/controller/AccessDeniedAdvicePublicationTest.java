@@ -61,7 +61,9 @@ class AccessDeniedAdvicePublicationTest {
   }
 
   @ParameterizedTest
-  @EnumSource(AccessDeniedAuditEvent.Kind.class)
+  @EnumSource(
+      value = AccessDeniedAuditEvent.Kind.class,
+      names = {"APPLICATION_FORBIDDEN", "SPRING_ACCESS_DENIED"})
   void bothHandlersPublishNativeUidWithoutExceptionPayload(AccessDeniedAuditEvent.Kind kind)
       throws Exception {
     var caller = mock(UserDetails.class);
@@ -81,7 +83,9 @@ class AccessDeniedAdvicePublicationTest {
   }
 
   @ParameterizedTest
-  @EnumSource(AccessDeniedAuditEvent.Kind.class)
+  @EnumSource(
+      value = AccessDeniedAuditEvent.Kind.class,
+      names = {"APPLICATION_FORBIDDEN", "SPRING_ACCESS_DENIED"})
   void publicationFailurePreservesForbiddenResponse(AccessDeniedAuditEvent.Kind kind) {
     doThrow(new IllegalStateException("private-publisher-detail"))
         .when(publisher)
