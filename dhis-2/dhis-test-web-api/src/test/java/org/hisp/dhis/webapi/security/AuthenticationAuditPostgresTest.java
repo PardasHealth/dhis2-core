@@ -4890,4 +4890,126 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       restoreSharingPermissionLogger(prior);
     }
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "VALID,false", "VALID,true", "MIXED_ATOMIC,false", "MIXED_ATOMIC,true",
+    "MIXED_BEST_EFFORT,false", "MIXED_BEST_EFFORT,true", "VALIDATE,false", "VALIDATE,true"
+  })
+  void bulkSharingPatchHasBoundedNativePermissionEvidence(String mode, boolean commit)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var baseline =
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      boolean mixed = mode.startsWith("MIXED_");
+      var ids = mixed ? List.of(uid, "Missing0001") : List.of(uid);
+      var users =
+          java.util.Map.of(
+              fixture.grant().getUid(),
+              java.util.Map.of("id", fixture.grant().getUid(), "access", "rw------"));
+      var groups =
+          java.util.Map.of(
+              fixture.group().getUid(),
+              java.util.Map.of("id", fixture.group().getUid(), "access", "rw------"));
+      var body =
+          java.util.Map.of(
+              "userGroups",
+              ids,
+              "patch",
+              List.of(
+                  java.util.Map.of("op", "replace", "path", "/sharing/users", "value", users),
+                  java.util.Map.of(
+                      "op", "replace", "path", "/sharing/userGroups", "value", groups)));
+      var request =
+          org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(
+                  "/api/userGroups/sharing")
+              .session(fixture.session())
+              .contentType("application/json-patch+json")
+              .content(mapper.writeValueAsString(body));
+      request.param("atomic", Boolean.toString(mode.equals("MIXED_ATOMIC")));
+      if (mode.equals("VALIDATE")) request.param("importMode", "VALIDATE");
+      mvc.perform(request)
+          .andExpect(
+              result ->
+                  assertEquals(
+                      mixed ? 409 : 200,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      hibernateService.flushSession();
+      assertEquals(baseline.size(), sharingPermissionRows(uid).size());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      boolean applied = mode.equals("VALID") || mode.equals("MIXED_BEST_EFFORT");
+      var added =
+          sharingPermissionRows(uid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(applied ? 1 : 0, added.size());
+      assertTrue(sharingPermissionRows("Missing0001").isEmpty());
+      if (applied) {
+        var row = added.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals(uid, data.get("subjectUid").asText());
+        assertEquals("org.hisp.dhis.user.UserGroup", data.get("subjectType").asText());
+        assertEquals(getAdminUid(), data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertEquals("SHARING_PERMISSION_UPDATE_REQUEST", data.get("operation").asText());
+        assertEquals("PRE_ENTITY_UPDATE_PERMISSION_FIELDS", data.get("stateScope").asText());
+        assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+        assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(data.get("ownerChanged").asBoolean());
+        assertFalse(data.get("publicAccessChanged").asBoolean());
+        assertTrue(data.get("userAccessChanged").asBoolean());
+        assertTrue(data.get("userGroupAccessChanged").asBoolean());
+        assertEquals(1, data.get("previousUserGrantCount").asInt());
+        assertEquals(1, data.get("newUserGrantCount").asInt());
+        assertEquals(1, data.get("previousGroupGrantCount").asInt());
+        assertEquals(1, data.get("newGroupGrantCount").asInt());
+        for (String secret :
+            List.of(
+                "PrivateSharing",
+                "sharingValidationGrant",
+                fixture.grant().getUid(),
+                fixture.group().getUid(),
+                "rw------",
+                "r-------",
+                "Missing0001")) assertFalse(row.getData().contains(secret));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (applied && commit) {
+        assertEquals(getAdminUid(), actual.get("owner").asText());
+        assertEquals("--------", actual.get("public").asText());
+        assertFalse(actual.get("users").has(getAdminUid()));
+        assertEquals(
+            "rw------", actual.get("users").get(fixture.grant().getUid()).get("access").asText());
+        assertEquals(
+            "rw------",
+            actual.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
 }
