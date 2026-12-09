@@ -20,3 +20,5 @@ The caller UID is a native-thread snapshot with SYSTEM/initiatorVerified=false p
 The Dashboard source is in memory. Other target types and item orderings, HTTP, bulk import, concurrency, savepoints, collection-failure recovery, cache/cluster and production acceptance remain open. A pre-update request plus enclosing completion does not prove a net effective-access delta or every SQL outcome. Existing CI selects and requires this fixture; hosted success and a new failing-parent run are not claimed.
 
 **Verification-only: 89 implementation commits and 24 event IDs with some bounded both-sink evidence remain unchanged. FAU_GEN.1.1 remains Partial evidence.**
+
+Subsequent [cascade E3001 denial collection](afta-cascade-report-denial-dual-sink.md) adds distinct fixed-code report observations with native mixed-target atomic/best-effort and transaction/file/database/SQL controls. Earlier results retain their original scope; broader HTTP/graph/provider/resource and production acceptance remains open.

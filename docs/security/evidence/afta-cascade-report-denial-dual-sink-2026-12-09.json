@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-024"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "50931534fbab5fec79d047727333f46fde4e58c5fb59d1234379998bfa126017",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PermissionReportDenialAuditListener.java": "758bc7df64338bcf68b701db14474c403c7927d62cb49ecb8cb6419c5244947c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PermissionReportDenialEvent.java": "212211a2cebe2a984cf0bc629ea35ad56db5cc7cf735f8528902696763371e66",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PermissionReportDenialObserver.java": "1b95e0fc0c119e95726bada98ff0a972d7319069188d448338217466fdbdd376",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/sharing/DefaultSharingService.java": "270116ae7c78a4f38b7ed00d1d4d0bcd84dddcd880b2aec9afc3ded1799aafb3",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/PermissionReportDenialAuditTest.java": "0792f0d0d5907e2bd6ab473bcf6e0518fd7b0e5b8fcf34b5310dc9ab0bc15538",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/PermissionReportDenialObserverTest.java": "d11b6c9418480cf2fc6a81426e80bd1a987ab203515dfcdd527221cc0b212521",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/sharing/SharingValidationBoundaryTest.java": "2d6caf329922bac4bb2f9057bd5beda1bb6995853c97458fc61b9e6bcdf42ff3",
+    "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java": "3ac880b71a7022d4d2efe0c09015ad865741d2c13763b374b1c2dc02cc133197",
+    "dhis-2/dhis-services/dhis-service-reporting/src/test/java/org/hisp/dhis/dashboard/impl/CascadeSharingGrantMergeTest.java": "15f806913a8300cf9f915d7713b57660182b23a3d9e26304cf7805e364c973a2",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "546a30c585c1d372ca473b426970ae796408f232410553c30f4bcbdae984adb7",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.PermissionReportDenialAuditTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.PermissionReportDenialObserverTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.sharing.SharingValidationBoundaryTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.dashboard.impl.CascadeSharingGrantMergeTest",
+      "module": "dhis-2/dhis-services/dhis-service-reporting",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 259,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 300,
+  "extended_native_mixed_cases": 4,
+  "extended_native_allowed_controls": 6,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.PermissionReportDenialAuditTest.xml": "695dda2db922be0ec3b6a60665f7fc8e8e34108dfcf66634996a77f5cfb95f19",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.PermissionReportDenialObserverTest.xml": "6d5c93656a825019a4549a05e132f126060b26621cedaf04840cf7bfa58b7abd",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.sharing.SharingValidationBoundaryTest.xml": "39a1247e61e0715003b5780624a94bb9dd3c03e71d1e083b6b20ba2f99e228bd",
+    "dhis-2/dhis-services/dhis-service-reporting/target/surefire-reports/TEST-org.hisp.dhis.dashboard.impl.CascadeSharingGrantMergeTest.xml": "1153e5df4a14774e27ef79986b685b21057b00c900e472a6f3a0732cced7fc52",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "89c2166dc06df6b3ce86530c5844d53831a48866610e03f0ad2bbd81459e24c7"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-reporting -am -Punit-test -Dtest=PermissionReportDenialAuditTest,PermissionReportDenialObserverTest,SharingValidationBoundaryTest,CascadeSharingGrantMergeTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-cascade-denial-unit.log": "281eccf7ee7f582527d67cf98d23dbf4c207c5bea5dbe8ed6d9d6cc0415b0caf",
+    "afta-cascade-denial-postgres.log": "0efcd3326b7ee4c67ee6284ed906940c28b2b6b4e75b7cc1eac1c51d39bb4eb4"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      110
+    ],
+    "existing_collector_observer_validation_native_classes_required": true,
+    "existing_cascade_job_eight_case_guard_parsed": true,
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers false native canUpdate evaluations reported as E3001 in DefaultCascadeSharingService, distinct from sharing E3014 and MVC exception boundaries. Fixed enum metadata maps each kind to its permission error code.",
+    "Reuses safe native actor/evaluated UID staging and synchronous own-context DENIED / PERMISSION_ERROR_REPORT / DENIAL_OBSERVATION collection with independent global sinks/REQUIRES_NEW persistence. No target, Sharing or CascadeSharingParameters object is retained.",
+    "Four actual mixed-Visualization cases cross atomic/best-effort with enclosing commit/rollback. Exactly one E3001 file/database observation appears before completion and survives rollback. Existing AE-023 allowed-target completion and independent SQL state checks remain distinct and passing.",
+    "Six existing allowed apply/dry-run/no-op cascade cases add no report-denial record. Sixteen collector, six observer, eleven sharing-validation and eight cascade unit cases use mocked dependencies and preserve E3014/sink/validation compatibility.",
+    "HTTP cascade routing, other graph/target types, multiple denied evaluations/deduplication, denied dry-run, other providers, resource attribution, deployed contexts, concurrency and production recovery remain open. This is an evaluation observation, not a unique denied-request count or effective-access/net-transaction claim.",
+    "No durable outbox, loss-free delivery, replay or crash survival is established; no executable failing-parent run or hosted CI success is claimed.",
+    "FAU_GEN.1.1 remains Partial; 25 approved IDs retain some bounded both-sink evidence, not full acceptance."
+  ]
+}
