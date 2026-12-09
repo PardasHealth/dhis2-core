@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Are unauthorized access attempts distinct from authentication failures and permission changes? | [Row 1 / AE-024 source boundaries and acceptance](afta-unauthorized-access-review.md) |
 | Does manager SQL cleanup collect one safe record per changed object? | [Row 1 / AE-023 returned-target collection in both sinks](afta-sharing-sql-removal-dual-sink.md) |
 | Can SQL group-grant cleanup identify only changed objects? | [Row 1 / AE-023 bound SQL and exact returned UIDs](afta-sharing-sql-affected-rows.md) |
 | Can a rejected group deletion remove sharing grants? | [Row 1 / AE-023 native regression and post-delete guard](afta-delete-hook-boundary.md) |

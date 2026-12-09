@@ -58,6 +58,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 source review: unauthorized access attempts
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024.** [Source review](afta-unauthorized-access-review.md) separates MVC forbidden/access-denied handlers, filter responses and report-based permission errors, and defines bounded execution checks. No implementation or runtime acceptance is added: **92 implementation commits**, **24 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 follow-up: manager SQL removal collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-023 manager subset.** [293 passing cases](afta-sharing-sql-removal-dual-sink.md) add immutable returned-target publication, distinct SQL scope and matching native file/database completion with SQL and HTTP controls. Activity rises to **92 implementation commits**; **24 event IDs** retain some bounded both-sink evidence. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**; broader acceptance remains open.
