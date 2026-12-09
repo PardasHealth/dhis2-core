@@ -5043,7 +5043,10 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
           mapper.readTree(
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
-      int permissionRecordsBefore = sharingPermissionRows(targetUid).size();
+      var permissionRecordsBefore =
+          sharingPermissionRows(targetUid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
       mvc.perform(
               org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
                       "/api/userGroups/" + groupUid)
@@ -5073,8 +5076,19 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         assertEquals(before.get("owner"), actual.get("owner"));
         assertEquals(before.get("public"), actual.get("public"));
       }
-      // Raw SQL cleanup remains a separate instrumentation gap, not an ORM AE-023 projection.
-      assertEquals(permissionRecordsBefore, sharingPermissionRows(targetUid).size());
+      var added =
+          sharingPermissionRows(targetUid).stream()
+              .filter(row -> !permissionRecordsBefore.contains(row.getUid()))
+              .toList();
+      assertEquals(blocked ? 0 : 1, added.size());
+      if (!blocked)
+        assertSqlSharingRemovalRecord(
+            added.get(0),
+            targetUid,
+            "org.hisp.dhis.user.UserGroup",
+            getAdminUid(),
+            commit,
+            groupUid);
     } finally {
       resetCommittedFixtures();
       restoreSharingPermissionLogger(prior);
@@ -5134,5 +5148,153 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     } finally {
       resetCommittedFixtures();
     }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void sqlSharingManagerCollectsOnlyReturnedTargets(boolean commit) throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String groupUid = fixture.group().getUid();
+      String targetUid = fixture.target().getUid();
+      var manager =
+          webApplicationContext.getBean(org.hisp.dhis.common.IdentifiableObjectManager.class);
+      var visualization = org.hisp.dhis.test.TestBase.createVisualization('S');
+      visualization.setName("PrivateSqlSharingTarget");
+      visualization.setSharing(
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(getAdminUid())
+              .publicAccess("--------")
+              .build()
+              .addUserGroupAccess(
+                  new org.hisp.dhis.user.sharing.UserGroupAccess("r-------", groupUid)));
+      manager.save(visualization, false);
+      String visualizationUid = visualization.getUid();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      var visualizationBefore =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?",
+                  String.class,
+                  visualizationUid));
+      var unaffectedBefore =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, groupUid));
+      var baseline =
+          java.util.stream.Stream.of(targetUid, visualizationUid, groupUid)
+              .flatMap(uid -> sharingPermissionRows(uid).stream())
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      manager.removeUserGroupFromSharing(groupUid);
+      manager.removeUserGroupFromSharing(
+          groupUid); // repeat has no matching grants, hence no events
+      hibernateService.flushSession();
+      assertEquals(
+          baseline.size(),
+          java.util.stream.Stream.of(targetUid, visualizationUid, groupUid)
+              .mapToInt(uid -> sharingPermissionRows(uid).size())
+              .sum());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var groupRows =
+          sharingPermissionRows(targetUid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      var visualRows =
+          sharingPermissionRows(visualizationUid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, groupRows.size());
+      assertEquals(1, visualRows.size());
+      assertTrue(
+          sharingPermissionRows(groupUid).stream()
+              .allMatch(row -> baseline.contains(row.getUid())));
+      assertSqlSharingRemovalRecord(
+          groupRows.get(0),
+          targetUid,
+          "org.hisp.dhis.user.UserGroup",
+          getAdminUid(),
+          commit,
+          groupUid);
+      assertSqlSharingRemovalRecord(
+          visualRows.get(0),
+          visualizationUid,
+          "org.hisp.dhis.visualization.Visualization",
+          getAdminUid(),
+          commit,
+          groupUid);
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      var visualizationAfter =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?",
+                  String.class,
+                  visualizationUid));
+      var unaffectedAfter =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, groupUid));
+      assertEquals(unaffectedBefore, unaffectedAfter);
+      if (commit) {
+        assertFalse(actual.get("userGroups").has(groupUid));
+        assertFalse(visualizationAfter.get("userGroups").has(groupUid));
+        assertEquals(before.get("users"), actual.get("users"));
+        assertEquals(before.get("owner"), actual.get("owner"));
+        assertEquals(before.get("public"), actual.get("public"));
+        assertEquals(visualizationBefore.get("users"), visualizationAfter.get("users"));
+        assertEquals(visualizationBefore.get("owner"), visualizationAfter.get("owner"));
+        assertEquals(visualizationBefore.get("public"), visualizationAfter.get("public"));
+      } else {
+        assertEquals(before, actual);
+        assertEquals(visualizationBefore, visualizationAfter);
+      }
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
+
+  private void assertSqlSharingRemovalRecord(
+      Audit row, String uid, String type, String actorUid, boolean commit, String removedGroupUid)
+      throws Exception {
+    var data = mapper.readTree(row.getData());
+    assertEquals("AE-023", row.getCode());
+    assertEquals(uid, data.get("subjectUid").asText());
+    assertEquals(type, data.get("subjectType").asText());
+    assertEquals(actorUid, data.get("actorUid").asText());
+    assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+    assertFalse(data.get("initiatorVerified").asBoolean());
+    assertEquals("SQL_GROUP_GRANT_REMOVAL", data.get("operation").asText());
+    assertEquals("SQL_UPDATE_RETURNED_UID", data.get("stateScope").asText());
+    assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+    assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+    assertEquals(1, data.get("removedGroupGrantCount").asInt());
+    assertFalse(data.has("previousGroupGrantCount"));
+    assertFalse(data.has("newGroupGrantCount"));
+    assertFalse(data.has("ownerChanged"));
+    for (String secret :
+        List.of("PrivateSharing", "PrivateSqlSharing", removedGroupUid, "rw------", "r-------"))
+      assertFalse(row.getData().contains(secret));
+    String message = "SECURITY_AUDIT_RECORD " + row.getData();
+    assertEquals(1, capture.messages.stream().filter(message::equals).count());
+    assertEquals(
+        1,
+        Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+            .filter(message::equals)
+            .count());
   }
 }

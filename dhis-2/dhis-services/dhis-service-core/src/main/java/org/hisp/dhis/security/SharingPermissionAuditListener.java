@@ -137,18 +137,30 @@ public class SharingPermissionAuditListener
     fields.put("stagedAt", Instant.ofEpochMilli(event.getTimestamp()).toString());
     fields.put("actor", "SYSTEM");
     fields.put("initiatorVerified", false);
-    fields.put("operation", "SHARING_PERMISSION_UPDATE_REQUEST");
-    fields.put("stateScope", "PRE_ENTITY_UPDATE_PERMISSION_FIELDS");
+    String operation =
+        event.isSqlGroupGrantRemoval()
+            ? "SQL_GROUP_GRANT_REMOVAL"
+            : "SHARING_PERMISSION_UPDATE_REQUEST";
+    String stateScope =
+        event.isSqlGroupGrantRemoval()
+            ? "SQL_UPDATE_RETURNED_UID"
+            : "PRE_ENTITY_UPDATE_PERMISSION_FIELDS";
+    fields.put("operation", operation);
+    fields.put("stateScope", stateScope);
     if (event.getSubjectType() != null) fields.put("subjectType", event.getSubjectType());
-    var delta = event.getDelta();
-    fields.put("ownerChanged", delta.ownerChanged());
-    fields.put("publicAccessChanged", delta.publicAccessChanged());
-    fields.put("userAccessChanged", delta.usersChanged());
-    fields.put("userGroupAccessChanged", delta.groupsChanged());
-    fields.put("previousUserGrantCount", delta.previousUserCount());
-    fields.put("newUserGrantCount", delta.newUserCount());
-    fields.put("previousGroupGrantCount", delta.previousGroupCount());
-    fields.put("newGroupGrantCount", delta.newGroupCount());
+    if (event.isSqlGroupGrantRemoval()) {
+      fields.put("removedGroupGrantCount", 1);
+    } else {
+      var delta = event.getDelta();
+      fields.put("ownerChanged", delta.ownerChanged());
+      fields.put("publicAccessChanged", delta.publicAccessChanged());
+      fields.put("userAccessChanged", delta.usersChanged());
+      fields.put("userGroupAccessChanged", delta.groupsChanged());
+      fields.put("previousUserGrantCount", delta.previousUserCount());
+      fields.put("newUserGrantCount", delta.newUserCount());
+      fields.put("previousGroupGrantCount", delta.previousGroupCount());
+      fields.put("newGroupGrantCount", delta.newGroupCount());
+    }
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
     fields.put(
         "actorSource", knownActor ? "NATIVE_THREAD_UID_SNAPSHOT" : "UNRESOLVED_NATIVE_THREAD");
@@ -175,8 +187,8 @@ public class SharingPermissionAuditListener
       attributes.put("eventId", eventId);
       attributes.put("recordId", recordId);
       attributes.put("outcome", outcome);
-      attributes.put("operation", "SHARING_PERMISSION_UPDATE_REQUEST");
-      attributes.put("stateScope", "PRE_ENTITY_UPDATE_PERMISSION_FIELDS");
+      attributes.put("operation", operation);
+      attributes.put("stateScope", stateScope);
       if (knownTarget) attributes.put("subjectUid", event.getSubjectUid());
       Audit audit =
           Audit.builder()

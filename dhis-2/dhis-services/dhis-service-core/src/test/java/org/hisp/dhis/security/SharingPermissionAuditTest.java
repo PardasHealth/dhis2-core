@@ -209,6 +209,44 @@ class SharingPermissionAuditTest {
     assertFalse(capture.messages.stream().anyMatch(m -> m.contains("private-codec-detail")));
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1, 2})
+  void sqlReturnedTargetsHaveDistinctScopeWithoutInventedSnapshots(int status) throws Exception {
+    transaction(false);
+    listener()
+        .onApplicationEvent(
+            SharingPermissionUpdateEvent.forSqlGroupGrantRemoval(
+                owner, "ShareTarget", "org.hisp.dhis.user.UserGroup", "ActorUid001"));
+    verifyNoInteractions(persistence);
+    complete(status);
+    var audit = record();
+    var data = mapper.readTree(audit.getData());
+    assertEquals("SQL_GROUP_GRANT_REMOVAL", data.get("operation").asText());
+    assertEquals("SQL_UPDATE_RETURNED_UID", data.get("stateScope").asText());
+    assertEquals(1, data.get("removedGroupGrantCount").asInt());
+    assertFalse(data.has("previousGroupGrantCount"));
+    assertFalse(data.has("newGroupGrantCount"));
+    assertFalse(data.has("ownerChanged"));
+    assertEquals(
+        status == 0 ? "COMMITTED" : status == 1 ? "ROLLED_BACK" : "COMPLETION_UNKNOWN",
+        data.get("outcome").asText());
+    assertEquals(data.get("operation").asText(), audit.getAttributes().get("operation"));
+    assertEquals(data.get("stateScope").asText(), audit.getAttributes().get("stateScope"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
+  }
+
+  @Test
+  void sqlWithoutTransactionDoesNotInventVerification() throws Exception {
+    listener()
+        .onApplicationEvent(
+            SharingPermissionUpdateEvent.forSqlGroupGrantRemoval(
+                owner, "ShareTarget", "org.hisp.dhis.user.UserGroup", null));
+    var data = mapper.readTree(record().getData());
+    assertEquals("TRANSACTION_UNVERIFIED", data.get("outcome").asText());
+    assertFalse(data.has("actorUid"));
+    assertEquals("UNRESOLVED_NATIVE_THREAD", data.get("actorSource").asText());
+  }
+
   private void transaction(boolean readOnly) {
     org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
     org.springframework.transaction.support.TransactionSynchronizationManager

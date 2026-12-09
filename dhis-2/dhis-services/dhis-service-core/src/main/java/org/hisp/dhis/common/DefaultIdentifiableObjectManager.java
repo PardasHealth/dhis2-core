@@ -70,6 +70,7 @@ import org.hisp.dhis.feedback.ErrorCode;
 import org.hisp.dhis.feedback.ErrorMessage;
 import org.hisp.dhis.schema.Schema;
 import org.hisp.dhis.schema.SchemaService;
+import org.hisp.dhis.security.SharingPermissionUpdateEvent;
 import org.hisp.dhis.system.util.ReflectionUtils;
 import org.hisp.dhis.translation.Translation;
 import org.hisp.dhis.user.CurrentUserUtil;
@@ -77,6 +78,7 @@ import org.hisp.dhis.user.User;
 import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserGroup;
 import org.hisp.dhis.util.SharingUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,6 +104,8 @@ public class DefaultIdentifiableObjectManager implements IdentifiableObjectManag
 
   private final EntityManager entityManager;
 
+  private final ApplicationEventPublisher publisher;
+
   protected final SchemaService schemaService;
 
   private final Map<
@@ -119,7 +123,8 @@ public class DefaultIdentifiableObjectManager implements IdentifiableObjectManag
       Set<GenericDimensionalObjectStore<? extends DimensionalObject>> dimensionalObjectStores,
       EntityManager entityManager,
       SchemaService schemaService,
-      CacheProvider cacheProvider) {
+      CacheProvider cacheProvider,
+      ApplicationEventPublisher publisher) {
     checkNotNull(identifiableObjectStores);
     checkNotNull(dimensionalObjectStores);
     checkNotNull(entityManager);
@@ -129,6 +134,7 @@ public class DefaultIdentifiableObjectManager implements IdentifiableObjectManag
     this.identifiableObjectStores = identifiableObjectStores;
     this.dimensionalObjectStores = dimensionalObjectStores;
     this.entityManager = entityManager;
+    this.publisher = checkNotNull(publisher);
     this.schemaService = schemaService;
     this.defaultObjectCache = cacheProvider.createDefaultObjectCache();
   }
@@ -1018,8 +1024,37 @@ public class DefaultIdentifiableObjectManager implements IdentifiableObjectManag
             .toList();
 
     IdentifiableObjectStore<?> store = getIdentifiableObjectStore(UserGroup.class);
+    var authentication =
+        org.springframework.security.core.context.SecurityContextHolder.getContext()
+            .getAuthentication();
+    String callerUid =
+        authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication
+                    instanceof
+                    org.springframework.security.authentication.AnonymousAuthenticationToken)
+                && authentication.getPrincipal() instanceof UserDetails caller
+            ? caller.getUid()
+            : null;
     schemas.forEach(
-        schema -> store.removeUserGroupFromSharing(userGroupUid, schema.getTableName()));
+        schema -> {
+          List<String> affected =
+              store.removeUserGroupFromSharingAndReturnAffected(
+                  userGroupUid, schema.getTableName());
+          for (String uid : affected) {
+            try {
+              publisher.publishEvent(
+                  SharingPermissionUpdateEvent.forSqlGroupGrantRemoval(
+                      publisher,
+                      uid,
+                      schema.getKlass() == null ? null : schema.getKlass().getName(),
+                      callerUid));
+            } catch (RuntimeException e) {
+              log.error(
+                  "SHARING_SQL_REMOVAL_AUDIT_OBSERVER_FAILURE eventId=AE-023 action=RECORD_NOT_CONFIRMED");
+            }
+          }
+        });
   }
 
   /**

@@ -59,15 +59,32 @@ public class SharingPermissionUpdateEvent extends ApplicationEvent {
   private final String subjectType;
   private final String actorUid;
   private final Delta delta;
+  private final boolean sqlGroupGrantRemoval;
 
   public SharingPermissionUpdateEvent(
       Object owner, String subjectUid, String subjectType, String actorUid, Delta delta) {
+    this(owner, subjectUid, subjectType, actorUid, Objects.requireNonNull(delta), false);
+    if (!delta.changed())
+      throw new IllegalArgumentException("A permission field change is required");
+  }
+
+  public static SharingPermissionUpdateEvent forSqlGroupGrantRemoval(
+      Object owner, String subjectUid, String subjectType, String actorUid) {
+    return new SharingPermissionUpdateEvent(owner, subjectUid, subjectType, actorUid, null, true);
+  }
+
+  private SharingPermissionUpdateEvent(
+      Object owner,
+      String subjectUid,
+      String subjectType,
+      String actorUid,
+      Delta delta,
+      boolean sqlGroupGrantRemoval) {
     super(owner);
     this.subjectUid = subjectUid;
     this.subjectType = subjectType;
     this.actorUid = actorUid;
-    this.delta = Objects.requireNonNull(delta);
-    if (!delta.changed())
-      throw new IllegalArgumentException("A permission field change is required");
+    this.delta = delta;
+    this.sqlGroupGrantRemoval = sqlGroupGrantRemoval;
   }
 }
