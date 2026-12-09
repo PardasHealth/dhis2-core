@@ -10,6 +10,8 @@ Subsequent [typed-service validation fix](afta-sharing-validation-boundary.md) v
 
 Subsequent [legacy validation fix](afta-legacy-sharing-validation-boundary.md) prevents persisted sharing changes after late access-mask conflicts, with POST/PUT baseline and state/normalization tests. Earlier findings retain their reviewed snapshot; explicit AE-023 production, other write paths and deployment acceptance remain open.
 
+Subsequent [ORM permission-field collection](afta-sharing-permission-dual-sink.md) adds safe immutable flags/counts, separate completion and controlled native file/database evidence. The earlier review/results below retain their historical scope; broader path and production acceptance remain open.
+
 ## Observed paths
 
 | Path | Source observation | Acceptance implication |

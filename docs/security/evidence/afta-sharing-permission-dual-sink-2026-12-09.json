@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "3cae05dbf1386d75be9c6319155f5649906ea62c",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "17749d4e5f47c96cbfe62f025a4d0f87b8574d4f202bc93b03df0adcef385f95",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/sharing/AccessObject.java": "e8153a124439d36e85db3634c6081406fcc6675df89afabb4b0d610c5ac54acb",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/user/sharing/Sharing.java": "13257a095e66d2396e94f6cee668d61dfab9d821c67f22ebff63ebb23720577f",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionAuditListener.java": "3c1851685569fdd966c07b62483ec2d4c56987306a685e8fe6596117771ed8b0",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionUpdateEvent.java": "17a42d6241f0adb789e4f124ba4b15448a8fc94338859bd9335ff135dece5618",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionUpdateProducer.java": "2dee7c21baec7fc4c1e77e260e5350405445396eb6ebfea2d853b850fdd41e3f",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/sharing/DefaultSharingService.java": "a0c4650302b95c6588e447ed10613a1d50c99102e4d4b324ece134afa1cae53e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/user/hibernate/UserGroup.hbm.xml": "ca8bc15785abba4beffd3906828613239f80ea76ea8b6882a137645757adc3bf",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SharingPermissionAuditTest.java": "15cbc372d6bc2c218aec07f5a8b4afcfaaa707b336ea87abe2fe899340b0adf4",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SharingPermissionUpdateProducerTest.java": "98dde82ad68d69c119327a80bfd49bbb6fa53f5cefa38f575de681a4cdc4e111",
+    "dhis-2/dhis-support/dhis-support-hibernate/src/main/java/org/hisp/dhis/hibernate/jsonb/type/JsonBinaryType.java": "6efdb2c67405a5d82c6a32111954a14c5709f7adb7e63d78ce47f99b46d7de30",
+    "dhis-2/dhis-support/dhis-support-hibernate/src/main/java/org/hisp/dhis/hibernate/jsonb/type/SharingJsonBinaryType.java": "71ee7f21b5f839484385df188473bdf3fdd83e9fee402d6491b5faf2c3f7a2e8",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/AbstractCrudControllerTest.java": "11888fb21a09c7cb9cb8e7f80939e9bb2927d6837aadc12fda90847a3b8b5137",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/SharingControllerTest.java": "bcf3ca9ccf8ff4265a3ecea0971abc7be16df6c217ba2b7fb204c623af06d269",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "d43beca884671e2c42907963fb20d4e44e392090431e10a2e328db9b4274d457",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SharingController.java": "8c64168994891f0b2c6d15da458829b1c19beb73d367a88e21528d7a8f9abc0b",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/filter/ConditionalOpenEntityManagerInViewFilter.java": "d9442a5516a66c3caa637e10eca21df453e1bbf6106ed8f2315076282236c10c",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/servlet/DhisWebApiWebAppInitializer.java": "15684bcb8398ba9a6f21938dc8792e0b69373e793828f0ada384baaa0f8b1da3",
+    "dhis-2/pom.xml": "76e74bcaf00419ed4e2ae7af8ed2de5d129f6e0b292c9548b17c6832a01f6899",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d",
+    "dhis-2/dhis-services/dhis-service-acl/src/main/java/org/hisp/dhis/security/acl/DefaultAclService.java": "0c95f73763993f90dc67c423549fccddf0df8dd9965d4f1053eb5eb31c75b6f1"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.SharingPermissionUpdateProducerTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.SharingPermissionAuditTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.SharingControllerTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.AbstractCrudControllerTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 222,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 267,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SharingPermissionUpdateProducerTest.xml": "89f82a0dbed4aecab64fb630b7a27226021a7a5c0deebb4d143ab59bef6d2992",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SharingPermissionAuditTest.xml": "98505f597bd2d6eb7dad2efb80bc5a8b6daa7c409214709c0ec14f003b4b57d4",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.SharingControllerTest.xml": "5cc8ce9d5b5615b38c2efa339bdfbdb69688dc033b71a4e63c9db47d33b130db",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.AbstractCrudControllerTest.xml": "603dcc00eb32936370b84c1e21b4ff4766aafd1671b89f21178d0879b49382bb",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "b62f0a6efb517e70c511d4926d3f8d281854a6bb20949cc350efe5bfaac46e1a"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=SharingPermissionAuditTest,SharingPermissionUpdateProducerTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=SharingControllerTest,AbstractCrudControllerTest#testSetSharing*+testSharingDisplayName -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-sharing-permission-unit.log": "9780101b036746b1f8cb0dffe6f40a88982022782608acd29718bd6de17c8fde",
+    "afta-sharing-permission-h2.log": "61fbab48653d451ed89e14364b6eb624e66126c21687b51114d476b31537460e",
+    "afta-sharing-permission-postgres.log": "d2b1c81e52e2f8c92bb71f1595da00db6851b5fccdd123ac32c09d7aeab48dae"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      105
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "producer_consumer_and_native_fixture_required": true,
+    "h2_compatibility_selected_locally": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Observes supported old/new Sharing values in mapped IdentifiableObject PRE_UPDATE actions. It compares configured owner/public and user/group map keys, embedded recipient UIDs and access values, ignoring display labels; it is not an effective-access or net-transaction delta calculation.",
+    "The event freezes only object UID/type, contextual caller UID, component flags and grant counts. No Sharing object, raw owner/mask value, name, username, credential or grant-recipient list is retained or serialized.",
+    "Operation is SHARING_PERMISSION_UPDATE_REQUEST with PRE_ENTITY_UPDATE_PERMISSION_FIELDS scope. Enclosing Spring completion is separate from individual SQL execution; vetoes, suppressed failures and multiple update actions remain distinct acceptance concerns.",
+    "Commit/rollback/unknown/read-only/savepoint/unverified outcomes are not conflated. Non-Spring/unobserved contexts can record an unverified pre-update request rather than invent committed state.",
+    "Native UserGroup paths cover typed HTTP, legacy POST and direct service with commit/rollback and exact collected UTF-8 file/PostgreSQL JSON matching; two request-scoped OSIV commits add native caller capture before security cleanup. Ambient HTTP fixtures flush after security cleanup and are explicitly unresolved. Direct commit relies on automatic flush; name-only/display-name/no-op controls and rejected typed/denied/legacy cases add no projected permission record.",
+    "Unit Hibernate/transaction/publisher/configuration/persistence collaborators are mocked. Thirteen existing H2 controller methods provide compatibility; hosted CI success and an executable failing-parent baseline are not claimed.",
+    "Initial sharing insert, missing/unsupported/null snapshots, other entity types, bulk/cascade and raw SQL maintenance require separate acceptance. Generic ORM registration does not establish those paths by source alone.",
+    "Caller UID is native thread context, SYSTEM and initiatorVerified=false; other providers, impersonation/requester attribution, cache/cluster and effective authorization changes remain open.",
+    "Observation never vetoes the entity update. Audit failure after target completion cannot undo it; diagnostics are fixed/cause-free. No durable outbox, loss-free delivery, replay, fsync, crash survival or production recovery is established.",
+    "FAU_GEN.1.1 remains Partial; 24 approved IDs now have some bounded both-sink evidence, not full acceptance."
+  ]
+}

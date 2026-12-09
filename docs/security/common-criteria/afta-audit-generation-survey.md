@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **8 December 2026**. Branch: `work`. Reviewed code: `0a3ba225c5`.
+Updated: **9 December 2026**. Branch: `work`. Reviewed code: `3cae05dbf1`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -48,6 +48,7 @@ Updated: **8 December 2026**. Branch: `work`. Reviewed code: `0a3ba225c5`.
 | Sharing/permission source review | [AE-023 write and validation boundaries](afta-sharing-permissions-review.md) map legacy, typed, bulk, cascade and raw SQL paths. Existing diagnostics include names and do not establish canonical both-sink acceptance; native validation/persistence and safe delta/request semantics remain open. |
 | Typed sharing validation | [AE-023 candidate-first preparation](afta-sharing-validation-boundary.md) rejects error reports before mutation/updateNoAcl, with native committed-state and valid-outcome checks plus baseline/unit/H2 controls. No explicit AE-023 event or both-sink acceptance is added; legacy and other paths remain open. |
 | Legacy sharing validation | [AE-023 candidate-first legacy preparation](afta-legacy-sharing-validation-boundary.md) prevents managed-state writes after late mask conflicts, with committed PostgreSQL baseline/state and valid normalization/outcome controls. No explicit permission-change event or both-sink acceptance is added; other paths remain open. |
+| Permission-field collection | [AE-023 supported ORM requests](afta-sharing-permission-dual-sink.md) project flags/counts without objects or raw grant data, with separate completion and native SQL/file/database matching plus no-change/rejection controls. Broader initial/unsupported/bulk/cascade/SQL and production acceptance remain open. |
 
 ## Confirmed gap and fix
 
