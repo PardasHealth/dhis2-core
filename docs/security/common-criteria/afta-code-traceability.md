@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`3f2e3b709f`. Subsequent documentation-only commits do not change that code.
+`30c9f461af`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 81 recent implementation fixes to selected checklist
+This guide traces the 82 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -141,6 +141,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-023 delete preparation | Applied 9 December: gate cleanup on positive error-free target-type deletion report | [9012baaffe](https://github.com/PardasHealth/dhis2-core/commit/9012baaffe2d538518cc8d0cdc0ce49d1b1cc5ba) | [246-case execution and native one-failure baseline](afta-delete-hook-boundary.md); SQL collection remains open |
 | 1: `FAU_GEN.1.1`; AE-023 SQL preparation | Applied 9 December: bound group values, affected-grant predicate and returned UIDs | [9300fca37f](https://github.com/PardasHealth/dhis2-core/commit/9300fca37f4b24d1da593eb67aa693c61a0346ac) | [250-case execution and remaining SQL collection](afta-sharing-sql-affected-rows.md) |
 | 1: `FAU_GEN.1.1`; AE-023 manager SQL subset | Applied 9 December: returned-target publication and distinct-scope both-sink completion | [3f2e3b709f](https://github.com/PardasHealth/dhis2-core/commit/3f2e3b709fee86b30710694406b3564b2c06dd12) | [293-case execution and remaining acceptance](afta-sharing-sql-removal-dual-sink.md) |
+| 1: `FAU_GEN.1.1`; AE-024 MVC subset | Applied 9 December: safe denial observations in both sinks independent of request outcome | [30c9f461af](https://github.com/PardasHealth/dhis2-core/commit/30c9f461af100cfcc7dc0a05bfcad338d8e45b1c) | [284-case execution and remaining acceptance](afta-mvc-access-denial-dual-sink.md) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -736,3 +737,7 @@ AFTA row without its remaining acceptance work.
 ## 81. Manager SQL sharing removals in both sinks
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-023 manager subset.** [293 passing cases](afta-sharing-sql-removal-dual-sink.md) bind immutable returned-target events and distinct SQL scope to canonical enclosing completion, native heterogeneous/no-op/transaction state and exact file/database matching, plus accepted/vetoed HTTP deletion. Low-level stores and broader deployment acceptance remain open. Requirement remains Partial evidence.
+
+## 82. Bounded MVC access-denial collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024 MVC subset.** [284 passing cases](afta-mvc-access-denial-dual-sink.md) bind fixed-kind/native-UID observations to synchronous canonical collection, native application/interceptor denials, allowed-read and commit/rollback controls, matching file/database JSON and unchanged SQL state. Report/filter/provider/resource and production acceptance remain open. Requirement remains Partial evidence.

@@ -1,6 +1,6 @@
 # AFTA remediation implementation progress
 
-Updated: **7 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
+Updated: **9 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.
 
@@ -10,7 +10,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **9 December 2026**. Branch: `work`.
 
-**92 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**93 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,9 +19,9 @@ Latest recorded implementation: **9 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-92)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-93)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-92)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-93)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -36,6 +36,7 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 | 1 (`FAU_GEN.1.1`) | [9300fca37f](https://github.com/PardasHealth/dhis2-core/commit/9300fca37f4b24d1da593eb67aa693c61a0346ac) | [AE-023 exact SQL sharing-cleanup rows](afta-sharing-sql-affected-rows.md) |
 | 1 (`FAU_GEN.1.1`) | [3cae05dbf1](https://github.com/PardasHealth/dhis2-core/commit/3cae05dbf1386d75be9c6319155f5649906ea62c) | [AE-023 permission-field requests in both sinks](afta-sharing-permission-dual-sink.md) |
 | 1 (`FAU_GEN.1.1`) | [9012baaffe](https://github.com/PardasHealth/dhis2-core/commit/9012baaffe2d538518cc8d0cdc0ce49d1b1cc5ba) | [AE-023 post-delete hook validation boundary](afta-delete-hook-boundary.md) |
+| 1 (`FAU_GEN.1.1`) | [30c9f461af](https://github.com/PardasHealth/dhis2-core/commit/30c9f461af100cfcc7dc0a05bfcad338d8e45b1c) | [AE-024 bounded MVC access denials in both sinks](afta-mvc-access-denial-dual-sink.md) |
 
 ### Remaining gaps and acceptance
 
@@ -57,6 +58,11 @@ The **25 unresolved primary entries** need the exact AFTA clauses, edition or se
 Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row code/test register](afta-requirement-traceability.md) and [authoritative checklist data](../evidence/afta-selected-checklist-2026-11-07.json) for every entry and its exact evidence boundary. The dated sections below preserve the implementation history.
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
+
+## 9 December 2026 follow-up: bounded MVC access denials
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024 MVC subset.** [284 passing cases](afta-mvc-access-denial-dual-sink.md) add safe denial observations, synchronous both-sink collection, real limited-user denied/allowed and commit/rollback controls with SQL readback. Activity rises to **93 implementation commits**; **25 event IDs** now have some bounded both-sink evidence. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**; broader acceptance remains open.
+
 
 ## 9 December 2026 source review: unauthorized access attempts
 

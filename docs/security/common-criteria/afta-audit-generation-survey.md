@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **9 December 2026**. Branch: `work`. Reviewed code: `3f2e3b709f`.
+Updated: **9 December 2026**. Branch: `work`. Reviewed code: `30c9f461af`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -56,6 +56,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `3f2e3b709f`.
 | Post-delete validation preparation | [AE-023 native veto regression and report guard](afta-delete-hook-boundary.md) prevents sharing cleanup after returned deletion errors; 246 cases pass after one native baseline failure. Raw-SQL both-sink collection remains open. |
 | SQL exact-row preparation | [AE-023 returned-UID store operation](afta-sharing-sql-affected-rows.md) filters actual grants and binds group values; six new cases within 250 passing PostgreSQL cases verify returned targets, no-op and outcomes. Per-row publication/collection remain open. |
 | Manager SQL removal collection | [AE-023 returned-target both-sink records](afta-sharing-sql-removal-dual-sink.md) distinguish SQL scope and enclosing outcome without raw grant data; 293 cases cover native heterogeneous/no-op/HTTP/veto/transaction and SQL state. Low-level stores and production acceptance remain open. |
+| MVC access-denial collection | [AE-024 fixed-kind/native-UID observations](afta-mvc-access-denial-dual-sink.md) collect DENIED independently of request rollback, with native exact file/database and SQL/allowed controls; 284 cases pass. Report/filter/provider and production acceptance remain open. |
 
 ## Confirmed gap and fix
 

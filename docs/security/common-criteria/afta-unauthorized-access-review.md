@@ -34,3 +34,5 @@ These bind source observations to the snapshot; they are not execution report ha
 | [Cascade error-report permission rejection](../../../dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java) | `c1ba3ca53e0f00ac1963c5a3b4fb34890d1a3fbe49ebfed02723a39f960223a3` |
 | [Existing authentication collector](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationAuditListener.java) | `b77540be39e327f27f24fa102b88007cc68f61cd2ec0550279161beaa1367f59` |
 | [Current native fixture](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java) | `bd7c9cd2df73ffe37722f4a18456f28f3f0a24837f8ed2d9a8318dc4c157f908` |
+
+Subsequent [bounded MVC denial collection](afta-mvc-access-denial-dual-sink.md) implements the two explicit advice handlers and adds native both-sink/denied-state/allowed-read/commit/rollback checks. The review above retains its historical source scope; report/filter/provider/resource and production acceptance remain open.

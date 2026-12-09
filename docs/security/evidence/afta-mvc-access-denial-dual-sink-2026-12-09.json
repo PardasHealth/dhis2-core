@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "30c9f461af100cfcc7dc0a05bfcad338d8e45b1c",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-024"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "a5c584d775d6f35249834751f7569e0b29bb8e3378e0cbb431f1e0dc0aaa06dd",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.36/V2_36_9__Add_custom_jsonb_functions_for_sharing.sql": "b9e7e10e1fc9853af55e36ab1f0e1526f9cd75e7a3c2ae17fdb35579d150fde7",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "7401af968b9a4d157bea43633a5f8054c37ab5f260fb06f243f95a9e10320aa6",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "36186a875f30f8ae875d23910f23aa22757dfb0f1caa428b905c202ed3b56981",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/CrudControllerAdvice.java": "6375854ac6149438b2bbc5b112a9b1eab46e1a782ea7cf56e71fdd2eb87aa433",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SystemSettingsController.java": "dc9f2fead78a2a4ceacc3b3fe592c1c57e0bc6813d5e7872c36dee6a2ae394eb",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/mvc/interceptor/AuthorityInterceptor.java": "9410f0740bf233f830099680fdd61f74d5ee1f9df87c1c9620ba48164ee141a3",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java": "f479e15324378a46941f8543016d5f42699867c377ae08ca7f21587d1bbb0193",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java": "cd46a6588c538258effae9a0a1ed225a7ee39bc8c2aeb93459c57fabb1048ec3",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/WebMvcConfig.java": "1fe3c172f15cb2e74f4b20e20ad281886c5d2fb00d897effe84e1cb0c2b54c81",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/AccessDeniedAdvicePublicationTest.java": "ca5b579154120aa1a60184d26fd965ddf1178ec7f1988e6cb06f776b64b19659",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/CrudControllerAdviceTest.java": "7d5b55d90d873f6f4b4d8cb412c09272aeec2439466ed9446e3fc870ce1baa30",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/security/AccessDeniedAuditTest.java": "0e2136a12b53099716426ad5150dac2668840bdfd4418c6bb39b5db440c373b9",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AccessDeniedAuditTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.AccessDeniedAdvicePublicationTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.CrudControllerAdviceTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 258,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 284,
+  "new_native_cases": 6,
+  "report_sha256": {
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AccessDeniedAuditTest.xml": "58dbe9af06002231947fe214f65fb56d5c954b7e82f12e241ed8dfbbc9ec37cc",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.AccessDeniedAdvicePublicationTest.xml": "8ffa8524d759ea380c0785cd991be3758136d74a1522bec1b5bff99b27a205bf",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.CrudControllerAdviceTest.xml": "426a50e526a775d139b38600b8695307a3084492d355b7315f7198d1aae5edc0",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "5be99dec25f90d282654c010dba7988896666e09c6a4916754fcf47bc4ab1f2e"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-web-api -am -Punit-test -Dtest=AccessDeniedAuditTest,AccessDeniedAdvicePublicationTest,CrudControllerAdviceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-denial-unit.log": "ef48a1ececf9c4119a60269824051bd3ea7605a1a18fd63cb0236de454bb7b6b",
+    "afta-denial-postgres.log": "c24c7056447528bbabe5f69fb763193a7e9bd81e83b8ab9c87cad89eef1c84ea"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      108
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "new_collector_and_advice_classes_selected_and_required": true,
+    "native_fixture_selected_and_required": true,
+    "three_existing_advice_compatibility_cases_selected_locally": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Covers only the MVC application ForbiddenException and Spring AccessDeniedException handlers. The event retains fixed denial kind and already-native caller UID, not request/exception objects or denied resource values.",
+    "Synchronous owning-web-context collector records DENIED / MVC_EXCEPTION_HANDLER / DENIAL_OBSERVATION immediately, using independent global sinks and existing REQUIRES_NEW persistence. This is a denial observation, not an accepted mutation or enclosing transaction completion claim.",
+    "Six native cases use an actual limited-user session: denied public-readable UserGroup DELETE, system-setting authority-interceptor denial and allowed read, each with enclosing commit/rollback. Exact UTF-8 file/decompressed audit JSON, immediate persistence and post-rollback survival are checked; SQL confirms no denied mutation.",
+    "Fifteen collector and eight advice unit cases use mocked dependencies, plus three existing connection-error response compatibility cases. Storage/codec/publication failures are contained with fixed cause-free diagnostics, preserving forbidden responses.",
+    "No resource UID/route, URI, query, body, headers, credential, exception message or arbitrary caller name is retained. Resource attribution and unsupported/anonymous/other-provider paths require separate acceptance.",
+    "Allowed-read serialization can persist grant display labels on commit; that control compares permission fields after excluding displayName and adds no permission/denial record. Denied cases compare full sharing JSON unchanged.",
+    "Report-based E3014/E3001 permission rejections, filter/entry-point/method/CSRF paths, duplicate suppression across future producers, parent/child deployment contexts, concurrency, collection recovery and production acceptance remain open.",
+    "No durable outbox, loss-free delivery, replay or crash survival is established; no executable failing-parent run or hosted CI success is claimed.",
+    "FAU_GEN.1.1 remains Partial; 25 approved IDs now have some bounded both-sink evidence, not full acceptance."
+  ]
+}
