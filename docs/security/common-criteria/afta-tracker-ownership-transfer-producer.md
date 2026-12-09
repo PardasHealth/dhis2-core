@@ -21,3 +21,5 @@ The previous owner UID is captured before the mutable owner row changes. Existin
 CI selects and requires both unit classes; YAML and embedded selectors were validated locally. Hosted execution is not claimed. A collector still needs owning-context handling, independent global sinks, explicit commit/rollback/unknown/unverified semantics, read-only/savepoint controls, real matching UTF-8 file/decompressed database JSON and SQL/history state checks. Generic tracker audit/history must be assessed for duplication. Direct service/create-or-update/import/SQL, temporary override, concurrent transfers, effective cache/cluster access changes and production recovery remain open. No outbox, loss-free delivery or crash survival is established.
 
 **FAU_GEN.1.1 remains Partial evidence; 25 event IDs retain some bounded both-sink evidence. AE-036 is not added to that count.**
+
+Subsequent [explicit-transfer canonical collection](afta-tracker-ownership-transfer-dual-sink.md) adds independent both-sink completion records and native matching file/database/SQL/history checks. Earlier results retain their original scope; broader writer, HTTP and deployment acceptance remains open.

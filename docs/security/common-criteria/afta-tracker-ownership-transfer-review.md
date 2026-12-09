@@ -46,3 +46,5 @@ These bind source observations to the snapshot; they are not test report hashes.
 | [Existing HTTP ownership fixture, not executed here](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/tracker/ownership/TrackerOwnershipControllerTest.java) | `67d548628d7ebe3c05335f5e83fe0e5abfbd963dcf854da63d7e0c2e18f48529` |
 
 Subsequent [immutable explicit-transfer producer](afta-tracker-ownership-transfer-producer.md) stages native identifiers and publishes only after normal update return, with unit and existing native compatibility checks. It adds no collector or canonical both-sink acceptance; the broader plan remains open.
+
+Subsequent [explicit-transfer canonical collection](afta-tracker-ownership-transfer-dual-sink.md) adds independent both-sink completion records and native matching file/database/SQL/history checks. Earlier results retain their original scope; broader writer, HTTP and deployment acceptance remains open.

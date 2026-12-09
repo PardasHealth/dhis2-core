@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`f9c96c0405`. Subsequent documentation-only commits do not change that code.
+`680eb298b1`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 87 recent implementation fixes to selected checklist
+This guide traces the 88 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -155,6 +155,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-024 main entry-point subset | Applied 9 December: fixed authentication-required observation, distinct scope and existing response behavior | [418ed9359f](https://github.com/PardasHealth/dhis2-core/commit/418ed9359f069a5f75692a569434d53d66bdcc6d) | [332-case execution and remaining acceptance](afta-authentication-entry-point-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-007/008 HTTP Basic verification only | Verified 9 December: valid/wrong Basic credentials, JSON/XML response and commit/rollback without AE-024 duplicates | [ddb2a30070](https://github.com/PardasHealth/dhis2-core/commit/ddb2a30070690ba3b064ef8c3280f3659d095b73) | [279-case execution and remaining acceptance](afta-basic-authentication-verification.md); no implementation-count change |
 | 1: `FAU_GEN.1.1`; AE-036 producer foundation | Applied 9 December: immutable pre-mutation IDs and post-update publication without altering history | [f9c96c0405](https://github.com/PardasHealth/dhis2-core/commit/f9c96c0405f573bc8ae5445740ed9bcd904cf252) | [43-case producer/compatibility evidence](afta-tracker-ownership-transfer-producer.md); no AE-036 both-sink acceptance |
+| 1: `FAU_GEN.1.1`; AE-036 explicit manager subset | Applied 9 December: independent canonical sinks and enclosing completion with native SQL/history controls | [680eb298b1](https://github.com/PardasHealth/dhis2-core/commit/680eb298b127191cc5e9990edd926eabf992c70b) | [64-case execution and remaining acceptance](afta-tracker-ownership-transfer-dual-sink.md) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -782,3 +783,7 @@ AFTA row without its remaining acceptance work.
 ## 87. Explicit tracker ownership-transfer producer
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-036 foundation.** [43 passing cases](afta-tracker-ownership-transfer-producer.md) cover safe identifier freezing, actor provenance, normal-return publication, rejection and failure containment plus existing native compatibility. Canonical collector and both-sink transaction evidence are pending; bounded IDs stay 25. Requirement remains Partial evidence.
+
+## 88. Explicit tracker ownership-transfer canonical collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-036 manager subset.** [64 passing cases](afta-tracker-ownership-transfer-dual-sink.md) bind safe frozen IDs to independent sinks, distinct enclosing outcomes and real matching file/database/owner/history SQL controls. Bounded IDs rise to 26; HTTP/broader writers/deployment acceptance remains open. Requirement remains Partial evidence.

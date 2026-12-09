@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **9 December 2026**. Branch: `work`. Reviewed code: `f9c96c0405`.
+Updated: **9 December 2026**. Branch: `work`. Reviewed code: `680eb298b1`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -64,6 +64,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `f9c96c0405`.
 | Authentication-required entry point | [Main-chain AE-024 observation](afta-authentication-entry-point-dual-sink.md) preserves JSON/redirect behavior with distinct fixed scope and native UID; 332 cases include actual anonymous protected/public response, file/database and transaction checks. Independent producer and broader acceptance remains open. |
 | HTTP Basic authentication verification | [AE-007/008 actual-chain checks](afta-basic-authentication-verification.md) verify valid/wrong credentials, JSON/XML failure response, file/database/transaction controls and no AE-024 duplicate. Eight new cases within 279 passing PostgreSQL cases; no implementation-count change. |
 | Explicit ownership-transfer producer | [AE-036 immutable observations](afta-tracker-ownership-transfer-producer.md) freeze native IDs before mutation and publish after normal update return. 43 producer/compatibility cases pass; no canonical collector or AE-036 both-sink acceptance is added. |
+| Explicit ownership-transfer collection | [AE-036 canonical completion records](afta-tracker-ownership-transfer-dual-sink.md) match both sinks with safe frozen IDs and native owner/history SQL controls. 64 cases pass; broader writer/HTTP/deployment acceptance remains open. |
 
 ## Confirmed gap and fix
 
