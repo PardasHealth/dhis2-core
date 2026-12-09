@@ -5080,4 +5080,59 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       restoreSharingPermissionLogger(prior);
     }
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "PRESENT,false",
+    "PRESENT,true",
+    "ABSENT,false",
+    "ABSENT,true",
+    "QUOTED,false",
+    "QUOTED,true"
+  })
+  void sqlSharingCleanupReturnsOnlyChangedRows(String kind, boolean commit) throws Exception {
+    try {
+      var fixture = sharingValidationFixture(false);
+      String targetUid = fixture.target().getUid();
+      String untouchedUid = fixture.group().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      var untouchedBefore =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, untouchedUid));
+      String grantUid =
+          kind.equals("PRESENT")
+              ? fixture.group().getUid()
+              : kind.equals("ABSENT") ? fixture.grant().getUid() : "Quoted'Group";
+      var store = webApplicationContext.getBean(org.hisp.dhis.user.UserGroupStore.class);
+      var returned = store.removeUserGroupFromSharingAndReturnAffected(grantUid, "usergroup");
+      assertEquals(kind.equals("PRESENT") ? Set.of(targetUid) : Set.of(), Set.copyOf(returned));
+      assertEquals(kind.equals("PRESENT") ? 1 : 0, returned.size());
+      assertTrue(
+          store.removeUserGroupFromSharingAndReturnAffected(grantUid, "usergroup").isEmpty());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, targetUid));
+      var untouchedAfter =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, untouchedUid));
+      assertEquals(untouchedBefore, untouchedAfter);
+      if (kind.equals("PRESENT") && commit) {
+        assertFalse(actual.get("userGroups").has(grantUid));
+        assertEquals(before.get("users"), actual.get("users"));
+        assertEquals(before.get("owner"), actual.get("owner"));
+        assertEquals(before.get("public"), actual.get("public"));
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+    }
+  }
 }

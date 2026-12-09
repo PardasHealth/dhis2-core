@@ -896,17 +896,23 @@ public class HibernateIdentifiableObjectStore<T extends IdentifiableObject>
   /** Remove given UserGroup UID from all sharing records in given tableName */
   @Override
   public void removeUserGroupFromSharing(@Nonnull String userGroupUid, @Nonnull String tableName) {
+    removeUserGroupFromSharingAndReturnAffected(userGroupUid, tableName);
+  }
+
+  @Override
+  public List<String> removeUserGroupFromSharingAndReturnAffected(
+      @Nonnull String userGroupUid, @Nonnull String tableName) {
     if (!ObjectUtils.allNotNull(userGroupUid, tableName)) {
-      return;
+      return List.of();
     }
 
+    // Table names come from persisted schema metadata. Bind the group value independently.
     String sql =
         String.format(
-            "update %1$s set sharing = sharing #- '{userGroups, %2$s }'", tableName, userGroupUid);
-
-    log.debug("Executing query: " + sql);
-
-    jdbcTemplate.execute(sql);
+            "UPDATE %s SET sharing = sharing #- ARRAY['userGroups', ?] "
+                + "WHERE jsonb_exists(sharing->'userGroups', ?) RETURNING uid",
+            tableName);
+    return jdbcTemplate.queryForList(sql, String.class, userGroupUid, userGroupUid);
   }
 
   /**

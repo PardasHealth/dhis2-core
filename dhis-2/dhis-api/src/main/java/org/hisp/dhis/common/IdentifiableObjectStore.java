@@ -407,6 +407,10 @@ public interface IdentifiableObjectStore<T> extends GenericStore<T> {
   /** Remove given UserGroup UID from all sharing records in database */
   void removeUserGroupFromSharing(@Nonnull String userGroupUID, @Nonnull String tableName);
 
+  /** Remove a group grant and return only UIDs from rows changed by that SQL statement. */
+  List<String> removeUserGroupFromSharingAndReturnAffected(
+      @Nonnull String userGroupUID, @Nonnull String tableName);
+
   /**
    * Look up list objects which have property createdBy or lastUpdatedBy linked to given {@link
    * User}
