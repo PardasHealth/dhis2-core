@@ -70,3 +70,5 @@ Cascade sharing returns before merge for atomic reports containing errors and fo
 Subsequent [cascade merge regression and fix](afta-cascade-grant-merge.md) confirms the skipped-group case with one failing baseline test and eight passing final cases. The review above retains its historical scope; native cascade persistence and both-sink acceptance remain open.
 
 Subsequent [native Visualization cascade verification](afta-cascade-permission-verification.md) covers apply/dry-run/no-op across commit/rollback. Broader target, multi-target, HTTP/bulk and recovery acceptance remain open.
+
+Subsequent [mixed-target native cascade verification](afta-cascade-mixed-permission-verification.md) adds four limited-user atomic/best-effort commit/rollback cases with exact file/database matching and independent SQL state. Earlier results retain their original scope; broader path and production acceptance remain open.

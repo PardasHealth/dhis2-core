@@ -19,3 +19,5 @@ Dry-run reports the target but changes no sharing state and adds no permission r
 The Dashboard source is not persisted; HTTP, bulk import, other target types, multi-target/partial/atomic-denial behavior, savepoints, collection-failure recovery, cache/cluster and production acceptance are outside this run. A pre-update request plus enclosing completion does not prove a net effective-access delta or every SQL outcome. Existing CI already selects and requires this fixture; hosted success is not claimed. No new failing-parent run is claimed for this verification.
 
 **Verification-only: 89 implementation commits and 24 event IDs with some bounded both-sink evidence remain unchanged. FAU_GEN.1.1 remains Partial evidence.**
+
+Subsequent [mixed-target native cascade verification](afta-cascade-mixed-permission-verification.md) adds four limited-user atomic/best-effort commit/rollback cases with exact file/database matching and independent SQL state. Earlier results retain their original scope; broader path and production acceptance remain open.

@@ -55,6 +55,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 verification: mixed-target cascade authorization
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** [232 passing PostgreSQL cases](afta-cascade-mixed-permission-verification.md) include four new real limited-user atomic/best-effort commit/rollback checks, matching file/database records and independent allowed/denied target SQL state. Verification-only: **89 implementation commits**, **24 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 verification: native Visualization cascade
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** [228 passing PostgreSQL cases](afta-cascade-permission-verification.md) include six new apply/dry-run/no-op commit/rollback checks, actual in-place dirty checking, matching canonical file/database records and independent SQL readback. Verification-only: **89 implementation commits**, **24 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
