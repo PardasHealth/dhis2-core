@@ -705,6 +705,204 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
                 trackedEntityA1.getUid()));
   }
 
+  @Autowired private org.hisp.dhis.audit.AuditRepository ownershipAuditRepository;
+
+  @Autowired
+  private org.hisp.dhis.external.conf.DhisConfigurationProvider ownershipAuditConfiguration;
+
+  @Autowired private org.springframework.jdbc.core.JdbcTemplate ownershipAuditJdbc;
+
+  @Autowired
+  private org.springframework.transaction.PlatformTransactionManager ownershipAuditTransactions;
+
+  @org.junit.jupiter.api.io.TempDir java.nio.file.Path ownershipLogDirectory;
+
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "APPLY,false",
+    "APPLY,true",
+    "SAME_OWNER,false",
+    "SAME_OWNER,true",
+    "DENIED,false",
+    "DENIED,true"
+  })
+  void explicitTransferHasMatchingCanonicalRecordsAndSqlState(String mode, boolean commit)
+      throws Exception {
+    var properties = ownershipAuditConfiguration.getProperties();
+    Object oldLogs = properties.put("audit.logger", "on");
+    Object oldDatabase = properties.put("audit.database", "on");
+    var log =
+        (org.apache.logging.log4j.core.Logger)
+            org.apache.logging.log4j.LogManager.getLogger(
+                org.hisp.dhis.tracker.acl.TrackerOwnershipTransferAuditListener.class);
+    var configuration = log.getContext().getConfiguration();
+    var previousLogger = configuration.getLoggers().get(log.getName());
+    var file = ownershipLogDirectory.resolve("ownership-audit.log");
+    var appender =
+        org.apache.logging.log4j.core.appender.FileAppender.newBuilder()
+            .setName("ownership-native-canonical")
+            .setFileName(file.toString())
+            .setAppend(false)
+            .setImmediateFlush(true)
+            .setConfiguration(configuration)
+            .setLayout(
+                org.apache.logging.log4j.core.layout.PatternLayout.newBuilder()
+                    .withPattern("%m%n")
+                    .withCharset(java.nio.charset.StandardCharsets.UTF_8)
+                    .build())
+            .build();
+    appender.start();
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            log.getName(), org.apache.logging.log4j.Level.INFO, false);
+    isolated.addAppender(appender, null, null);
+    configuration.addLogger(log.getName(), isolated);
+    log.getContext().updateLoggers();
+    try {
+      if (ownershipAuditJdbc.queryForObject("SELECT to_regclass('audit')", String.class) == null)
+        ownershipAuditJdbc.execute(
+            new org.springframework.core.io.ClassPathResource(
+                    "org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+      String teUid = trackedEntityA1.getUid();
+      String programUid = programA.getUid();
+      String oldOrgUid = organisationUnitA.getUid();
+      String newOrgUid = organisationUnitB.getUid();
+      String actorUid = getAdminUser().getUid();
+      String oldHistoryActor =
+          trackedEntityProgramOwnerService
+              .getTrackedEntityProgramOwner(trackedEntityA1, programA)
+              .getCreatedBy();
+      long teId = trackedEntityA1.getId();
+      long programId = programA.getId();
+      var baseline =
+          canonicalOwnershipRows().stream()
+              .map(org.hisp.dhis.audit.Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      int previousHistory =
+          ownershipAuditJdbc.queryForObject(
+              "SELECT count(*) FROM programownershiphistory WHERE trackedentityid=? AND programid=?",
+              Integer.class,
+              teId,
+              programId);
+      new org.springframework.transaction.support.TransactionTemplate(ownershipAuditTransactions)
+          .executeWithoutResult(
+              status -> {
+                if (mode.equals("DENIED")) injectSecurityContext(userDetailsB);
+                var te = manager.get(TrackedEntity.class, teUid);
+                if (mode.equals("APPLY"))
+                  Assertions.assertDoesNotThrow(
+                      () ->
+                          trackerOwnershipManager.transferOwnership(
+                              te, UID.of(programUid), UID.of(newOrgUid)));
+                else if (mode.equals("SAME_OWNER"))
+                  assertThrows(
+                      BadRequestException.class,
+                      () ->
+                          trackerOwnershipManager.transferOwnership(
+                              te, UID.of(programUid), UID.of(oldOrgUid)));
+                else
+                  assertThrows(
+                      ForbiddenException.class,
+                      () ->
+                          trackerOwnershipManager.transferOwnership(
+                              te, UID.of(programUid), UID.of(newOrgUid)));
+                hibernateService.flushSession();
+                assertEquals(
+                    baseline,
+                    canonicalOwnershipRows().stream()
+                        .map(org.hisp.dhis.audit.Audit::getUid)
+                        .collect(java.util.stream.Collectors.toSet()));
+                assertTrue(
+                    Assertions.assertDoesNotThrow(
+                            () ->
+                                java.nio.file.Files.readAllLines(
+                                    file, java.nio.charset.StandardCharsets.UTF_8))
+                        .isEmpty());
+                clearSecurityContext();
+                if (!commit) status.setRollbackOnly();
+              });
+      var added =
+          canonicalOwnershipRows().stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(mode.equals("APPLY") ? 1 : 0, added.size());
+      if (mode.equals("APPLY")) {
+        var row = added.get(0);
+        var data = new com.fasterxml.jackson.databind.ObjectMapper().readTree(row.getData());
+        assertEquals("AE-036", row.getCode());
+        assertEquals("OWNERSHIP_TRANSFER_REQUEST", data.get("operation").asText());
+        assertEquals("EXPLICIT_MANAGER_UPDATE_RETURNED", data.get("stateScope").asText());
+        assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+        assertEquals(actorUid, data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+        assertEquals(teUid, data.get("trackedEntityUid").asText());
+        assertEquals(programUid, data.get("programUid").asText());
+        assertEquals(oldOrgUid, data.get("previousOrgUnitUid").asText());
+        assertEquals(newOrgUid, data.get("requestedOrgUnitUid").asText());
+        assertTrue(data.get("transactionObserved").asBoolean());
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        for (String field :
+            List.of("name", "attributes", "reason", "owner", "password", "exception"))
+          assertFalse(data.has(field));
+        assertEquals(
+            List.of("SECURITY_AUDIT_RECORD " + row.getData()),
+            java.nio.file.Files.readAllLines(file, java.nio.charset.StandardCharsets.UTF_8));
+      }
+      String actualOwner =
+          ownershipAuditJdbc.queryForObject(
+              "SELECT ou.uid FROM trackedentityprogramowner o JOIN organisationunit ou ON ou.organisationunitid=o.organisationunitid WHERE o.trackedentityid=? AND o.programid=?",
+              String.class,
+              teId,
+              programId);
+      assertEquals(mode.equals("APPLY") && commit ? newOrgUid : oldOrgUid, actualOwner);
+      assertEquals(
+          previousHistory + (mode.equals("APPLY") && commit ? 1 : 0),
+          ownershipAuditJdbc.queryForObject(
+              "SELECT count(*) FROM programownershiphistory WHERE trackedentityid=? AND programid=?",
+              Integer.class,
+              teId,
+              programId));
+      if (mode.equals("APPLY") && commit) {
+        assertEquals(
+            oldOrgUid,
+            ownershipAuditJdbc.queryForObject(
+                "SELECT ou.uid FROM programownershiphistory h JOIN organisationunit ou ON ou.organisationunitid=h.organisationunitid WHERE h.trackedentityid=? AND h.programid=?",
+                String.class,
+                teId,
+                programId));
+        assertEquals(
+            oldHistoryActor,
+            ownershipAuditJdbc.queryForObject(
+                "SELECT createdby FROM programownershiphistory WHERE trackedentityid=? AND programid=?",
+                String.class,
+                teId,
+                programId));
+      }
+    } finally {
+      if (oldLogs == null) properties.remove("audit.logger");
+      else properties.put("audit.logger", oldLogs);
+      if (oldDatabase == null) properties.remove("audit.database");
+      else properties.put("audit.database", oldDatabase);
+      configuration.removeLogger(log.getName());
+      if (previousLogger != null) configuration.addLogger(log.getName(), previousLogger);
+      log.getContext().updateLoggers();
+      appender.stop();
+    }
+  }
+
+  private List<org.hisp.dhis.audit.Audit> canonicalOwnershipRows() {
+    return ownershipAuditRepository.query(
+        org.hisp.dhis.audit.AuditQuery.builder()
+            .code(Set.of("AE-036"))
+            .klass(
+                Set.of(
+                    org.hisp.dhis.tracker.acl.TrackerOwnershipTransferAuditListener.class
+                        .getName()))
+            .build());
+  }
+
   private void transferOwnership(
       TrackedEntity trackedEntity, Program program, OrganisationUnit orgUnit)
       throws ForbiddenException, BadRequestException, NotFoundException {
