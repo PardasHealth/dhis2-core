@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **9 December 2026**. Branch: `work`. Reviewed code: `9012baaffe`.
+Updated: **9 December 2026**. Branch: `work`. Reviewed code: `9300fca37f`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -54,6 +54,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `9012baaffe`.
 | Mixed-target cascade authorization | [AE-023 real limited-user checks](afta-cascade-mixed-permission-verification.md) verify atomic denial and best-effort outcomes across commit/rollback, matching file/database JSON and SQL readback. Four new cases within 232 passing PostgreSQL cases; no implementation-count change. |
 | HTTP bulk sharing verification | [AE-023 UserGroup patch/import checks](afta-bulk-sharing-permission-verification.md) verify valid/mixed-ID atomic/best-effort/VALIDATE outcomes with matching file/database JSON and SQL readback. Eight new cases within 240 passing PostgreSQL cases; no implementation-count change. |
 | Post-delete validation preparation | [AE-023 native veto regression and report guard](afta-delete-hook-boundary.md) prevents sharing cleanup after returned deletion errors; 246 cases pass after one native baseline failure. Raw-SQL both-sink collection remains open. |
+| SQL exact-row preparation | [AE-023 returned-UID store operation](afta-sharing-sql-affected-rows.md) filters actual grants and binds group values; six new cases within 250 passing PostgreSQL cases verify returned targets, no-op and outcomes. Per-row publication/collection remain open. |
 
 ## Confirmed gap and fix
 

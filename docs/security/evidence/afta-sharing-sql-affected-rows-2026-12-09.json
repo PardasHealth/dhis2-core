@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "9300fca37f4b24d1da593eb67aa693c61a0346ac",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "scope": "Raw-SQL exact-row preparation; no new canonical collector or sink acceptance",
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "04a0b2ec3f355809738839be3993655d4a17e17e012095a2de90d6edcc800e6e",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/common/IdentifiableObjectStore.java": "0f4ada56e7b31efb225b5d4a3e9c7d63e17854de681b6632616a26bb69318969",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "cce733d981fb533e48575a2af1ba8ab4f878f483cee91defbcbc05e9b856ca67",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/DefaultIdentifiableObjectManager.java": "98789f810fc3dece4af1569602352b61b6b4efa2b2d64a6eada3c2a00863567d",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "36186a875f30f8ae875d23910f23aa22757dfb0f1caa428b905c202ed3b56981",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/user/UserGroupController.java": "3785d6637ae43bdb527d1e67ffd1700c377ca87c20577f53c6f8f713c1e09316",
+    ".github/workflows/cc-audit-regression.yml": "b147fbf6a63aed8c0c7e120c2e96d67e7cc1c43c03f364ff453951351b1aa5e9",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 250,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 250,
+  "new_native_cases": 6,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "475250b56dae86915783154260e10983a531fcea3faa676b44273f54bae6998c"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-sharing-sql-rows-postgres.log": "63c12336bb84cbee09c658cdb7684fa3146fb595df098a27df33731a98cfa2a4"
+  },
+  "limitations": [
+    "Six new native cases cover present, absent and quoted group values crossed with enclosing commit/rollback on the usergroup table; each call is repeated to verify no-op returns. One matching and one unaffected fixture target are checked.",
+    "Exact UIDs come from a predicate-filtered UPDATE RETURNING, not a pre-query or total table count. The group value is bound independently; table identifiers retain their persisted-schema metadata origin.",
+    "The existing void API delegates to the new returning operation. Earlier native HTTP accepted/vetoed deletion and bulk/cascade cases remain passing.",
+    "SQL remains PostgreSQL-specific, as the previous #- cleanup was. No new H2 SQL-cleanup execution or alternate database support is claimed.",
+    "The manager still uses the void API; no per-row application event or new both-sink record is added. Successful raw SQL cleanup remains outside ORM permission observation.",
+    "No executable failing-parent run is claimed for a test calling the newly introduced API. Multi-matching rows, other tables, malformed stored JSON, ORM/cache/session, concurrency, collection failure and production recovery remain open.",
+    "FAU_GEN.1.1 remains Partial; 24 event IDs retain some bounded both-sink evidence."
+  ]
+}

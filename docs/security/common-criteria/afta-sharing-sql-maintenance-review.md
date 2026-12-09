@@ -33,3 +33,5 @@ These hashes bind source observations to the snapshot; they are not execution re
 | [Existing cleanup test](../../../dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/common/IdentifiableObjectManagerTest.java) | `dd672fb1b042611a317a53bab293937f2f6c4a663424068dd8f9cf8757c2816e` |
 
 Subsequent [native delete-hook regression and guard](afta-delete-hook-boundary.md) confirms the returned-error persistence defect with one failing baseline case and fixes the hook boundary. Successful raw-SQL permission instrumentation and broader acceptance remain open; the source observations above retain their reviewed snapshot.
+
+Subsequent [exact returned-row preparation](afta-sharing-sql-affected-rows.md) replaces unconditional interpolated cleanup with bound values, an existing-grant predicate and an additive returned-UID operation. Six native cases cover actual changed rows, no-op/quoted values and enclosing outcomes. Per-row publication and both-sink collection remain open; the source observations above retain their reviewed snapshot.
