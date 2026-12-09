@@ -19,3 +19,5 @@ The four new cases also confirm that the target receives no added ORM AE-023 per
 | Commands, source/report/log hashes, baseline and limitations | [Execution record](../evidence/afta-delete-hook-boundary-2026-12-09.json) |
 
 Other post-delete hooks and report shapes, exact changed-row SQL instrumentation, ORM/cache/session effects, concurrency, retry/outbox, collection failures and production recovery remain open. **FAU_GEN.1.1 remains Partial evidence; 24 event IDs retain some bounded both-sink evidence, with no new event-ID acceptance from this fix.**
+
+Subsequent [manager SQL removal collection](afta-sharing-sql-removal-dual-sink.md) adds immutable returned-target events and distinct-scope both-sink completion, with native heterogeneous targets/no-op/transaction/accepted-vetoed HTTP checks. Earlier results retain their original scope; direct low-level stores and broader production acceptance remain open.

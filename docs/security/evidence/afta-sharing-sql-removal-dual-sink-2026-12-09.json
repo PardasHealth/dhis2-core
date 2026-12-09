@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "3f2e3b709fee86b30710694406b3564b2c06dd12",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "732b286cded2187706e5a81e99012da4e04f30745c8ed8b4279a1934f9492543",
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/common/IdentifiableObjectStore.java": "0f4ada56e7b31efb225b5d4a3e9c7d63e17854de681b6632616a26bb69318969",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/DefaultIdentifiableObjectManager.java": "63958c82a34bfa80f62754e925c9b9140d91071b6548072d7e7df04a4f527093",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/common/hibernate/HibernateIdentifiableObjectStore.java": "cce733d981fb533e48575a2af1ba8ab4f878f483cee91defbcbc05e9b856ca67",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionAuditListener.java": "0793f9f2b9bc08812564d7fd77bb899663c6aa08b98777c2a8831e197549d6a6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionUpdateEvent.java": "fb28231efceedf36c16f095898cb2aa58d245bc00d646c02d3a8e192f8091144",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SharingPermissionAuditTest.java": "f7c947129371e32c26d778e45e18cbd50498f99f350f8038c23ffa0b96ea2cca",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SharingPermissionUpdateProducerTest.java": "98dde82ad68d69c119327a80bfd49bbb6fa53f5cefa38f575de681a4cdc4e111",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/SqlSharingRemovalPublicationTest.java": "39ff81052bb4787102143430ec2f07dc07a1bd102d33c3177f48591e32a3079a",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "bd7c9cd2df73ffe37722f4a18456f28f3f0a24837f8ed2d9a8318dc4c157f908",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "36186a875f30f8ae875d23910f23aa22757dfb0f1caa428b905c202ed3b56981",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/user/UserGroupController.java": "3785d6637ae43bdb527d1e67ffd1700c377ca87c20577f53c6f8f713c1e09316",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.security.SharingPermissionUpdateProducerTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.SharingPermissionAuditTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.security.SqlSharingRemovalPublicationTest",
+      "module": "dhis-2/dhis-services/dhis-service-core",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 252,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 293,
+  "new_native_cases": 2,
+  "extended_native_delete_cases": 4,
+  "report_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SharingPermissionUpdateProducerTest.xml": "f38ff3c49c38c148354156ca935a7ea402d19f18ca0c8d06335e7183699565fd",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SharingPermissionAuditTest.xml": "5c13e06763872963ca87e226ff7a7890e709a736ae328457a38e304ee40b6849",
+    "dhis-2/dhis-services/dhis-service-core/target/surefire-reports/TEST-org.hisp.dhis.security.SqlSharingRemovalPublicationTest.xml": "7228491be6d9e43242f999d7bcd15849a0ac311d3e013dc4703a46ae051a51f3",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "82b1ebd732239f549dd18221b8080b981b220cb9449f8f9588d1f332bb311d6c"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=SharingPermissionAuditTest,SharingPermissionUpdateProducerTest,SqlSharingRemovalPublicationTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-sharing-sql-audit-unit.log": "2844e61b08fd960f2aa971668f14052e0053d2bcb25d48b101525214b6801a96",
+    "afta-sharing-sql-audit-postgres.log": "00a98cae0a5fe786e85b024d9b9b4bfed365e7769bd146e3a474458c85baa3dc"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      106
+    ],
+    "yaml_and_embedded_python_parsed": true,
+    "new_manager_class_selected_and_required": true,
+    "native_fixture_selected_and_required": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Manager publishes one safe immutable event per UID returned by each modifying SQL statement, with schema class and native caller UID frozen before iteration. No Sharing object or removed recipient UID/list is retained.",
+    "Collector uses distinct SQL_GROUP_GRANT_REMOVAL / SQL_UPDATE_RETURNED_UID metadata, removedGroupGrantCount=1, and no fabricated old/new total counts or ORM delta flags. Existing ORM event constructor/behavior remains covered.",
+    "Events wait for enclosing Spring completion; commit/rollback/unknown/read-only/savepoint/unverified remain distinct. SQL execution/returned UID is separate from transaction commitment, effective access or a net-transaction delta.",
+    "Two new native manager cases cover UserGroup and Visualization targets, repeat no-op, unaffected target, commit/rollback, exact UTF-8 file/decompressed audit JSON and independent SQL readback. Four existing actual HTTP delete cases now verify accepted cleanup records and no record for configured veto.",
+    "Eighteen producer, eighteen collector and five manager unit cases use mocked collaborators; 252 PostgreSQL cases use actual native paths. No new failing-parent run or hosted CI success is claimed.",
+    "Direct low-level store calls still do not publish; other schema/entity and entry-point paths, concurrency/savepoints, cache/session, cluster, collection failure recovery and production deployment require separate acceptance.",
+    "Publication RuntimeException is contained per target with fixed cause-free diagnostic and later targets continue; SQL errors propagate. Audit failure after target completion cannot undo it. No durable outbox, loss-free delivery, replay or crash survival is established.",
+    "FAU_GEN.1.1 remains Partial; 24 event IDs have some bounded both-sink evidence, not full acceptance."
+  ]
+}

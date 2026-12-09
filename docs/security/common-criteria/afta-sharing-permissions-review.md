@@ -78,3 +78,5 @@ Subsequent [HTTP bulk UserGroup sharing verification](afta-bulk-sharing-permissi
 Subsequent [raw-SQL maintenance source review](afta-sharing-sql-maintenance-review.md) establishes the user-group HTTP delete-hook invocation, maps unconditional table updates without exact changed-object results, and identifies returned-import-error hook ordering for regression testing. This is source-only; no new runtime acceptance or implementation-count increase. Earlier observations retain their historical scope.
 
 Subsequent [post-delete report guard](afta-delete-hook-boundary.md) preserves sharing after a real configured-group deletion veto, with native commit/rollback and accepted-delete controls. Raw-SQL both-sink collection remains open.
+
+Subsequent [manager SQL removal collection](afta-sharing-sql-removal-dual-sink.md) adds immutable returned-target events and distinct-scope both-sink completion, with native heterogeneous targets/no-op/transaction/accepted-vetoed HTTP checks. Earlier results retain their original scope; direct low-level stores and broader production acceptance remain open.
