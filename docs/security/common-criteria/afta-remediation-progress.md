@@ -62,6 +62,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 source review: authentication entry points
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024.** [Entry-point source review](afta-authentication-entry-point-review.md) identifies the main 401/redirect observation gap and independent Basic, JWT/PAT and authorization-server boundaries. The [approved 62-event list](afta-fau-gen-1-1-approved-events.md) now explains checklist row numbers versus event IDs. This adds no implementation or execution acceptance: **96 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged. Progress charts retain the existing counts.
+
+
 ## 9 December 2026 follow-up: filter and CSRF denials
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [314 passing cases](afta-filter-denial-dual-sink.md) add fixed filter kinds/scope, current-default delegation, real enabled cookie/header/sink/state/transaction controls and default-disabled compatibility. Activity rises to **96 implementation commits**; **25 event IDs** retain some bounded both-sink evidence. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**; broader acceptance remains open.
