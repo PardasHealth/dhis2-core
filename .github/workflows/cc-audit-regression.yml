@@ -24,6 +24,7 @@ on:
       - 'dhis-2/dhis-web-api/**'
       - 'dhis-2/dhis-test-web-api/**'
       - 'dhis-2/dhis-services/dhis-service-core/**'
+      - 'dhis-2/dhis-services/dhis-service-reporting/**'
       - 'docs/security/**'
       - '.github/workflows/cc-audit-regression.yml'
 
@@ -345,3 +346,29 @@ jobs:
             dhis-2/**/target/surefire-reports/*.xml
             dhis-2/**/target/surefire-reports/*.txt
           if-no-files-found: warn
+
+  cascade-sharing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: dhis-2/pom.xml
+      - name: Verify both cascade grant families
+        working-directory: dhis-2
+        run: |
+          mvn -B -ntp -pl dhis-services/dhis-service-reporting -am -Punit-test \
+            -Dtest=CascadeSharingGrantMergeTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Require all cascade merge cases
+        run: |
+          python3 - <<'PYCODE'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          report = Path('dhis-2/dhis-services/dhis-service-reporting/target/surefire-reports/TEST-org.hisp.dhis.dashboard.impl.CascadeSharingGrantMergeTest.xml')
+          suite = ET.parse(report).getroot()
+          assert int(suite.get('tests', 0)) == 8
+          assert all(int(suite.get(key, 0)) == 0 for key in ('failures', 'errors', 'skipped'))
+          PYCODE

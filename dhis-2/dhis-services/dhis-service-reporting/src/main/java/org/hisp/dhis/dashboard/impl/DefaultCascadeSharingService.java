@@ -726,9 +726,13 @@ public class DefaultCascadeSharingService implements CascadeSharingService {
       target.setSharing(Sharing.builder().build());
     }
 
-    if (mergeAccessObject(UserAccess.class, source.getUsers(), target.getSharing().getUsers())
-        || mergeAccessObject(
-            UserGroupAccess.class, source.getUserGroups(), target.getSharing().getUserGroups())) {
+    boolean usersUpdated =
+        mergeAccessObject(UserAccess.class, source.getUsers(), target.getSharing().getUsers());
+    boolean groupsUpdated =
+        mergeAccessObject(
+            UserGroupAccess.class, source.getUserGroups(), target.getSharing().getUserGroups());
+
+    if (usersUpdated || groupsUpdated) {
       parameters.getReport().addUpdatedObject(getTypeReportKey(target), target);
       return true;
     }
