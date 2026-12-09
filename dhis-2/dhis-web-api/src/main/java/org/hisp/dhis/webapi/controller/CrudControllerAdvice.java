@@ -89,15 +89,19 @@ import org.hisp.dhis.system.util.HttpUtils;
 import org.hisp.dhis.tracker.TrackerIdSchemeParam;
 import org.hisp.dhis.tracker.deduplication.PotentialDuplicateConflictException;
 import org.hisp.dhis.tracker.deduplication.PotentialDuplicateForbiddenException;
+import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.util.DateUtils;
 import org.hisp.dhis.webapi.controller.exception.MetadataImportConflictException;
 import org.hisp.dhis.webapi.controller.exception.MetadataSyncException;
 import org.hisp.dhis.webapi.controller.exception.MetadataVersionException;
 import org.hisp.dhis.webapi.controller.exception.NotAuthenticatedException;
 import org.hisp.dhis.webapi.controller.tracker.imports.IdSchemeParamEditor;
+import org.hisp.dhis.webapi.security.AccessDeniedAuditEvent;
 import org.hisp.dhis.webapi.security.apikey.ApiTokenAuthenticationException;
 import org.hisp.dhis.webapi.security.apikey.ApiTokenError;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.convert.ConversionFailedException;
 import org.springframework.core.convert.TypeDescriptor;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -110,7 +114,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.server.resource.BearerTokenError;
@@ -154,6 +160,24 @@ public class CrudControllerAdvice {
       "The server could not obtain a database connection. Please try again later";
 
   private final List<Class<?>> enumClasses;
+
+  @Autowired private ApplicationEventPublisher auditPublisher;
+
+  private void recordAccessDenial(AccessDeniedAuditEvent.Kind kind) {
+    try {
+      var authentication = SecurityContextHolder.getContext().getAuthentication();
+      String uid =
+          authentication != null
+                  && authentication.isAuthenticated()
+                  && !(authentication instanceof AnonymousAuthenticationToken)
+                  && authentication.getPrincipal() instanceof UserDetails caller
+              ? caller.getUid()
+              : null;
+      auditPublisher.publishEvent(new AccessDeniedAuditEvent(auditPublisher, uid, kind));
+    } catch (RuntimeException e) {
+      log.error("ACCESS_DENIAL_AUDIT_OBSERVER_FAILURE eventId=AE-024 action=RECORD_NOT_CONFIRMED");
+    }
+  }
 
   public CrudControllerAdvice() {
     this.enumClasses =
@@ -210,6 +234,7 @@ public class CrudControllerAdvice {
   @ExceptionHandler(org.hisp.dhis.feedback.ForbiddenException.class)
   @ResponseBody
   public WebMessage forbiddenException(org.hisp.dhis.feedback.ForbiddenException ex) {
+    recordAccessDenial(AccessDeniedAuditEvent.Kind.APPLICATION_FORBIDDEN);
     return createWebMessage(ex.getMessage(), Status.ERROR, HttpStatus.FORBIDDEN, ex.getCode());
   }
 
@@ -556,6 +581,7 @@ public class CrudControllerAdvice {
   @ExceptionHandler(AccessDeniedException.class)
   @ResponseBody
   public WebMessage accessDeniedExceptionHandler(AccessDeniedException ex) {
+    recordAccessDenial(AccessDeniedAuditEvent.Kind.SPRING_ACCESS_DENIED);
     return forbidden(ex.getMessage());
   }
 

@@ -4538,23 +4538,29 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               throw new IllegalStateException("Unable to load audit migration fixture", e);
             }
           }
+          String[] classes = {
+            AuthenticationAuditListener.class.getName(),
+            org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
+            org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
+            org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
+            org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
+            org.hisp.dhis.security.JobStartAuditListener.class.getName(),
+            org.hisp.dhis.security.JobFinishAuditListener.class.getName(),
+            org.hisp.dhis.webapi.security.AccessDeniedAuditListener.class.getName(),
+            org.hisp.dhis.security.SharingPermissionAuditListener.class.getName()
+          };
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
-              AuthenticationAuditListener.class.getName(),
-              org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
-              org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
-              org.hisp.dhis.security.ApiTokenMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.TwoFactorMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccountMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccessMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.UserAccountStatusAuditListener.class.getName(),
-              org.hisp.dhis.security.GroupMembershipMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.RoleAssignmentMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
-              org.hisp.dhis.security.JobStartAuditListener.class.getName(),
-              org.hisp.dhis.security.JobFinishAuditListener.class.getName(),
-              org.hisp.dhis.security.SharingPermissionAuditListener.class.getName());
+              "DELETE FROM audit WHERE klass IN ("
+                  + String.join(",", java.util.Collections.nCopies(classes.length, "?"))
+                  + ")",
+              (Object[]) classes);
         });
   }
 
@@ -5296,5 +5302,180 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
         Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
             .filter(message::equals)
             .count());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "APPLICATION_FORBIDDEN,false",
+    "APPLICATION_FORBIDDEN,true",
+    "SPRING_ACCESS_DENIED,false",
+    "SPRING_ACCESS_DENIED,true",
+    "ALLOWED_READ,false",
+    "ALLOWED_READ,true"
+  })
+  void mvcAccessDenialsReachBothSinksBeforeRequestRollback(String kind, boolean commit)
+      throws Exception {
+    var deniedLogger =
+        (Logger)
+            LogManager.getLogger(org.hisp.dhis.webapi.security.AccessDeniedAuditListener.class);
+    var configuration = deniedLogger.getContext().getConfiguration();
+    var prior = configuration.getLoggers().get(deniedLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            deniedLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(deniedLogger.getName(), isolated);
+    deniedLogger.getContext().updateLoggers();
+    try {
+      var fixture = sharingValidationFixture(true);
+      jdbc.execute(
+          new ClassPathResource(
+                  "org/hisp/dhis/db/migration/2.36/V2_36_9__Add_custom_jsonb_functions_for_sharing.sql")
+              .getContentAsString(StandardCharsets.UTF_8));
+      String uid = fixture.target().getUid();
+      fixture.target().getSharing().setPublicAccess("r-------");
+      webApplicationContext
+          .getBean(org.hisp.dhis.user.UserGroupService.class)
+          .updateUserGroup(fixture.target());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var settingsBefore =
+          jdbc.queryForList(
+              "SELECT value FROM systemsetting WHERE name=?", String.class, "minPasswordLength");
+      var session =
+          (MockHttpSession)
+              login(fixture.limited().getUsername(), "district", 200)
+                  .getRequest()
+                  .getSession(false);
+      var permissionRecordsBefore =
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      var baseline =
+          denialRows().stream().map(Audit::getUid).collect(java.util.stream.Collectors.toSet());
+      var request =
+          kind.equals("APPLICATION_FORBIDDEN")
+              ? org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(
+                  "/api/userGroups/" + uid)
+              : kind.equals("SPRING_ACCESS_DENIED")
+                  ? post("/api/systemSettings/minPasswordLength")
+                      .contentType(MediaType.TEXT_PLAIN)
+                      .content("15")
+                  : org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                      "/api/userGroups/" + uid);
+      mvc.perform(
+              request
+                  .session(session)
+                  .param("auditPrivateMarker", "PrivateDeniedQuery")
+                  .header("X-Audit-Private", "PrivateDeniedHeader"))
+          .andExpect(
+              result ->
+                  assertEquals(
+                      kind.equals("ALLOWED_READ") ? 200 : 403,
+                      result.getResponse().getStatus(),
+                      result.getResponse().getContentAsString()));
+      var addedBeforeCompletion =
+          denialRows().stream().filter(row -> !baseline.contains(row.getUid())).toList();
+      assertEquals(kind.equals("ALLOWED_READ") ? 0 : 1, addedBeforeCompletion.size());
+      if (!kind.equals("ALLOWED_READ")) {
+        var row = addedBeforeCompletion.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals("AE-024", row.getCode());
+        assertEquals("ACCESS_DENIED", data.get("operation").asText());
+        assertEquals("DENIED", data.get("outcome").asText());
+        assertEquals(kind, data.get("denialKind").asText());
+        assertEquals("MVC_EXCEPTION_HANDLER", data.get("observationScope").asText());
+        assertEquals("DENIAL_OBSERVATION", data.get("completionScope").asText());
+        assertEquals(fixture.limited().getUid(), data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertTrue(data.get("transactionObserved").asBoolean());
+        for (String secret :
+            List.of(
+                uid,
+                "PrivateSharing",
+                "sharingValidationDenied",
+                "PrivateDeniedQuery",
+                "PrivateDeniedHeader",
+                "district",
+                "/api/",
+                "minPasswordLength")) assertFalse(row.getData().contains(secret));
+        for (String field :
+            List.of("uri", "query", "headers", "body", "exception", "message", "subjectUid"))
+          assertFalse(data.has(field));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          addedBeforeCompletion.stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet()),
+          denialRows().stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet()));
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (kind.equals("ALLOWED_READ")) {
+        // Read serialization can enrich display labels. Compare all permission fields unchanged.
+        for (var sharing : List.of(before, actual)) {
+          for (String grants : List.of("users", "userGroups")) {
+            sharing
+                .get(grants)
+                .elements()
+                .forEachRemaining(
+                    grant ->
+                        ((com.fasterxml.jackson.databind.node.ObjectNode) grant)
+                            .remove("displayName"));
+          }
+        }
+      }
+      assertEquals(before, actual);
+      assertEquals(
+          permissionRecordsBefore,
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet()));
+      assertEquals(
+          1, jdbc.queryForObject("SELECT count(*) FROM usergroup WHERE uid=?", Integer.class, uid));
+      assertEquals(
+          settingsBefore,
+          jdbc.queryForList(
+              "SELECT value FROM systemsetting WHERE name=?", String.class, "minPasswordLength"));
+    } finally {
+      try {
+        resetCommittedFixtures();
+      } finally {
+        configuration.removeLogger(deniedLogger.getName());
+        if (prior != null) configuration.addLogger(deniedLogger.getName(), prior);
+        deniedLogger.getContext().updateLoggers();
+      }
+    }
+  }
+
+  private List<Audit> denialRows() {
+    return repository.query(
+        AuditQuery.builder()
+            .code(Set.of("AE-024"))
+            .klass(Set.of(org.hisp.dhis.webapi.security.AccessDeniedAuditListener.class.getName()))
+            .build());
   }
 }
