@@ -3867,6 +3867,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
       var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      int permissionRecordsBefore = sharingPermissionRows(uid).size();
       int recordsBefore = accessMutationRows(uid).size();
       var requested = sharingValidationRequest(fixture);
       switch (rejection) {
@@ -3912,6 +3913,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
       assertEquals(recordsBefore, accessMutationRows(uid).size());
+      assertEquals(permissionRecordsBefore, sharingPermissionRows(uid).size());
     } finally {
       resetCommittedFixtures();
     }
@@ -3927,6 +3929,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
       var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      int permissionRecordsBefore = sharingPermissionRows(uid).size();
       int recordsBefore = accessMutationRows(uid).size();
       injectSecurityContextUser(fixture.limited());
       var report =
@@ -3949,6 +3952,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
       assertEquals(recordsBefore, accessMutationRows(uid).size());
+      assertEquals(permissionRecordsBefore, sharingPermissionRows(uid).size());
     } finally {
       resetCommittedFixtures();
     }
@@ -4085,6 +4089,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
       var memoryBefore = mapper.valueToTree(fixture.target().getSharing());
+      int permissionRecordsBefore = sharingPermissionRows(uid).size();
       var body = legacySharingValidationBody(fixture, "r-------");
       @SuppressWarnings("unchecked")
       var object = (java.util.Map<String, Object>) body.get("object");
@@ -4123,6 +4128,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               jdbc.queryForObject(
                   "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid)));
       assertEquals(memoryBefore, memoryAfter);
+      assertEquals(permissionRecordsBefore, sharingPermissionRows(uid).size());
     } finally {
       resetCommittedFixtures();
     }
@@ -4197,6 +4203,326 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     return java.util.Map.of("object", object);
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "DIRECT,false",
+    "DIRECT,true",
+    "TYPED,false",
+    "TYPED,true",
+    "LEGACY,false",
+    "LEGACY,true"
+  })
+  void sharingPermissionFieldsHaveSafeBothSinkCompletionRecords(String path, boolean commit)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      var baseline =
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      var requested = sharingValidationRequest(fixture);
+      requested.getUserGroups().get(fixture.group().getUid()).setAccess("rw------");
+      if (path.equals("DIRECT")) {
+        fixture.target().setSharing(requested);
+        webApplicationContext
+            .getBean(org.hisp.dhis.user.UserGroupService.class)
+            .updateUserGroup(fixture.target());
+      } else if (path.equals("TYPED")) {
+        mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                        "/api/userGroups/" + uid + "/sharing")
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(requested)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        204,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      } else {
+        mvc.perform(
+                post("/api/sharing")
+                    .param("type", "userGroup")
+                    .param("id", uid)
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        mapper.writeValueAsString(
+                            legacySharingValidationBody(fixture, "rw------"))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      }
+      if (!path.equals("DIRECT") || !commit) hibernateService.flushSession();
+      assertEquals(baseline.size(), sharingPermissionRows(uid).size());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var added =
+          sharingPermissionRows(uid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, added.size());
+      var row = added.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals("AE-023", row.getCode());
+      assertEquals(uid, data.get("subjectUid").asText());
+      assertEquals("org.hisp.dhis.user.UserGroup", data.get("subjectType").asText());
+      if (path.equals("DIRECT")) {
+        assertEquals(getAdminUid(), data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+      } else {
+        assertFalse(data.has("actorUid"));
+        assertEquals("UNRESOLVED_NATIVE_THREAD", data.get("actorSource").asText());
+      }
+      assertFalse(data.get("initiatorVerified").asBoolean());
+      assertEquals("SHARING_PERMISSION_UPDATE_REQUEST", data.get("operation").asText());
+      assertEquals("PRE_ENTITY_UPDATE_PERMISSION_FIELDS", data.get("stateScope").asText());
+      assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+      assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+      assertEquals(!path.equals("LEGACY"), data.get("ownerChanged").asBoolean());
+      assertTrue(data.get("publicAccessChanged").asBoolean());
+      assertTrue(data.get("userAccessChanged").asBoolean());
+      assertTrue(data.get("userGroupAccessChanged").asBoolean());
+      assertEquals(1, data.get("previousUserGrantCount").asInt());
+      assertEquals(1, data.get("newUserGrantCount").asInt());
+      assertEquals(1, data.get("previousGroupGrantCount").asInt());
+      assertEquals(1, data.get("newGroupGrantCount").asInt());
+      assertFalse(data.has("sharing"));
+      assertFalse(data.has("owner"));
+      assertFalse(data.has("users"));
+      assertFalse(row.getData().contains("PrivateSharing"));
+      assertFalse(row.getData().contains("sharingValidationGrant"));
+      assertFalse(row.getData().contains(fixture.grant().getUid()));
+      assertFalse(row.getData().contains(fixture.group().getUid()));
+      assertFalse(row.getData().contains("rw------"));
+      assertFalse(row.getData().contains("r-------"));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (commit) {
+        assertEquals(
+            path.equals("LEGACY") ? getAdminUid() : fixture.grant().getUid(),
+            actual.get("owner").asText());
+        assertEquals(
+            path.equals("LEGACY") ? "rw------" : "r-------", actual.get("public").asText());
+        assertTrue(actual.get("users").has(fixture.grant().getUid()));
+        assertEquals(
+            "rw------",
+            actual.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+      } else assertEquals(before, actual);
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(
+      strings = {"ENTITY_NAME", "GRANT_DISPLAY_NAME", "NOOP"})
+  void nonPermissionChangesDoNotCreatePermissionRecords(String kind) throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      int baseline = sharingPermissionRows(uid).size();
+      var before =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (kind.equals("ENTITY_NAME")) fixture.target().setName("PrivateNonPermissionName");
+      if (kind.equals("GRANT_DISPLAY_NAME"))
+        fixture
+            .target()
+            .getSharing()
+            .getUsers()
+            .get(getAdminUid())
+            .setDisplayName("PrivateGrantDisplayName");
+      webApplicationContext
+          .getBean(org.hisp.dhis.user.UserGroupService.class)
+          .updateUserGroup(fixture.target());
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      assertEquals(baseline, sharingPermissionRows(uid).size());
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      if (kind.equals("GRANT_DISPLAY_NAME"))
+        assertEquals(
+            "PrivateGrantDisplayName",
+            actual.get("users").get(getAdminUid()).get("displayName").asText());
+      else assertEquals(before, actual);
+      if (kind.equals("ENTITY_NAME"))
+        assertEquals(
+            "PrivateNonPermissionName",
+            jdbc.queryForObject("SELECT name FROM usergroup WHERE uid=?", String.class, uid));
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
+
+  private org.apache.logging.log4j.core.config.LoggerConfig captureSharingPermissionLogger() {
+    var configuration = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.SharingPermissionAuditListener.class.getName();
+    var prior = configuration.getLoggers().get(name);
+    var isolated = new org.apache.logging.log4j.core.config.LoggerConfig(name, Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(name, isolated);
+    logger.getContext().updateLoggers();
+    return prior;
+  }
+
+  private void restoreSharingPermissionLogger(
+      org.apache.logging.log4j.core.config.LoggerConfig prior) {
+    var configuration = logger.getContext().getConfiguration();
+    String name = org.hisp.dhis.security.SharingPermissionAuditListener.class.getName();
+    configuration.removeLogger(name);
+    if (prior != null) configuration.addLogger(name, prior);
+    logger.getContext().updateLoggers();
+  }
+
+  private List<Audit> sharingPermissionRows(String uid) {
+    return repository
+        .query(
+            AuditQuery.builder()
+                .code(Set.of("AE-023"))
+                .klass(
+                    Set.of(org.hisp.dhis.security.SharingPermissionAuditListener.class.getName()))
+                .build())
+        .stream()
+        .filter(row -> uid.equals(row.getAttributes().get("subjectUid")))
+        .toList();
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(strings = {"TYPED", "LEGACY"})
+  void requestScopedSharingCommitRetainsTheNativeCallerBeforeSecurityCleanup(String path)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    var osiv = new org.hisp.dhis.webapi.filter.ConditionalOpenEntityManagerInViewFilter();
+    try {
+      var fixture = sharingValidationFixture(false);
+      String uid = fixture.target().getUid();
+      var baseline =
+          sharingPermissionRows(uid).stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      var requested = sharingValidationRequest(fixture);
+      requested.getUserGroups().get(fixture.group().getUid()).setAccess("rw------");
+      TestTransaction.flagForRollback();
+      TestTransaction.end();
+      clearSecurityContext();
+      var filterConfig =
+          new org.springframework.mock.web.MockFilterConfig(
+              webApplicationContext.getServletContext(), "aftaMetadataOsiv");
+      filterConfig.addInitParameter("entityManagerFactoryBeanName", "entityManagerFactory");
+      osiv.init(filterConfig);
+      var requestMvc =
+          MockMvcBuilders.webAppContextSetup(webApplicationContext)
+              .addFilters(osiv)
+              .apply(SecurityMockMvcConfigurers.springSecurity(security))
+              .build();
+      if (path.equals("TYPED"))
+        requestMvc
+            .perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
+                        "/api/userGroups/" + uid + "/sharing")
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(requested)))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        204,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      else
+        requestMvc
+            .perform(
+                post("/api/sharing")
+                    .param("type", "userGroup")
+                    .param("id", uid)
+                    .session(fixture.session())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        mapper.writeValueAsString(
+                            legacySharingValidationBody(fixture, "rw------"))))
+            .andExpect(
+                result ->
+                    assertEquals(
+                        200,
+                        result.getResponse().getStatus(),
+                        result.getResponse().getContentAsString()));
+      assertFalse(org.hisp.dhis.user.CurrentUserUtil.hasCurrentUser());
+      var added =
+          sharingPermissionRows(uid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertEquals(1, added.size());
+      var row = added.get(0);
+      var data = mapper.readTree(row.getData());
+      assertEquals(getAdminUid(), data.get("actorUid").asText());
+      assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+      assertEquals("COMMITTED", data.get("outcome").asText());
+      assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+      assertFalse(data.get("initiatorVerified").asBoolean());
+      assertEquals("PRE_ENTITY_UPDATE_PERMISSION_FIELDS", data.get("stateScope").asText());
+      assertEquals(!path.equals("LEGACY"), data.get("ownerChanged").asBoolean());
+      assertTrue(data.get("publicAccessChanged").asBoolean());
+      assertTrue(data.get("userAccessChanged").asBoolean());
+      assertTrue(data.get("userGroupAccessChanged").asBoolean());
+      assertFalse(row.getData().contains("PrivateSharing"));
+      assertFalse(row.getData().contains("sharingValidationGrant"));
+      assertFalse(row.getData().contains(fixture.grant().getUid()));
+      assertFalse(row.getData().contains(fixture.group().getUid()));
+      String message = "SECURITY_AUDIT_RECORD " + row.getData();
+      assertEquals(1, capture.messages.stream().filter(message::equals).count());
+      assertEquals(
+          1,
+          Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+              .filter(message::equals)
+              .count());
+      var actual =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM usergroup WHERE uid=?", String.class, uid));
+      assertEquals(
+          path.equals("LEGACY") ? getAdminUid() : fixture.grant().getUid(),
+          actual.get("owner").asText());
+      assertEquals(path.equals("LEGACY") ? "rw------" : "r-------", actual.get("public").asText());
+      assertTrue(actual.get("users").has(fixture.grant().getUid()));
+      assertEquals(
+          "rw------",
+          actual.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+    } finally {
+      osiv.destroy();
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
+
   private void cleanupRecords() {
     var tx = new TransactionTemplate(transactions);
     tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -4213,7 +4539,7 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
             }
           }
           jdbc.update(
-              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
+              "DELETE FROM audit WHERE klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ? OR klass = ?",
               AuthenticationAuditListener.class.getName(),
               org.hisp.dhis.security.PasswordRestoreAuditListener.class.getName(),
               org.hisp.dhis.security.SessionDestroyedAuditListener.class.getName(),
@@ -4227,7 +4553,8 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
               org.hisp.dhis.security.SecuritySettingMutationAuditListener.class.getName(),
               org.hisp.dhis.security.JobConfigurationMutationAuditListener.class.getName(),
               org.hisp.dhis.security.JobStartAuditListener.class.getName(),
-              org.hisp.dhis.security.JobFinishAuditListener.class.getName());
+              org.hisp.dhis.security.JobFinishAuditListener.class.getName(),
+              org.hisp.dhis.security.SharingPermissionAuditListener.class.getName());
         });
   }
 
