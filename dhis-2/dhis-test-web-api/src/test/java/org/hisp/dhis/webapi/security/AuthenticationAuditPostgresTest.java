@@ -4715,4 +4715,179 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
       restoreSharingPermissionLogger(prior);
     }
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "false,false",
+    "false,true",
+    "true,false",
+    "true,true"
+  })
+  void mixedCascadePermissionsRespectAtomicDenialAndBothSinks(boolean atomic, boolean commit)
+      throws Exception {
+    var prior = captureSharingPermissionLogger();
+    try {
+      var fixture = sharingValidationFixture(true);
+      var manager =
+          webApplicationContext.getBean(org.hisp.dhis.common.IdentifiableObjectManager.class);
+      var allowed = org.hisp.dhis.test.TestBase.createVisualization('A');
+      allowed.setName("PrivateMixedCascadeAllowed");
+      allowed.setSharing(
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(fixture.limited().getUid())
+              .publicAccess("--------")
+              .build());
+      var denied = org.hisp.dhis.test.TestBase.createVisualization('D');
+      denied.setName("PrivateMixedCascadeDenied");
+      denied.setSharing(
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(getAdminUid())
+              .publicAccess("--------")
+              .build());
+      manager.save(allowed, false);
+      manager.save(denied, false);
+      String allowedUid = allowed.getUid();
+      String deniedUid = denied.getUid();
+      hibernateService.flushSession();
+      TestTransaction.flagForCommit();
+      TestTransaction.end();
+      TestTransaction.start();
+      injectAdminIntoSecurityContext();
+      allowed = manager.get(org.hisp.dhis.visualization.Visualization.class, allowedUid);
+      denied = manager.get(org.hisp.dhis.visualization.Visualization.class, deniedUid);
+      var allowedBefore =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, allowedUid));
+      var deniedBefore =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, deniedUid));
+      var baseline =
+          java.util.stream.Stream.concat(
+                  sharingPermissionRows(allowedUid).stream(),
+                  sharingPermissionRows(deniedUid).stream())
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      injectSecurityContextUser(fixture.limited());
+      var caller = org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails();
+      var acl = webApplicationContext.getBean(org.hisp.dhis.security.acl.AclService.class);
+      assertTrue(acl.canUpdate(caller, allowed));
+      assertFalse(acl.canUpdate(caller, denied));
+      var source =
+          org.hisp.dhis.user.sharing.Sharing.builder()
+              .owner(fixture.limited().getUid())
+              .publicAccess("--------")
+              .build()
+              .addUserAccess(
+                  new org.hisp.dhis.user.sharing.UserAccess("rw------", fixture.grant().getUid()))
+              .addUserGroupAccess(
+                  new org.hisp.dhis.user.sharing.UserGroupAccess(
+                      "rw------", fixture.group().getUid()));
+      var dashboard = new org.hisp.dhis.dashboard.Dashboard();
+      dashboard.setSharing(source);
+      var allowedItem = new org.hisp.dhis.dashboard.DashboardItem();
+      allowedItem.setVisualization(allowed);
+      var deniedItem = new org.hisp.dhis.dashboard.DashboardItem();
+      deniedItem.setVisualization(denied);
+      dashboard.setItems(List.of(allowedItem, deniedItem));
+      var params = new org.hisp.dhis.sharing.CascadeSharingParameters();
+      params.setUser(caller);
+      params.setAtomic(atomic);
+      var report =
+          webApplicationContext
+              .getBean(org.hisp.dhis.sharing.CascadeSharingService.class)
+              .cascadeSharing(dashboard, params);
+      assertTrue(report.hasErrors());
+      assertEquals(1, report.getErrorReports().size());
+      assertEquals(atomic ? 0 : 1, report.getUpdateObjects().size());
+      if (!atomic) {
+        assertEquals(1, report.getUpdateObjects().get("visualizations").size());
+        assertEquals(
+            "r-------", allowed.getSharing().getUsers().get(fixture.grant().getUid()).getAccess());
+        assertEquals(
+            "r-------",
+            allowed.getSharing().getUserGroups().get(fixture.group().getUid()).getAccess());
+      } else {
+        assertTrue(allowed.getSharing().getUsers().isEmpty());
+        assertTrue(allowed.getSharing().getUserGroups().isEmpty());
+      }
+      assertTrue(denied.getSharing().getUsers().isEmpty());
+      assertTrue(denied.getSharing().getUserGroups().isEmpty());
+      hibernateService.flushSession();
+      assertEquals(
+          baseline.size(),
+          sharingPermissionRows(allowedUid).size() + sharingPermissionRows(deniedUid).size());
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      var allowedRows =
+          sharingPermissionRows(allowedUid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      var deniedRows =
+          sharingPermissionRows(deniedUid).stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .toList();
+      assertTrue(deniedRows.isEmpty());
+      assertEquals(atomic ? 0 : 1, allowedRows.size());
+      if (!atomic) {
+        var row = allowedRows.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals(allowedUid, data.get("subjectUid").asText());
+        assertEquals("org.hisp.dhis.visualization.Visualization", data.get("subjectType").asText());
+        assertEquals(fixture.limited().getUid(), data.get("actorUid").asText());
+        assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertEquals("SHARING_PERMISSION_UPDATE_REQUEST", data.get("operation").asText());
+        assertEquals("PRE_ENTITY_UPDATE_PERMISSION_FIELDS", data.get("stateScope").asText());
+        assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
+        assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+        assertFalse(data.get("ownerChanged").asBoolean());
+        assertFalse(data.get("publicAccessChanged").asBoolean());
+        assertTrue(data.get("userAccessChanged").asBoolean());
+        assertTrue(data.get("userGroupAccessChanged").asBoolean());
+        assertEquals(0, data.get("previousUserGrantCount").asInt());
+        assertEquals(1, data.get("newUserGrantCount").asInt());
+        assertEquals(0, data.get("previousGroupGrantCount").asInt());
+        assertEquals(1, data.get("newGroupGrantCount").asInt());
+        for (String secret :
+            List.of(
+                "PrivateMixed",
+                fixture.grant().getUid(),
+                fixture.group().getUid(),
+                "rw------",
+                "r-------")) assertFalse(row.getData().contains(secret));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      var allowedAfter =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, allowedUid));
+      var deniedAfter =
+          mapper.readTree(
+              jdbc.queryForObject(
+                  "SELECT sharing::text FROM visualization WHERE uid=?", String.class, deniedUid));
+      assertEquals(deniedBefore, deniedAfter);
+      if (!atomic && commit) {
+        assertEquals(fixture.limited().getUid(), allowedAfter.get("owner").asText());
+        assertEquals("--------", allowedAfter.get("public").asText());
+        assertEquals(
+            "r-------",
+            allowedAfter.get("users").get(fixture.grant().getUid()).get("access").asText());
+        assertEquals(
+            "r-------",
+            allowedAfter.get("userGroups").get(fixture.group().getUid()).get("access").asText());
+      } else assertEquals(allowedBefore, allowedAfter);
+    } finally {
+      resetCommittedFixtures();
+      restoreSharingPermissionLogger(prior);
+    }
+  }
 }
