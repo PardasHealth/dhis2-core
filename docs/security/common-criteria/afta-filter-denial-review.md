@@ -39,3 +39,5 @@ These bind project source observations to the snapshot; they are not test report
 | [Existing MVC-only denial metadata](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java) | `f479e15324378a46941f8543016d5f42699867c377ae08ca7f21587d1bbb0193` |
 | [Existing canonical web collector](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java) | `cd46a6588c538258effae9a0a1ed225a7ee39bc8c2aeb93459c57fabb1048ec3` |
 | [Dependency version pin](../../../dhis-2/pom.xml) | `76e74bcaf00419ed4e2ae7af8ed2de5d129f6e0b292c9548b17c6832a01f6899` |
+
+Subsequent [main filter/CSRF denial collection](afta-filter-denial-dual-sink.md) adds distinct fixed kinds/scope, current-default delegation and dedicated real cookie/header PostgreSQL/file/database/transaction checks, with default-disabled compatibility. Earlier observations retain their original scope; broader entry-point/session/provider and production acceptance remains open.

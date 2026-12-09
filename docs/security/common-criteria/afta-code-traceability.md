@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`4b5e8bf75d`. Subsequent documentation-only commits do not change that code.
+`8e7bc8be74`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 84 recent implementation fixes to selected checklist
+This guide traces the 85 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -145,6 +145,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-024 E3014 subset | Applied 9 December: safe report-denial observations in both sinks | [16dc0af129](https://github.com/PardasHealth/dhis2-core/commit/16dc0af129df365c38e5287e699b1749098f7fee) | [289-case execution and remaining acceptance](afta-sharing-manage-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024 E3001 subset | Applied 9 December: cascade report-denial observations in both sinks | [4b5e8bf75d](https://github.com/PardasHealth/dhis2-core/commit/4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771) | [300-case execution and remaining acceptance](afta-cascade-report-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024/023 HTTP verification only | Verified 9 December: typed precheck and persisted-Dashboard report routing without duplicates | [1ed175182f](https://github.com/PardasHealth/dhis2-core/commit/1ed175182f9aef691881f55105c3ba7d8a48a1e4) | [265-case execution and remaining acceptance](afta-http-denial-routing-verification.md); no implementation-count change |
+| 1: `FAU_GEN.1.1`; AE-024 filter/CSRF subset | Applied 9 December: fixed filter classifications, distinct scope and current-default delegation | [8e7bc8be74](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615) | [314-case execution and remaining acceptance](afta-filter-denial-dual-sink.md) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -756,3 +757,7 @@ AFTA row without its remaining acceptance work.
 ## Verification follow-up: HTTP denial routing
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 with separate AE-023 controls.** [Six new cases within 265 passing PostgreSQL cases](afta-http-denial-routing-verification.md) verify typed precheck routing, persisted-Dashboard report denials, no duplicate observations, distinct identity/completion boundaries and SQL state across atomic/best-effort commit/rollback. Verification-only; implementation/event-ID counts remain unchanged. Broader acceptance remains open.
+
+## 85. Security-filter and CSRF denial collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [314 passing cases](afta-filter-denial-dual-sink.md) bind fixed filter classifications and safe native UID to current-default delegation, real enabled cookie/header/file/database/SQL/transaction controls and existing default-disabled compatibility. Entry-point/session/provider/custom-chain and production acceptance remain open. Requirement remains Partial evidence.

@@ -44,3 +44,5 @@ Subsequent [cascade E3001 denial collection](afta-cascade-report-denial-dual-sin
 Subsequent [HTTP routing and duplicate verification](afta-http-denial-routing-verification.md) covers the ordinary typed-sharing MVC precheck and persisted-Dashboard E3001 reports across commit/rollback, with distinct collection boundaries, exact file/database matching and SQL state. Earlier results retain their original scope; broader acceptance remains open.
 
 Subsequent [security-filter denial source review](afta-filter-denial-review.md) maps the default-off CSRF branch, access-denied versus entry-point delegation, session variants and pinned dependency behavior. This is source/dependency inspection only, with no new implementation or runtime acceptance.
+
+Subsequent [main filter/CSRF denial collection](afta-filter-denial-dual-sink.md) adds distinct fixed kinds/scope, current-default delegation and dedicated real cookie/header PostgreSQL/file/database/transaction checks, with default-disabled compatibility. Earlier observations retain their original scope; broader entry-point/session/provider and production acceptance remains open.

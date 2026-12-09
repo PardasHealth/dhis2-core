@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-09",
+  "implementation_commit": "8e7bc8be747e767a66ae366fda65af5da5fd2615",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-024"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    ".github/workflows/cc-audit-regression.yml": "a12759f8ea5e7ca316a918c85dbcdd63df8423c2f1896f2ef508c3feba5fcb78",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-support/dhis-support-external/src/main/java/org/hisp/dhis/external/conf/ConfigurationKey.java": "0eacf40db61c6a68ac7e9ece5332b719ab38a210e77cf38fe05978735f7961c3",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "2a1d605468e00f5a3d941f70079dfc88b11fa2d6d50cac186c7d6a21672612da",
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/CsrfAccessDeniedPostgresTest.java": "ebc15ba02c7958da7c19da0f5dbf8c62d1e1cf725c770e11feb37d37ac500913",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java": "7a9c69f52b4303a89ae33a55e70ca3e48df24032a7b99b818aa03fa7ffbf022a",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java": "b925aa111ed42278018a4a78aa0660a6d6d4220f8c6c8bb08902086c8951ac36",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AuditingAccessDeniedHandler.java": "03c9f8229ba70d36bab10174e56fdfae13609fd34609c004b90c12123b0df21f",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java": "20ea4076241495b8a162ac43ffe8c55b8faeee5292ab58b5aef80bd555ef44ba",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/AccessDeniedAdvicePublicationTest.java": "0b36e54506ff61c3ed290c0f17e0b6532d3f69010ec45953f3d33c5887de289f",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/CrudControllerAdviceTest.java": "7d5b55d90d873f6f4b4d8cb412c09272aeec2439466ed9446e3fc870ce1baa30",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/security/AccessDeniedAuditTest.java": "d4435c55e03bc76cefd00ed2ea7b99833fc6b7e3f8ee8aa4e3bed721d3bfb6ed",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/security/AuditingAccessDeniedHandlerTest.java": "ca9c9eda497196271ff345e0376ebef212556eaaf289d6daf10f8e05348b1b3d",
+    "dhis-2/pom.xml": "76e74bcaf00419ed4e2ae7af8ed2de5d129f6e0b292c9548b17c6832a01f6899",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AccessDeniedAuditTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.AccessDeniedAdvicePublicationTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuditingAccessDeniedHandlerTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.controller.CrudControllerAdviceTest",
+      "module": "dhis-2/dhis-web-api",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.CsrfAccessDeniedPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 265,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 314,
+  "new_native_cases": 9,
+  "report_sha256": {
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AccessDeniedAuditTest.xml": "7477b7057e02724d3ae1c8cd5f546877bb435baf793cc7b62b92873307033bff",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.AccessDeniedAdvicePublicationTest.xml": "8e20f351d43d524e68e26d93f456afc6f7e9cb7c19aa8da5877c43b03746ce00",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuditingAccessDeniedHandlerTest.xml": "b83673d0f5d53f938f6f3ac9ca67e07b369520afc6c983b5f887a9cdb9cf7267",
+    "dhis-2/dhis-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.controller.CrudControllerAdviceTest.xml": "2aebfc718ca5e5e22a47121db2cfb12ee64abbcdbf6190606ad204b97bfab2b8",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.CsrfAccessDeniedPostgresTest.xml": "33506c147e19625a5b109e7b60f21849de53338457f46011a45d86e47aff0e34",
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "899a990cc44271a5d867b03e9ef9557809a599ed73577bd6bc43df77e1c4689b"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-web-api -am -Punit-test -Dtest=AccessDeniedAuditTest,AccessDeniedAdvicePublicationTest,AuditingAccessDeniedHandlerTest,CrudControllerAdviceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=CsrfAccessDeniedPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest,CsrfAccessDeniedPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-filter-denial-unit.log": "ab26adac4379f1686ff26ceedfe611aeef6d4b3029a631de4f1fb61fdef0f191",
+    "afta-filter-denial-enabled.log": "101f78e7648456bbbc0585bdd6d20815b099175d0cd5236acb2f00c118284ec1",
+    "afta-filter-denial-postgres.log": "5172fba22a69759212b677827bc52723c72ea3fb0854ee014481cb3cb3881c45"
+  },
+  "ci_static_validation": {
+    "required_selected_by_job": [
+      32,
+      112
+    ],
+    "new_handler_unit_and_csrf_native_class_selected_and_required": true,
+    "existing_default_disabled_fixture_required": true,
+    "yaml_and_embedded_python_parsed": true,
+    "hosted_execution_observed": false
+  },
+  "limitations": [
+    "Wraps the current main-web-chain default AccessDeniedHandlerImpl, observing fixed generic-filter/missing-CSRF/invalid-CSRF kinds and delegating original request/response/exception exactly once. Authentication entry points and default-off CSRF policy remain unchanged.",
+    "Web denial enum supplies distinct SECURITY_FILTER or MVC_EXCEPTION_HANDLER scope. Native authenticated DHIS UID is the only actor snapshot; no submitted name, token, cookie, session ID, request/exception object or denied value is retained.",
+    "Nine native cases use a dedicated actual CSRF-enabled PostgreSQL context: real safe-method cookie bootstrap, valid cookie/header login and writes, authenticated missing/invalid token rejection and anonymous login rejection, with enclosing commit/rollback. Exact UTF-8 file/decompressed audit JSON, unchanged denied state, rollback survival and no denial for valid/safe controls are checked.",
+    "Combined native execution also runs the existing 265-case default-disabled fixture. The earlier separate nine-case run is repeated and not added again; total is 40 unit/compatibility plus 274 native cases.",
+    "Generic non-CSRF filter classification, native identity and delegate IOException/committed-response/publication-failure contracts have unit coverage with mocked dependencies; no native generic authorization-denial path is claimed from those unit cases.",
+    "Other chains/custom delegates, invalid/expired sessions, entry-point 401/redirect, other providers/filter order, async/error dispatch, resource attribution, future producer deduplication, deployed contexts and production recovery remain open.",
+    "Publication/storage/codec failures remain fixed/cause-free and preserve rejection behavior; no durable outbox, loss-free delivery, replay, crash survival, failing-parent execution or hosted CI success is claimed.",
+    "FAU_GEN.1.1 remains Partial; 25 approved IDs retain some bounded both-sink evidence, not full acceptance."
+  ]
+}

@@ -1,0 +1,28 @@
+# AE-024 security-filter and CSRF denials in both sinks
+
+Verified: **9 December 2026**. Branch: `work`. Implementation: [`8e7bc8be74`](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615).
+
+**Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-024. Required sinks: both logs and the audit database.** This implements a bounded main-chain handler from the [filter source review](afta-filter-denial-review.md), extending the existing [web denial collector](afta-mvc-access-denial-dual-sink.md). The [approved 62-event list](afta-fau-gen-1-1-approved-events.md) records the project selection, not a normative clause quotation.
+
+AuditingAccessDeniedHandler now observes a fixed FILTER_ACCESS_DENIED, CSRF_MISSING_TOKEN or CSRF_INVALID_TOKEN classification, then delegates the original request, response and exception exactly once to the current main-chain default AccessDeniedHandlerImpl. Publication failures produce a fixed cause-free diagnostic and still delegate. Delegate IOException behavior is preserved. The web security configuration installs this handler through exceptionHandling; authentication entry points, CSRF repository/matcher and the default-OFF CSRF property are unchanged.
+
+The immutable web event retains only fixed kind and a native authenticated DHIS UID when available. It carries no servlet object, submitted name, token, cookie, session ID, URI/query/body/header content, exception/message or denied resource value. Kind metadata supplies SECURITY_FILTER scope for these cases and retains MVC_EXCEPTION_HANDLER for existing advice observations. Synchronous owning-context collection records ACCESS_DENIED / DENIED / DENIAL_OBSERVATION with independent global sinks and existing REQUIRES_NEW persistence, bypassing business-profile selection. SYSTEM/initiatorVerified=false and unresolved identity remain explicit; it does not invent an authenticated user from credentials submitted before CSRF rejection.
+
+**All 314 targeted cases pass with zero failures, errors or skips:** 18 collector, 8 advice, 11 handler and 3 existing advice compatibility cases, plus 9 CSRF-enabled and 265 default-disabled PostgreSQL cases. The separate nine-case enabled run is repeated within the combined run and is not added as unique passes. Unit controls cover fixed kinds/scopes, independent sinks, native/unresolved identity, original-object delegation, publication failure continuation, delegate IOException and committed-response contracts.
+
+The dedicated native context enables CSRF only in its test properties and asserts CsrfFilter is installed. It obtains real XSRF-TOKEN cookies from safe GET `/api/locales/ui`, uses actual cookie/header values for JSON admin login and obtains fresh tokens for requests. Authenticated missing/invalid token requests are rejected with 403 before a system-setting write. Exactly one canonical UTF-8 file line matches decompressed audit data with the fixed filter kind, native actor UID and no private token/header/credential/route/session fields. The observation is visible before enclosing completion and survives rollback; independent SQL readback verifies rejected writes preserve state. Valid token requests mutate only on commit and add no denial; safe GET adds none. Anonymous missing-token login rejection records an unresolved actor and excludes submitted credentials. Both canonical sinks are enabled while business scopes are disabled.
+
+The same combined invocation runs the existing 265-case context without enabling CSRF. Its no-token authentication, MVC/report and permission-change behavior remains passing. This verifies the default-disabled compatibility boundary; no production flag was enabled.
+
+| Artifact | Link |
+| --- | --- |
+| Fixed metadata and current-default delegation | [Handler](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AuditingAccessDeniedHandler.java) |
+| Distinct MVC/filter scope mapping | [Event](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java) |
+| Existing canonical collection | [Collector](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java) |
+| Main-chain installation | [Security configuration](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java) |
+| Actual enabled cookie/header/file/database/SQL cases | [Native CSRF fixture](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/CsrfAccessDeniedPostgresTest.java) |
+| Exact commands, report/source/log hashes and limitations | [Execution record](../evidence/afta-filter-denial-dual-sink-2026-12-09.json) |
+
+Unit dependencies are mocked. CI selects and requires the new handler unit/native classes and the existing disabled fixture; YAML/embedded selectors were checked locally. Hosted success and a new failing-parent run are not claimed. Generic non-CSRF filter classification is a unit-tested handler contract, not a native authorization-rule coverage claim. Other chains/custom delegates, invalid/expired sessions and their alternative CSRF delegation, entry-point 401/redirect behavior, other providers/filter order, async/error dispatch, resource attribution, future producer deduplication, deployed contexts and production recovery remain open. Audit failures cannot guarantee both required sinks during an outage. No durable outbox, replay, loss-free collection or crash survival is established.
+
+**FAU_GEN.1.1 remains Partial evidence; 25 event IDs retain some bounded both-sink evidence, not full acceptance.**
