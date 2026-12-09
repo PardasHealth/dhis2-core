@@ -37,3 +37,5 @@ These hashes bind source observations to the snapshot; they are not test report 
 | [Authorization-server configuration](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthorizationServerConfig.java) | `b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a` |
 | [Fixed denial metadata](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditEvent.java) | `7a9c69f52b4303a89ae33a55e70ca3e48df24032a7b99b818aa03fa7ffbf022a` |
 | [Canonical denial collector](../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java) | `b925aa111ed42278018a4a78aa0660a6d6d4220f8c6c8bb08902086c8951ac36` |
+
+Subsequent [main entry-point implementation and execution](afta-authentication-entry-point-dual-sink.md) adds distinct fixed classification and both-sink response/transaction controls. This dated review retains its pre-implementation source scope; independent producer and broader deployment acceptance remains open.

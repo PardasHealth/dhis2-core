@@ -1,6 +1,6 @@
 # FAU_GEN.1.1 audit-generation survey and event-selection fix
 
-Updated: **9 December 2026**. Branch: `work`. Reviewed code: `8e7bc8be74`.
+Updated: **9 December 2026**. Branch: `work`. Reviewed code: `418ed9359f`.
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Status: Partial evidence.** The survey identifies the existing generation paths, fixes locale-dependent event selection and records the remaining completeness work. It does not establish that every AFTA event is audited.
 
@@ -61,6 +61,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `8e7bc8be74`.
 | Cascade report-denial collection | [AE-024 E3001 observations](afta-cascade-report-denial-dual-sink.md) distinguish denied evaluations from permitted AE-023 changes; 300 cases cover native mixed-target file/database/transaction/SQL and allowed controls. Broader HTTP/graph/provider and production acceptance remains open. |
 | HTTP denial routing verification | [AE-024 typed/cascade route checks](afta-http-denial-routing-verification.md) distinguish MVC precheck 403 from E3001 report 200, with no duplicate observations, separate AE-023 completion and SQL state. Six new cases within 265 passing PostgreSQL cases; no implementation-count change. |
 | Filter/CSRF denial collection | [AE-024 main-chain observations](afta-filter-denial-dual-sink.md) preserve current-default responses with distinct fixed scope and native UID; 314 cases cover enabled cookie/header/sinks/state/transactions plus default-disabled compatibility. Broader acceptance remains open. |
+| Authentication-required entry point | [Main-chain AE-024 observation](afta-authentication-entry-point-dual-sink.md) preserves JSON/redirect behavior with distinct fixed scope and native UID; 332 cases include actual anonymous protected/public response, file/database and transaction checks. Independent producer and broader acceptance remains open. |
 
 ## Confirmed gap and fix
 

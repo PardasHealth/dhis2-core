@@ -1,9 +1,9 @@
 # AFTA requirements-to-code traceability: recent remediation
 
 Updated: **9 December 2026**. Branch: `work`. Reviewed code snapshot:
-`8e7bc8be74`. Subsequent documentation-only commits do not change that code.
+`418ed9359f`. Subsequent documentation-only commits do not change that code.
 
-This guide traces the 85 recent implementation fixes to selected checklist
+This guide traces the 86 recent implementation fixes to selected checklist
 rows, methods, regression tests and recorded execution evidence. For the complete
 82-row source list, use the [row-by-row register](afta-requirement-traceability.md)
 and [CSV](afta-requirement-traceability.csv). The authoritative assessment is
@@ -148,6 +148,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-024 E3001 subset | Applied 9 December: cascade report-denial observations in both sinks | [4b5e8bf75d](https://github.com/PardasHealth/dhis2-core/commit/4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771) | [300-case execution and remaining acceptance](afta-cascade-report-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024/023 HTTP verification only | Verified 9 December: typed precheck and persisted-Dashboard report routing without duplicates | [1ed175182f](https://github.com/PardasHealth/dhis2-core/commit/1ed175182f9aef691881f55105c3ba7d8a48a1e4) | [265-case execution and remaining acceptance](afta-http-denial-routing-verification.md); no implementation-count change |
 | 1: `FAU_GEN.1.1`; AE-024 filter/CSRF subset | Applied 9 December: fixed filter classifications, distinct scope and current-default delegation | [8e7bc8be74](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615) | [314-case execution and remaining acceptance](afta-filter-denial-dual-sink.md) |
+| 1: `FAU_GEN.1.1`; AE-024 main entry-point subset | Applied 9 December: fixed authentication-required observation, distinct scope and existing response behavior | [418ed9359f](https://github.com/PardasHealth/dhis2-core/commit/418ed9359f069a5f75692a569434d53d66bdcc6d) | [332-case execution and remaining acceptance](afta-authentication-entry-point-dual-sink.md) |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -763,3 +764,7 @@ AFTA row without its remaining acceptance work.
 ## 85. Security-filter and CSRF denial collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [314 passing cases](afta-filter-denial-dual-sink.md) bind fixed filter classifications and safe native UID to current-default delegation, real enabled cookie/header/file/database/SQL/transaction controls and existing default-disabled compatibility. Entry-point/session/provider/custom-chain and production acceptance remain open. Requirement remains Partial evidence.
+
+## 86. Main authentication-required entry-point collection
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024 main-chain subset.** [332 passing cases](afta-authentication-entry-point-dual-sink.md) bind fixed entry-point classification and safe native UID to unchanged JSON/redirect behavior, real file/database/transaction controls and enabled/disabled CSRF compatibility. Independent provider/chain/session and production acceptance remains open. Requirement remains Partial evidence.

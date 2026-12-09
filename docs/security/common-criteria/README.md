@@ -24,6 +24,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
 | Are enabled CSRF denials collected without changing the default-off policy? | [Row 1 / AE-024 main filter/CSRF collection and compatibility](afta-filter-denial-dual-sink.md) |
+| Does the main anonymous authentication-required entry point reach both sinks? | [Row 1 / AE-024 bounded entry-point execution](afta-authentication-entry-point-dual-sink.md) |
 | Are anonymous 401/redirect entry points covered by filter-denial evidence? | [Row 1 / AE-024 entry-point boundaries and remaining checks](afta-authentication-entry-point-review.md) |
 | Which security-filter denials still need separate instrumentation? | [Row 1 / AE-024 filter/CSRF and entry-point source boundaries](afta-filter-denial-review.md) |
 | Can HTTP status alone distinguish MVC denial from a cascade report? | [Row 1 / AE-024 native routing and duplicate controls](afta-http-denial-routing-verification.md) |
