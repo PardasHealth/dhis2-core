@@ -63,6 +63,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 source review: audit configuration changes
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-003.** [Detailed source review](afta-audit-configuration-change-review.md) maps file/environment versus mutable in-process changes, cached versus per-event effective settings, read-listener initialization, integrity and log routing. No modification event or both-sink acceptance is added: **97 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 verification: HTTP Basic authentication
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-007/008.** [279 passing PostgreSQL cases](afta-basic-authentication-verification.md) include eight new actual Basic valid/wrong-credential JSON/XML/transaction controls, exact file/database matching and no AE-024 duplicate. Verification-only: **97 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.

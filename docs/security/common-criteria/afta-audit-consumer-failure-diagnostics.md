@@ -46,3 +46,5 @@ The marker is local failure visibility, not a canonical `SECURITY_AUDIT_RECORD`.
 AE-003 remains open for applicable file/deployment and in-process mutations, actor/outcome attribution, effective-setting verification and matching collected records in both required sinks. A startup marker or difference between two snapshots alone does not establish who changed a setting. Do not serialize the configuration file or secret integrity key into audit evidence.
 
 The [approved 62-event list](afta-fau-gen-1-1-approved-events.md) and its both-sink selection remain authoritative. Seven other IDs have some bounded both-sink evidence, not full acceptance. **`FAU_GEN.1.1` remains Partial evidence.**
+
+Subsequent [AE-003 configuration-boundary review](afta-audit-configuration-change-review.md) expands the related source analysis to actual mutable-property usage, cached versus per-event settings, initialization-only read registration, integrity and log routing. It adds no modification-event execution acceptance or implementation-count change.
