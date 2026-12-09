@@ -23,6 +23,7 @@ Dated follow-ups preserve their historical counts; they are not the current stat
 | --- | --- |
 | Are initial native user role assignments collected separately from updates? | [Row 1 / AE-022 initial role scope and completion evidence](afta-initial-role-assignment-dual-sink.md) |
 | Are existing role-set changes, including equal-size replacements, collected? | [Row 1 / AE-022 role subset: UID delta and completion evidence](afta-role-assignment-dual-sink.md) |
+| Can HTTP status alone distinguish MVC denial from a cascade report? | [Row 1 / AE-024 native routing and duplicate controls](afta-http-denial-routing-verification.md) |
 | Can cascade denial be recorded separately from permitted target changes? | [Row 1 / AE-024 E3001 report collection in both sinks](afta-cascade-report-denial-dual-sink.md) |
 | Are returned sharing manage errors collected without becoming MVC exceptions? | [Row 1 / AE-024 E3014 core observations in both sinks](afta-sharing-manage-denial-dual-sink.md) |
 | Are MVC access denials collected even when the request transaction rolls back? | [Row 1 / AE-024 bounded canonical denial observations](afta-mvc-access-denial-dual-sink.md) |

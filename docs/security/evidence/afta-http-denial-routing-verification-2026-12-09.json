@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-09",
+  "verification_commit": "1ed175182f9aef691881f55105c3ba7d8a48a1e4",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-024",
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "2a1d605468e00f5a3d941f70079dfc88b11fa2d6d50cac186c7d6a21672612da",
+    "dhis-2/dhis-services/dhis-service-acl/src/main/java/org/hisp/dhis/security/acl/DefaultAclService.java": "0c95f73763993f90dc67c423549fccddf0df8dd9965d4f1053eb5eb31c75b6f1",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AbstractCrudController.java": "36186a875f30f8ae875d23910f23aa22757dfb0f1caa428b905c202ed3b56981",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/DashboardController.java": "a0c57c62f982324962795509fb39138283267f648fb915e269d454364a9b3935",
+    "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java": "3ac880b71a7022d4d2efe0c09015ad865741d2c13763b374b1c2dc02cc133197",
+    "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultDashboardService.java": "5af3a2ba87a3cd71120214ac92359aca9cdd9cb6be9479c52115cea835e2559a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/sharing/DefaultSharingService.java": "270116ae7c78a4f38b7ed00d1d4d0bcd84dddcd880b2aec9afc3ded1799aafb3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PermissionReportDenialAuditListener.java": "758bc7df64338bcf68b701db14474c403c7927d62cb49ecb8cb6419c5244947c",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PermissionReportDenialObserver.java": "1b95e0fc0c119e95726bada98ff0a972d7319069188d448338217466fdbdd376",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/CrudControllerAdvice.java": "6375854ac6149438b2bbc5b112a9b1eab46e1a782ea7cf56e71fdd2eb87aa433",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/AccessDeniedAuditListener.java": "cd46a6588c538258effae9a0a1ed225a7ee39bc8c2aeb93459c57fabb1048ec3",
+    "dhis-2/dhis-support/dhis-support-db-migration/src/main/resources/org/hisp/dhis/db/migration/2.36/V2_36_9__Add_custom_jsonb_functions_for_sharing.sql": "b9e7e10e1fc9853af55e36ab1f0e1526f9cd75e7a3c2ae17fdb35579d150fde7",
+    ".github/workflows/cc-audit-regression.yml": "50931534fbab5fec79d047727333f46fde4e58c5fb59d1234379998bfa126017",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 265,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 265,
+  "new_native_cases": 6,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "56b3689b2d298940bf895d13b9e36d829fde2a3ddb77f7cc72d277f39dd132a5"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest#typedSharingDenialStopsAtMvcWithoutDuplicateReport+httpCascadeReportDenialsHaveOneProducerAndSeparatePermissionCompletion -Dsurefire.failIfNoSpecifiedTests=false test",
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-denial-http-targeted.log": "92c598c61bcc0f54f3e8941bb89c62285d8bf4057cc6be775edef6aa570478e9",
+    "afta-denial-http-postgres.log": "b3af1f54b5f3c686bd123adebdc86add3c5fbd155366b561fb9f5c99422b23e0"
+  },
+  "limitations": [
+    "Six new cases cover typed-sharing precheck rejection and persisted-Dashboard mixed-target HTTP cascade, each across enclosing commit/rollback; focused six-case run is repeated within the full 265 and not added again.",
+    "Default canManage aliases canUpdate. Under stable rights the typed update precheck rejects first: actual HTTP 403 yields one MVC APPLICATION_FORBIDDEN record, no E3014 report observation, unchanged sharing and no permission-change record. This does not claim ordinary typed-HTTP E3014 coverage.",
+    "Actual HTTP cascade returns 200 with E3001 in its report; one core report-denial record is visible before completion and survives rollback, with no duplicate MVC observation. Atomic/best-effort and SQL state remain distinct from the HTTP status.",
+    "The source Dashboard and two Visualizations are persisted; native admin seed is followed by actual limited-user session, production sharing functions and controller/service/security chain. Denial records match UTF-8 file/decompressed audit JSON.",
+    "In the ambient test transaction, allowed-target ORM flush occurs after HTTP security cleanup. Its separate AE-023 record is explicitly UNRESOLVED_NATIVE_THREAD, not inferred from the session; enclosing commit/rollback and matching sinks/SQL are checked.",
+    "Other routes/graphs/providers, concurrency and changed permissions between checks, denied dry-run, duplicate suppression across future producers, resource attribution, deployed contexts and production recovery remain open.",
+    "Verification-only: 95 implementation commits, 25 IDs with some bounded both-sink evidence and FAU_GEN.1.1 Partial status remain unchanged. No production change, new failing-parent run or hosted CI success is claimed."
+  ]
+}

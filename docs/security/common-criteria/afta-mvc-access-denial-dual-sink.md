@@ -25,3 +25,5 @@ Unit collaborators are mocked. CI selects and requires both new unit classes and
 **FAU_GEN.1.1 remains Partial evidence; 25 approved event IDs now have some bounded both-sink evidence, not 25 fully accepted events.**
 
 Subsequent [E3014 report collection](afta-sharing-manage-denial-dual-sink.md) adds a distinct core service boundary without routing through these exception handlers. Earlier results retain their original scope; broader report/filter/provider and deployment acceptance remains open.
+
+Subsequent [HTTP routing and duplicate verification](afta-http-denial-routing-verification.md) covers the ordinary typed-sharing MVC precheck and persisted-Dashboard E3001 reports across commit/rollback, with distinct collection boundaries, exact file/database matching and SQL state. Earlier results retain their original scope; broader acceptance remains open.

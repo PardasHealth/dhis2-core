@@ -26,3 +26,5 @@ Unit dependencies are mocked. CI selects and requires the new collector/observer
 **FAU_GEN.1.1 remains Partial evidence; 25 event IDs retain some bounded both-sink evidence, not full acceptance.**
 
 Subsequent [cascade E3001 denial collection](afta-cascade-report-denial-dual-sink.md) adds distinct fixed-code report observations with native mixed-target atomic/best-effort and transaction/file/database/SQL controls. Earlier results retain their original scope; broader HTTP/graph/provider/resource and production acceptance remains open.
+
+Subsequent [HTTP routing and duplicate verification](afta-http-denial-routing-verification.md) covers the ordinary typed-sharing MVC precheck and persisted-Dashboard E3001 reports across commit/rollback, with distinct collection boundaries, exact file/database matching and SQL state. Earlier results retain their original scope; broader acceptance remains open.

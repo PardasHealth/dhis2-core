@@ -144,6 +144,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-024 MVC subset | Applied 9 December: safe denial observations in both sinks independent of request outcome | [30c9f461af](https://github.com/PardasHealth/dhis2-core/commit/30c9f461af100cfcc7dc0a05bfcad338d8e45b1c) | [284-case execution and remaining acceptance](afta-mvc-access-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024 E3014 subset | Applied 9 December: safe report-denial observations in both sinks | [16dc0af129](https://github.com/PardasHealth/dhis2-core/commit/16dc0af129df365c38e5287e699b1749098f7fee) | [289-case execution and remaining acceptance](afta-sharing-manage-denial-dual-sink.md) |
 | 1: `FAU_GEN.1.1`; AE-024 E3001 subset | Applied 9 December: cascade report-denial observations in both sinks | [4b5e8bf75d](https://github.com/PardasHealth/dhis2-core/commit/4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771) | [300-case execution and remaining acceptance](afta-cascade-report-denial-dual-sink.md) |
+| 1: `FAU_GEN.1.1`; AE-024/023 HTTP verification only | Verified 9 December: typed precheck and persisted-Dashboard report routing without duplicates | [1ed175182f](https://github.com/PardasHealth/dhis2-core/commit/1ed175182f9aef691881f55105c3ba7d8a48a1e4) | [265-case execution and remaining acceptance](afta-http-denial-routing-verification.md); no implementation-count change |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -751,3 +752,7 @@ AFTA row without its remaining acceptance work.
 ## 84. Cascade report-denial collection
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 E3001 subset.** [300 passing cases](afta-cascade-report-denial-dual-sink.md) bind fixed-code report observations to native mixed-target atomic/best-effort commit/rollback, matching file/database JSON and SQL state, separately from permitted AE-023 changes. Allowed controls and E3014 compatibility remain passing. HTTP/graph/provider/resource and production acceptance remain open. Requirement remains Partial evidence.
+
+## Verification follow-up: HTTP denial routing
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024 with separate AE-023 controls.** [Six new cases within 265 passing PostgreSQL cases](afta-http-denial-routing-verification.md) verify typed precheck routing, persisted-Dashboard report denials, no duplicate observations, distinct identity/completion boundaries and SQL state across atomic/best-effort commit/rollback. Verification-only; implementation/event-ID counts remain unchanged. Broader acceptance remains open.

@@ -59,6 +59,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `4b5e8bf75d`.
 | MVC access-denial collection | [AE-024 fixed-kind/native-UID observations](afta-mvc-access-denial-dual-sink.md) collect DENIED independently of request rollback, with native exact file/database and SQL/allowed controls; 284 cases pass. Report/filter/provider and production acceptance remain open. |
 | Sharing report-denial collection | [AE-024 E3014 observations](afta-sharing-manage-denial-dual-sink.md) distinguish native actor/evaluation and collect DENIED independently of request rollback; 289 cases cover actual report/file/database/SQL and non-permission controls. E3001 and broader acceptance remain open. |
 | Cascade report-denial collection | [AE-024 E3001 observations](afta-cascade-report-denial-dual-sink.md) distinguish denied evaluations from permitted AE-023 changes; 300 cases cover native mixed-target file/database/transaction/SQL and allowed controls. Broader HTTP/graph/provider and production acceptance remains open. |
+| HTTP denial routing verification | [AE-024 typed/cascade route checks](afta-http-denial-routing-verification.md) distinguish MVC precheck 403 from E3001 report 200, with no duplicate observations, separate AE-023 completion and SQL state. Six new cases within 265 passing PostgreSQL cases; no implementation-count change. |
 
 ## Confirmed gap and fix
 

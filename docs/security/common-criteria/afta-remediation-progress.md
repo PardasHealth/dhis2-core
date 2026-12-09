@@ -61,6 +61,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 verification: HTTP denial routing
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-024/023.** [265 passing PostgreSQL cases](afta-http-denial-routing-verification.md) include six new native typed-precheck and persisted-Dashboard mixed-report routing checks, no duplicate collection, exact file/database matching and SQL state across commit/rollback. Verification-only: **95 implementation commits**, **25 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 follow-up: cascade report denials
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-024 E3001 subset.** [300 passing cases](afta-cascade-report-denial-dual-sink.md) add fixed-code cascade observations, native both-sink mixed-target atomic/best-effort/transaction controls and no false observations for allowed apply/dry-run/no-op cases. Activity rises to **95 implementation commits**; **25 event IDs** retain some bounded both-sink evidence. Status stays **45 partial, 8 gaps, 25 unresolved, 0 closed**; broader acceptance remains open.
