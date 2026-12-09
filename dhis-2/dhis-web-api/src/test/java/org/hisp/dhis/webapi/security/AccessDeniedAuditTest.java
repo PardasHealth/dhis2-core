@@ -97,7 +97,10 @@ class AccessDeniedAuditTest {
     "SPRING_ACCESS_DENIED,false,true",
     "FILTER_ACCESS_DENIED,true,true",
     "CSRF_MISSING_TOKEN,true,true",
-    "CSRF_INVALID_TOKEN,true,true"
+    "CSRF_INVALID_TOKEN,true,true",
+    "AUTHENTICATION_REQUIRED,true,true",
+    "AUTHENTICATION_REQUIRED,true,false",
+    "AUTHENTICATION_REQUIRED,false,true"
   })
   void canonicalDenialsHonorIndependentSinks(
       AccessDeniedAuditEvent.Kind kind, boolean logs, boolean database) throws Exception {
@@ -126,7 +129,9 @@ class AccessDeniedAuditTest {
         kind == AccessDeniedAuditEvent.Kind.APPLICATION_FORBIDDEN
                 || kind == AccessDeniedAuditEvent.Kind.SPRING_ACCESS_DENIED
             ? "MVC_EXCEPTION_HANDLER"
-            : "SECURITY_FILTER",
+            : kind == AccessDeniedAuditEvent.Kind.AUTHENTICATION_REQUIRED
+                ? "SECURITY_ENTRY_POINT"
+                : "SECURITY_FILTER",
         data.get("observationScope").asText());
     assertFalse(data.get("initiatorVerified").asBoolean());
     for (String field :

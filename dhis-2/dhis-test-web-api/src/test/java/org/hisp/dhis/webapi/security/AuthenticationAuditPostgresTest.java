@@ -5610,6 +5610,107 @@ class AuthenticationAuditPostgresTest extends PostgresControllerIntegrationTestB
     }
   }
 
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({
+    "AJAX,false",
+    "AJAX,true",
+    "BROWSER,false",
+    "BROWSER,true",
+    "PUBLIC,false",
+    "PUBLIC,true"
+  })
+  void authenticationRequiredEntryPointPreservesResponseAndBothSinks(String mode, boolean commit)
+      throws Exception {
+    var deniedLogger = (Logger) LogManager.getLogger(AccessDeniedAuditListener.class);
+    var configuration = deniedLogger.getContext().getConfiguration();
+    var prior = configuration.getLoggers().get(deniedLogger.getName());
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            deniedLogger.getName(), Level.INFO, false);
+    isolated.addAppender(capture, null, null);
+    isolated.addAppender(logFileAppender, null, null);
+    configuration.addLogger(deniedLogger.getName(), isolated);
+    deniedLogger.getContext().updateLoggers();
+    try {
+      clearSecurityContext();
+      var baseline =
+          denialRows().stream().map(Audit::getUid).collect(java.util.stream.Collectors.toSet());
+      var reportsBefore =
+          permissionReportDenialRows().stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet());
+      var request =
+          org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(
+                  mode.equals("PUBLIC") ? "/api/locales/ui" : "/api/me")
+              .param("auditPrivateMarker", "PrivateEntryPointQuery")
+              .header("X-Audit-Private", "PrivateEntryPointHeader");
+      if (mode.equals("AJAX")) request.header("X-Requested-With", "XMLHttpRequest");
+      var result = mvc.perform(request).andReturn();
+      assertEquals(
+          mode.equals("PUBLIC") ? 200 : mode.equals("AJAX") ? 401 : 302,
+          result.getResponse().getStatus(),
+          result.getResponse().getContentAsString());
+      if (mode.equals("AJAX")) {
+        assertTrue(result.getResponse().getContentType().contains("application/json"));
+        assertEquals(
+            "Unauthorized",
+            mapper.readTree(result.getResponse().getContentAsString()).get("message").asText());
+      }
+      if (mode.equals("BROWSER"))
+        assertTrue(result.getResponse().getRedirectedUrl().endsWith("/login/"));
+      var added = denialRows().stream().filter(row -> !baseline.contains(row.getUid())).toList();
+      assertEquals(mode.equals("PUBLIC") ? 0 : 1, added.size());
+      if (!added.isEmpty()) {
+        var row = added.get(0);
+        var data = mapper.readTree(row.getData());
+        assertEquals("AE-024", row.getCode());
+        assertEquals("AUTHENTICATION_REQUIRED", data.get("denialKind").asText());
+        assertEquals("SECURITY_ENTRY_POINT", data.get("observationScope").asText());
+        assertEquals("ACCESS_DENIED", data.get("operation").asText());
+        assertEquals("DENIED", data.get("outcome").asText());
+        assertEquals("DENIAL_OBSERVATION", data.get("completionScope").asText());
+        assertEquals("UNRESOLVED_NATIVE_THREAD", data.get("actorSource").asText());
+        assertFalse(data.has("actorUid"));
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertTrue(data.get("transactionObserved").asBoolean());
+        for (String secret : List.of("PrivateEntryPoint", "/api/", "XMLHttpRequest"))
+          assertFalse(row.getData().contains(secret));
+        for (String field :
+            List.of("uri", "query", "headers", "body", "exception", "message", "subjectUid"))
+          assertFalse(data.has(field));
+        String message = "SECURITY_AUDIT_RECORD " + row.getData();
+        assertEquals(1, capture.messages.stream().filter(message::equals).count());
+        assertEquals(
+            1,
+            Files.readAllLines(logFile, StandardCharsets.UTF_8).stream()
+                .filter(message::equals)
+                .count());
+      }
+      if (commit) TestTransaction.flagForCommit();
+      else TestTransaction.flagForRollback();
+      TestTransaction.end();
+      assertEquals(
+          added.stream().map(Audit::getUid).collect(java.util.stream.Collectors.toSet()),
+          denialRows().stream()
+              .filter(row -> !baseline.contains(row.getUid()))
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet()));
+      assertEquals(
+          reportsBefore,
+          permissionReportDenialRows().stream()
+              .map(Audit::getUid)
+              .collect(java.util.stream.Collectors.toSet()));
+    } finally {
+      try {
+        resetCommittedFixtures();
+      } finally {
+        configuration.removeLogger(deniedLogger.getName());
+        if (prior != null) configuration.addLogger(deniedLogger.getName(), prior);
+        deniedLogger.getContext().updateLoggers();
+      }
+    }
+  }
+
   private List<Audit> denialRows() {
     return repository.query(
         AuditQuery.builder()

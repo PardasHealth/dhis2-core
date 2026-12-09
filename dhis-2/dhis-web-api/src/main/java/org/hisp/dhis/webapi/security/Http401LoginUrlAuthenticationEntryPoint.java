@@ -35,17 +35,24 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import lombok.extern.slf4j.Slf4j;
 import org.hisp.dhis.render.RenderService;
+import org.hisp.dhis.user.UserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 /**
  * @author Morten Olav Hansen <mortenoh@gmail.com>
  */
+@Slf4j
 public class Http401LoginUrlAuthenticationEntryPoint extends LoginUrlAuthenticationEntryPoint {
   @Autowired private RenderService renderService;
+  @Autowired private ApplicationEventPublisher publisher;
 
   public Http401LoginUrlAuthenticationEntryPoint(String loginFormUrl) {
     super(loginFormUrl);
@@ -57,6 +64,21 @@ public class Http401LoginUrlAuthenticationEntryPoint extends LoginUrlAuthenticat
       HttpServletResponse response,
       AuthenticationException authException)
       throws IOException, ServletException {
+    try {
+      var authentication = SecurityContextHolder.getContext().getAuthentication();
+      String uid =
+          authentication != null
+                  && authentication.isAuthenticated()
+                  && !(authentication instanceof AnonymousAuthenticationToken)
+                  && authentication.getPrincipal() instanceof UserDetails caller
+              ? caller.getUid()
+              : null;
+      publisher.publishEvent(
+          new AccessDeniedAuditEvent(
+              publisher, uid, AccessDeniedAuditEvent.Kind.AUTHENTICATION_REQUIRED));
+    } catch (RuntimeException e) {
+      log.error("ENTRY_POINT_AUDIT_OBSERVER_FAILURE eventId=AE-024 action=RECORD_NOT_CONFIRMED");
+    }
     if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);
