@@ -135,6 +135,7 @@ does not close every acceptance condition in those rows.
 | 1: `FAU_GEN.1.1`; AE-023 legacy validation preparation | Applied 7 December: defer managed-state writes until all masks validate | [0a3ba225c5](https://github.com/PardasHealth/dhis2-core/commit/0a3ba225c578cd60959c55cd4df76609392017eb) | [Legacy validation trace](afta-legacy-sharing-validation-boundary.md), [223-test execution record](../evidence/afta-legacy-sharing-validation-boundary-2026-12-08.json) |
 | 1: `FAU_GEN.1.1`; AE-023 supported ORM subset | Applied 9 December: immutable permission-field flags/counts and both-sink completion | [3cae05dbf1](https://github.com/PardasHealth/dhis2-core/commit/3cae05dbf1386d75be9c6319155f5649906ea62c) | [Permission-field trace](afta-sharing-permission-dual-sink.md), [267-test execution record](../evidence/afta-sharing-permission-dual-sink-2026-12-09.json) |
 | 1: `FAU_GEN.1.1`; AE-023 cascade preparation | Applied 9 December: run both grant-family merges | [ea79b25c3d](https://github.com/PardasHealth/dhis2-core/commit/ea79b25c3d1640b469de7c886cbeacfd58f1992b) | [Eight-case regression and one-failure baseline](afta-cascade-grant-merge.md) |
+| 1: `FAU_GEN.1.1`; AE-023 cascade verification only | Verified 9 December: native Visualization apply/dry-run/no-op and enclosing outcomes | [09ebe45c39](https://github.com/PardasHealth/dhis2-core/commit/09ebe45c399ca0cf25379b8c30c614f4a9422606) | [228-case execution and remaining acceptance](afta-cascade-permission-verification.md); no implementation-count change |
 
 The counts above belong to separate, overlapping executions. **Do not add them**
 to obtain a unique pass total. The email-challenge batch has 30 unit checks and 32 H2 API checks. The provisioning batch has 28 unit checks and 32 H2 API checks. The UID-binding batch has 42 unit checks and 103 H2 API checks; the preceding
@@ -706,3 +707,7 @@ AFTA row without its remaining acceptance work.
 ## 78. Cascade merges both grant families
 
 **Selected source row: 1 (`FAU_GEN.1.1`). Approved event: AE-023, cascade preparation.** [Eight passing unit cases and a one-failure baseline](afta-cascade-grant-merge.md) verify independent user/group merges and retained access/dry-run/denial/no-op behavior. Actual cascade persistence and both-sink acceptance remain open. Requirement remains Partial evidence.
+
+## Verification follow-up: native Visualization cascade
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** [Six new cases within 228 passing PostgreSQL cases](afta-cascade-permission-verification.md) add actual cascade dirty checking, both changed grant families, matching file/database records, independent committed/rolled-back SQL state and dry-run/no-op controls. Verification-only; implementation and event-ID counts stay unchanged. Broader cascade/deployment acceptance remains open.

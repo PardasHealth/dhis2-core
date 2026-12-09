@@ -50,6 +50,7 @@ Updated: **9 December 2026**. Branch: `work`. Reviewed code: `ea79b25c3d`.
 | Legacy sharing validation | [AE-023 candidate-first legacy preparation](afta-legacy-sharing-validation-boundary.md) prevents managed-state writes after late mask conflicts, with committed PostgreSQL baseline/state and valid normalization/outcome controls. No explicit permission-change event or both-sink acceptance is added; other paths remain open. |
 | Permission-field collection | [AE-023 supported ORM requests](afta-sharing-permission-dual-sink.md) project flags/counts without objects or raw grant data, with separate completion and native SQL/file/database matching plus no-change/rejection controls. Broader initial/unsupported/bulk/cascade/SQL and production acceptance remain open. |
 | Cascade mutation preparation | [AE-023 user/group merge fix](afta-cascade-grant-merge.md) runs both mutating grant merges independently; eight unit cases pass after one baseline failure. No new sink acceptance. |
+| Cascade runtime verification | [AE-023 native Visualization path](afta-cascade-permission-verification.md) has six new outcome/no-change controls within 228 passing PostgreSQL cases, matching file/database records and independent SQL state. Broader acceptance remains open; no implementation-count change. |
 
 ## Confirmed gap and fix
 

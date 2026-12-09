@@ -55,6 +55,11 @@ Use the [selected assessment](afta-selected-requirements-review.md), [row-by-row
 
 <!-- AFTA_CURRENT_PROGRESS_END -->
 
+## 9 December 2026 verification: native Visualization cascade
+
+**Selected source row: 1 (`FAU_GEN.1.1`), AE-023.** [228 passing PostgreSQL cases](afta-cascade-permission-verification.md) include six new apply/dry-run/no-op commit/rollback checks, actual in-place dirty checking, matching canonical file/database records and independent SQL readback. Verification-only: **89 implementation commits**, **24 bounded event IDs**, **45 partial, 8 gaps, 25 unresolved, 0 closed** remain unchanged.
+
+
 ## 9 December 2026 follow-up: cascade grant-family merge
 
 **Selected source row: 1 (`FAU_GEN.1.1`), AE-023 preparation.** [Eight passing unit cases and one failing baseline case](afta-cascade-grant-merge.md) verify that one cascade invocation merges both grant families. Activity rises to **89 implementation commits**; **24 event IDs** retain some bounded both-sink evidence. This suite adds no sink acceptance. Status remains **45 partial, 8 gaps, 25 unresolved, 0 closed**.

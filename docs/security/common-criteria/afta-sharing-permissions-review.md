@@ -68,3 +68,5 @@ Cascade sharing returns before merge for atomic reports containing errors and fo
 | [Metadata bundle](../../../dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/objectbundle/DefaultObjectBundleService.java) | `49e6333d0eaa732dde393ec6081692e656b7f1463b491f996403fded6b83c7fb` |
 
 Subsequent [cascade merge regression and fix](afta-cascade-grant-merge.md) confirms the skipped-group case with one failing baseline test and eight passing final cases. The review above retains its historical scope; native cascade persistence and both-sink acceptance remain open.
+
+Subsequent [native Visualization cascade verification](afta-cascade-permission-verification.md) covers apply/dry-run/no-op across commit/rollback. Broader target, multi-target, HTTP/bulk and recovery acceptance remain open.

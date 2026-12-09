@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-09",
+  "verification_commit": "09ebe45c399ca0cf25379b8c30c614f4a9422606",
+  "selected_source_rows": [
+    {
+      "row": 1,
+      "requirement": "FAU_GEN.1.1",
+      "status": "Partial evidence"
+    }
+  ],
+  "approved_event_ids": [
+    "AE-023"
+  ],
+  "required_sinks": [
+    "logs",
+    "audit database"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java": "992cbe2eae476f9080e0633a9439ea51869dc41fa33f39affc188d5d0a3976b8",
+    "dhis-2/dhis-services/dhis-service-reporting/src/main/java/org/hisp/dhis/dashboard/impl/DefaultCascadeSharingService.java": "c1ba3ca53e0f00ac1963c5a3b4fb34890d1a3fbe49ebfed02723a39f960223a3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionAuditListener.java": "3c1851685569fdd966c07b62483ec2d4c56987306a685e8fe6596117771ed8b0",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SharingPermissionUpdateProducer.java": "2dee7c21baec7fc4c1e77e260e5350405445396eb6ebfea2d853b850fdd41e3f",
+    ".github/workflows/cc-audit-regression.yml": "b147fbf6a63aed8c0c7e120c2e96d67e7cc1c43c03f364ff453951351b1aa5e9",
+    "docs/security/evidence/afta-auditable-events-2026-12-05.csv": "0c1325c902a343111134a688c7a50c7404596f3107b5f5def872583a9f34b4c3",
+    "docs/security/evidence/afta-auditable-events-provenance-2026-12-05.json": "42641c5566331ef180f7a544de9b833fbb4ec80ca5c1e6f973a4cea15c75706d",
+    "dhis-2/dhis-services/dhis-service-core/src/main/resources/org/hisp/dhis/visualization/hibernate/Visualization.hbm.xml": "8ceb1cecf4d99b046ec2ab05288326dc198308f5c564a4999cdc9a31e97eed31",
+    "dhis-2/dhis-services/dhis-service-core/target/classes/org/hisp/dhis/visualization/hibernate/Visualization.hbm.xml": "8ceb1cecf4d99b046ec2ab05288326dc198308f5c564a4999cdc9a31e97eed31"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest",
+      "module": "dhis-2/dhis-test-web-api",
+      "tests": 228,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "test_total": 228,
+  "new_cases": 6,
+  "report_sha256": {
+    "dhis-2/dhis-test-web-api/target/surefire-reports/TEST-org.hisp.dhis.webapi.security.AuthenticationAuditPostgresTest.xml": "5932891981049793a88acd270cebc96f93098698d1c0930ef2dbe9655ef8067b"
+  },
+  "commands": [
+    "JAVA_HOME=/workspace/.dhis2-tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64 /workspace/.dhis2-tools/apache-maven-3.9.11/bin/mvn -B -ntp -o -f dhis-2/pom.xml -s /workspace/.dhis2-tools/settings.xml -Dmaven.repo.local=/workspace/.dhis2-tools/m2 -pl dhis-test-web-api -am -Pintegration-test -Dtest=AuthenticationAuditPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "execution_log_sha256": {
+    "afta-cascade-native-postgres.log": "cc7963510a2249ad200004327e3c974b228bd89a913a2c43b9799a58edede0b6"
+  },
+  "limitations": [
+    "Six new cases cover one persisted Visualization referenced from an in-memory Dashboard source: apply, dry-run and no-op crossed with enclosing commit/rollback. Dashboard persistence, HTTP and bulk metadata import are not exercised.",
+    "Uses real cascade service, native admin ACL, managed target dirty checking, PostgreSQL JSONB and actual UTF-8 log collection with business scopes disabled. No explicit manager update follows cascade.",
+    "APPLY is flushed before enclosing completion: one immutable AE-023 projection per target; matching canonical log/database JSON describes both grant families and completion. This is not a net effective-access or per-SQL success claim.",
+    "Actor is native-thread UID snapshot, SYSTEM/initiatorVerified=false; source grant recipient identifiers and raw masks are excluded from records.",
+    "Other target types, multi-target/partial/atomic-denial, missing snapshots, savepoints, failure recovery, cache/cluster and production acceptance remain open.",
+    "Verification-only: 89 linked implementation commits and 24 IDs with some bounded both-sink evidence remain unchanged; FAU_GEN.1.1 remains Partial."
+  ]
+}

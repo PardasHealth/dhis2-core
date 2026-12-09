@@ -18,3 +18,5 @@ The tests invoke the public cascade service with real Dashboard, Visualization a
 | Earlier path review | [Bulk and cascade acceptance](afta-sharing-permissions-review.md#9-december-follow-up-bulk-and-cascade-acceptance) |
 
 This fixes mutation behavior before broader audit acceptance. It does not execute a database, HTTP request, Hibernate callback or either collected audit sink. Other cascade object types, mixed-object atomic/partial failures, commit/rollback, concurrency and production recovery remain open. **FAU_GEN.1.1 remains Partial evidence; 24 event IDs retain some bounded both-sink evidence, and none is newly accepted by these unit tests.**
+
+Subsequent [native cascade verification](afta-cascade-permission-verification.md) adds six controlled Visualization cases with SQL readback and matching file/database records. The unit results above retain their original scope; broader cascade and deployment acceptance remain open.
