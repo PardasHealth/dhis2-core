@@ -36,3 +36,5 @@ These bind source observations to the snapshot; they are not execution report ha
 | [Current native fixture](../../../dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/security/AuthenticationAuditPostgresTest.java) | `bd7c9cd2df73ffe37722f4a18456f28f3f0a24837f8ed2d9a8318dc4c157f908` |
 
 Subsequent [bounded MVC denial collection](afta-mvc-access-denial-dual-sink.md) implements the two explicit advice handlers and adds native both-sink/denied-state/allowed-read/commit/rollback checks. The review above retains its historical source scope; report/filter/provider/resource and production acceptance remain open.
+
+Subsequent [sharing manage E3014 collection](afta-sharing-manage-denial-dual-sink.md) adds a separate core report observation with native actor/evaluation identities, direct-service file/database/transaction evidence and non-permission-error controls. E3001, HTTP/filter/provider/resource and production acceptance remain open; the source review above retains its historical scope.
