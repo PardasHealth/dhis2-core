@@ -64,6 +64,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DataExportPipeline {
 
   private final DataExportService service;
+  private final AggregateDataAudit audit;
 
   /** Export groups extracted from other sources than the DV table as JSON */
   @NonTransactional
@@ -104,6 +105,7 @@ public class DataExportPipeline {
     } catch (IOException ex) {
       throw new UncheckedIOException(ex);
     }
+    audit.recordExport();
   }
 
   @Transactional(readOnly = true)
@@ -115,6 +117,7 @@ public class DataExportPipeline {
     } catch (IOException ex) {
       throw new UncheckedIOException(ex);
     }
+    audit.recordExport();
   }
 
   @Transactional(readOnly = true)
@@ -126,6 +129,7 @@ public class DataExportPipeline {
     } catch (IOException ex) {
       throw new UncheckedIOException(ex);
     }
+    audit.recordExport();
   }
 
   @Transactional(readOnly = true)
@@ -137,6 +141,7 @@ public class DataExportPipeline {
     } catch (IOException ex) {
       throw new UncheckedIOException(ex);
     }
+    audit.recordExport();
   }
 
   @Transactional(readOnly = true)
@@ -153,6 +158,7 @@ public class DataExportPipeline {
     } catch (IOException ex) {
       throw new UncheckedIOException(ex);
     }
+    audit.recordExport();
   }
 
   private static OutputStream wrapWithCompression(

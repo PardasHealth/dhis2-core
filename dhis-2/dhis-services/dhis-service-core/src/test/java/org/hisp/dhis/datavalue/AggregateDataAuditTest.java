@@ -151,6 +151,51 @@ class AggregateDataAuditTest {
     }
   }
 
+  // FAU_GEN.1.1-AC-044
+  @Test
+  void importPreservesStatusAndDryRun() {
+    var audit = new AggregateDataAudit(config, mapper, persistence);
+    var settings = mock(org.hisp.dhis.setting.SystemSettingsProvider.class, RETURNS_DEEP_STUBS);
+    var pipeline = new DataEntryPipeline(mock(DataEntryService.class), audit, settings,
+        mock(org.hisp.dhis.dataset.CompleteDataSetRegistrationService.class));
+    var summary = pipeline.importInputGroups(List.of(), new DataEntryGroup.Options(true, true, false),
+        false, org.hisp.dhis.scheduling.RecordingJobProgress.transitory());
+    var captor = ArgumentCaptor.forClass(Audit.class);
+    verify(persistence).persist(captor.capture());
+    var row = captor.getValue();
+    assertEquals("AE-044", row.getCode());
+    assertEquals(summary.getStatus().name(), row.getAttributes().get("outcome"));
+    assertEquals(true, row.getAttributes().get("dryRun"));
+    assertFalse(row.getAttributes().containsKey("affectedRows"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), capture.messages);
+  }
+
+  // FAU_GEN.1.1-AC-045
+  @Test
+  void exportRequiresSuccessfulWriterClose() throws Exception {
+    var service = mock(DataExportService.class);
+    var pipeline = new DataExportPipeline(service, new AggregateDataAudit(config, mapper, persistence));
+    var params = new DataExportParams.Input();
+    params.setCompression(org.hisp.dhis.common.Compression.NONE);
+    when(service.exportInGroups(params)).thenAnswer(invocation -> java.util.stream.Stream.empty());
+    assertThrows(java.io.UncheckedIOException.class, () -> pipeline.exportAsXmlGroups(params,
+        () -> new java.io.ByteArrayOutputStream() {
+          @Override
+          public void close() throws java.io.IOException {
+            throw new java.io.IOException("write failed");
+          }
+        }));
+    verifyNoInteractions(persistence);
+    assertTrue(capture.messages.isEmpty());
+    pipeline.exportAsXmlGroups(params, java.io.ByteArrayOutputStream::new);
+    var captor = ArgumentCaptor.forClass(Audit.class);
+    verify(persistence).persist(captor.capture());
+    var row = captor.getValue();
+    assertEquals("AE-045", row.getCode());
+    assertEquals("WRITTEN", row.getAttributes().get("outcome"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), capture.messages);
+  }
+
   private static final class Capture extends AbstractAppender {
     final List<String> messages = new ArrayList<>();
 

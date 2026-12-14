@@ -72,6 +72,7 @@ import org.springframework.stereotype.Component;
 public class DataEntryPipeline {
 
   private final DataEntryService service;
+  private final AggregateDataAudit audit;
   private final SystemSettingsProvider settings;
   private final CompleteDataSetRegistrationService completeDataSetRegistrationService;
 
@@ -136,13 +137,15 @@ public class DataEntryPipeline {
     // when parsing fails the input is null, this forces abort because of failed stage before
     groups = progress.nonNullStagePostCondition(groups);
 
+    ImportSummary summary;
     try {
-      return importAutoSplitAndMerge(groups, options, delete, progress);
+      summary = importAutoSplitAndMerge(groups, options, delete, progress);
     } catch (BadRequestException | ConflictException ex) {
-      ImportSummary summary = new ImportSummary(ImportStatus.ERROR);
+      summary = new ImportSummary(ImportStatus.ERROR);
       summary.addConflict(toConflict(IntStream.of(-1), ex.getCode(), ex.getArgs()));
-      return summary;
     }
+    audit.recordImport(summary.getStatus(), options.dryRun());
+    return summary;
   }
 
   /**
