@@ -45,6 +45,11 @@ import org.hisp.dhis.feedback.ForbiddenException;
 import org.hisp.dhis.test.integration.PostgresIntegrationTestBase;
 import org.hisp.dhis.trackedentity.TrackedEntityAuditQueryParams;
 import org.hisp.dhis.tracker.TestSetup;
+import org.hisp.dhis.tracker.TrackerType;
+import org.hisp.dhis.tracker.imports.bundle.persister.TrackerPersister.PersistResult;
+import org.hisp.dhis.tracker.imports.report.PersistenceReport;
+import org.hisp.dhis.tracker.imports.report.Stats;
+import org.hisp.dhis.tracker.imports.report.TrackerTypeReport;
 import org.hisp.dhis.tracker.export.enrollment.EnrollmentOperationParams;
 import org.hisp.dhis.tracker.export.enrollment.EnrollmentService;
 import org.hisp.dhis.tracker.model.Enrollment;
@@ -144,6 +149,12 @@ class DefaultTrackedEntityAuditServiceTest extends PostgresIntegrationTestBase {
 
   @org.junit.jupiter.api.io.TempDir java.nio.file.Path accessLogDirectory;
 
+  @Autowired private TrackerAccessAudit changeAudit;
+  @Autowired private org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+  // FAU_GEN.1.1-AC-030 exercises the attribute batch through a native import.
+  // FAU_GEN.1.1-AC-025, FAU_GEN.1.1-AC-026, FAU_GEN.1.1-AC-031, FAU_GEN.1.1-AC-032,
+  // FAU_GEN.1.1-AC-033, FAU_GEN.1.1-AC-034.
   // FAU_GEN.1.1-AC-027, FAU_GEN.1.1-AC-028, FAU_GEN.1.1-AC-029.
   @Test
   @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
@@ -187,26 +198,69 @@ class DefaultTrackedEntityAuditServiceTest extends PostgresIntegrationTestBase {
 
       var entity = new org.hisp.dhis.tracker.model.TrackedEntity();
       entity.setUid("PatientUid1");
+      injectSecurityContextUser(userService.getUser("tTgjgobT1oS"));
       String actor = CurrentUserUtil.getCurrentUsername();
       auditService.addTrackedEntityAudit(org.hisp.dhis.audit.AuditOperationType.DELETE, actor, entity);
       auditService.addTrackedEntityAudit(READ, actor, entity);
       auditService.addTrackedEntityAudit(
           org.hisp.dhis.audit.AuditOperationType.SEARCH, actor, java.util.List.of());
+      var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+      var expected = new java.util.HashSet<String>();
+      for (var type : java.util.List.of(TrackerType.TRACKED_ENTITY, TrackerType.ENROLLMENT, TrackerType.EVENT)) {
+        var item = new TrackerTypeReport(type);
+        item.getStats().incCreated();
+        item.getStats().incUpdated();
+        item.getStats().incDeleted();
+        var report = PersistenceReport.emptyReport();
+        report.getTypeReportMap().put(type, item);
+        int first = type == TrackerType.TRACKED_ENTITY ? 25 : type == TrackerType.ENROLLMENT ? 31 : 33;
+        expected.add("AE-0" + first + type + "CREATE");
+        expected.add("AE-0" + (first + 1) + type + "UPDATE");
+        expected.add("AE-0" + (first == 25 ? 27 : first + 1) + type + "DELETE");
+        var user = CurrentUserUtil.getCurrentUserDetails();
+        var result = new PersistResult(item, List.of(), item.getStats(), new Stats());
+        tx.executeWithoutResult(status -> {
+          changeAudit.recordWrites(result, user);
+          changeAudit.recordDeletions(report, user);
+          status.setRollbackOnly();
+        });
+        tx.executeWithoutResult(status -> {
+          changeAudit.recordWrites(result, user);
+          changeAudit.recordDeletions(report, user);
+          item.getStats().ignored();
+          changeAudit.recordWrites(result, user);
+          changeAudit.recordDeletions(report, user);
+        });
+      }
+      testSetup.importTrackerData("tracker/one_te.json");
+      testSetup.importTrackerData("tracker/one_te_with_one_attribute.json");
       var lines = java.nio.file.Files.readAllLines(file);
-      assertEquals(3, lines.size());
+      assertEquals(15, lines.size());
       var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
       for (int i = 0; i < lines.size(); i++) {
         String payload = lines.get(i).substring("SECURITY_AUDIT_RECORD ".length());
         var data = mapper.readTree(payload);
-        String code = "AE-0" + (27 + i);
-        assertEquals(code, data.get("eventId").asText());
+        String code = data.get("eventId").asText();
+        if (i < 3) {
+          assertEquals("AE-0" + (27 + i), code);
+        } else if (i >= 12) {
+          assertEquals(List.of("AE-025", "AE-026", "AE-030").get(i - 12), code);
+          assertEquals("COMMITTED", data.get("outcome").asText());
+          org.junit.jupiter.api.Assertions.assertFalse(payload.contains("IOR1AXXl24H"));
+          org.junit.jupiter.api.Assertions.assertFalse(payload.contains("original value"));
+        } else {
+          assertEquals("COMMITTED", data.get("outcome").asText());
+          assertEquals(1, data.get("batchSize").asInt());
+          org.junit.jupiter.api.Assertions.assertTrue(expected.remove(
+              code + data.get("target").asText() + data.get("operation").asText()));
+        }
         org.junit.jupiter.api.Assertions.assertFalse(payload.contains(entity.getUid()));
         var rows = accessAuditRepository.query(
             org.hisp.dhis.audit.AuditQuery.builder()
                 .uid(Set.of(data.get("recordId").asText()))
-                .code(Set.of(code))
                 .build());
         assertEquals(1, rows.size());
+        assertEquals(code, rows.get(0).getCode());
         assertEquals(payload, rows.get(0).getData());
         assertEquals(actor, rows.get(0).getCreatedBy());
       }

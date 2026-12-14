@@ -286,7 +286,7 @@ public abstract class AbstractTrackerPersister<T extends TrackerDto, V extends I
     } finally {
       DataSourceUtils.releaseConnection(conn, dataSource);
     }
-    return new PersistResult(typeReport, notifications);
+    return new PersistResult(typeReport, notifications, batch.flushed, batch.attributes);
   }
 
   private static final long[] NO_IDS = new long[0];

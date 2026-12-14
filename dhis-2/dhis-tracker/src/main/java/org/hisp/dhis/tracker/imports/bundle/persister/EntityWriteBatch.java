@@ -36,6 +36,7 @@ import org.hisp.dhis.tracker.model.Enrollment;
 import org.hisp.dhis.tracker.model.Relationship;
 import org.hisp.dhis.tracker.model.SingleEvent;
 import org.hisp.dhis.tracker.model.TrackedEntity;
+import org.hisp.dhis.tracker.imports.report.Stats;
 import org.hisp.dhis.tracker.model.TrackedEntityAttributeValue;
 import org.hisp.dhis.tracker.model.TrackedEntityProgramOwner;
 import org.hisp.dhis.tracker.model.TrackerEvent;
@@ -77,8 +78,8 @@ import org.hisp.dhis.tracker.model.TrackerEvent;
  *       (e.g. an SMS listener whose class-level {@code @Transactional} spans preheat, commit and
  *       post-import reads) would observe stale pre-import state through that session.
  *   <li>Auditing: the entity types written here are {@code @Auditable} (TEAV at scope TRACKER), and
- *       JDBC writes skip Hibernate's Post{Insert,Update,Delete}AuditListener, so no audit events
- *       are emitted for them. Deliberate trade-off: TRACKER-scope auditing is off by default, and
+ *       JDBC writes skip Hibernate's Post{Insert,Update,Delete}AuditListener, so no Hibernate audit events
+ *       are emitted for them. The bundle records aggregate security events after commit. Deliberate trade-off: TRACKER-scope auditing is off by default, and
  *       attribute-value history -- the sensitive payload -- is covered by the {@code
  *       trackedentitychangelog} rows written by {@link ChangeLogAccumulator}.
  * </ul>
@@ -101,6 +102,10 @@ class EntityWriteBatch {
   private final RelationshipWriter relationshipWriter = new RelationshipWriter();
   private final TrackedEntityProgramOwnerWriter ownershipWriter =
       new TrackedEntityProgramOwnerWriter();
+  // FAU_GEN.1.1-AC-030. Count after flush, excluding discarded staging and sensitive values.
+  final Stats flushed = new Stats();
+  final Stats attributes = new Stats();
+
   private final TeavWriter teavWriter = new TeavWriter();
 
   EntityWriteBatch(ObjectMapper objectMapper) {
@@ -215,6 +220,16 @@ class EntityWriteBatch {
     singleEventWriter.flush(conn);
     relationshipWriter.flush(conn);
     teavWriter.flush(conn);
+
+    Mark writes = mark();
+    for (var table : java.util.List.of(
+        writes.te(), writes.enrollment(), writes.trackerEvent(), writes.singleEvent())) {
+      flushed.setCreated(flushed.getCreated() + table.inserts());
+      flushed.setUpdated(flushed.getUpdated() + table.updates());
+    }
+    attributes.setCreated(attributes.getCreated() + writes.teav().inserts());
+    attributes.setUpdated(attributes.getUpdated() + writes.teav().updates());
+    attributes.setDeleted(attributes.getDeleted() + writes.teav().deletes());
 
     trackedEntityWriter.clear();
     enrollmentWriter.clear();

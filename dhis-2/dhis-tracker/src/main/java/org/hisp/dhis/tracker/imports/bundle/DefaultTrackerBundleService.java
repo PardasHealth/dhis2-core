@@ -64,6 +64,7 @@ import org.hisp.dhis.tracker.imports.preheat.supplier.OptionValueSupplier;
 import org.hisp.dhis.tracker.imports.programrule.ProgramRuleService;
 import org.hisp.dhis.tracker.imports.programrule.executor.enrollment.AssignAttributeExecutor;
 import org.hisp.dhis.tracker.imports.programrule.executor.event.AssignDataValueExecutor;
+import org.hisp.dhis.tracker.audit.TrackerAccessAudit;
 import org.hisp.dhis.tracker.imports.report.PersistenceReport;
 import org.hisp.dhis.tracker.imports.report.TrackerTypeReport;
 import org.hisp.dhis.user.UserDetails;
@@ -101,6 +102,7 @@ public class DefaultTrackerBundleService implements TrackerBundleService {
   private final OptionValueSupplier optionValueSupplier;
 
   private final ObjectMapper mapper;
+  private final TrackerAccessAudit accessAudit;
 
   @Nonnull
   @Override
@@ -237,6 +239,8 @@ public class DefaultTrackerBundleService implements TrackerBundleService {
             .flatMap(r -> r.notifications().stream())
             .toList();
 
+    Stream.of(trackedEntities, enrollments, trackerEvents, singleEvents)
+        .forEach(result -> accessAudit.recordWrites(result, bundle.getUser()));
     return new CommitResult(report, notifications);
   }
 
@@ -301,11 +305,13 @@ public class DefaultTrackerBundleService implements TrackerBundleService {
         deletionService.deleteRelationships(
             bundle.getRelationships().stream().map(TrackerDto::getUID).toList());
 
-    return new PersistenceReport(
+    PersistenceReport report = new PersistenceReport(
         trackedEntitiesReport,
         enrollmentsReport,
         trackerEventsReport,
         singleEventsReport,
         relationshipsReport);
+    accessAudit.recordDeletions(report, bundle.getUser());
+    return report;
   }
 }

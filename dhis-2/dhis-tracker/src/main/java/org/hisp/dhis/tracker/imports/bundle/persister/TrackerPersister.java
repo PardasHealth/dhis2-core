@@ -33,6 +33,7 @@ import java.util.List;
 import org.hisp.dhis.tracker.imports.bundle.TrackerBundle;
 import org.hisp.dhis.tracker.imports.domain.TrackerDto;
 import org.hisp.dhis.tracker.imports.notification.EntityNotifications;
+import org.hisp.dhis.tracker.imports.report.Stats;
 import org.hisp.dhis.tracker.imports.report.TrackerTypeReport;
 
 /**
@@ -42,7 +43,15 @@ import org.hisp.dhis.tracker.imports.report.TrackerTypeReport;
  */
 public interface TrackerPersister<T extends TrackerDto, V> {
 
-  record PersistResult(TrackerTypeReport report, List<EntityNotifications> notifications) {}
+  record PersistResult(
+      TrackerTypeReport report,
+      List<EntityNotifications> notifications,
+      Stats flushed,
+      Stats attributes) {
+    public PersistResult(TrackerTypeReport report, List<EntityNotifications> notifications) {
+      this(report, notifications, new Stats(), new Stats());
+    }
+  }
 
   /**
    * Persist one of the collections in the provided Tracker Bundle. Each class implementing this

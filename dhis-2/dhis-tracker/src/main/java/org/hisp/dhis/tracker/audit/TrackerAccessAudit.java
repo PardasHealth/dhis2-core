@@ -41,13 +41,18 @@ import org.hisp.dhis.audit.*;
 import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.SecurityAuditPersistence;
+import org.hisp.dhis.tracker.imports.bundle.persister.TrackerPersister.PersistResult;
+import org.hisp.dhis.tracker.imports.report.PersistenceReport;
+import org.hisp.dhis.user.UserDetails;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** FAU_GEN.1.1-AC-027, FAU_GEN.1.1-AC-028, FAU_GEN.1.1-AC-029. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-class TrackerAccessAudit {
+public class TrackerAccessAudit {
   private final DhisConfigurationProvider config;
   private final ObjectMapper mapper;
   private final SecurityAuditPersistence persistence;
@@ -62,6 +67,70 @@ class TrackerAccessAudit {
           default -> null;
         };
     if (eventId == null) return;
+    write(eventId, username, batchSize, type.name(), "TRACKED_ENTITY",
+        type == AuditOperationType.DELETE ? "REQUESTED" : "OBSERVED");
+  }
+
+  // FAU_GEN.1.1-AC-025, FAU_GEN.1.1-AC-026, FAU_GEN.1.1-AC-027,
+  // FAU_GEN.1.1-AC-031, FAU_GEN.1.1-AC-032, FAU_GEN.1.1-AC-033, FAU_GEN.1.1-AC-034.
+  // FAU_GEN.1.1-AC-030 covers attribute writes from both entity and enrollment imports.
+  public void recordWrites(PersistResult result, UserDetails user) {
+    String actor = user == null ? null : user.getUsername();
+    var type = result.report().getTrackerType();
+    var writes = result.flushed();
+    switch (type) {
+      case TRACKED_ENTITY -> {
+        afterCommit("AE-025", actor, writes.getCreated(), "CREATE", type.name());
+        afterCommit("AE-026", actor, writes.getUpdated(), "UPDATE", type.name());
+      }
+      case ENROLLMENT -> {
+        afterCommit("AE-031", actor, writes.getCreated(), "CREATE", type.name());
+        afterCommit("AE-032", actor, writes.getUpdated(), "UPDATE", type.name());
+      }
+      case EVENT -> {
+        afterCommit("AE-033", actor, writes.getCreated(), "CREATE", type.name());
+        afterCommit("AE-034", actor, writes.getUpdated(), "UPDATE", type.name());
+      }
+      default -> { return; }
+    }
+    var attributes = result.attributes();
+    afterCommit("AE-030", actor, attributes.getCreated(), "CREATE", "TRACKED_ENTITY_ATTRIBUTE");
+    afterCommit("AE-030", actor, attributes.getUpdated(), "UPDATE", "TRACKED_ENTITY_ATTRIBUTE");
+    afterCommit("AE-030", actor, attributes.getDeleted(), "DELETE", "TRACKED_ENTITY_ATTRIBUTE");
+  }
+
+  public void recordDeletions(PersistenceReport report, UserDetails user) {
+    String actor = user == null ? null : user.getUsername();
+    report.getTypeReportMap().forEach((type, result) -> {
+      String code = switch (type) {
+        case TRACKED_ENTITY -> "AE-027";
+        case ENROLLMENT -> "AE-032";
+        case EVENT -> "AE-034";
+        default -> null;
+      };
+      if (code != null) {
+        afterCommit(code, actor, result.getStats().getDeleted(), "DELETE", type.name());
+      }
+    });
+  }
+
+  private void afterCommit(String code, String actor, int count, String operation, String target) {
+    if (count <= 0) return;
+    if (!TransactionSynchronizationManager.isSynchronizationActive()
+        || !TransactionSynchronizationManager.isActualTransactionActive()) {
+      log.error("TRACKER_ACCESS_AUDIT_FAILURE eventId={} action=NO_TRANSACTION", code);
+      return;
+    }
+    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+      @Override
+      public void afterCommit() {
+        write(code, actor, count, operation, target, "COMMITTED");
+      }
+    });
+  }
+
+  private void write(String eventId, String username, int batchSize, String operation,
+      String target, String outcome) {
 
     try {
       boolean logs = config.isEnabled(ConfigurationKey.AUDIT_LOGGER);
@@ -76,11 +145,10 @@ class TrackerAccessAudit {
       fields.put("occurredAt", now.toString());
       fields.put("actor", username);
       fields.put("actorSource", "TRACKER_CALLER_USERNAME");
-      fields.put("operation", type.name());
-      fields.put("target", "TRACKED_ENTITY");
+      fields.put("operation", operation);
+      fields.put("target", target);
       fields.put("batchSize", batchSize);
-      // The delete hook runs before mutation. Never assert a successful delete or export.
-      fields.put("outcome", type == AuditOperationType.DELETE ? "REQUESTED" : "OBSERVED");
+      fields.put("outcome", outcome);
       String payload = mapper.writeValueAsString(fields);
       if (logs) log.info("SECURITY_AUDIT_RECORD {}", payload);
       if (database) {
