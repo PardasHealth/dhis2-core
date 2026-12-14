@@ -122,6 +122,7 @@ Latest recorded work (14 December 2026): **37 of the 62 event IDs have some boun
 | AE-027–029 | [Service calls](afta-tracker-2026-12-14.md) match log and PostgreSQL for deletion requests, reads and empty searches. | Confirm actual caller paths and deletion outcome. |
 | AE-025–027, AE-030–034 | [Tracker writes](afta-flush-2026-12-14.md) check both sinks after commit, including a real tracked entity import. | Exercise remaining operation paths with actual mutations. |
 | AE-040–043 | [Aggregate actions](afta-aggregate-2026-12-14.md) capture matching log and mock persistence calls. | Verify actual SQL paths, durable storage and rejection semantics. |
+| AE-037 | [CSV export](afta-export-2026-12-14.md) captures server writer returns. | Verify live downloads, PostgreSQL and other formats. |
 | Remaining IDs | The [generation survey](afta-audit-generation-survey.md) identifies general CRUD, route and configuration paths. The original source labels are retained above. | Map and execute each specific event, its composite actions where applicable, configuration and both-sink evidence. No per-event both-sink acceptance has been established here. |
 
 Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.

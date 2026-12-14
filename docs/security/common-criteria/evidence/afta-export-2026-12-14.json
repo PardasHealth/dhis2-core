@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "05f3262ddcc036b372aa1d8743e69fceb2a125be",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks.",
+  "command": "mvn -nsu -ntp -pl dhis-test-web-api -am -Punit-test -Dtest=AggregateDataAuditTest,TrackerAccessAuditTest,TrackedEntitiesExportControllerUnitTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-test-web-api/src/test/java/org/hisp/dhis/webapi/controller/tracker/export/trackedentity/TrackedEntitiesExportControllerUnitTest.java": "787a957e0c616ba93688db61636324a7b13006ba84d16955265eba1c892d1be7",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/TrackerAccessAudit.java": "43ece5aeede89c21a241a62bdad11bf538b0e7cb47a66e548f8cbb2ff0343679",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/TrackerAccessAuditTest.java": "10066220842a0d0789448f77e2f1dfafaacb2c5f71383a34151b97af143c04bf",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/tracker/export/trackedentity/TrackedEntitiesExportController.java": "9c7ede606a65151855ae42d8aaf447856f03d7e1ef699acca4cc211082822b6e"
+  },
+  "suites": [
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackerAccessAuditTest",
+      "report_sha256": "bda838c804439c8b0fdc7209d2db76b87de20734ec9cf9c8aac698de2d822294",
+      "cases": [
+        "respectsIndependentDestinations(boolean, boolean)[1]",
+        "respectsIndependentDestinations(boolean, boolean)[2]",
+        "respectsIndependentDestinations(boolean, boolean)[3]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[1]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[2]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[3]",
+        "databaseFailureRetainsLogWithoutPrivateDiagnostics",
+        "exportRecordsWriterOutcomeInBothDestinations"
+      ]
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.webapi.controller.tracker.export.trackedentity.TrackedEntitiesExportControllerUnitTest",
+      "report_sha256": "bade34edc6d0a18845e6f4cd157100366d91ffa853d8ecf25d52207048c95575",
+      "cases": [
+        "shouldFailInstantiatingControllerIfAnyOrderableFieldIsUnsupported",
+        "recordsOnlyCompletedCsvWriters"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-037"
+  ]
+}

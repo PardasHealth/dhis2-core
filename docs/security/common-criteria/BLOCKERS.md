@@ -5,7 +5,6 @@
 Resolve each listed prerequisite before claiming coverage. Missing evidence does not establish that functionality is absent.
 
 - [FAU_GEN.1.1-AC-003](requirements/FAU_GEN.1.1.md) AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-037](requirements/FAU_GEN.1.1.md) AE-037 Patient data export. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-038](requirements/FAU_GEN.1.1.md) AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-039](requirements/FAU_GEN.1.1.md) AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-044](requirements/FAU_GEN.1.1.md) AE-044 Bulk data import. Verify the trigger and matching log and audit database records.

@@ -2080,6 +2080,13 @@
           "trace": "afta-aggregate-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "7ecf336bd4ac8c6908819fc8783ddb2291e89525"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks.",
+          "trace": "afta-export-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "05f3262ddcc036b372aa1d8743e69fceb2a125be"
         }
       ],
       "verification_followups": [

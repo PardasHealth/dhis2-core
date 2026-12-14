@@ -344,13 +344,13 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Source review](../afta-tracker-ownership-transfer-review.md) maps manager/history and other writers. [Immutable producer foundation](../afta-tracker-ownership-transfer-producer.md) precedes [canonical both-sink collection](../afta-tracker-ownership-transfer-dual-sink.md), which adds matching real file/database records and owner/history SQL controls across enclosing completion.
 
-### FAU_GEN.1.1-AC-037 · HIGH · Blocked
+### FAU_GEN.1.1-AC-037 · HIGH · Partially Implemented
 
 AE-037 Patient data export. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-038 · HIGH · Blocked
 
@@ -741,6 +741,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`c8b4d88ffe`](https://github.com/PardasHealth/dhis2-core/commit/c8b4d88ffe61717bdb4067efb90c82c98075fae1) [afta-tracker-2026-12-14.md](../afta-tracker-2026-12-14.md)
 - [`6baf023ade`](https://github.com/PardasHealth/dhis2-core/commit/6baf023adea8f5f3f284055c59c87fd14b967670) [afta-flush-2026-12-14.md](../afta-flush-2026-12-14.md)
 - [`7ecf336bd4`](https://github.com/PardasHealth/dhis2-core/commit/7ecf336bd4ac8c6908819fc8783ddb2291e89525) [afta-aggregate-2026-12-14.md](../afta-aggregate-2026-12-14.md)
+- [`05f3262ddc`](https://github.com/PardasHealth/dhis2-core/commit/05f3262ddcc036b372aa1d8743e69fceb2a125be) [afta-export-2026-12-14.md](../afta-export-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)
