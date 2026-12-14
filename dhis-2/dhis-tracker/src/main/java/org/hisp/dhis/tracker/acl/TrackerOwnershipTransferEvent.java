@@ -34,11 +34,12 @@ import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 /**
- * Immutable identifiers for an explicit manager transfer whose update returned normally.
+ * Immutable identifiers for permanent transfers and emergency temporary ownership.
  * Publication does not establish transaction completion or either audit sink's collection.
  */
 @Getter
 public class TrackerOwnershipTransferEvent extends ApplicationEvent {
+  private final boolean temporary;
   private final String actorUid;
   private final String trackedEntityUid;
   private final String programUid;
@@ -53,10 +54,22 @@ public class TrackerOwnershipTransferEvent extends ApplicationEvent {
       String previousOrgUnitUid,
       String requestedOrgUnitUid) {
     super(owner);
+    this.temporary = false;
     this.actorUid = actorUid;
     this.trackedEntityUid = Objects.requireNonNull(trackedEntityUid);
     this.programUid = Objects.requireNonNull(programUid);
     this.previousOrgUnitUid = Objects.requireNonNull(previousOrgUnitUid);
     this.requestedOrgUnitUid = Objects.requireNonNull(requestedOrgUnitUid);
+  }
+  // FAU_GEN.1.1-AC-035. Never retain the free-text emergency justification.
+  TrackerOwnershipTransferEvent(
+      Object owner, String actorUid, String trackedEntityUid, String programUid) {
+    super(owner);
+    this.temporary = true;
+    this.actorUid = actorUid;
+    this.trackedEntityUid = Objects.requireNonNull(trackedEntityUid);
+    this.programUid = Objects.requireNonNull(programUid);
+    this.previousOrgUnitUid = null;
+    this.requestedOrgUnitUid = null;
   }
 }

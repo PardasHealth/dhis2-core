@@ -259,6 +259,15 @@ public class DefaultTrackerOwnershipManager implements TrackerOwnershipManager {
     programTempOwnerStore.addProgramTempOwner(programTempOwner);
     tempOwnerCache.invalidate(
         getTempOwnershipCacheKey(trackedEntity.getUid(), program.getUid(), user.getUid()));
+
+    // FAU_GEN.1.1-AC-035 is independent of the legacy per-type history switch.
+    try {
+      auditPublisher.publishEvent(
+          new TrackerOwnershipTransferEvent(
+              auditPublisher, user.getUid(), trackedEntity.getUid(), program.getUid()));
+    } catch (RuntimeException e) {
+      log.error("TEMPORARY_OWNERSHIP_OBSERVER_FAILURE eventId=AE-035 action=RECORD_NOT_CONFIRMED");
+    }
   }
 
   private void validateTrackedEntity(TrackedEntity trackedEntity, UserDetails user)

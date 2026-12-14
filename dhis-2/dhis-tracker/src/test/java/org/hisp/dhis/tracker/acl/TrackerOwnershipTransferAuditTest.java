@@ -108,6 +108,30 @@ class TrackerOwnershipTransferAuditTest {
     assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
   }
 
+  // FAU_GEN.1.1-AC-035, FAU_GEN.1.2-AC-002 and FAU_GEN.2.1-AC-002.
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {0, 1})
+  void emergencyGrantRecordsCallerAndCompletionInBothSinks(int status) throws Exception {
+    transaction(false);
+    listener().onApplicationEvent(
+        new TrackerOwnershipTransferEvent(owner, "ActorUid001", "TrackedUid1", "ProgramUid1"));
+    verifyNoInteractions(persistence);
+    complete(status);
+    var audit = record();
+    var data = mapper.readTree(audit.getData());
+    assertEquals("AE-035", audit.getCode());
+    assertEquals("TEMPORARY_OWNERSHIP_GRANT", data.get("operation").asText());
+    assertEquals("ActorUid001", data.get("actorUid").asText());
+    assertEquals("TrackedUid1", data.get("trackedEntityUid").asText());
+    assertEquals("ProgramUid1", data.get("programUid").asText());
+    assertEquals(status == 0 ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
+    assertEquals(audit.getCreatedAt().toInstant(java.time.ZoneOffset.UTC).toString(),
+        data.get("occurredAt").asText());
+    assertFalse(data.has("reason"));
+    assertFalse(data.has("previousOrgUnitUid"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
+  }
+
   @Test
   void noTransactionDoesNotInventVerification() throws Exception {
     listener().onApplicationEvent(event(owner));

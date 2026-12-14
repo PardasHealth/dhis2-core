@@ -73,6 +73,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class DefaultTrackerOwnershipManagerTest {
 
+  @Mock private org.springframework.context.ApplicationEventPublisher auditPublisher;
+
   @Mock private UserService userService;
 
   @Mock private TrackedEntityProgramOwnerService trackedEntityProgramOwnerService;
@@ -129,6 +131,8 @@ class DefaultTrackerOwnershipManagerTest {
             organisationUnitService,
             manager,
             aclService);
+    org.springframework.test.util.ReflectionTestUtils.setField(
+        trackerOwnershipManager, "auditPublisher", auditPublisher);
 
     orgUnit = createOrganisationUnit("org unit");
     orgUnit.setPath(orgUnit.getUid());
@@ -140,6 +144,7 @@ class DefaultTrackerOwnershipManagerTest {
         .thenReturn(program);
 
     User user = new User();
+    user.setUid("ActorUid001");
     user.setTeiSearchOrganisationUnits(Set.of(orgUnit));
     userDetails = UserDetails.fromUser(user);
     reason = "breaking the glass";
@@ -181,6 +186,14 @@ class DefaultTrackerOwnershipManagerTest {
     trackerOwnershipManager.grantTemporaryOwnership(
         trackedEntity.getUID(), program.getUID(), reason);
 
+    // FAU_GEN.1.1-AC-035. Legacy history stays off while security collection remains active.
+    var captured = org.mockito.ArgumentCaptor.forClass(TrackerOwnershipTransferEvent.class);
+    verify(auditPublisher).publishEvent(captured.capture());
+    var event = captured.getValue();
+    org.junit.jupiter.api.Assertions.assertTrue(event.isTemporary());
+    org.junit.jupiter.api.Assertions.assertEquals(trackedEntity.getUid(), event.getTrackedEntityUid());
+    org.junit.jupiter.api.Assertions.assertEquals(program.getUid(), event.getProgramUid());
+    org.junit.jupiter.api.Assertions.assertEquals(userDetails.getUid(), event.getActorUid());
     verify(programTempOwnershipAuditStore, never())
         .addProgramTempOwnershipAudit(any(ProgramTempOwnershipAudit.class));
   }

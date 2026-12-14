@@ -116,7 +116,8 @@ public class TrackerOwnershipTransferAuditListener
       record(event, outcome, observed, readOnly, logEnabled, databaseEnabled);
     } catch (RuntimeException e) {
       log.error(
-          "OWNERSHIP_TRANSFER_AUDIT_OBSERVER_FAILURE eventId=AE-036 action=RECORD_NOT_CONFIRMED");
+          "OWNERSHIP_TRANSFER_AUDIT_OBSERVER_FAILURE eventId={} action=RECORD_NOT_CONFIRMED",
+          event.isTemporary() ? "AE-035" : "AE-036");
     }
   }
 
@@ -127,7 +128,8 @@ public class TrackerOwnershipTransferAuditListener
       boolean readOnly,
       boolean logEnabled,
       boolean databaseEnabled) {
-    String eventId = "AE-036";
+    // FAU_GEN.1.1-AC-035, FAU_GEN.1.2-AC-002 and FAU_GEN.2.1-AC-002.
+    String eventId = event.isTemporary() ? "AE-035" : "AE-036";
     String recordId = UUID.randomUUID().toString();
     Instant occurredAt = Instant.now();
     Map<String, Object> fields = new LinkedHashMap<>();
@@ -137,14 +139,17 @@ public class TrackerOwnershipTransferAuditListener
     fields.put("stagedAt", Instant.ofEpochMilli(event.getTimestamp()).toString());
     fields.put("actor", "SYSTEM");
     fields.put("initiatorVerified", false);
-    String operation = "OWNERSHIP_TRANSFER_REQUEST";
+    String operation =
+        event.isTemporary() ? "TEMPORARY_OWNERSHIP_GRANT" : "OWNERSHIP_TRANSFER_REQUEST";
     String stateScope = "EXPLICIT_MANAGER_UPDATE_RETURNED";
     fields.put("operation", operation);
     fields.put("stateScope", stateScope);
     fields.put("trackedEntityUid", event.getTrackedEntityUid());
     fields.put("programUid", event.getProgramUid());
-    fields.put("previousOrgUnitUid", event.getPreviousOrgUnitUid());
-    fields.put("requestedOrgUnitUid", event.getRequestedOrgUnitUid());
+    if (!event.isTemporary()) {
+      fields.put("previousOrgUnitUid", event.getPreviousOrgUnitUid());
+      fields.put("requestedOrgUnitUid", event.getRequestedOrgUnitUid());
+    }
     boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
     fields.put(
         "actorSource", knownActor ? "NATIVE_THREAD_UID_SNAPSHOT" : "UNRESOLVED_NATIVE_THREAD");
