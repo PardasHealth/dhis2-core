@@ -70,12 +70,28 @@ class DefaultAppManagerTest {
   @Mock private I18nManager i18nManager;
   @Mock private BundledAppManager bundledAppInstaller;
   @Mock private LocaleManager localeManager;
+  @Mock private org.hisp.dhis.security.OperationalAudit audit;
 
   private AppManager appManager;
 
   @BeforeEach
   void beforeEach() {
     requiredByAllTests();
+  }
+
+  // FAU_GEN.1.1-AC-058
+  @Test
+  void failedInstallAndMissingAppRemovalDoNotReportSuccess() {
+    var app = Mockito.mock(App.class);
+    when(app.getAppState()).thenReturn(AppStatus.INSTALLATION_FAILED);
+    when(app.getKey()).thenReturn("missing");
+    var file = new java.io.File("test.zip");
+    when(blobStoreAppStorageService.installApp(file, appCache, null, true)).thenReturn(app);
+    appManager.installApp(file);
+    Mockito.verify(audit).installation(AppStatus.INSTALLATION_FAILED);
+    org.junit.jupiter.api.Assertions.assertFalse(appManager.deleteApp(app, false));
+    Mockito.verify(audit).removal(false);
+    Mockito.verifyNoMoreInteractions(audit);
   }
 
   @Test
@@ -119,7 +135,7 @@ class DefaultAppManagerTest {
     doReturn(cacheBuilder).when(cacheBuilderProvider).newCacheBuilder();
     doReturn(cacheBuilder).when(cacheBuilder).forRegion("appCache");
     doReturn(appCache).when(cacheBuilder).build();
-    doReturn(new Locale("en")).when(localeManager).getCurrentLocale();
+    Mockito.lenient().doReturn(new Locale("en")).when(localeManager).getCurrentLocale();
 
     appManager =
         new DefaultAppManager(
@@ -130,7 +146,8 @@ class DefaultAppManagerTest {
             cacheBuilderProvider,
             i18nManager,
             localeManager,
-            bundledAppInstaller);
+            bundledAppInstaller,
+            audit);
   }
 
   /**

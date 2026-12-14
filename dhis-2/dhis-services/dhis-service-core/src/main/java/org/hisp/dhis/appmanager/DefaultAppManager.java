@@ -115,6 +115,7 @@ public class DefaultAppManager implements AppManager {
   @Autowired private ObjectMapper jsonMapper;
   @Autowired private LocaleManager localeManager;
 
+  private final org.hisp.dhis.security.OperationalAudit audit;
   private final DhisConfigurationProvider dhisConfigurationProvider;
   private final AppHubService appHubService;
   private final AppStorageService blobStoreAppStorageService;
@@ -136,7 +137,9 @@ public class DefaultAppManager implements AppManager {
       CacheBuilderProvider cacheBuilderProvider,
       I18nManager i18nManager,
       LocaleManager localeManager,
-      BundledAppManager bundledAppManager) {
+      BundledAppManager bundledAppManager,
+      org.hisp.dhis.security.OperationalAudit audit) {
+    this.audit = audit;
 
     checkNotNull(dhisConfigurationProvider);
     checkNotNull(blobStoreAppStorageService);
@@ -532,6 +535,7 @@ public class DefaultAppManager implements AppManager {
         String.format(
             "Installed App with AppHub ID %s (status: %s)", app.getAppHubId(), app.getAppState()));
     cacheApp(app);
+    audit.installation(app.getAppState());
     return app;
   }
 
@@ -601,11 +605,13 @@ public class DefaultAppManager implements AppManager {
   public boolean deleteApp(@Nonnull App app, boolean deleteAppData) {
     Optional<App> appOpt = appCache.get(app.getKey());
     if (appOpt.isEmpty()) {
+      audit.removal(false);
       return false;
     }
 
     // Originally bundled apps cannot be deleted, only overridden bundled apps can be deleted.
     if (bundledAppManager.isOriginallyBundledApp(appOpt.get())) {
+      audit.removal(false);
       return false;
     }
 
@@ -623,7 +629,7 @@ public class DefaultAppManager implements AppManager {
     if (deleteAppData) {
       deleteAppData(app);
     }
-
+    audit.removal(true);
     return true;
   }
 

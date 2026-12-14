@@ -70,6 +70,7 @@ import org.springframework.web.client.RestTemplate;
 @RequiredArgsConstructor
 public class DefaultSynchronizationManager implements SynchronizationManager {
   private static final String HEADER_AUTHORIZATION = "Authorization";
+  private final org.hisp.dhis.security.OperationalAudit audit;
   private final DataExportPipeline dataExportPipeline;
   private final DataValueService dataValueService;
   private final MetadataImportService importService;
@@ -184,6 +185,7 @@ public class DefaultSynchronizationManager implements SynchronizationManager {
       }
     }
 
+    audit.push(summary == null ? null : summary.getStatus());
     return summary;
   }
 
@@ -208,8 +210,10 @@ public class DefaultSynchronizationManager implements SynchronizationManager {
     importParams.setSkipSharing(true);
     importParams.setAtomicMode(AtomicMode.NONE);
 
-    return importService.importMetadata(
+    ImportReport report = importService.importMetadata(
         importParams,
         new MetadataObjects().addMetadata(schemaService.getMetadataSchemas(), metadata));
+    audit.pull(report == null ? null : report.getStatus());
+    return report;
   }
 }
