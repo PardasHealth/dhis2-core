@@ -719,6 +719,8 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
 
   @ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
+    "TEMPORARY,false",
+    "TEMPORARY,true",
     "APPLY,false",
     "APPLY,true",
     "SAME_OWNER,false",
@@ -768,7 +770,14 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
       String programUid = programA.getUid();
       String oldOrgUid = organisationUnitA.getUid();
       String newOrgUid = organisationUnitB.getUid();
-      String actorUid = getAdminUser().getUid();
+      // FAU_GEN.1.1-AC-035, FAU_GEN.1.2-AC-002 and FAU_GEN.2.1-AC-002.
+      boolean temporary = mode.equals("TEMPORARY");
+      if (temporary) {
+        userB.setTeiSearchOrganisationUnits(Set.of(organisationUnitA));
+        userService.updateUser(userB);
+        userDetailsB = UserDetails.fromUser(userB);
+      }
+      String actorUid = temporary ? userDetailsB.getUid() : getAdminUser().getUid();
       String oldHistoryActor =
           trackedEntityProgramOwnerService
               .getTrackedEntityProgramOwner(trackedEntityA1, programA)
@@ -788,9 +797,14 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
       new org.springframework.transaction.support.TransactionTemplate(ownershipAuditTransactions)
           .executeWithoutResult(
               status -> {
-                if (mode.equals("DENIED")) injectSecurityContext(userDetailsB);
+                if (temporary || mode.equals("DENIED")) injectSecurityContext(userDetailsB);
                 var te = manager.get(TrackedEntity.class, teUid);
-                if (mode.equals("APPLY"))
+                if (temporary)
+                  Assertions.assertDoesNotThrow(
+                      () ->
+                          trackerOwnershipManager.grantTemporaryOwnership(
+                              UID.of(teUid), UID.of(programUid), "private justification"));
+                else if (mode.equals("APPLY"))
                   Assertions.assertDoesNotThrow(
                       () ->
                           trackerOwnershipManager.transferOwnership(
@@ -826,12 +840,15 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
           canonicalOwnershipRows().stream()
               .filter(row -> !baseline.contains(row.getUid()))
               .toList();
-      assertEquals(mode.equals("APPLY") ? 1 : 0, added.size());
-      if (mode.equals("APPLY")) {
+      assertEquals(temporary || mode.equals("APPLY") ? 1 : 0, added.size());
+      if (temporary || mode.equals("APPLY")) {
         var row = added.get(0);
         var data = new com.fasterxml.jackson.databind.ObjectMapper().readTree(row.getData());
-        assertEquals("AE-036", row.getCode());
-        assertEquals("OWNERSHIP_TRANSFER_REQUEST", data.get("operation").asText());
+        assertEquals(temporary ? "AE-035" : "AE-036", row.getCode());
+        assertEquals(
+            temporary ? "TEMPORARY_OWNERSHIP_GRANT" : "OWNERSHIP_TRANSFER_REQUEST",
+            data.get("operation").asText());
+        assertFalse(row.getData().contains("private justification"));
         assertEquals("EXPLICIT_MANAGER_UPDATE_RETURNED", data.get("stateScope").asText());
         assertEquals(commit ? "COMMITTED" : "ROLLED_BACK", data.get("outcome").asText());
         assertEquals("ENCLOSING_SPRING_TRANSACTION", data.get("completionScope").asText());
@@ -839,8 +856,10 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
         assertEquals("NATIVE_THREAD_UID_SNAPSHOT", data.get("actorSource").asText());
         assertEquals(teUid, data.get("trackedEntityUid").asText());
         assertEquals(programUid, data.get("programUid").asText());
-        assertEquals(oldOrgUid, data.get("previousOrgUnitUid").asText());
-        assertEquals(newOrgUid, data.get("requestedOrgUnitUid").asText());
+        if (!temporary) {
+          assertEquals(oldOrgUid, data.get("previousOrgUnitUid").asText());
+          assertEquals(newOrgUid, data.get("requestedOrgUnitUid").asText());
+        }
         assertTrue(data.get("transactionObserved").asBoolean());
         assertFalse(data.get("initiatorVerified").asBoolean());
         for (String field :
@@ -895,7 +914,7 @@ class TrackerOwnershipTransferManagerTest extends PostgresIntegrationTestBase {
   private List<org.hisp.dhis.audit.Audit> canonicalOwnershipRows() {
     return ownershipAuditRepository.query(
         org.hisp.dhis.audit.AuditQuery.builder()
-            .code(Set.of("AE-036"))
+            .code(Set.of("AE-035", "AE-036"))
             .klass(
                 Set.of(
                     org.hisp.dhis.tracker.acl.TrackerOwnershipTransferAuditListener.class

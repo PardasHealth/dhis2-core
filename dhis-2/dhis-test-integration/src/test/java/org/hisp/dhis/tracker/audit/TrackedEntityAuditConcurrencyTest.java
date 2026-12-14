@@ -143,6 +143,7 @@ class TrackedEntityAuditConcurrencyTest extends PostgresIntegrationTestBase {
     assertEquals(List.of(), failures, "concurrent reads failed");
 
     await()
+        .pollInSameThread() // FAU_SAR.2.1-AC-002 requires the authenticated reviewer context.
         .atMost(30, TimeUnit.SECONDS)
         .untilAsserted(
             () ->

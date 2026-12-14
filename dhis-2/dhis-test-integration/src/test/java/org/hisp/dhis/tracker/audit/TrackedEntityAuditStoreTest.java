@@ -109,6 +109,8 @@ class TrackedEntityAuditStoreTest extends PostgresIntegrationTestBase {
         new TrackedEntityAuditQueryParams().setTrackedEntities(List.of("WGW7UnVcIIb"));
 
     assertContainsOnly(List.of(auditA, auditB), store.getTrackedEntityAudit(params));
+    // FAU_SAR.2.1-AC-002 and FAU_SAR.1.1-AC-002. Candidate UIDs are distinct and filtered.
+    assertEquals(List.of("WGW7UnVcIIb"), store.getMatchingTrackedEntityUids(params));
 
     params = new TrackedEntityAuditQueryParams().setUsers(List.of("userA"));
 
@@ -131,5 +133,6 @@ class TrackedEntityAuditStoreTest extends PostgresIntegrationTestBase {
             .setUsers(List.of("userA"));
 
     assertContainsOnly(List.of(auditA), store.getTrackedEntityAudit(params));
+    assertEquals(List.of("WGW7UnVcIIb"), store.getMatchingTrackedEntityUids(params));
   }
 }

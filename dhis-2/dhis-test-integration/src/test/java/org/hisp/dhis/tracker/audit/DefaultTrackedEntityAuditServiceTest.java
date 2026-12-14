@@ -99,6 +99,7 @@ class DefaultTrackedEntityAuditServiceTest extends PostgresIntegrationTestBase {
             .trackedEntities(Set.of(trackedEntity))
             .build());
     await()
+        .pollInSameThread() // FAU_SAR.2.1-AC-002 requires the authenticated reviewer context.
         .atMost(TIMEOUT, TimeUnit.SECONDS)
         .until(() -> auditService.getTrackedEntityAuditsCount(params) == countBeforeTest + 1);
 

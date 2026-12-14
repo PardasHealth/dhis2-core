@@ -134,6 +134,19 @@ public class HibernateTrackedEntityAuditStore extends HibernateGenericStore<Trac
         .intValue();
   }
 
+  @Override
+  public List<String> getMatchingTrackedEntityUids(TrackedEntityAuditQueryParams params) {
+    CriteriaBuilder builder = getCriteriaBuilder();
+    var query = builder.createQuery(String.class);
+    var root = query.from(TrackedEntityAudit.class);
+    query.select(root.get("trackedEntity")).distinct(true);
+    query.where(
+        getTrackedEntityPredicates(params, builder).stream()
+            .map(predicate -> predicate.apply(root))
+            .toArray(Predicate[]::new));
+    return getSession().createQuery(query).getResultList();
+  }
+
   private List<Function<Root<TrackedEntityAudit>, Predicate>> getTrackedEntityPredicates(
       TrackedEntityAuditQueryParams params, CriteriaBuilder builder) {
     List<Function<Root<TrackedEntityAudit>, Predicate>> predicates = new ArrayList<>();

@@ -99,19 +99,45 @@ public class DefaultTrackedEntityAuditService implements TrackedEntityAuditServi
   @Override
   @Transactional(readOnly = true)
   public List<TrackedEntityAudit> getTrackedEntityAudits(TrackedEntityAuditQueryParams params) {
-    UserDetails currentUser = CurrentUserUtil.getCurrentUserDetails();
-    return trackedEntityAuditStore.getTrackedEntityAudit(params).stream()
-        .filter(
-            a ->
-                trackerAccessManager
-                    .canRead(currentUser, manager.get(TrackedEntity.class, a.getTrackedEntity()))
-                    .isEmpty())
-        .toList();
+    var permitted = readableQuery(params);
+    return permitted == null ? List.of() : trackedEntityAuditStore.getTrackedEntityAudit(permitted);
   }
 
   @Override
   @Transactional(readOnly = true)
   public int getTrackedEntityAuditsCount(TrackedEntityAuditQueryParams params) {
-    return trackedEntityAuditStore.getTrackedEntityAuditCount(params);
+    var permitted = readableQuery(params);
+    return permitted == null ? 0 : trackedEntityAuditStore.getTrackedEntityAuditCount(permitted);
+  }
+
+  // FAU_SAR.2.1-AC-002 and FAU_SAR.1.1-AC-002. Authorize before counting or paging.
+  private TrackedEntityAuditQueryParams readableQuery(TrackedEntityAuditQueryParams params) {
+    UserDetails user = CurrentUserUtil.getCurrentUserDetails();
+    if (user.isSuper()) return params;
+
+    List<String> candidates =
+        params.hasTrackedEntities()
+            ? params.getTrackedEntities()
+            : trackedEntityAuditStore.getMatchingTrackedEntityUids(params);
+    List<String> readable =
+        candidates.stream()
+            .distinct()
+            .filter(
+                uid -> {
+                  if (uid == null || uid.isBlank()) return false;
+                  TrackedEntity entity = manager.get(TrackedEntity.class, uid);
+                  return entity != null && trackerAccessManager.canRead(user, entity).isEmpty();
+                })
+            .toList();
+    // An empty UID filter means unrestricted in the store. Never submit it on denial.
+    if (readable.isEmpty()) return null;
+
+    return new TrackedEntityAuditQueryParams()
+        .setTrackedEntities(readable)
+        .setUsers(params.getUsers())
+        .setAuditTypes(params.getAuditTypes())
+        .setStartDate(params.getStartDate())
+        .setEndDate(params.getEndDate())
+        .setPager(params.getPager());
   }
 }

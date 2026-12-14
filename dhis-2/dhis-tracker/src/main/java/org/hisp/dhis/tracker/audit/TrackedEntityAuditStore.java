@@ -67,4 +67,7 @@ public interface TrackedEntityAuditStore {
    * @return count of audits.
    */
   int getTrackedEntityAuditCount(TrackedEntityAuditQueryParams params);
+
+  /** Candidate identities for access checks before paging. */
+  List<String> getMatchingTrackedEntityUids(TrackedEntityAuditQueryParams params);
 }
