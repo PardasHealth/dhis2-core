@@ -248,21 +248,21 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Bounded MVC application/Spring denials](../afta-mvc-access-denial-dual-sink.md) have fixed-kind/native-UID observations, synchronous matching file/database records, native limited-user denied/allowed commit/rollback checks and unchanged SQL state. [Sharing manage E3014](../afta-sharing-manage-denial-dual-sink.md) adds separate core report observations with actor/evaluation identities and direct-service file/database/rollback/unchanged-state checks. [Cascade E3001](../afta-cascade-report-denial-dual-sink.md) adds native mixed-target denial/allowed records with atomic/best-effort and transaction controls. [HTTP routing](../afta-http-denial-routing-verification.md) verifies typed-precheck MVC rejection and persisted-Dashboard E3001 reports without duplicate observations, with atomic/best-effort transaction and SQL controls. [Main filter/CSRF collection](../afta-filter-denial-dual-sink.md) adds real enabled cookie/header rejection and sink/state/transaction checks while retaining default-disabled behavior. [Entry-point source review](../afta-authentication-entry-point-review.md) separates the main 401/redirect path from Basic, JWT/PAT and authorization-server producers; its source review adds no execution acceptance. [Subsequent main entry-point collection](../afta-authentication-entry-point-dual-sink.md) adds real protected/public 401/redirect and file/database/transaction checks, with independent producers still open.
 
-### FAU_GEN.1.1-AC-025 · HIGH · Blocked
+### FAU_GEN.1.1-AC-025 · HIGH · Partially Implemented
 
 AE-025 Tracked entity creation. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-026 · HIGH · Blocked
+### FAU_GEN.1.1-AC-026 · HIGH · Partially Implemented
 
 AE-026 Tracked entity modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
 ### FAU_GEN.1.1-AC-027 · HIGH · Partially Implemented
 
@@ -270,7 +270,7 @@ AE-027 Tracked entity deletion. Verify the trigger and matching log and audit da
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
+[Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. See also [committed deletion](../afta-flush-2026-12-14.md). Full coverage and CI remain open.
 
 ### FAU_GEN.1.1-AC-028 · HIGH · Partially Implemented
 
@@ -288,45 +288,45 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-030 · HIGH · Blocked
+### FAU_GEN.1.1-AC-030 · HIGH · Partially Implemented
 
 AE-030 Tracked entity attribute modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-031 · HIGH · Blocked
+### FAU_GEN.1.1-AC-031 · HIGH · Partially Implemented
 
 AE-031 Program enrollment creation. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-032 · HIGH · Blocked
+### FAU_GEN.1.1-AC-032 · HIGH · Partially Implemented
 
 AE-032 Program enrollment modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-033 · HIGH · Blocked
+### FAU_GEN.1.1-AC-033 · HIGH · Partially Implemented
 
 AE-033 Program event creation. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-034 · HIGH · Blocked
+### FAU_GEN.1.1-AC-034 · HIGH · Partially Implemented
 
 AE-034 Program event modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
 ### FAU_GEN.1.1-AC-035 · HIGH · Partially Implemented
 
@@ -739,6 +739,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`680eb298b1`](https://github.com/PardasHealth/dhis2-core/commit/680eb298b127191cc5e9990edd926eabf992c70b) [afta-tracker-ownership-transfer-dual-sink.md](../afta-tracker-ownership-transfer-dual-sink.md)
 - [`0587705fac`](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) [afta-emergency-2026-12-14.md](../afta-emergency-2026-12-14.md)
 - [`c8b4d88ffe`](https://github.com/PardasHealth/dhis2-core/commit/c8b4d88ffe61717bdb4067efb90c82c98075fae1) [afta-tracker-2026-12-14.md](../afta-tracker-2026-12-14.md)
+- [`6baf023ade`](https://github.com/PardasHealth/dhis2-core/commit/6baf023adea8f5f3f284055c59c87fd14b967670) [afta-flush-2026-12-14.md](../afta-flush-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)

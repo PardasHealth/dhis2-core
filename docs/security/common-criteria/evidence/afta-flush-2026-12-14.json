@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "6baf023adea8f5f3f284055c59c87fd14b967670",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Tracker transaction completion for flushed entity and attribute batches and reported deletes. Native entity import and transaction callback checks.",
+  "command": [
+    "mvn -o -pl dhis-tracker -am -Punit-test -Dtest=TrackerAccessAuditTest,AuditReviewAccessTest,TrackerImporterServiceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -o -pl dhis-test-integration -am -Pintegration-test -Dtest=DefaultTrackedEntityAuditServiceTest,TrackedEntityAuditConcurrencyTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/DefaultTrackedEntityAuditServiceTest.java": "3a1d4a5aaa9ca54981401b8bd1f747a0153a0132170ccf65fd931764fedea5f6",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/TrackedEntityAuditConcurrencyTest.java": "a308dacb89f2cbac46a427ab40a09650c72f51be2e506394f888c0cd1a7defe4",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/TrackerAccessAudit.java": "5ce31ebca891c645f0d24e8dc0f6f7012dfdd0ad1a36638c25bcce772478e65e",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/imports/bundle/DefaultTrackerBundleService.java": "1ab556648d9176e701eeb3861bf2ab3c1f12e60aed2daf8178f64ad702ada73c",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/imports/bundle/persister/AbstractTrackerPersister.java": "09870b7632f44a401bb6c3dd18bec4c047108ddd04f8760f3aee2f4dc939d144",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/imports/bundle/persister/EntityWriteBatch.java": "d86d50d8de98fca7b9a82700581a6b66c3506d37628a880ccc4115ee48a94849",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/imports/bundle/persister/TrackerPersister.java": "200018619912561666754f4ab017e6a5f367e36774de3e0f7abcda8f579cf74e",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/AuditReviewAccessTest.java": "1a493becd62e81db62b9cb933b795dfbe51b4220284244be114c1c6e44cb921b",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/TrackerAccessAuditTest.java": "b618c3adf49f1e8f0fadf47e6832be26495b8a317924c274b7281dbbbf56c508",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/imports/bundle/TrackerImporterServiceTest.java": "f66a422276fd05fe3b38096f4c02c6252eacb24974cf0b67549ed7e153469c69"
+  },
+  "suites": [
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackerAccessAuditTest",
+      "report_sha256": "4e6f6e4ce1693a16d2d5c6c20861388ad8dbd0d8456fa0c10ec5caa7f8803cc3",
+      "cases": [
+        "respectsIndependentDestinations(boolean, boolean)[1]",
+        "respectsIndependentDestinations(boolean, boolean)[2]",
+        "respectsIndependentDestinations(boolean, boolean)[3]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[1]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[2]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[3]",
+        "databaseFailureRetainsLogWithoutPrivateDiagnostics"
+      ]
+    },
+    {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.AuditReviewAccessTest",
+      "report_sha256": "83a5ab25dbfd40b2d5ca5376f0474311f56064e7d4bfc0add42ffbc5b3db42b2",
+      "cases": [
+        "bothQueriesRestrictBeforePagingWithoutChangingOriginalFilters",
+        "superUserRetainsUnfilteredHistoryIncludingDeletedEntities",
+        "deniedAndMissingEntitiesCannotExposeTotalsOrRecords"
+      ]
+    },
+    {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.imports.bundle.TrackerImporterServiceTest",
+      "report_sha256": "4600902e7f7aab5d124a781b98c000cb9ab479e6ab7ff6769038dc8e6a33849b",
+      "cases": [
+        "testWithSideEffects",
+        "shouldRaiseExceptionWhenExceptionWasThrownInsideAStage",
+        "testSkipSideEffect"
+      ]
+    },
+    {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.DefaultTrackedEntityAuditServiceTest",
+      "report_sha256": "cc731453b86d412583db53bf1ecf675bd32a9014e87fb23cdbbb5fdfcadf70f0",
+      "cases": [
+        "shouldNotCreateReadAuditWhenNotGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldCreateReadAuditWhenGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldNotCreateReadAuditWhenGettingEnrollmentAndTrackedEntityNotSupplied",
+        "trackerAccessMatchesDatabaseAndLogWithoutPatientData"
+      ]
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackedEntityAuditConcurrencyTest",
+      "report_sha256": "1789c7ba325a78845589ac70c92131da1df427eeb7e651c190814c2faa581029",
+      "cases": [
+        "shouldNotLoseAuditsWhenReadingConcurrently"
+      ]
+    }
+  ],
+  "limitations": "Local unit and Testcontainers/PostGIS evidence. Production and hosted CI unverified.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-025",
+    "FAU_GEN.1.1-AC-026",
+    "FAU_GEN.1.1-AC-027",
+    "FAU_GEN.1.1-AC-030",
+    "FAU_GEN.1.1-AC-031",
+    "FAU_GEN.1.1-AC-032",
+    "FAU_GEN.1.1-AC-033",
+    "FAU_GEN.1.1-AC-034"
+  ]
+}

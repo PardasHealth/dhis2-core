@@ -2066,6 +2066,13 @@
           "trace": "afta-tracker-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "c8b4d88ffe61717bdb4067efb90c82c98075fae1"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Tracker transaction completion for flushed entity and attribute batches and reported deletes. Native entity import and transaction callback checks.",
+          "trace": "afta-flush-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "6baf023adea8f5f3f284055c59c87fd14b967670"
         }
       ],
       "verification_followups": [

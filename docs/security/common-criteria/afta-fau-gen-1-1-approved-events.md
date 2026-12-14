@@ -91,7 +91,7 @@ The event list does not itself configure sinks. Existing logger levels, appender
 
 ## Current bounded evidence against this selection
 
-Latest recorded work (14 December 2026): **30 of the 62 event IDs have some bounded both-sink evidence**. This includes the explicit manager subset of AE-036; it does not establish full acceptance of those events or their composite actions.
+Latest recorded work (14 December 2026): **37 of the 62 event IDs have some bounded both-sink evidence**. This includes the explicit manager subset of AE-036; it does not establish full acceptance of those events or their composite actions.
 
 | Event IDs | Current bounded evidence | Remaining both-sink acceptance |
 | --- | --- | --- |
@@ -120,6 +120,7 @@ Latest recorded work (14 December 2026): **30 of the 62 event IDs have some boun
 | AE-035 | [Emergency ownership grant](afta-emergency-2026-12-14.md) has matching PostgreSQL and log-file readback on commit and rollback. Deployed coverage remains open. | Partial |
 | AE-036 | [Source review](afta-tracker-ownership-transfer-review.md) maps manager/history and other writers. [Immutable producer foundation](afta-tracker-ownership-transfer-producer.md) precedes [canonical both-sink collection](afta-tracker-ownership-transfer-dual-sink.md), which adds matching real file/database records and owner/history SQL controls across enclosing completion. | Verify HTTP, broader writer/create-or-update/import/SQL paths, duplicate collection, concurrent transfers, native read-only/savepoint/recovery, effective cache/cluster access changes and deployment acceptance. |
 | AE-027–029 | [Service calls](afta-tracker-2026-12-14.md) match log and PostgreSQL for deletion requests, reads and empty searches. | Confirm actual caller paths and deletion outcome. |
+| AE-025–027, AE-030–034 | [Tracker writes](afta-flush-2026-12-14.md) check both sinks after commit, including a real tracked entity import. | Exercise remaining operation paths with actual mutations. |
 | Remaining IDs | The [generation survey](afta-audit-generation-survey.md) identifies general CRUD, route and configuration paths. The original source labels are retained above. | Map and execute each specific event, its composite actions where applicable, configuration and both-sink evidence. No per-event both-sink acceptance has been established here. |
 
 Implementation fixes remain linked from the [code traceability guide](afta-code-traceability.md) and [row-by-row register](afta-requirement-traceability.md). The [progress snapshot](afta-remediation-progress.md#current-progress-snapshot) reports implementation activity separately from requirement acceptance. This scope/collection decision adds no implementation commit and does not change the AFTA status counts.

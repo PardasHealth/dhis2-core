@@ -5,13 +5,6 @@
 Resolve each listed prerequisite before claiming coverage. Missing evidence does not establish that functionality is absent.
 
 - [FAU_GEN.1.1-AC-003](requirements/FAU_GEN.1.1.md) AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-025](requirements/FAU_GEN.1.1.md) AE-025 Tracked entity creation. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-026](requirements/FAU_GEN.1.1.md) AE-026 Tracked entity modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-030](requirements/FAU_GEN.1.1.md) AE-030 Tracked entity attribute modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-031](requirements/FAU_GEN.1.1.md) AE-031 Program enrollment creation. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-032](requirements/FAU_GEN.1.1.md) AE-032 Program enrollment modification or deletion. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-033](requirements/FAU_GEN.1.1.md) AE-033 Program event creation. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-034](requirements/FAU_GEN.1.1.md) AE-034 Program event modification or deletion. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-037](requirements/FAU_GEN.1.1.md) AE-037 Patient data export. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-038](requirements/FAU_GEN.1.1.md) AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-039](requirements/FAU_GEN.1.1.md) AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
