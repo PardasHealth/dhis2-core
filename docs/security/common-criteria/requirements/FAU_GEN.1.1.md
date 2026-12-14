@@ -510,21 +510,21 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Native exception/controlled cancellation verification](../afta-job-exception-cancellation-verification.md) adds FAILED/STOPPED routing and matching canonical start/finish records with fixture privacy controls. [Exact committed finish collection](../afta-job-finish-dual-sink.md) has native requested/returned status, cancellation-flag override, enclosing commit/rollback, no-op and actual-runner success/reported-failure file/database evidence. [Accepted starts](../afta-job-start-dual-sink.md) remain separately scoped.
 
-### FAU_GEN.1.1-AC-057 · HIGH · Blocked
+### FAU_GEN.1.1-AC-057 · HIGH · Partially Implemented
 
 AE-057 Data synchronization. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-058 · HIGH · Blocked
+### FAU_GEN.1.1-AC-058 · HIGH · Partially Implemented
 
 AE-058 Application installation or removal. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-059 · HIGH · Blocked
 
@@ -532,15 +532,15 @@ AE-059 Database backup or restoration. Verify the trigger and matching log and a
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
-### FAU_GEN.1.1-AC-060 · HIGH · Blocked
+### FAU_GEN.1.1-AC-060 · HIGH · Partially Implemented
 
 AE-060 System startup or shutdown. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-061 · HIGH · Blocked
 
@@ -548,7 +548,7 @@ AE-061 System time modification. Verify the trigger and matching log and audit d
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
 ### FAU_GEN.1.1-AC-062 · HIGH · Blocked
 
@@ -745,6 +745,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`ffa0da2765`](https://github.com/PardasHealth/dhis2-core/commit/ffa0da27653e8b30f03769580392989e9eeacc57) [afta-bulk-2026-12-14.md](../afta-bulk-2026-12-14.md)
 - [`cf7b80c7cc`](https://github.com/PardasHealth/dhis2-core/commit/cf7b80c7cccf8524ed601115d96f3e7d72b623b5) [afta-metadata-2026-12-14.md](../afta-metadata-2026-12-14.md)
 - [`dc097bce73`](https://github.com/PardasHealth/dhis2-core/commit/dc097bce732795a04f0e7902be51b99132bc049d) [afta-transfer-2026-12-14.md](../afta-transfer-2026-12-14.md)
+- [`636973ed3b`](https://github.com/PardasHealth/dhis2-core/commit/636973ed3b2601415c1e242fa40582cdba776cda) [afta-operations-2026-12-14.md](../afta-operations-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)

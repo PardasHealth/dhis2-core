@@ -2108,6 +2108,13 @@
           "trace": "afta-transfer-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "dc097bce732795a04f0e7902be51b99132bc049d"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "App status, synchronization reports and owning root context notifications.",
+          "trace": "afta-operations-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "636973ed3b2601415c1e242fa40582cdba776cda"
         }
       ],
       "verification_followups": [

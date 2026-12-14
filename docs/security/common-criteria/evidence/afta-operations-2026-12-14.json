@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "636973ed3b2601415c1e242fa40582cdba776cda",
+  "selected_rows": [
+    1
+  ],
+  "scope": "App status, synchronization reports and owning root context notifications.",
+  "command": "mvn -o -pl dhis-services/dhis-service-dxf2 -am -Punit-test -Dtest=OperationalAuditTest,DefaultAppManagerTest,MetadataChangeAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/appmanager/DefaultAppManager.java": "fe87474a9b4adbbe12c383b785e064eafa5d280a6e134c6b279fdb4c9919e5d6",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/OperationalAudit.java": "5e00657f5ef57e180e5aec54e29fadad4dc201fc7723b361e06960fd348c4177",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/appmanager/DefaultAppManagerTest.java": "b96a70b83f77e71ef998378d27d072ea538f16f04b2e71984144bfcc99f4e4bd",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/MetadataChangeAuditTest.java": "58dad467fc8fcc0724a8882f0f8019c872065c28ee7a13ebeece020164bc8b29",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/OperationalAuditTest.java": "726d6f89c7361d52d0f130ccd959b7dcccd382ff62335930b6c7add49b15e5c9",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/sync/DefaultSynchronizationManager.java": "feac760ffc424b692a35d71658b653b5a42e00ebf3107f5bf5c1f4880528f0de"
+  },
+  "suites": [
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.OperationalAuditTest",
+      "report_sha256": "d222cfc7130e94b130d0bdfc3f14f8459a10f98c9d6c7f9153167159923220c6",
+      "cases": [
+        "matchesDestinationsForBoundedSystemOperations"
+      ]
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.appmanager.DefaultAppManagerTest",
+      "report_sha256": "0545fa9e469db6648dad8c702646ea4b2cb3bd075f082c566252f0a433cfb4b3",
+      "cases": [
+        "testGetDashboardPlugins",
+        "failedInstallAndMissingAppRemovalDoNotReportSuccess"
+      ]
+    },
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.MetadataChangeAuditTest",
+      "report_sha256": "b2f3a57ff3f3a1ea24d3ceb166aee30f3a082ab0465442224efdfb21adc65710",
+      "cases": [
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[1]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[2]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[3]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[4]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[5]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[6]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[7]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[8]",
+        "ignoresUnrelatedEntities",
+        "registersAllCompletionHooksOnce",
+        "distinguishesImportReportsFromCompletedExports(Status)[1]",
+        "distinguishesImportReportsFromCompletedExports(Status)[2]",
+        "distinguishesImportReportsFromCompletedExports(Status)[3]"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-057",
+    "FAU_GEN.1.1-AC-058",
+    "FAU_GEN.1.1-AC-060"
+  ]
+}

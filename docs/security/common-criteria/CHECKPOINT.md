@@ -29,7 +29,9 @@ tests and 26 existing account status tests. Live paired collection and full
 FAU_GEN.1.2-AC-001 and FAU_GEN.2.1-AC-001 attribution remain open.
 
 [AC-053](afta-transfer-2026-12-14.md) passed 35 cases including overlapping metadata tests.
-Next FAU_GEN.1.1-AC-057. Instrument DefaultSynchronizationManager data push and metadata pull.
-Preserve existing behavior and exclude credentials, remote URLs and message text.
-Then AC-058 DefaultAppManager installation and removal. AC-059 and AC-061 need
-deployment evidence for database backups, restores and system clock changes.
+[AC-057, AC-058 and AC-060](afta-operations-2026-12-14.md) passed 16 local cases
+including 13 overlapping metadata tests. AC-059 and AC-061 need deployment producers.
+
+Next FAU_GEN.1.1-AC-062. Audit actual password-policy rejections in
+DefaultUserAccountService without including credentials or validation text.
+Run UserAccountServiceTest and OperationalAuditTest, then update the matrix and workbook.
