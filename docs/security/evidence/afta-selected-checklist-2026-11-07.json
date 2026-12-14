@@ -1539,7 +1539,7 @@
       "path": "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManager.java",
       "symbol": "private TrackerOwnershipTransferEvent transferObservation(",
       "line": 203,
-      "source_sha256": "611eeaf175ef92da3191bd2212d13c177f8cf932b5f5d31628d4b1d15867e38e"
+      "source_sha256": "72f24d91dc898f63b8d71af8c0ea3cf397a6f4e47a8d006a4cc0a934e66db127"
     },
     "trackertransferpublicationunit": {
       "repository": "core",
@@ -1553,7 +1553,7 @@
       "path": "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferAuditListener.java",
       "symbol": "public void onApplicationEvent(",
       "line": 70,
-      "source_sha256": "b03633cac90f08891d9cf63b65839689a00e14330622b5eedf63c788fdb881b1"
+      "source_sha256": "1224143cb3fa452f7b179e20d6e5dc457a64d28e8dbf8f67a79c5d1548ca4a96"
     },
     "trackertransfernativedualsink": {
       "repository": "core",
@@ -2052,6 +2052,13 @@
           "trace": "afta-tracker-ownership-transfer-dual-sink.md",
           "full_requirement_closed": false,
           "implementation_commit": "680eb298b127191cc5e9990edd926eabf992c70b"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "AE-035 temporary ownership grant publication, actor UID, UTC timestamp and transaction completion in both configured sinks. Unit evidence only.",
+          "trace": "afta-emergency-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "0587705facc5706674fb7998a91807f5f290ca27"
         }
       ],
       "verification_followups": [
@@ -2185,6 +2192,20 @@
           "trace": "afta-audit-event-type.md",
           "full_requirement_closed": false,
           "implementation_commit": "b80da28532223c385729f1886f802cf5e9bc3365"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "AE-035 temporary ownership grant publication, actor UID, UTC timestamp and transaction completion in both configured sinks. Unit evidence only.",
+          "trace": "afta-emergency-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "0587705facc5706674fb7998a91807f5f290ca27"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Reject non-text JMS audit actors before identity conversion or persistence. Numeric strings retain their exact spelling.",
+          "trace": "afta-actor-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "c38139390174b771c6bd93be1a0cbc6b34ba2542"
         }
       ]
     },
@@ -2229,6 +2250,20 @@
           "trace": "afta-mfa-failure-events.md",
           "full_requirement_closed": false,
           "implementation_commit": "51eb123a81f5e639b46f5f03231cf84231206795"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "AE-035 temporary ownership grant publication, actor UID, UTC timestamp and transaction completion in both configured sinks. Unit evidence only.",
+          "trace": "afta-emergency-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "0587705facc5706674fb7998a91807f5f290ca27"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Reject non-text JMS audit actors before identity conversion or persistence. Numeric strings retain their exact spelling.",
+          "trace": "afta-actor-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "c38139390174b771c6bd93be1a0cbc6b34ba2542"
         }
       ]
     },
@@ -3774,6 +3809,13 @@
           "trace": "afta-jwt-failure-diagnostics.md",
           "full_requirement_closed": false,
           "implementation_commit": "8a6e590f326cfe6172118e1f58443208bdb7387a"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Reject non-text JMS audit actors before identity conversion or persistence. Numeric strings retain their exact spelling.",
+          "trace": "afta-actor-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "c38139390174b771c6bd93be1a0cbc6b34ba2542"
         }
       ]
     },
@@ -4495,5 +4537,5 @@
       "reference_role": "Related boundary/reference only; not implementation coverage"
     }
   ],
-  "last_update_date": "2026-12-05"
+  "last_update_date": "2026-12-14"
 }

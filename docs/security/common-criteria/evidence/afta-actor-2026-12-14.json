@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "c38139390174b771c6bd93be1a0cbc6b34ba2542",
+  "selected_rows": [
+    2,
+    3,
+    48
+  ],
+  "scope": "Reject non-text JMS audit actors before identity conversion or persistence. Numeric strings retain their exact spelling.",
+  "command": "mvn -o -pl dhis-services/dhis-service-audit-consumer -am -Punit-test -Dtest=AuditDestinationScopeTest,AuditMessageValidationTest,AbstractAuditConsumerFailureTest,JdbcAuditRepositoryCompressionTest,DefaultAuditServiceFailureTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AbstractAuditConsumerFailureTest.java": "a760d0bc8dc1ecf49830d7d482d9cf9c45b1fe72f1db286c7dad8dff5ce66673",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditDestinationScopeTest.java": "ce3b8d156e686b5fcf92cbe1603ff420bfba8a979ffd06459047250b2fcf2b64",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditMessageValidationTest.java": "5c7c06d10debb2037ff88c6a9e396c8d38180e3d94aa9ecb23435435abcdb8ac",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/Audit.java": "8f5efaaf911aa0ec1f76bcc48ad44be6a2e4610a9bc8369be93d2e72166a4f50",
+    "dhis-2/dhis-support/dhis-support-audit/src/test/java/org/hisp/dhis/audit/DefaultAuditServiceFailureTest.java": "c5f45d403f42bbf4d85175881532f4993f62c9d572947771702655b844e7e12c",
+    "dhis-2/dhis-support/dhis-support-audit/src/test/java/org/hisp/dhis/audit/JdbcAuditRepositoryCompressionTest.java": "555eab11c188f5648fd148a44f31f83d866d6b60c2fbe4828f4610934713265a"
+  },
+  "suites": [
+    {
+      "tests": 40,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.AuditDestinationScopeTest",
+      "report_sha256": "47d8bc6ca1b1b371806141015d9c75fa77cc0ac053ce973a610013caaf5c4ad5",
+      "cases": [
+        "matchingScopePersistsExactlyOnce(AuditScope)[1]",
+        "matchingScopePersistsExactlyOnce(AuditScope)[2]",
+        "matchingScopePersistsExactlyOnce(AuditScope)[3]",
+        "matchingScopePersistsExactlyOnce(AuditScope)[4]",
+        "nullAuditTypeNeverReachesStorage(AuditScope)[1]",
+        "nullAuditTypeNeverReachesStorage(AuditScope)[2]",
+        "nullAuditTypeNeverReachesStorage(AuditScope)[3]",
+        "nullAuditTypeNeverReachesStorage(AuditScope)[4]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[1]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[2]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[3]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[4]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[5]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[6]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[7]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[8]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[9]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[10]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[11]",
+        "mismatchedScopeNeverReachesStorage(AuditScope, AuditScope)[12]",
+        "absentScopeNeverReachesStorage(AuditScope)[1]",
+        "absentScopeNeverReachesStorage(AuditScope)[2]",
+        "absentScopeNeverReachesStorage(AuditScope)[3]",
+        "absentScopeNeverReachesStorage(AuditScope)[4]",
+        "numericAuditTypeNeverReachesStorage(AuditScope)[1]",
+        "numericAuditTypeNeverReachesStorage(AuditScope)[2]",
+        "numericAuditTypeNeverReachesStorage(AuditScope)[3]",
+        "numericAuditTypeNeverReachesStorage(AuditScope)[4]",
+        "numericAuditScopeNeverReachesStorage(AuditScope)[1]",
+        "numericAuditScopeNeverReachesStorage(AuditScope)[2]",
+        "numericAuditScopeNeverReachesStorage(AuditScope)[3]",
+        "numericAuditScopeNeverReachesStorage(AuditScope)[4]",
+        "missingAuditTypeNeverReachesStorage(AuditScope)[1]",
+        "missingAuditTypeNeverReachesStorage(AuditScope)[2]",
+        "missingAuditTypeNeverReachesStorage(AuditScope)[3]",
+        "missingAuditTypeNeverReachesStorage(AuditScope)[4]",
+        "nullRecordIsRejectedAsInvalidPayload(AuditScope)[1]",
+        "nullRecordIsRejectedAsInvalidPayload(AuditScope)[2]",
+        "nullRecordIsRejectedAsInvalidPayload(AuditScope)[3]",
+        "nullRecordIsRejectedAsInvalidPayload(AuditScope)[4]"
+      ]
+    },
+    {
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.AuditMessageValidationTest",
+      "report_sha256": "4c2c2e7601707fd93a6141c521d0dab031ca83cd531cd61515659ed2904569a6",
+      "cases": [
+        "serializedStringPayloadIsRetainedAsOpaqueData",
+        "nonTextActorCannotBecomeAnAccountName(String)[1]",
+        "nonTextActorCannotBecomeAnAccountName(String)[2]",
+        "nonTextActorCannotBecomeAnAccountName(String)[3]",
+        "nonTextActorCannotBecomeAnAccountName(String)[4]",
+        "nonTextActorCannotBecomeAnAccountName(String)[5]",
+        "validStructuredPayloadRetainsActorAndSerializesData",
+        "numericUsernameRemainsText",
+        "ambiguousOrTrailingJsonNeverReachesStorage(String)[1]",
+        "ambiguousOrTrailingJsonNeverReachesStorage(String)[2]",
+        "ambiguousOrTrailingJsonNeverReachesStorage(String)[3]",
+        "ambiguousOrTrailingJsonNeverReachesStorage(String)[4]",
+        "ambiguousOrTrailingJsonNeverReachesStorage(String)[5]",
+        "strictConsumerDoesNotMutateSharedMapperPolicy"
+      ]
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.AbstractAuditConsumerFailureTest",
+      "report_sha256": "dff8580cc8ad873a9c95e3722003e73284a8a04f81bba1cc9fb53cba06320b0b",
+      "cases": [
+        "malformedAuditPayloadIsNotSilentlyAcknowledged",
+        "databaseFailureEscapesConsumerMethod"
+      ]
+    },
+    {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.JdbcAuditRepositoryCompressionTest",
+      "report_sha256": "d5e65e9864b08cedc08559dd861a010df10a2c70cc09197e2776a3990a91d861",
+      "cases": [
+        "compressedAuditDataRoundTrips",
+        "emptyAndNullCompressedAuditDataUseLegacyEmptyObject",
+        "unicodeAuditDataRoundTrips",
+        "corruptCompressedAuditDataThrowsInsteadOfReturningNull"
+      ]
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.DefaultAuditServiceFailureTest",
+      "report_sha256": "f139c9d7e9132e59813f76f52e90a1a3758805aae0623e9339d668f94bd870d5",
+      "cases": [
+        "auditWriteFailurePropagatesToCaller"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed."
+}

@@ -1,5 +1,9 @@
 # DHIS2 web-application Common Criteria review guide
 
+Start with the [implementation strategy](IMPLEMENTATION_STRATEGY.md), [progress](afta-remediation-progress.md) and [criterion register](afta-requirement-traceability.md).
+See [blocked criteria](BLOCKERS.md) and [deferred work](DEFERRED_BACKLOG.md). Edit acceptance.csv and run `python3 docs/security/tools/render_afta_traceability.py` to refresh the matrix and requirement pages.
+
+
 Review baseline: `07d4f3f7ea`, DHIS2 `2.44-SNAPSHOT`, plus the recorded security
 patches. Original documentation date: 2026-11-04. Current implementation follow-ups
 are summarized in the [progress snapshot](afta-remediation-progress.md#current-progress-snapshot).

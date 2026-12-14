@@ -10,11 +10,11 @@ Verification follow-up: **9 December 2026**. See the [row 1 / AE-007/008 HTTP Ba
 
 ## Manager summary
 
-**Latest recorded work — 9 December 2026: 99 implementation commits linked to 28/78 primary entries (35.9%), plus 1 optional entry.** These bounded fixes are recorded in the change table below; linked entries still need their remaining acceptance work.
+**Latest recorded work — 14 December 2026: 101 implementation commits linked to 28/78 primary entries (35.9%), plus 1 optional entry.** These bounded fixes are recorded in the change table below; linked entries still need their remaining acceptance work.
 
 **Demonstrated full fit: 0 of 78 (0%). Partial implementation evidence: 45 of 78 (57.7%). All 78 still need some work, definition or proof (100%).** These figures describe this checklist review; they do not mean the application is 0% secure, that partial evidence is certification, or that all development must be redone.
 
-![AFTA manager summary: latest implementation work and requirement status](charts/afta-selected-dashboard.png?v=progress-2026-12-09-99)
+![AFTA manager summary: latest implementation work and requirement status](charts/afta-selected-dashboard.png?v=progress-2026-12-14-101)
 
 | Result for primary work list | Count | Percentage | Meaning |
 | --- | ---: | ---: | --- |
@@ -28,11 +28,11 @@ The primary denominator is **78 unique entries not explicitly marked optional**,
 
 Do not compare these percentages directly with the earlier 199-component chart: this report counts selected **element/iteration identifiers**, while the earlier report counts broader components. Neither measures effort, time, cost or certification probability. No arbitrary half-credit or estimated compliance percentage is assigned to partial evidence.
 
-## Implementation progress — updated 9 December 2026
+## Implementation progress — updated 14 December 2026
 
 ![AFTA recorded implementation progress](charts/afta-implementation-progress.png)
 
-**99 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. The other **50 primary entries** have no item-specific implementation follow-up linked in this assessment. A linked follow-up means a bounded code change and dated execution record exist; it is not full implementation, a completed requirement, an effort percentage, or proof that unlinked entries lack code. **Full closure remains 0/78**. Rows 27–28 move from Gap to Partial evidence for the tested audit-record scope; remaining acceptance is open.
+**101 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. The other **50 primary entries** have no item-specific implementation follow-up linked in this assessment. A linked follow-up means a bounded code change and dated execution record exist; it is not full implementation, a completed requirement, an effort percentage, or proof that unlinked entries lack code. **Full closure remains 0/78**. Rows 27–28 move from Gap to Partial evidence for the tested audit-record scope; remaining acceptance is open.
 
 The timeline uses recorded follow-up dates and cumulative distinct commits/primary entries. Several changes can address one entry, and one change can address several entries. Test counts from overlapping executions are not added. See [implementation progress and open work](afta-remediation-progress.md) and [methods, regression tests and exact source hashes](afta-code-traceability.md).
 
@@ -141,6 +141,8 @@ Source row numbers identify entries in the original numbered checklist. For exam
 | 2026-12-09 | 1 (`FAU_GEN.1.1`) | [9300fca37f](https://github.com/PardasHealth/dhis2-core/commit/9300fca37f4b24d1da593eb67aa693c61a0346ac) | [Change and evidence](afta-sharing-sql-affected-rows.md) |
 | 2026-12-09 | 1 (`FAU_GEN.1.1`) | [ea79b25c3d](https://github.com/PardasHealth/dhis2-core/commit/ea79b25c3d1640b469de7c886cbeacfd58f1992b) | [Change and evidence](afta-cascade-grant-merge.md) |
 | 2026-12-09 | 1 (`FAU_GEN.1.1`) | [f9c96c0405](https://github.com/PardasHealth/dhis2-core/commit/f9c96c0405f573bc8ae5445740ed9bcd904cf252) | [Change and evidence](afta-tracker-ownership-transfer-producer.md) |
+| 2026-12-14 | 1 (`FAU_GEN.1.1`), 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`) | [0587705fac](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) | [Change and evidence](afta-emergency-2026-12-14.md) |
+| 2026-12-14 | 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`), 48 (`FPT_TDC.1.1`) | [c381393901](https://github.com/PardasHealth/dhis2-core/commit/c38139390174b771c6bd93be1a0cbc6b34ba2542) | [Change and evidence](afta-actor-2026-12-14.md) |
 
 ## What needs management attention
 

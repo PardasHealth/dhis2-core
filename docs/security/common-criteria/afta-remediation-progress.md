@@ -1,16 +1,20 @@
 # AFTA remediation implementation progress
 
-Updated: **9 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
+Updated: **14 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.
+
+## Risk-based phase
+
+[Criteria](acceptance.csv) cover 82 source rows including the duplicate. 144 HIGH checks remain open, including the 62 approved events. [Three deferrals](DEFERRED_BACKLOG.md) and [blockers](BLOCKERS.md) are tracked separately. Only completed evaluation evidence counts toward compliance. See the [Drive register](https://docs.google.com/spreadsheets/d/1n43C-o0-fu87aID5tHLfHyLJulKo7ntJXGTXnEsr3Jk/edit#gid=20261214).
 
 <!-- AFTA_CURRENT_PROGRESS_START -->
 
 ## Current progress snapshot
 
-Latest recorded implementation: **9 December 2026**. Branch: `work`.
+Latest recorded implementation: **14 December 2026**. Branch: `work`.
 
-**99 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**101 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -19,30 +23,20 @@ Latest recorded implementation: **9 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-09-99)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-14-101)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-09-99)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-14-101)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
-### Work recorded on 9 December 2026
+### Work recorded on 14 December 2026
 
 Test totals belong to each linked execution record and overlap across fixes; do not sum them as unique tests.
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
-| 1 (`FAU_GEN.1.1`) | [ea79b25c3d](https://github.com/PardasHealth/dhis2-core/commit/ea79b25c3d1640b469de7c886cbeacfd58f1992b) | [AE-023 cascade user and group grant merge](afta-cascade-grant-merge.md) |
-| 1 (`FAU_GEN.1.1`) | [3f2e3b709f](https://github.com/PardasHealth/dhis2-core/commit/3f2e3b709fee86b30710694406b3564b2c06dd12) | [AE-023 exact SQL sharing removals in both sinks](afta-sharing-sql-removal-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [9300fca37f](https://github.com/PardasHealth/dhis2-core/commit/9300fca37f4b24d1da593eb67aa693c61a0346ac) | [AE-023 exact SQL sharing-cleanup rows](afta-sharing-sql-affected-rows.md) |
-| 1 (`FAU_GEN.1.1`) | [3cae05dbf1](https://github.com/PardasHealth/dhis2-core/commit/3cae05dbf1386d75be9c6319155f5649906ea62c) | [AE-023 permission-field requests in both sinks](afta-sharing-permission-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [9012baaffe](https://github.com/PardasHealth/dhis2-core/commit/9012baaffe2d538518cc8d0cdc0ce49d1b1cc5ba) | [AE-023 post-delete hook validation boundary](afta-delete-hook-boundary.md) |
-| 1 (`FAU_GEN.1.1`) | [418ed9359f](https://github.com/PardasHealth/dhis2-core/commit/418ed9359f069a5f75692a569434d53d66bdcc6d) | [AE-024 authentication-required entry point in both sinks](afta-authentication-entry-point-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [30c9f461af](https://github.com/PardasHealth/dhis2-core/commit/30c9f461af100cfcc7dc0a05bfcad338d8e45b1c) | [AE-024 bounded MVC access denials in both sinks](afta-mvc-access-denial-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [4b5e8bf75d](https://github.com/PardasHealth/dhis2-core/commit/4b5e8bf75d96d18a524c7ecbf9ae374a56e4b771) | [AE-024 cascade E3001 denials in both sinks](afta-cascade-report-denial-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [8e7bc8be74](https://github.com/PardasHealth/dhis2-core/commit/8e7bc8be747e767a66ae366fda65af5da5fd2615) | [AE-024 security-filter and CSRF denials in both sinks](afta-filter-denial-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [16dc0af129](https://github.com/PardasHealth/dhis2-core/commit/16dc0af129df365c38e5287e699b1749098f7fee) | [AE-024 sharing manage E3014 denials in both sinks](afta-sharing-manage-denial-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [680eb298b1](https://github.com/PardasHealth/dhis2-core/commit/680eb298b127191cc5e9990edd926eabf992c70b) | [AE-036 explicit ownership-transfer requests in both sinks](afta-tracker-ownership-transfer-dual-sink.md) |
-| 1 (`FAU_GEN.1.1`) | [f9c96c0405](https://github.com/PardasHealth/dhis2-core/commit/f9c96c0405f573bc8ae5445740ed9bcd904cf252) | [AE-036 immutable ownership-transfer observation producer](afta-tracker-ownership-transfer-producer.md) |
+| 1 (`FAU_GEN.1.1`), 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`) | [0587705fac](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) | [Emergency access grant records](afta-emergency-2026-12-14.md) |
+| 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`), 48 (`FPT_TDC.1.1`) | [c381393901](https://github.com/PardasHealth/dhis2-core/commit/c38139390174b771c6bd93be1a0cbc6b34ba2542) | [JMS actor type validation](afta-actor-2026-12-14.md) |
 
 ### Remaining gaps and acceptance
 

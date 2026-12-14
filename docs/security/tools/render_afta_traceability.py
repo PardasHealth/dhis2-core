@@ -28,7 +28,9 @@ def local(path):
 
 def evidence_index():
     records = {}
-    for path in sorted((SECURITY / 'evidence').glob('afta-*.json')):
+    files = list((SECURITY / 'evidence').glob('afta-*.json'))
+    files.extend((SECURITY / 'common-criteria/evidence').glob('afta-*.json'))
+    for path in sorted(files):
         data = json.loads(path.read_text())
         commit = data.get('implementation_commit') or data.get('verification_commit')
         if not commit:
@@ -42,6 +44,11 @@ def evidence_index():
         unhashed = []
         hashes = data['source_sha256']
         for source, digest in hashes.items():
+            # A historical build copy is reproducible only from its identical tracked resource.
+            if '/target/classes/' in source:
+                resource = source.replace('/target/classes/', '/src/main/resources/')
+                require(hashes.get(resource) == digest, f'Unmatched generated resource: {source}')
+                continue
             current = local(source)
             require(re.fullmatch(r'[0-9a-f]{64}', digest), f'Invalid hash: {source}')
             if hashlib.sha256(current.read_bytes()).hexdigest() != digest:
@@ -144,7 +151,75 @@ def link(path):
     return f'[{label}]({target})'
 
 
+def criterion_pages(rows):
+    """Join stable criterion IDs to the existing selection, retaining row 81 as an alias."""
+    data = json.loads(CHECKLIST.read_text())
+    pages = {}
+    seen = set()
+    backlog = ['# Deferred criteria', '']
+    blockers = ['# Blockers', '', 'Resolve each listed prerequisite before claiming coverage. '
+                'Missing evidence does not establish that functionality is absent.', '']
+    with (OUTPUT / 'acceptance.csv').open() as source:
+        criteria = list(csv.DictReader(source))
+    for row, item in zip(rows, data['rows'], strict=True):
+        number = row['duplicate_of_row'] or row['row']
+        key = row['requirement']
+        name = 'requirements/' + key.replace('/', '-') + '.md'
+        entries = [c for c in criteria if int(c['row']) == number]
+        require(entries, f'Missing criteria for {key}')
+        row['criterion_page'] = name
+        row['criteria'] = '; '.join(c['id'] + ' ' + c['priority'] + ' ' + c['status']
+                                    for c in entries)
+        if row['duplicate_of_row']:
+            continue
+        lines = [f"# {key} — {item['topic']}", '',
+                 f"Selected row {number}. {item['status']}. Full compliance remains open.",
+                 '', '## Obligations and implementation boundary', '',
+                 'These project criteria are provisional where normative text or parameters '
+                 'are missing. See [source provenance](../afta-source-provenance.md).', '',
+                 item['observation'], '', '## Acceptance and residual risk', '',
+                 item['gap_and_acceptance'], '']
+        for c in entries:
+            cid = c['id']
+            require(cid not in seen and c['requirement'] == key and
+                    re.fullmatch(re.escape(key) + r'-AC-\d{3}', cid), f'Invalid ID {cid}')
+            seen.add(cid)
+            priority, status = c['priority'], c['status']
+            require(priority in ('HIGH', 'MEDIUM', 'LOW'), cid)
+            if priority != 'HIGH':
+                require(status == 'Deferred – ' + priority.title(), cid)
+                backlog.extend([f"- [{cid}]({name}) **{priority}** {c['criterion']} {c['rationale']}"])
+            if status == 'Blocked':
+                blockers.append(f"- [{cid}]({name}) {c['criterion']}")
+            trace = c['evidence']
+            for target in re.findall(r'\]\(([^)#]+)', trace):
+                local((OUTPUT / target).relative_to(ROOT))
+            lines.extend([f"### {cid} · {priority} · {status}", '', c['criterion'], '',
+                          c['rationale'], '', trace.replace('](', '](../'), ''])
+        lines.extend(['## Source and verification', '',
+                      'The following references are candidates or boundaries until verified. '
+                      'Unlinked methods, tests, configuration and deployment evidence remain open.', ''])
+        for ref in item['references']:
+            entry = data['references'][ref]
+            lines.append(f"- {entry['repository']} `{entry['path']}` — `{entry['symbol'].strip()}`")
+        lines.extend(['', '### Changes and checks', ''])
+        for follow in (item.get('implementation_followups', []) +
+                       ([item['implementation_followup']] if item.get('implementation_followup') else []) +
+                       item.get('verification_followups', [])):
+            commit = follow.get('implementation_commit') or follow['verification_commit']
+            lines.append(f"- [`{commit[:10]}`](https://github.com/PardasHealth/dhis2-core/commit/{commit}) "
+                         f"[{follow['trace']}](../{follow['trace']})")
+        lines.extend(['', row['evidence_currency'] + '. See the [matrix](../afta-requirement-traceability.md) '
+                      'for exact test paths and dated evidence. No current CI pass or PR inferred.', ''])
+        pages[name] = '\n'.join(lines)
+    require(len(seen) == len(criteria), 'Orphan criterion')
+    pages['DEFERRED_BACKLOG.md'] = '\n'.join(backlog) + '\n'
+    pages['BLOCKERS.md'] = '\n'.join(blockers) + '\n'
+    return pages
+
+
 def render(rows):
+    pages = criterion_pages(rows)
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
     writer.writeheader()
@@ -179,13 +254,14 @@ def render(rows):
             label += f' (duplicate of {row["duplicate_of_row"]})'
         def links(field):
             return '<br>'.join(link(p) for p in row[field].split('; ') if p)
+        label = f'[{label}]({row["criterion_page"]})'
         fields = [label, row['status'] + '<br>' + row['reference_role'],
                   links('code_or_boundary'),
                   '<br>'.join(filter(None, [links('implementation_traces'), links('dated_evidence')])),
                   links('recorded_test_sources') or 'Not linked', row['evidence_currency'],
                   row['remaining_acceptance']]
         md.append('| ' + ' | '.join(f.replace('|', '\\|').replace('\n', ' ') for f in fields) + ' |\n')
-    return {'afta-requirement-traceability.csv': stream.getvalue(),
+    return {**pages, 'afta-requirement-traceability.csv': stream.getvalue(),
             'afta-requirement-traceability.md': ''.join(md)}
 
 
@@ -199,6 +275,7 @@ def main():
         if args.check:
             require(path.is_file() and path.read_text() == content, f'Regenerate {path}')
         else:
+            path.parent.mkdir(exist_ok=True)
             path.write_text(content)
     print(f'Validated {len(rows)} AFTA rows; '
           f'{sum(bool(r["dated_evidence"]) for r in rows)} have explicitly linked follow-up records. '

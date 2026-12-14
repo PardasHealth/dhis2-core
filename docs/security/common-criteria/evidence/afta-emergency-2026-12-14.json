@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "0587705facc5706674fb7998a91807f5f290ca27",
+  "selected_rows": [
+    1,
+    2,
+    3
+  ],
+  "scope": "AE-035 temporary ownership grant publication, actor UID, UTC timestamp and transaction completion in both configured sinks. Unit evidence only.",
+  "command": "mvn -o -pl dhis-tracker -am -Punit-test -Dtest=TrackerOwnershipTransferAuditTest,DefaultTrackerOwnershipManagerTest,TrackerOwnershipTransferPublicationTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManager.java": "72f24d91dc898f63b8d71af8c0ea3cf397a6f4e47a8d006a4cc0a934e66db127",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferAuditListener.java": "1224143cb3fa452f7b179e20d6e5dc457a64d28e8dbf8f67a79c5d1548ca4a96",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferEvent.java": "8db15e8e6f29a5fc9b8442f3fde40146d2c5c70ca2a90ec5a3766e1913419d39",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/DefaultTrackerOwnershipManagerTest.java": "39bcf2f15799ecb5a89ba76ab0b980362e2ebb786d12d96baaa37c1583ebc0ec",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferAuditTest.java": "6dfe465710aa319a958bb3166dc8f1b80580767e14221ca2b620dfa4faf687d6",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/acl/TrackerOwnershipTransferPublicationTest.java": "5d18f7b083aee9be72a6a23e6b26ff9a83ae9bd9496ab89471d8a49955c4bf0e"
+  },
+  "suites": [
+    {
+      "tests": 17,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.acl.TrackerOwnershipTransferAuditTest",
+      "report_sha256": "169f86ccf6b9c07a3cd7cf35022ecc5d0cc444def5b17505ec1c908df9059af8",
+      "cases": [
+        "noTransactionDoesNotInventVerification",
+        "immutableProjectionUsesEnclosingCompletion(int)[1]",
+        "immutableProjectionUsesEnclosingCompletion(int)[2]",
+        "immutableProjectionUsesEnclosingCompletion(int)[3]",
+        "codecFailureIsContainedAndDoesNotPersist",
+        "configuredSinksRemainIndependent(boolean, boolean)[1]",
+        "configuredSinksRemainIndependent(boolean, boolean)[2]",
+        "configuredSinksRemainIndependent(boolean, boolean)[3]",
+        "savepointRollbackIsNotMislabelledAsCommittedChange",
+        "storageFailureIsContainedWithoutPrivateCause",
+        "payloadContainsOnlyImmutableIdsAndContext",
+        "readOnlyCompletionIsLabelled",
+        "asyncMulticasterRegistersCompletionSynchronously",
+        "emergencyGrantRecordsCallerAndCompletionInBothSinks(int)[1]",
+        "emergencyGrantRecordsCallerAndCompletionInBothSinks(int)[2]",
+        "foreignContextIsIgnored",
+        "missingActorDoesNotBorrowAnyTargetIdentifier"
+      ]
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.acl.DefaultTrackerOwnershipManagerTest",
+      "report_sha256": "4b9cb093328a062b8742ae6bca6b90480f4ff80ecd7112b138ae50a433926a30",
+      "cases": [
+        "shouldLogProgramOwnershipChangeWhenTrackedEntityTypeAuditEnabled",
+        "shouldNotLogProgramOwnershipChangeWhenTrackedEntityTypeAuditDisabled"
+      ]
+    },
+    {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.acl.TrackerOwnershipTransferPublicationTest",
+      "report_sha256": "2e3f98be27318b5c0d15be8fc3a84a6faccac11dc91ac31691ad7c7a99dc0686",
+      "cases": [
+        "snapshotPrecedesMutationAndPublicationFollowsNormalReturn",
+        "snapshotFailureDoesNotPreventNativeUpdate",
+        "checkedUpdateFailureDoesNotPublishOrReplaceException",
+        "oldHistoryAndValidationCallerCannotInventThreadIdentity(String)[1]",
+        "oldHistoryAndValidationCallerCannotInventThreadIdentity(String)[2]",
+        "oldHistoryAndValidationCallerCannotInventThreadIdentity(String)[3]",
+        "rejectedBranchesDoNotPublishTransfer(String)[1]",
+        "rejectedBranchesDoNotPublishTransfer(String)[2]",
+        "rejectedBranchesDoNotPublishTransfer(String)[3]",
+        "rejectedBranchesDoNotPublishTransfer(String)[4]",
+        "publisherFailurePreservesCompletedUpdate"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed."
+}

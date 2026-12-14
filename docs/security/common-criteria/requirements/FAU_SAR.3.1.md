@@ -1,0 +1,34 @@
+# FAU_SAR.3.1 — Search/filter audit records
+
+Selected row 7. Partial evidence. Full compliance remains open.
+
+## Obligations and implementation boundary
+
+These project criteria are provisional where normative text or parameters are missing. See [source provenance](../afta-source-provenance.md).
+
+JdbcAuditRepository builds audit queries and parameterized filters. Tracked-entity audit review now forwards page bounds and returns matching pager metadata; explicit unpaged requests omit the pager/count, and an omitted optional entity filter no longer throws. Controller tests preserve entity/user/operation/date/field selections.
+
+## Acceptance and residual risk
+
+Specify the selected filter/sort criteria and demonstrate each combination and access restriction.
+
+### FAU_SAR.3.1-AC-001 · HIGH · Partially Implemented
+
+Specify the selected filter/sort criteria and demonstrate each combination and access restriction.
+
+Selected Search/filter audit records control. The remaining acceptance evidence is essential to verify enforcement.
+
+
+
+## Source and verification
+
+The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
+
+- core `dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java` — `public List<Audit> query(`
+- core `dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/AuditController.java` — `public RootNode getTrackedEntityAudit(`
+
+### Changes and checks
+
+- [`efc1529382`](https://github.com/PardasHealth/dhis2-core/commit/efc15293821dcd9469160173abf8fcae3a02a05a) [afta-audit-review-paging.md](../afta-audit-review-paging.md)
+
+Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
