@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "c8b4d88ffe61717bdb4067efb90c82c98075fae1",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Tracker read and search observations and pre-mutation deletion requests in configured log and database destinations.",
+  "command": [
+    "mvn -o -pl dhis-tracker -am -Punit-test -Dtest=TrackerAccessAuditTest,AuditReviewAccessTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -o -pl dhis-test-integration -am -Pintegration-test -Dtest=DefaultTrackedEntityAuditServiceTest,TrackedEntityAuditConcurrencyTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/DefaultTrackedEntityAuditServiceTest.java": "b746df10ccc8eb9878cf068c7acf57e0a2c1b0a0fdd24b6adcd3b42e152fe178",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/TrackedEntityAuditConcurrencyTest.java": "a308dacb89f2cbac46a427ab40a09650c72f51be2e506394f888c0cd1a7defe4",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/DefaultTrackedEntityAuditService.java": "c071e3a3866edf771dc5e16d3e78cf5d26f3f710a15c804fb595d11d5339ed17",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/TrackerAccessAudit.java": "0fe7f24dd54f33fedf593959460188f0ed4e24ee156ae81774c177210d145e2f",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/AuditReviewAccessTest.java": "1a493becd62e81db62b9cb933b795dfbe51b4220284244be114c1c6e44cb921b",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/TrackerAccessAuditTest.java": "b618c3adf49f1e8f0fadf47e6832be26495b8a317924c274b7281dbbbf56c508"
+  },
+  "suites": [
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackerAccessAuditTest",
+      "report_sha256": "d842a6b2bcecd3a70607390e217ddecfc945dc57d148e17cdbe2fa16b3680b43",
+      "cases": [
+        "respectsIndependentDestinations(boolean, boolean)[1]",
+        "respectsIndependentDestinations(boolean, boolean)[2]",
+        "respectsIndependentDestinations(boolean, boolean)[3]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[1]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[2]",
+        "recordsOnlySafeMetadata(AuditOperationType, String, String)[3]",
+        "databaseFailureRetainsLogWithoutPrivateDiagnostics"
+      ]
+    },
+    {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.AuditReviewAccessTest",
+      "report_sha256": "d9fdb4cd63fc814d78b4bc68570e4977edf20d19fac9849cf3e5725b3941dee2",
+      "cases": [
+        "bothQueriesRestrictBeforePagingWithoutChangingOriginalFilters",
+        "superUserRetainsUnfilteredHistoryIncludingDeletedEntities",
+        "deniedAndMissingEntitiesCannotExposeTotalsOrRecords"
+      ]
+    },
+    {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.DefaultTrackedEntityAuditServiceTest",
+      "report_sha256": "d03b4ed3d3c0756686bc3bbe7d6dab4822d4dcd2964e317334ca619622196cde",
+      "cases": [
+        "shouldNotCreateReadAuditWhenNotGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldCreateReadAuditWhenGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldNotCreateReadAuditWhenGettingEnrollmentAndTrackedEntityNotSupplied",
+        "trackerAccessMatchesDatabaseAndLogWithoutPatientData"
+      ]
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackedEntityAuditConcurrencyTest",
+      "report_sha256": "4780d66912c3a3e94ee458bb8351ffef330e72f78699b886fa47d2cf8291e48c",
+      "cases": [
+        "shouldNotLoseAuditsWhenReadingConcurrently"
+      ]
+    }
+  ],
+  "limitations": "Local unit and Testcontainers/PostGIS evidence. Production and hosted CI unverified.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-027",
+    "FAU_GEN.1.1-AC-028",
+    "FAU_GEN.1.1-AC-029"
+  ]
+}

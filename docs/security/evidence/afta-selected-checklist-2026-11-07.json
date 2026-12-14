@@ -2059,6 +2059,13 @@
           "trace": "afta-emergency-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "0587705facc5706674fb7998a91807f5f290ca27"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Tracker read and search observations and pre-mutation deletion requests in configured log and database destinations.",
+          "trace": "afta-tracker-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "c8b4d88ffe61717bdb4067efb90c82c98075fae1"
         }
       ],
       "verification_followups": [

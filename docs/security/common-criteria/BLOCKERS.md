@@ -7,9 +7,6 @@ Resolve each listed prerequisite before claiming coverage. Missing evidence does
 - [FAU_GEN.1.1-AC-003](requirements/FAU_GEN.1.1.md) AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-025](requirements/FAU_GEN.1.1.md) AE-025 Tracked entity creation. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-026](requirements/FAU_GEN.1.1.md) AE-026 Tracked entity modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-027](requirements/FAU_GEN.1.1.md) AE-027 Tracked entity deletion. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-028](requirements/FAU_GEN.1.1.md) AE-028 Tracked entity read. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-029](requirements/FAU_GEN.1.1.md) AE-029 Tracked entity search. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-030](requirements/FAU_GEN.1.1.md) AE-030 Tracked entity attribute modification. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-031](requirements/FAU_GEN.1.1.md) AE-031 Program enrollment creation. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-032](requirements/FAU_GEN.1.1.md) AE-032 Program enrollment modification or deletion. Verify the trigger and matching log and audit database records.
