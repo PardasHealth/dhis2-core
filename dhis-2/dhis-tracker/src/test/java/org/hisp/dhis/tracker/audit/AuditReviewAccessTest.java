@@ -51,7 +51,7 @@ class AuditReviewAccessTest {
   private final TrackerAccessManager access = mock(TrackerAccessManager.class);
   private final UserDetails user = mock(UserDetails.class);
   private final DefaultTrackedEntityAuditService service =
-      new DefaultTrackedEntityAuditService(store, manager, access, null);
+      new DefaultTrackedEntityAuditService(store, manager, access, null, mock(TrackerAccessAudit.class));
 
   @Test
   void deniedAndMissingEntitiesCannotExposeTotalsOrRecords() {

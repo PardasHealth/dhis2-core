@@ -57,6 +57,8 @@ public class DefaultTrackedEntityAuditService implements TrackedEntityAuditServi
 
   private final AsyncTrackedEntityAuditWriter asyncTrackedEntityAuditWriter;
 
+  private final TrackerAccessAudit securityAudit;
+
   @Override
   @NonTransactional
   public void addTrackedEntityAudit(
@@ -80,6 +82,12 @@ public class DefaultTrackedEntityAuditService implements TrackedEntityAuditServi
       AuditOperationType type, String username, @Nonnull List<TrackedEntity> trackedEntities) {
     if (username == null) {
       return;
+    }
+
+    // FAU_GEN.1.1-AC-027, FAU_GEN.1.1-AC-028, FAU_GEN.1.1-AC-029.
+    // Observe the request independently of per-type legacy history, once per search page.
+    if (type == AuditOperationType.SEARCH || trackedEntities.stream().anyMatch(te -> te != null)) {
+      securityAudit.record(type, username, trackedEntities.size());
     }
 
     List<TrackedEntityAudit> audits =

@@ -134,6 +134,94 @@ class DefaultTrackedEntityAuditServiceTest extends PostgresIntegrationTestBase {
     assertEquals(countBeforeTest, auditService.getTrackedEntityAudits(params).size());
   }
 
+  @Autowired private org.hisp.dhis.audit.AuditRepository accessAuditRepository;
+
+  @Autowired
+  private org.hisp.dhis.external.conf.DhisConfigurationProvider accessAuditConfiguration;
+
+  @Autowired private org.springframework.jdbc.core.JdbcTemplate accessAuditJdbc;
+
+
+  @org.junit.jupiter.api.io.TempDir java.nio.file.Path accessLogDirectory;
+
+  // FAU_GEN.1.1-AC-027, FAU_GEN.1.1-AC-028, FAU_GEN.1.1-AC-029.
+  @Test
+  @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+  void trackerAccessMatchesDatabaseAndLogWithoutPatientData() throws Exception {
+    var properties = accessAuditConfiguration.getProperties();
+    Object oldLogs = properties.put("audit.logger", "on");
+    Object oldDatabase = properties.put("audit.database", "on");
+    var log =
+        (org.apache.logging.log4j.core.Logger)
+            org.apache.logging.log4j.LogManager.getLogger(
+                TrackerAccessAudit.class);
+    var configuration = log.getContext().getConfiguration();
+    var previousLogger = configuration.getLoggers().get(log.getName());
+    var file = accessLogDirectory.resolve("access-audit.log");
+    var appender =
+        org.apache.logging.log4j.core.appender.FileAppender.newBuilder()
+            .setName("access-native-canonical")
+            .setFileName(file.toString())
+            .setAppend(false)
+            .setImmediateFlush(true)
+            .setConfiguration(configuration)
+            .setLayout(
+                org.apache.logging.log4j.core.layout.PatternLayout.newBuilder()
+                    .withPattern("%m%n")
+                    .withCharset(java.nio.charset.StandardCharsets.UTF_8)
+                    .build())
+            .build();
+    appender.start();
+    var isolated =
+        new org.apache.logging.log4j.core.config.LoggerConfig(
+            log.getName(), org.apache.logging.log4j.Level.INFO, false);
+    isolated.addAppender(appender, null, null);
+    configuration.addLogger(log.getName(), isolated);
+    log.getContext().updateLoggers();
+    try {
+      if (accessAuditJdbc.queryForObject("SELECT to_regclass('audit')", String.class) == null)
+        accessAuditJdbc.execute(
+            new org.springframework.core.io.ClassPathResource(
+                    "org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+
+      var entity = new org.hisp.dhis.tracker.model.TrackedEntity();
+      entity.setUid("PatientUid1");
+      String actor = CurrentUserUtil.getCurrentUsername();
+      auditService.addTrackedEntityAudit(org.hisp.dhis.audit.AuditOperationType.DELETE, actor, entity);
+      auditService.addTrackedEntityAudit(READ, actor, entity);
+      auditService.addTrackedEntityAudit(
+          org.hisp.dhis.audit.AuditOperationType.SEARCH, actor, java.util.List.of());
+      var lines = java.nio.file.Files.readAllLines(file);
+      assertEquals(3, lines.size());
+      var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+      for (int i = 0; i < lines.size(); i++) {
+        String payload = lines.get(i).substring("SECURITY_AUDIT_RECORD ".length());
+        var data = mapper.readTree(payload);
+        String code = "AE-0" + (27 + i);
+        assertEquals(code, data.get("eventId").asText());
+        org.junit.jupiter.api.Assertions.assertFalse(payload.contains(entity.getUid()));
+        var rows = accessAuditRepository.query(
+            org.hisp.dhis.audit.AuditQuery.builder()
+                .uid(Set.of(data.get("recordId").asText()))
+                .code(Set.of(code))
+                .build());
+        assertEquals(1, rows.size());
+        assertEquals(payload, rows.get(0).getData());
+        assertEquals(actor, rows.get(0).getCreatedBy());
+      }
+    } finally {
+      if (oldLogs == null) properties.remove("audit.logger");
+      else properties.put("audit.logger", oldLogs);
+      if (oldDatabase == null) properties.remove("audit.database");
+      else properties.put("audit.database", oldDatabase);
+      configuration.removeLogger(log.getName());
+      if (previousLogger != null) configuration.addLogger(log.getName(), previousLogger);
+      log.getContext().updateLoggers();
+      appender.stop();
+    }
+  }
+
   private void assertAudit(TrackedEntityAudit expected, TrackedEntityAudit actual) {
     assertEquals(expected.getTrackedEntity(), actual.getTrackedEntity());
     assertEquals(expected.getAuditType(), actual.getAuditType());
