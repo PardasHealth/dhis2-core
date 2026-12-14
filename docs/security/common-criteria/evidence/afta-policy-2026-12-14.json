@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "3dbe0d8ff0ecef268e2931bac4d0ee670ad7bae3",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Password policy rejection with log and mock persistence.",
+  "command": "mvn -o -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=OperationalAuditTest,UserAccountServiceTest,PasswordValidationServiceTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/OperationalAudit.java": "1603bc7940a21ea0439d5cf5ae3235f0a2affb4a4962b4a00f45b2265993bfb3",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/DefaultUserAccountService.java": "5f37adc4438eefb0ef477f8f33b20d5e2a382d6fd37fc5eefc478cc8092f2d23",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/OperationalAuditTest.java": "248af3eff2804d0541294a553a130b05843f2c15a4712cf0d0b0e0298390f0a2",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/PasswordValidationServiceTest.java": "a034f9be602adf4162b0293b87722eb1a98109acd89d4bd7bd814ff009ca82d9",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/UserAccountServiceTest.java": "59629fe618f69f69b3dab7e3d0b1528329885a70616066a63ad2b062a363942d"
+  },
+  "suites": [
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.OperationalAuditTest",
+      "report_sha256": "e4766d48a1c6acf1ec47a43181e0957e386856576ff4133510ed39a1682a12ab",
+      "cases": [
+        "matchesDestinationsForBoundedSystemOperations",
+        "policyDenialHasNoCredentialPayload"
+      ]
+    },
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.user.UserAccountServiceTest",
+      "report_sha256": "21b06ef73a326b17d8a76ed8c8bf9619d16f9be39e9378c25b03188765a54513",
+      "cases": [
+        "failedRecaptchaResponseUserRegTest",
+        "updateExpiredPasswordUnknownUserTest",
+        "updateExpiredPasswordSameAsOldTest",
+        "updateExpiredPasswordOkTest",
+        "updateExpiredPasswordLockedTest",
+        "updateExpiredPasswordWrongOldPasswordTest",
+        "failedRecaptchaResponseUserInviteTest",
+        "updateExpiredPasswordNonExpiredTest"
+      ]
+    },
+    {
+      "tests": 12,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.user.PasswordValidationServiceTest",
+      "report_sha256": "610eacafee1fbf77b7d2b832b4249a5acdd818a3e9c804359ef0aea1c721dd0c",
+      "cases": [
+        "passwordIsMandatory",
+        "tooLongPasswords",
+        "usernameIsMandatory",
+        "passwordMustHaveDigits",
+        "passwordMustNotContainReservedWords",
+        "tooShortPasswords",
+        "passwordMustHaveUpperCaseLetters",
+        "passwordMustHaveSpecialCharacters",
+        "passwordMustNotContainEmail",
+        "passwordMustNotHaveBeenUsedBefore",
+        "validPasswords",
+        "passwordMustNotContainUsername"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-062"
+  ]
+}

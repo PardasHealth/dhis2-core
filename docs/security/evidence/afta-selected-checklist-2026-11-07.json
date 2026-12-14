@@ -2115,6 +2115,13 @@
           "trace": "afta-operations-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "636973ed3b2601415c1e242fa40582cdba776cda"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Password policy rejection with log and mock persistence.",
+          "trace": "afta-policy-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "3dbe0d8ff0ecef268e2931bac4d0ee670ad7bae3"
         }
       ],
       "verification_followups": [

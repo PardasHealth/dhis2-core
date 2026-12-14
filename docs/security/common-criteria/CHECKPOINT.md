@@ -32,6 +32,11 @@ FAU_GEN.1.2-AC-001 and FAU_GEN.2.1-AC-001 attribution remain open.
 [AC-057, AC-058 and AC-060](afta-operations-2026-12-14.md) passed 16 local cases
 including 13 overlapping metadata tests. AC-059 and AC-061 need deployment producers.
 
-Next FAU_GEN.1.1-AC-062. Audit actual password-policy rejections in
-DefaultUserAccountService without including credentials or validation text.
-Run UserAccountServiceTest and OperationalAuditTest, then update the matrix and workbook.
+[AC-062](afta-policy-2026-12-14.md) passed 22 local cases. Other policy
+boundaries and native paired evidence remain open.
+
+Next FAU_SAR.2.1-AC-001 with FAU_SAR.1.1-AC-001 and FAU_SAR.3.1-AC-001.
+DefaultDataApprovalAuditService.getDataApprovalAudits must short-circuit when
+the allowed level set or its intersection with requested levels is empty.
+HibernateDataApprovalAuditStore treats absent levels as unrestricted. Test authorized,
+denied and superuser paths against the existing integration fixtures.

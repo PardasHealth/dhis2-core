@@ -9,7 +9,6 @@ Resolve each listed prerequisite before claiming coverage. Missing evidence does
 - [FAU_GEN.1.1-AC-039](requirements/FAU_GEN.1.1.md) AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-059](requirements/FAU_GEN.1.1.md) AE-059 Database backup or restoration. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-061](requirements/FAU_GEN.1.1.md) AE-061 System time modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-062](requirements/FAU_GEN.1.1.md) AE-062 Security policy violation. Verify the trigger and matching log and audit database records.
 - [FAU_STG.1.1-AC-001](requirements/FAU_STG.1.1.md) Obtain the AFTA edition/text before comparing deletion/modification protection, threshold action and full-storage behavior. Separately verify retention, restricted deletion/modification, alerts and the agreed full-storage policy.
 - [FAU_STG.1.2-AC-001](requirements/FAU_STG.1.2.md) Obtain the AFTA edition/text before comparing deletion/modification protection, threshold action and full-storage behavior. Separately verify retention, restricted deletion/modification, alerts and the agreed full-storage policy.
 - [FAU_STG.3.1-AC-001](requirements/FAU_STG.3.1.md) Obtain the AFTA edition/text before comparing deletion/modification protection, threshold action and full-storage behavior. Separately verify retention, restricted deletion/modification, alerts and the agreed full-storage policy.
