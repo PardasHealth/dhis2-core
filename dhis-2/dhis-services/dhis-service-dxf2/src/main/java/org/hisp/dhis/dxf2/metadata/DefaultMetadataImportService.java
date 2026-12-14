@@ -76,6 +76,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DefaultMetadataImportService implements MetadataImportService {
 
+  private final org.hisp.dhis.security.MetadataChangeAudit audit;
+
   private final ObjectBundleService objectBundleService;
   private final ObjectBundleValidationService objectBundleValidationService;
   private final UserService userService;
@@ -140,6 +142,7 @@ public class DefaultMetadataImportService implements MetadataImportService {
       return report;
     }
 
+    audit.importReported(report.getStatus());
     report.clean();
     report.forEachTypeReport(
         typeReport -> {

@@ -94,7 +94,32 @@ class DefaultMetadataExportServiceTest {
 
   @Mock private QueryService queryService;
 
+  @Mock private org.hisp.dhis.security.MetadataChangeAudit audit;
+  @Mock private org.hisp.dhis.system.SystemService system;
+  @org.mockito.Spy private com.fasterxml.jackson.databind.ObjectMapper mapper =
+      new com.fasterxml.jackson.databind.ObjectMapper();
+
   @InjectMocks private DefaultMetadataExportService service;
+
+  // FAU_GEN.1.1-AC-053
+  @Test
+  void recordsOnlyCompletedStreams() throws Exception {
+    org.mockito.Mockito.when(system.getSystemInfoForMetadataExport())
+        .thenReturn(new org.hisp.dhis.system.SystemInfo.SystemInfoForMetadataExport(
+            "id", "revision", "version", new java.util.Date()));
+    var params = new MetadataExportParams();
+    org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class,
+        () -> service.getMetadataWithDependenciesAsNodeStream(List.of(), params,
+            new java.io.ByteArrayOutputStream() {
+              @Override
+              public void close() throws java.io.IOException {
+                throw new java.io.IOException("failed close");
+              }
+            }));
+    org.mockito.Mockito.verifyNoInteractions(audit);
+    service.getMetadataWithDependenciesAsNodeStream(List.of(), params, new java.io.ByteArrayOutputStream());
+    org.mockito.Mockito.verify(audit).exportWritten();
+  }
 
   @Test
   void getParamsFromMapIncludedSecondary() {

@@ -129,6 +129,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Service("org.hisp.dhis.dxf2.metadata.MetadataExportService")
 public class DefaultMetadataExportService implements MetadataExportService {
+  private final org.hisp.dhis.security.MetadataChangeAudit audit;
+
   private final SchemaService schemaService;
 
   private final QueryService queryService;
@@ -340,6 +342,7 @@ public class DefaultMetadataExportService implements MetadataExportService {
 
       generator.writeEndObject();
     }
+    audit.exportWritten();
   }
 
   @Override
@@ -378,6 +381,7 @@ public class DefaultMetadataExportService implements MetadataExportService {
         }
       }
     }
+    audit.exportWritten();
   }
 
   @Override

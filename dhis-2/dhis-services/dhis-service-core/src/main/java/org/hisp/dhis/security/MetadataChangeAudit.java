@@ -146,6 +146,23 @@ public class MetadataChangeAudit implements PostCommitInsertEventListener,
       if ((type == Program.class || type == ProgramStage.class || type == ValidationRule.class)
           && !action.equals("UPDATE")) return;
 
+      write(code, type.getSimpleName(), target.getUid(), action, outcome);
+    } catch (RuntimeException e) {
+      log.error("METADATA_AUDIT_FAILURE action=RECORD_NOT_CONFIRMED");
+    }
+  }
+
+  // FAU_GEN.1.1-AC-053. The import summary precedes final transaction completion.
+  public void importReported(org.hisp.dhis.feedback.Status status) {
+    write("AE-053", "METADATA", null, "IMPORT", "REPORTED_" + status.name());
+  }
+
+  public void exportWritten() {
+    write("AE-053", "METADATA", null, "EXPORT", "WRITTEN");
+  }
+
+  private void write(String code, String type, String subject, String action, String outcome) {
+    try {
       boolean logs = config.isEnabled(ConfigurationKey.AUDIT_LOGGER);
       boolean database = config.isEnabled(ConfigurationKey.AUDIT_DATABASE);
       if (!logs && !database) return;
@@ -161,8 +178,8 @@ public class MetadataChangeAudit implements PostCommitInsertEventListener,
       fields.put("eventId", code);
       fields.put("occurredAt", now.toString());
       fields.put("operation", action);
-      fields.put("target", type.getSimpleName());
-      fields.put("subjectUid", target.getUid());
+      fields.put("target", type);
+      if (subject != null) fields.put("subjectUid", subject);
       fields.put("outcome", outcome);
       fields.put("actor", "SYSTEM");
       fields.put("initiatorVerified", false);

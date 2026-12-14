@@ -157,6 +157,27 @@ class MetadataChangeAuditTest {
     }
   }
 
+  // FAU_GEN.1.1-AC-053
+  @ParameterizedTest
+  @org.junit.jupiter.params.provider.EnumSource(org.hisp.dhis.feedback.Status.class)
+  void distinguishesImportReportsFromCompletedExports(org.hisp.dhis.feedback.Status status) {
+    var audit = new MetadataChangeAudit(null, persistence, config, mapper);
+    audit.importReported(status);
+    audit.exportWritten();
+    var captor = ArgumentCaptor.forClass(Audit.class);
+    verify(persistence, times(2)).persist(captor.capture());
+    var records = captor.getAllValues();
+    assertEquals("REPORTED_" + status.name(), records.get(0).getAttributes().get("outcome"));
+    assertEquals("WRITTEN", records.get(1).getAttributes().get("outcome"));
+    for (int i = 0; i < 2; i++) {
+      var row = records.get(i);
+      assertEquals("AE-053", row.getCode());
+      assertEquals(i == 0 ? "IMPORT" : "EXPORT", row.getAttributes().get("operation"));
+      assertFalse(row.getAttributes().containsKey("subjectUid"));
+      assertEquals("SECURITY_AUDIT_RECORD " + row.getData(), capture.messages.get(i));
+    }
+  }
+
   @Test
   void registersAllCompletionHooksOnce() {
     var emf = mock(jakarta.persistence.EntityManagerFactory.class);
