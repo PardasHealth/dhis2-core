@@ -12,6 +12,8 @@ Disabled or malformed enrolled factor types are rejected. Valid login proofs now
 
 Disabled-factor and login-replay subgaps have implementation changes dated 2026-11-09; factor-state consumption freshness is added on 2026-11-11. Full AFTA combination rules, cross-purpose consumption, freshness across other providers, roles and existing sessions, browser recovery, trusted time, backup/restore and deployed multi-node acceptance remain open. This row remains Partial evidence; see the remediation progress and replay record.
 
+[Local regression evidence](../ci-2026-12-14.md) — TwoFactorAuthenticationPolicyTest
+
 ### FIA_UAU.5.2-AC-001 · HIGH · Partially Implemented
 
 Disabled-factor and login-replay subgaps have implementation changes dated 2026-11-09; factor-state consumption freshness is added on 2026-11-11. Full AFTA combination rules, cross-purpose consumption, freshness across other providers, roles and existing sessions, browser recovery, trusted time, backup/restore and deployed multi-node acceptance remain open. This row remains Partial evidence; see the remediation progress and replay record.

@@ -12,6 +12,8 @@ Import validation is related context; no complete cross-system interpretation co
 
 Define trusted peers, attribute schemas and conflict/precedence rules; verify contradictory and malformed security-data exchange.
 
+[Local regression evidence](../ci-2026-12-14.md) — JwtFailureDiagnosticsTest, OidcPkceFailurePolicyTest
+
 ### FPT_TDC.1.1-AC-001 · HIGH · Blocked
 
 Define trusted peers, attribute schemas and conflict/precedence rules; verify contradictory and malformed security-data exchange.
@@ -27,6 +29,14 @@ Reject non-text JMS actor values before collection and preserve text usernames.
 Numeric or Boolean coercion can assign a false identity.
 
 [Actor validation](../afta-actor-2026-12-14.md)
+
+### FPT_TDC.1.1-AC-003 · HIGH · Partially Implemented
+
+Interpret device redirect allowlists consistently before issuing credentials.
+
+Callback punctuation must not change policy meaning.
+
+[Implementation and local tests](../afta-redirect-2026-12-14.md)
 
 ## Source and verification
 
@@ -54,5 +64,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`98ef3b30e6`](https://github.com/PardasHealth/dhis2-core/commit/98ef3b30e602f4756a800f77733e108ce07df76d) [afta-jwt-registration-freshness.md](../afta-jwt-registration-freshness.md)
 - [`8a6e590f32`](https://github.com/PardasHealth/dhis2-core/commit/8a6e590f326cfe6172118e1f58443208bdb7387a) [afta-jwt-failure-diagnostics.md](../afta-jwt-failure-diagnostics.md)
 - [`c381393901`](https://github.com/PardasHealth/dhis2-core/commit/c38139390174b771c6bd93be1a0cbc6b34ba2542) [afta-actor-2026-12-14.md](../afta-actor-2026-12-14.md)
+- [`9e2f99eff2`](https://github.com/PardasHealth/dhis2-core/commit/9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c) [afta-redirect-2026-12-14.md](../afta-redirect-2026-12-14.md)
 
 Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

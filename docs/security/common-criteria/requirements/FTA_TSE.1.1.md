@@ -12,6 +12,8 @@ Account/token constraints and security matchers are related controls; no complet
 
 Select the required user/time/location/provider conditions and prove every allowed/denied session-establishment path.
 
+[Local regression evidence](../ci-2026-12-14.md) — ApiTokenAuthManagerTest, ApiTokenIpConstraintTest
+
 ### FTA_TSE.1.1-AC-001 · HIGH · Blocked
 
 Select the required user/time/location/provider conditions and prove every allowed/denied session-establishment path.

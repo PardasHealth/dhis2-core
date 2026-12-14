@@ -12,6 +12,8 @@ AuditManager.send and authentication event listeners generate selected audit/log
 
 Verify and remediate all 62 approved events AE-001–AE-062 against both required sinks (logs and audit database); link producer, configuration, trigger and collected-record evidence per event/action. Verify actual lifecycle, failure/recovery and platform-event paths. Existing local logs and native-capability labels do not establish both-sink completion. See afta-fau-gen-1-1-approved-events.md.
 
+[Local regression evidence](../ci-2026-12-14.md) — AuditLifecycleRecordTest
+
 ### FAU_GEN.1.1-AC-001 · HIGH · Partially Implemented
 
 AE-001 Audit function startup. Verify the trigger and matching log and audit database records.
@@ -19,6 +21,8 @@ AE-001 Audit function startup. Verify the trigger and matching log and audit dat
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous canonical lifecycle collection](../afta-lifecycle-dual-sink.md) has real Spring/PostgreSQL and log-file readback evidence, including restart, hierarchy, rollback and async dispatch.
+
+[Local regression evidence](../ci-2026-12-14.md) — AuditLifecycleRecordTest
 
 ### FAU_GEN.1.1-AC-002 · HIGH · Partially Implemented
 
@@ -36,6 +40,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
 
+[Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
+
 ### FAU_GEN.1.1-AC-004 · HIGH · Partially Implemented
 
 AE-004 Audit log access. Verify the trigger and matching log and audit database records.
@@ -43,6 +49,8 @@ AE-004 Audit log access. Verify the trigger and matching log and audit database 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
+
+[Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
 
 ### FAU_GEN.1.1-AC-005 · HIGH · Partially Implemented
 
@@ -60,6 +68,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
 
+[Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest
+
 ### FAU_GEN.1.1-AC-007 · HIGH · Partially Implemented
 
 AE-007 Successful user authentication. Verify the trigger and matching log and audit database records.
@@ -67,6 +77,8 @@ AE-007 Successful user authentication. Verify the trigger and matching log and a
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous queued-executor collection](../afta-authentication-synchronous-collection.md) now has immediate unit/PostgreSQL/file readback checks. [Canonical both-sink records](../afta-authentication-dual-sink.md) have controlled password/precheck HTTP and real PostgreSQL evidence, plus mapping/failure controls. [HTTP Basic verification](../afta-basic-authentication-verification.md) adds actual valid/wrong credentials, JSON/XML failure responses and file/database/rollback controls without AE-024 duplicates.
+
+[Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest, AuthenticationPrecheckAuditTest, TwoFactorFailureEventTest
 
 ### FAU_GEN.1.1-AC-008 · HIGH · Partially Implemented
 
@@ -76,6 +88,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous queued-executor collection](../afta-authentication-synchronous-collection.md) now has immediate unit/PostgreSQL/file readback checks. [Canonical both-sink records](../afta-authentication-dual-sink.md) have controlled password/precheck HTTP and real PostgreSQL evidence, plus mapping/failure controls. [HTTP Basic verification](../afta-basic-authentication-verification.md) adds actual valid/wrong credentials, JSON/XML failure responses and file/database/rollback controls without AE-024 duplicates.
 
+[Local regression evidence](../ci-2026-12-14.md) — AuthenticationDualAuditTest
+
 ### FAU_GEN.1.1-AC-009 · HIGH · Partially Implemented
 
 AE-009 User logout. Verify the trigger and matching log and audit database records.
@@ -83,6 +97,8 @@ AE-009 User logout. Verify the trigger and matching log and audit database recor
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous collection](../afta-authentication-synchronous-collection.md) also verifies logout under a queued executor. [HTTP session logout](../afta-authentication-dual-sink.md) has matching canonical log and PostgreSQL records after thread-context clearing.
+
+[Local regression evidence](../ci-2026-12-14.md) — LoginLockoutAuditTest
 
 ### FAU_GEN.1.1-AC-010 · HIGH · Partially Implemented
 
@@ -92,6 +108,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local login-counter threshold collection](../afta-login-lockout-dual-sink.md) has committed-threshold, concurrency/callback-retry and actual PostgreSQL/file evidence.
 
+[Local regression evidence](../ci-2026-12-14.md) — LoginLockoutAuditTest
+
 ### FAU_GEN.1.1-AC-011 · HIGH · Partially Implemented
 
 AE-011 Account unlock. Verify the trigger and matching log and audit database records.
@@ -99,6 +117,8 @@ AE-011 Account unlock. Verify the trigger and matching log and audit database re
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Observed explicit counter-reset collection](../afta-login-unlock-dual-sink.md) uses atomic local/Redis removal and has concurrency, PostgreSQL/file and failure evidence.
+
+[Local regression evidence](../ci-2026-12-14.md) — PasswordRestoreAuditTest
 
 ### FAU_GEN.1.1-AC-012 · HIGH · Partially Implemented
 
@@ -108,6 +128,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Internal restore transaction collection](../afta-password-restore-dual-sink.md) has controlled commit/rollback/savepoint PostgreSQL/file evidence and production-Hibernate rollback collection; the earlier outcome safeguard remains in place.
 
+[Local regression evidence](../ci-2026-12-14.md) — SessionDestroyedAuditTest
+
 ### FAU_GEN.1.1-AC-013 · HIGH · Partially Implemented
 
 AE-013 Session expiration or termination. Verify the trigger and matching log and audit database records.
@@ -115,6 +137,8 @@ AE-013 Session expiration or termination. Verify the trigger and matching log an
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Session destruction notification collection](../afta-session-destruction-dual-sink.md) has native/cleared-context servlet-publisher PostgreSQL/file evidence, privacy controls and cleanup-preserving failure tests.
+
+[Local regression evidence](../ci-2026-12-14.md) — ApiTokenMutationAuditTest
 
 ### FAU_GEN.1.1-AC-014 · HIGH · Partially Implemented
 
@@ -124,6 +148,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Token mutation collection](../afta-token-mutation-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion.
 
+[Local regression evidence](../ci-2026-12-14.md) — TwoFactorMutationAuditTest
+
 ### FAU_GEN.1.1-AC-015 · HIGH · Partially Implemented
 
 AE-015 Two-factor authentication changes. Verify the trigger and matching log and audit database records.
@@ -131,6 +157,8 @@ AE-015 Two-factor authentication changes. Verify the trigger and matching log an
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Two-factor configuration collection](../afta-two-factor-mutation-dual-sink.md) has native TOTP enrollment/enablement and self/privileged-reset PostgreSQL/file evidence, plus controlled email/guard/failure tests.
+
+[Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
 
 ### FAU_GEN.1.1-AC-016 · HIGH · Partially Implemented
 
@@ -140,6 +168,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds creation commit/rollback and five rejected-request controls. [SQL replication creation](../afta-account-sql-copy-dual-sink.md) adds native store/service commit/rollback, zero-row and repeated-save controls with matching file/database records for AE-016. [User-account lifecycle collection](../afta-user-account-lifecycle-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion without credentials/profile serialization.
 
+[Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
+
 ### FAU_GEN.1.1-AC-017 · HIGH · Partially Implemented
 
 AE-017 User account modification. Verify the trigger and matching log and audit database records.
@@ -147,6 +177,8 @@ AE-017 User account modification. Verify the trigger and matching log and audit 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [User-account modification collection](../afta-user-account-modification-dual-sink.md) covers native HTTP/service/detached-merge/internal updates with commit/rollback, matching file/database records and private-value exclusions.
+
+[Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
 
 ### FAU_GEN.1.1-AC-018 · HIGH · Partially Implemented
 
@@ -156,6 +188,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds creation commit/rollback and five rejected-request controls. [SQL replication creation](../afta-account-sql-copy-dual-sink.md) adds native store/service commit/rollback, zero-row and repeated-save controls with matching file/database records for AE-016. [User-account lifecycle collection](../afta-user-account-lifecycle-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion without credentials/profile serialization.
 
+[Local regression evidence](../ci-2026-12-14.md) — UserAccountStatusAuditTest
+
 ### FAU_GEN.1.1-AC-019 · HIGH · Partially Implemented
 
 AE-019 User account enable or disable. Verify the trigger and matching log and audit database records.
@@ -163,6 +197,8 @@ AE-019 User account enable or disable. Verify the trigger and matching log and a
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Disabled-flag completion collection](../afta-account-status-completion-dual-sink.md) has native enable/disable HTTP/update/merge/internal commit/rollback, selected Hibernate snapshots and matching file/database records.
+
+[Local regression evidence](../ci-2026-12-14.md) — UserAccessMutationAuditTest
 
 ### FAU_GEN.1.1-AC-020 · HIGH · Partially Implemented
 
@@ -172,6 +208,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Role/group mutation collection](../afta-role-group-mutation-dual-sink.md) has native HTTP/service CRUD commit/rollback and file/database readback, plus store/collector and account compatibility controls.
 
+[Local regression evidence](../ci-2026-12-14.md) — UserAccessMutationAuditTest
+
 ### FAU_GEN.1.1-AC-021 · HIGH · Partially Implemented
 
 AE-021 User group creation, modification or deletion. Verify the trigger and matching log and audit database records.
@@ -179,6 +217,8 @@ AE-021 User group creation, modification or deletion. Verify the trigger and mat
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Role/group mutation collection](../afta-role-group-mutation-dual-sink.md) has native HTTP/service CRUD commit/rollback and file/database readback, plus store/collector and account compatibility controls.
+
+[Local regression evidence](../ci-2026-12-14.md) — GroupMembershipMutationAuditTest, InitialRoleAssignmentAuditTest, RoleAssignmentCollectionAuditTest, RoleAssignmentMutationAuditTest
 
 ### FAU_GEN.1.1-AC-022 · HIGH · Partially Implemented
 
@@ -188,6 +228,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds role-copy commit/rollback and five rejected-request controls. [SQL role copying](../afta-role-membership-copy-dual-sink.md) has inserted-row store/replication commit/rollback/no-op and matching file/database records. [Bulk role-membership deletion](../afta-bulk-role-membership-dual-sink.md) has exact returned-row store/user-deletion commit/rollback/no-op and matching file/database records. [Bulk group-membership deletion](../afta-bulk-group-membership-dual-sink.md) has exact returned-pair store/user-deletion commit/rollback/no-op and matching file/database records. [Initial native user role assignments](../afta-initial-role-assignment-dual-sink.md) have HTTP/direct creation commit/rollback and matching file/database records. [Existing role-set delta collection](../afta-role-assignment-dual-sink.md) has native HTTP/update/merge/internal add/remove/equal-size replacement commit/rollback and matching file/database records. [SQL group-membership subset](../afta-group-membership-dual-sink.md) has positive pair-change service/store commit/rollback and no-op controls with matching file/database records.
 
+[Local regression evidence](../ci-2026-12-14.md) — SharingPermissionAuditTest
+
 ### FAU_GEN.1.1-AC-023 · HIGH · Partially Implemented
 
 AE-023 Sharing and access permission changes. Verify the trigger and matching log and audit database records.
@@ -195,6 +237,8 @@ AE-023 Sharing and access permission changes. Verify the trigger and matching lo
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Supported ORM permission-field requests](../afta-sharing-permission-dual-sink.md) have native typed/legacy/direct commit/rollback, exact file/database matching and no-change/rejection controls, following typed/legacy candidate guards. [Cascade grant-family mutation fix](../afta-cascade-grant-merge.md) adds eight unit checks without new sink acceptance. [Native Visualization cascade](../afta-cascade-permission-verification.md) adds apply/dry-run/no-op and commit/rollback SQL/file/database checks. [Mixed-target limited-user verification](../afta-cascade-mixed-permission-verification.md) adds atomic denial and best-effort completion checks. [HTTP bulk UserGroup verification](../afta-bulk-sharing-permission-verification.md) adds valid/mixed-ID atomic/best-effort/VALIDATE outcome checks. [Delete-hook boundary fix](../afta-delete-hook-boundary.md) adds native veto/accepted outcome checks without SQL sink acceptance. [SQL exact-row preparation](../afta-sharing-sql-affected-rows.md) returns changed UIDs but adds no per-row collection. [Manager SQL cleanup collection](../afta-sharing-sql-removal-dual-sink.md) adds distinct-scope returned-target records with native both-sink and SQL/HTTP controls. Only safe flags/counts and context are retained.
+
+[Local regression evidence](../ci-2026-12-14.md) — PermissionReportDenialAuditTest, AccessDeniedAdvicePublicationTest, AccessDeniedAuditTest, AuditingAccessDeniedHandlerTest, Http401LoginUrlAuthenticationEntryPointTest
 
 ### FAU_GEN.1.1-AC-024 · HIGH · Partially Implemented
 
@@ -436,6 +480,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
 
+[Local regression evidence](../ci-2026-12-14.md) — SecuritySettingMutationAuditTest
+
 ### FAU_GEN.1.1-AC-054 · HIGH · Partially Implemented
 
 AE-054 System security settings modification. Verify the trigger and matching log and audit database records.
@@ -444,6 +490,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Five-key actual-row deletion collection](../afta-security-setting-deletes-dual-sink.md) adds service/empty-value PUT/single-key and bulk HTTP commit/rollback, mixed/absent/repeated-key controls and mapped H2 compatibility. [Five-key security setting PUT collection](../afta-security-setting-writes-dual-sink.md) has native service/single-key/bulk HTTP commit/rollback, repeated/mixed-map and rejected-request controls with matching file/database records.
 
+[Local regression evidence](../ci-2026-12-14.md) — JobConfigurationMutationAuditTest
+
 ### FAU_GEN.1.1-AC-055 · HIGH · Partially Implemented
 
 AE-055 Scheduled job configuration changes. Verify the trigger and matching log and audit database records.
@@ -451,6 +499,8 @@ AE-055 Scheduled job configuration changes. Verify the trigger and matching log 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Job configuration entity/metadata CRUD requests](../afta-job-configuration-dual-sink.md) have native disabled-job service/HTTP create/update/delete commit/rollback and matching file/database records, plus store/collector and role/group compatibility controls.
+
+[Local regression evidence](../ci-2026-12-14.md) — JobFinishAuditTest, JobStartAuditTest
 
 ### FAU_GEN.1.1-AC-056 · HIGH · Partially Implemented
 

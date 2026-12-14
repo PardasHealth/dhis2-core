@@ -12,6 +12,8 @@ Opt-in HMAC-SHA256 authenticates the consolidated audit table records on query a
 
 Complete agreed AFTA clauses and protected audit-store inventory; provision an independent key, establish trusted legacy-history migration, deploy all writers consistently, test external alert delivery/failure and recovery, deletion/rollback threats, key rotation and production performance. No automatic historical attestation or full requirement closure.
 
+[Local regression evidence](../ci-2026-12-14.md) — AuditIntegrityConfigTest
+
 ### FDP_SDI.2.1-AC-001 · HIGH · Partially Implemented
 
 Complete agreed AFTA clauses and protected audit-store inventory; provision an independent key, establish trusted legacy-history migration, deploy all writers consistently, test external alert delivery/failure and recovery, deletion/rollback threats, key rotation and production performance. No automatic historical attestation or full requirement closure.

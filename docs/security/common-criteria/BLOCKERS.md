@@ -1,5 +1,7 @@
 # Blockers
 
+[Hosted CI evidence](ci-2026-12-14.md) applies to all HIGH criteria.
+
 Resolve each listed prerequisite before claiming coverage. Missing evidence does not establish that functionality is absent.
 
 - [FAU_GEN.1.1-AC-003](requirements/FAU_GEN.1.1.md) AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.

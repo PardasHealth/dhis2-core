@@ -12,6 +12,8 @@ Audit failure propagation/retry is tested. The MFA login guard also refuses acce
 
 Define the complete AFTA failure set and security invariants; test authentication, storage, broker, session and multi-node failures. Audit retry is only one path.
 
+[Local regression evidence](../ci-2026-12-14.md) — JwtFailureDiagnosticsTest, OidcPkceFailurePolicyTest, TotpFailureDiagnosticsTest, TotpQrFailureDiagnosticsTest
+
 ### FPT_FLS.1.1-AC-001 · HIGH · Partially Implemented
 
 Define the complete AFTA failure set and security invariants; test authentication, storage, broker, session and multi-node failures. Audit retry is only one path.

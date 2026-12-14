@@ -12,6 +12,8 @@ The configuration and provider code support multiple mechanisms.
 
 List the selected mechanisms and verify the delivered browser/API/provider paths and recovery flows.
 
+[Local regression evidence](../ci-2026-12-14.md) — ApiTokenAuthManagerTest, ApiTokenResolverTest
+
 ### FIA_UAU.5.1-AC-001 · HIGH · Partially Implemented
 
 List the selected mechanisms and verify the delivered browser/API/provider paths and recovery flows.

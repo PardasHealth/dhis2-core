@@ -12,6 +12,8 @@ The security chain and login controller authenticate protected requests on selec
 
 Complete endpoint/format coverage and browser acceptance; production CSRF-on login currently returns 403, while development bypass is excluded from security acceptance.
 
+[Local regression evidence](../ci-2026-12-14.md) — AntPathRequestMatcherTest, Http401LoginUrlAuthenticationEntryPointTest
+
 ### FIA_UAU.1.2-AC-001 · HIGH · Partially Implemented
 
 Complete endpoint/format coverage and browser acceptance; production CSRF-on login currently returns 403, while development bypass is excluded from security acceptance.

@@ -20,6 +20,10 @@ method `shouldNotLogProgramOwnershipChangeWhenTrackedEntityTypeAuditDisabled`
 checks publication with legacy logging off. TrackerOwnershipTransferAuditTest.java
 method `emergencyGrantRecordsCallerAndCompletionInBothSinks` checks matching log and
 mock persistence for commit and rollback. [30 passing cases](evidence/afta-emergency-2026-12-14.json)
-include existing permanent-transfer tests. No real emergency grant database readback,
-failure recovery or production configuration verification yet. A failed observer
+include existing permanent-transfer tests. Subsequent [PostgreSQL and log-file verification](evidence/afta-review-2026-12-14.json)
+at [64126de4b8](https://github.com/PardasHealth/dhis2-core/commit/64126de4b82a56937f08c8cdd4d414188a87142b) exercised real emergency grants.
+In `dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/ownership/TrackerOwnershipTransferManagerTest.java`,
+`explicitTransferHasMatchingCanonicalRecordsAndSqlState` checks matching log and database
+records, entity and actor UIDs, private reason exclusion and unchanged permanent ownership
+for both temporary-grant commit and rollback. Recovery and deployed settings remain open. A failed observer
 can leave a diagnostic only. CI is tracked on the delivery SHA.

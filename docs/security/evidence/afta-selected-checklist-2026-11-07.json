@@ -733,8 +733,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandler.java",
       "symbol": "&& userService.setActiveLinkedAccountsByUid(",
-      "line": 162,
-      "source_sha256": "df40cb433e4f1571a284fa563c8a49fe9c0dd78e6bb84af7a6f51471256fcb97"
+      "line": 161,
+      "source_sha256": "324fbe2c6efe4a91bc20df3b18701bd6043db76d9e8e197efcf5ae718ccc4c08"
     },
     "linkedselectionuid": {
       "repository": "core",
@@ -1559,8 +1559,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/ownership/TrackerOwnershipTransferManagerTest.java",
       "symbol": "void explicitTransferHasMatchingCanonicalRecordsAndSqlState(",
-      "line": 729,
-      "source_sha256": "eb864331f2ffd1c81bc5ab23cec156e618f007655809cf3a9ae25baf9b653fd5"
+      "line": 731,
+      "source_sha256": "79496f591bba6db9e5fd0ba6410e10ed4cbbe34a247eeb064ef763450c3d964f"
     }
   },
   "rows": [
@@ -2292,6 +2292,13 @@
           "trace": "afta-audit-review-paging.md",
           "full_requirement_closed": false,
           "implementation_commit": "efc15293821dcd9469160173abf8fcae3a02a05a"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Enforce tracker read checks before paging and counting. Preserve authorized filters and reject empty scopes.",
+          "trace": "afta-review-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "64126de4b82a56937f08c8cdd4d414188a87142b"
         }
       ]
     },
@@ -2340,7 +2347,16 @@
       "counted": true,
       "duplicate_of_row": null,
       "normalization_note": "",
-      "reference_role": "Partial implementation candidate only"
+      "reference_role": "Partial implementation candidate only",
+      "implementation_followups": [
+        {
+          "date": "2026-12-14",
+          "scope": "Enforce tracker read checks before paging and counting. Preserve authorized filters and reject empty scopes.",
+          "trace": "afta-review-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "64126de4b82a56937f08c8cdd4d414188a87142b"
+        }
+      ]
     },
     {
       "row": 7,
@@ -3816,6 +3832,13 @@
           "trace": "afta-actor-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "c38139390174b771c6bd93be1a0cbc6b34ba2542"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Validate device enrollment and logout callbacks with the same literal glob policy before redirecting or issuing credentials.",
+          "trace": "afta-redirect-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c"
         }
       ]
     },
@@ -3983,7 +4006,16 @@
       "counted": true,
       "duplicate_of_row": null,
       "normalization_note": "",
-      "reference_role": "Partial implementation candidate only"
+      "reference_role": "Partial implementation candidate only",
+      "implementation_followups": [
+        {
+          "date": "2026-12-14",
+          "scope": "Validate device enrollment and logout callbacks with the same literal glob policy before redirecting or issuing credentials.",
+          "trace": "afta-redirect-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c"
+        }
+      ]
     },
     {
       "row": 56,

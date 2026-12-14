@@ -6,7 +6,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Risk-based phase
 
-[Criteria](acceptance.csv) cover 82 source rows including the duplicate. 144 HIGH checks remain open, including the 62 approved events. [Three deferrals](DEFERRED_BACKLOG.md) and [blockers](BLOCKERS.md) are tracked separately. Only completed evaluation evidence counts toward compliance. See the [Drive register](https://docs.google.com/spreadsheets/d/1n43C-o0-fu87aID5tHLfHyLJulKo7ntJXGTXnEsr3Jk/edit#gid=20261214).
+[Criteria](acceptance.csv) cover 82 source rows including the duplicate. 148 HIGH checks remain open, including the 62 approved events. [Three deferrals](DEFERRED_BACKLOG.md) and [blockers](BLOCKERS.md) are tracked separately. Only completed evaluation evidence counts toward compliance. See the [Drive register](https://docs.google.com/spreadsheets/d/1n43C-o0-fu87aID5tHLfHyLJulKo7ntJXGTXnEsr3Jk/edit#gid=20261214).
 
 <!-- AFTA_CURRENT_PROGRESS_START -->
 
@@ -14,7 +14,7 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 Latest recorded implementation: **14 December 2026**. Branch: `work`.
 
-**101 distinct implementation commits** are linked to **28/78 primary entries (35.9%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
+**103 distinct implementation commits** are linked to **30/78 primary entries (38.5%)**, plus **1/3 optional entries**. A linked fix records bounded implementation work; every primary entry retains acceptance work.
 
 | Requirement evidence status | Primary entries | Percentage |
 | --- | ---: | ---: |
@@ -23,9 +23,9 @@ Latest recorded implementation: **14 December 2026**. Branch: `work`.
 | Definition or edition unresolved | 25 | 32.1% |
 | Fully closed | 0 | 0.0% |
 
-![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-14-101)
+![Current AFTA manager summary](charts/afta-selected-dashboard.png?v=progress-2026-12-14-103)
 
-![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-14-101)
+![Recorded implementation activity](charts/afta-implementation-progress.png?v=progress-2026-12-14-103)
 
 Implementation activity increases when another distinct code commit is linked with dated evidence. The linked-entry count increases when a previously unlinked primary entry receives a follow-up. Repeated fixes to one entry increase activity without closing its remaining requirements. Evidence status changes only when the assessment supports that change; partial evidence is not a compliance or effort percentage.
 
@@ -35,8 +35,10 @@ Test totals belong to each linked execution record and overlap across fixes; do 
 
 | **Selected source rows** | Implementation | Detailed trace and execution record |
 | --- | --- | --- |
+| 48 (`FPT_TDC.1.1`), 55 (`FTA_SSL.4.1`) | [9e2f99eff2](https://github.com/PardasHealth/dhis2-core/commit/9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c) | [Device enrollment and logout callbacks](afta-redirect-2026-12-14.md) |
 | 1 (`FAU_GEN.1.1`), 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`) | [0587705fac](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) | [Emergency access grant records](afta-emergency-2026-12-14.md) |
 | 2 (`FAU_GEN.1.2`), 3 (`FAU_GEN.2.1`), 48 (`FPT_TDC.1.1`) | [c381393901](https://github.com/PardasHealth/dhis2-core/commit/c38139390174b771c6bd93be1a0cbc6b34ba2542) | [JMS actor type validation](afta-actor-2026-12-14.md) |
+| 4 (`FAU_SAR.1.1`), 6 (`FAU_SAR.2.1`) | [64126de4b8](https://github.com/PardasHealth/dhis2-core/commit/64126de4b82a56937f08c8cdd4d414188a87142b) | [Tracked-entity audit review](afta-review-2026-12-14.md) |
 
 ### Remaining gaps and acceptance
 

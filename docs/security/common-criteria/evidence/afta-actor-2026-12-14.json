@@ -130,5 +130,10 @@
       ]
     }
   ],
-  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed."
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.2-AC-003",
+    "FAU_GEN.2.1-AC-003",
+    "FPT_TDC.1.1-AC-002"
+  ]
 }

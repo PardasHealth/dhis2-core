@@ -12,6 +12,8 @@ PAT requests reload current persisted token/user state rather than reuse a proce
 
 Demonstrate the selected update/revocation timing for browser/SSO subjects, background jobs and multiple nodes.
 
+[Local regression evidence](../ci-2026-12-14.md) — UserRoleSessionInvalidationListenerTest, UserSessionInvalidationTest
+
 ### FIA_USB.1.3-AC-001 · HIGH · Partially Implemented
 
 Demonstrate the selected update/revocation timing for browser/SSO subjects, background jobs and multiple nodes.

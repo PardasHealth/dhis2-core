@@ -12,6 +12,8 @@ File retention, garbage collection or ordinary deletion do not demonstrate compl
 
 Define the protected resources and platform boundary; demonstrate allocation/deallocation protection for memory, files, media, replicas and backups. The linked buffer-hygiene changes do not establish complete protected-resource coverage.
 
+[Local regression evidence](../ci-2026-12-14.md) — ApiTokenSecretBufferTest, AuthorizationServerKeyPasswordBufferTest
+
 ### FDP_RIP.2.1-AC-001 · HIGH · Blocked
 
 Define the protected resources and platform boundary; demonstrate allocation/deallocation protection for memory, files, media, replicas and backups. The linked buffer-hygiene changes do not establish complete protected-resource coverage.

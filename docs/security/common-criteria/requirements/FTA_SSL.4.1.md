@@ -20,6 +20,14 @@ Selected User-initiated logout control. The remaining acceptance evidence is ess
 
 
 
+### FTA_SSL.4.1-AC-002 · HIGH · Partially Implemented
+
+Apply the configured redirect policy on logout.
+
+A logout callback must match an allowed destination.
+
+[Implementation and local tests](../afta-redirect-2026-12-14.md)
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
@@ -29,5 +37,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 
 ### Changes and checks
 
+- [`9e2f99eff2`](https://github.com/PardasHealth/dhis2-core/commit/9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c) [afta-redirect-2026-12-14.md](../afta-redirect-2026-12-14.md)
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+Recorded hashes match; suite-only tests may lack hashes. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

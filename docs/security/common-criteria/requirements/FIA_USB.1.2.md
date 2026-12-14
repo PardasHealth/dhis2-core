@@ -12,6 +12,8 @@ PAT authentication validates owner existence and account state before binding th
 
 Verify the selected initial-association rules for every authentication/provider/session path.
 
+[Local regression evidence](../ci-2026-12-14.md) — OidcEventIdentityTest
+
 ### FIA_USB.1.2-AC-001 · HIGH · Partially Implemented
 
 Verify the selected initial-association rules for every authentication/provider/session path.

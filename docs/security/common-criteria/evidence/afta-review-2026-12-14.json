@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "64126de4b82a56937f08c8cdd4d414188a87142b",
+  "selected_rows": [
+    4,
+    6
+  ],
+  "scope": "Enforce tracker read checks before paging and counting. Preserve authorized filters and reject empty scopes.",
+  "command": [
+    "mvn -o -pl dhis-tracker -am -Punit-test -Dtest=AuditReviewAccessTest,TrackerOwnershipTransferAuditTest,DefaultTrackerOwnershipManagerTest,TrackerOwnershipTransferPublicationTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -o -pl dhis-test-integration -am -Pintegration-test -Dtest=TrackedEntityAuditConcurrencyTest,TrackedEntityAuditStoreTest,DefaultTrackedEntityAuditServiceTest,TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/DefaultTrackedEntityAuditServiceTest.java": "62b47da3e864a8b1769f7cf209057ba780801ee2974b488cd86ebc8c3c9593f1",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/TrackedEntityAuditConcurrencyTest.java": "a308dacb89f2cbac46a427ab40a09650c72f51be2e506394f888c0cd1a7defe4",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/audit/TrackedEntityAuditStoreTest.java": "ca8afcac4680d05563f2cbede28ea0d6d2af4d55a52de10c20802c0ded31832a",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/tracker/ownership/TrackerOwnershipTransferManagerTest.java": "79496f591bba6db9e5fd0ba6410e10ed4cbbe34a247eeb064ef763450c3d964f",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/DefaultTrackedEntityAuditService.java": "b53311bb6b99c6501233982d98a78c1070e694501c4451a282905f18bf163d7b",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/HibernateTrackedEntityAuditStore.java": "22d27757df1003fb0ec4b2be72163523ab0df38a069d83fcd03d676367f3d760",
+    "dhis-2/dhis-tracker/src/main/java/org/hisp/dhis/tracker/audit/TrackedEntityAuditStore.java": "376e17b2ddd10d7fbef1e49073fa76197267776af3b82f3d05781eb408462890",
+    "dhis-2/dhis-tracker/src/test/java/org/hisp/dhis/tracker/audit/AuditReviewAccessTest.java": "76d53050a1d0a7651248a9338dc2b565643e94cba586e8c15fe39745eed452ba"
+  },
+  "suites": [
+    {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.AuditReviewAccessTest",
+      "report_sha256": "29adba166d272e56fab66da556c7a490a35193efebf8d408a67e6f6f4f151beb",
+      "cases": [
+        "bothQueriesRestrictBeforePagingWithoutChangingOriginalFilters",
+        "superUserRetainsUnfilteredHistoryIncludingDeletedEntities",
+        "deniedAndMissingEntitiesCannotExposeTotalsOrRecords"
+      ]
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackedEntityAuditConcurrencyTest",
+      "report_sha256": "93a2e613abf10b312eca12891c7d0ffb78fa2eca31575868eb272808ad5410c3",
+      "cases": [
+        "shouldNotLoseAuditsWhenReadingConcurrently"
+      ]
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.TrackedEntityAuditStoreTest",
+      "report_sha256": "32e906f4c118e94192487447bd9a16da6de35851e2f82e6b92ead27ef568367d",
+      "cases": [
+        "testGetAuditsByParams",
+        "shouldAuditTrackedEntity_whenAddAuditList"
+      ]
+    },
+    {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.audit.DefaultTrackedEntityAuditServiceTest",
+      "report_sha256": "a47f7c9a53390359327090a8910cda8020b97d7a4711e8ee183a31359154fcf4",
+      "cases": [
+        "shouldNotCreateReadAuditWhenNotGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldCreateReadAuditWhenGettingEnrollmentAndTrackedEntitySupplied",
+        "shouldNotCreateReadAuditWhenGettingEnrollmentAndTrackedEntityNotSupplied"
+      ]
+    },
+    {
+      "tests": 38,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.tracker.ownership.TrackerOwnershipTransferManagerTest",
+      "report_sha256": "fb8c08192f2d8dedc65a6ec19a0ee81badbabf0dad31aeae1a0d0568390e6b1a",
+      "cases": [
+        "shouldFailWhenGrantingTemporaryOwnershipAndUserNotInSearchScope",
+        "shouldHaveAccessToEnrollmentWithSuperUserWhenTransferredToOwnOrgUnit",
+        "shouldHaveAccessToEnrollmentWithUserBWhenTransferredToOwnOrgUnit",
+        "shouldFailWhenGrantingTemporaryAccessIfProgramIsNotTrackerProgram",
+        "shouldNotFindTrackedEntityWhenTransferredToInaccessibleOrgUnit",
+        "shouldFailWhenGrantingTemporaryAccessIfUserIsSuperuser",
+        "shouldFailWhenGrantingTemporaryAccessIfUserHasNoAccessToTET",
+        "shouldFindTrackedEntitiesWhenTransferredIfUserIsSuper",
+        "shouldUpdateTrackedEntityLastUpdatedWhenOwnershipIsTransferred",
+        "shouldFailWhenGrantingTemporaryOwnershipIfTrackedEntityDoesNotExist",
+        "shouldNotTransferOwnershipWhenOrgUnitNotInUserEffectiveSearchScope",
+        "shouldFindEnrollmentWhenTransferredToAccessibleOrgUnit",
+        "shouldFailWhenGrantingTemporaryOwnershipToProgramWithAccessLevelOtherThanProtected(AccessLevel, char)[1]",
+        "shouldFailWhenGrantingTemporaryOwnershipToProgramWithAccessLevelOtherThanProtected(AccessLevel, char)[2]",
+        "shouldFailWhenGrantingTemporaryOwnershipToProgramWithAccessLevelOtherThanProtected(AccessLevel, char)[3]",
+        "shouldFailWhenGrantingTemporaryAccessIfProgramTETDifferentThanTEs",
+        "shouldFindTrackedEntityWhenTransferredToInaccessibleOrgUnitIfHasReadAccessToOtherProgram",
+        "shouldNotTransferOwnershipIfNoOwnerFound",
+        "shouldUpdateTrackedEntityLastUpdatedWhenGrantingTemporaryOwnership",
+        "shouldFailWhenGrantingTemporaryAccessIfUserHasNoAccessToProgram",
+        "shouldNotHaveAccessToEventWithUserAWhenTransferredToAnotherOrgUnit",
+        "shouldHaveAccessToTrackedEntityEnrollmentAndEventsWhenProgramProtectedAndHasTemporaryAccess",
+        "shouldNotTransferOwnershipIfSuppliedOrgUnitIsAlreadyOwner",
+        "shouldNotHaveAccessWhenProgramOpenAndUserNotInSearchScope",
+        "shouldFindTrackedEntityWhenTransferredToAccessibleOrgUnitAndSuperUser",
+        "shouldNotHaveAccessToEnrollmentWithUserAWhenTransferredToAnotherOrgUnit",
+        "shouldFindTrackedEntityWhenTransferredToAccessibleOrgUnit",
+        "shouldNotTransferOwnershipWhenOrgUnitNotAssociatedToProgram",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[1]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[2]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[3]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[4]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[5]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[6]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[7]",
+        "explicitTransferHasMatchingCanonicalRecordsAndSqlState(String, boolean)[8]",
+        "shouldHaveAccessWhenProgramNotProvidedAndTEEnrolledButHaveAccessToTEOwner",
+        "shouldNotTransferOwnershipWhenOrgUnitDoesNotExist"
+      ]
+    }
+  ],
+  "limitations": "Local unit and Testcontainers/PostGIS evidence. Production and hosted CI unverified.",
+  "criteria": [
+    "FAU_SAR.1.1-AC-002",
+    "FAU_SAR.2.1-AC-002"
+  ]
+}

@@ -12,6 +12,8 @@ The web security matcher configuration explicitly permits selected public/bootst
 
 Agree the complete pre-login allowlist and verify no other protected action can be invoked anonymously.
 
+[Local regression evidence](../ci-2026-12-14.md) — LoginConfigCorsFilterTest, AntPathRequestMatcherTest, LoginConfigSecurityIgnoreMatcherTest
+
 ### FIA_UAU.1.1-AC-001 · HIGH · Partially Implemented
 
 Agree the complete pre-login allowlist and verify no other protected action can be invoked anonymously.

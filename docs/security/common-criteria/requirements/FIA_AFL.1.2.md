@@ -12,6 +12,8 @@ Provider lockout checks and user account state restrict selected authentication 
 
 Verify block duration, reset/unlock authorization and counter races across providers/nodes; preserve authorized recovery.
 
+[Local regression evidence](../ci-2026-12-14.md) — PasswordRestoreOutcomeTest, UserFailureCounterConcurrencyTest, AuthenticationListenerTest
+
 ### FIA_AFL.1.2-AC-001 · HIGH · Partially Implemented
 
 Verify block duration, reset/unlock authorization and counter races across providers/nodes; preserve authorized recovery.

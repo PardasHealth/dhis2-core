@@ -157,10 +157,28 @@ def criterion_pages(rows):
     pages = {}
     seen = set()
     backlog = ['# Deferred criteria', '']
-    blockers = ['# Blockers', '', 'Resolve each listed prerequisite before claiming coverage. '
+    blockers = ['# Blockers', '', '[Hosted CI evidence](ci-2026-12-14.md) applies to all HIGH criteria.', '', 'Resolve each listed prerequisite before claiming coverage. '
                 'Missing evidence does not establish that functionality is absent.', '']
     with (OUTPUT / 'acceptance.csv').open() as source:
         criteria = list(csv.DictReader(source))
+    checks = {}
+    with (OUTPUT / 'evidence/service-regressions-2026-12-14.csv').open() as source:
+        for check in csv.DictReader(source):
+            path = local(check['source'])
+            require(path.as_posix().endswith(check['class'].replace('.', '/') + '.java'),
+                    f'Wrong test path {path}')
+            for cid in check['related_criteria'].split():
+                checks.setdefault(cid, []).append(check['class'].split('.')[-1])
+    # New bounded controls must be discoverable in both implementation and tests.
+    for record in (OUTPUT / 'evidence').glob('afta-*.json'):
+        detail = json.loads(record.read_text())
+        paths = detail['source_sha256']
+        for cid in detail.get('criteria', []):
+            require(any(c['id'] == cid and c['priority'] == 'HIGH' for c in criteria),
+                    f'Unknown or deferred implemented criterion {cid}')
+            for tree in ('/src/main/java/', '/src/test/java/'):
+                require(any(tree in path and cid in local(path).read_text() for path in paths),
+                        f'Missing {tree} trace for {cid}')
     for row, item in zip(rows, data['rows'], strict=True):
         number = row['duplicate_of_row'] or row['row']
         key = row['requirement']
@@ -191,6 +209,9 @@ def criterion_pages(rows):
                 backlog.extend([f"- [{cid}]({name}) **{priority}** {c['criterion']} {c['rationale']}"])
             if status == 'Blocked':
                 blockers.append(f"- [{cid}]({name}) {c['criterion']}")
+            if cid in checks:
+                lines.extend(['[Local regression evidence](../ci-2026-12-14.md) — ' +
+                              ', '.join(checks[cid]), ''])
             trace = c['evidence']
             for target in re.findall(r'\]\(([^)#]+)', trace):
                 local((OUTPUT / target).relative_to(ROOT))
@@ -212,6 +233,7 @@ def criterion_pages(rows):
         lines.extend(['', row['evidence_currency'] + '. See the [matrix](../afta-requirement-traceability.md) '
                       'for exact test paths and dated evidence. No current CI pass or PR inferred.', ''])
         pages[name] = '\n'.join(lines)
+    require(set(checks) <= seen, 'Unknown regression criterion')
     require(len(seen) == len(criteria), 'Orphan criterion')
     pages['DEFERRED_BACKLOG.md'] = '\n'.join(backlog) + '\n'
     pages['BLOCKERS.md'] = '\n'.join(blockers) + '\n'

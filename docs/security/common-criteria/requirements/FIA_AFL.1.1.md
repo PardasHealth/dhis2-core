@@ -12,6 +12,8 @@ The authentication provider and user service have lockout/failure handling. OIDC
 
 Fix the AFTA threshold, counting conditions and reset rules; test all login mechanisms and distributed counters.
 
+[Local regression evidence](../ci-2026-12-14.md) — UserFailureCounterConcurrencyTest, AuthenticationListenerTest, TwoFactorFailureEventTest
+
 ### FIA_AFL.1.1-AC-001 · HIGH · Partially Implemented
 
 Fix the AFTA threshold, counting conditions and reset rules; test all login mechanisms and distributed counters.

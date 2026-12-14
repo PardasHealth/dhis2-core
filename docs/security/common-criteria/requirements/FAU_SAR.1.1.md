@@ -20,6 +20,14 @@ Selected Read audit records control. The remaining acceptance evidence is essent
 
 
 
+### FAU_SAR.1.1-AC-002 · HIGH · Partially Implemented
+
+Apply paging to readable tracked-entity audit records.
+
+Hidden entries must not displace authorized records.
+
+[Implementation and local tests](../afta-review-2026-12-14.md)
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
@@ -30,5 +38,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 - [`efc1529382`](https://github.com/PardasHealth/dhis2-core/commit/efc15293821dcd9469160173abf8fcae3a02a05a) [afta-audit-review-paging.md](../afta-audit-review-paging.md)
+- [`64126de4b8`](https://github.com/PardasHealth/dhis2-core/commit/64126de4b82a56937f08c8cdd4d414188a87142b) [afta-review-2026-12-14.md](../afta-review-2026-12-14.md)
 
 Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

@@ -12,6 +12,8 @@ PAT authentication returns a fresh authentication object using current owner det
 
 Map the full selected attribute list and every subject type; PAT evidence alone does not cover browser, SSO, jobs or all sessions.
 
+[Local regression evidence](../ci-2026-12-14.md) — OidcEventIdentityTest
+
 ### FIA_USB.1.1-AC-001 · HIGH · Partially Implemented
 
 Map the full selected attribute list and every subject type; PAT evidence alone does not cover browser, SSO, jobs or all sessions.

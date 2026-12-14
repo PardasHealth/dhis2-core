@@ -12,6 +12,8 @@ DefaultPasswordValidationService chains password-quality/history checks.
 
 Obtain FIA_PMG_EXT.1.1 text, selections and parameters. Existing length/character/history controls do not establish compliance with an unknown extension.
 
+[Local regression evidence](../ci-2026-12-14.md) — PasswordValidationRuleTest, PasswordValidationServiceTest
+
 ### FIA_PMG_EXT.1.1-AC-001 · HIGH · Blocked
 
 Obtain FIA_PMG_EXT.1.1 text, selections and parameters. Existing length/character/history controls do not establish compliance with an unknown extension.

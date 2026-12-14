@@ -20,6 +20,14 @@ Selected Restrict audit review control. The remaining acceptance evidence is ess
 
 
 
+### FAU_SAR.2.1-AC-002 · HIGH · Partially Implemented
+
+Restrict audit counts and returned records to readable tracked entities.
+
+Pager totals can disclose restricted activity.
+
+[Implementation and local tests](../afta-review-2026-12-14.md)
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
@@ -29,5 +37,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 
 ### Changes and checks
 
+- [`64126de4b8`](https://github.com/PardasHealth/dhis2-core/commit/64126de4b82a56937f08c8cdd4d414188a87142b) [afta-review-2026-12-14.md](../afta-review-2026-12-14.md)
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+Recorded hashes match; suite-only tests may lack hashes. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

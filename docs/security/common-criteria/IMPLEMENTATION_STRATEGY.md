@@ -1,5 +1,7 @@
 # Risk-based implementation
 
+[Hosted CI blocker and local evidence boundary](ci-2026-12-14.md)
+
 Read [current progress](afta-remediation-progress.md), [scope provenance](afta-source-provenance.md)
 and [traceability](afta-requirement-traceability.md) before each change.
 Use the work branch. The selected checklist has 78 primary entries, 3 optional

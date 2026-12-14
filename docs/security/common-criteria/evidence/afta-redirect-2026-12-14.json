@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "9e2f99eff27ad0c444574fc5b6174bc4b4f3c72c",
+  "selected_rows": [
+    48,
+    55
+  ],
+  "scope": "Validate device enrollment and logout callbacks with the same literal glob policy before redirecting or issuing credentials.",
+  "command": "mvn -nsu -pl dhis-web-api -am -Punit-test -Dtest=DhisOidcLogoutSuccessHandlerTest,DeviceEnrollmentRedirectTest,OidcLinkedLogoutIdentityTest,AuditControllerPagingTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oauth2/dcr/DeviceRedirectPolicy.java": "32c2d6c75fe2e97f5feaae2324272aa83982df2d7c052578969ba1114d99b746",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandler.java": "324fbe2c6efe4a91bc20df3b18701bd6043db76d9e8e197efcf5ae718ccc4c08",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/DhisOidcLogoutSuccessHandlerTest.java": "f000e76e551c3ffb56aed459d1a61c22b37a86cae89d46b570c6f40320b913a8",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/oidc/OidcLinkedLogoutIdentityTest.java": "87b9ad545122018c76305449bf461ee433f8365e4b62324e501a4e31f6c90e4c",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/security/oauth/OAuth2DynamicClientRegistrationController.java": "c6d106a8d4889ad69163ce78b313592bb834e5a0e9877ceac1c9317ae735586b",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/AuditControllerPagingTest.java": "363a886c1a1d866d2accd56679afad7dba1e2572254bc7305485bc0274bdbd12",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/security/oauth/DeviceEnrollmentRedirectTest.java": "f2a700073a032316d60cff36b7e39d904ca49e762666a44f44cbf84fe1e891e3"
+  },
+  "suites": [
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.oidc.DhisOidcLogoutSuccessHandlerTest",
+      "report_sha256": "e4ddd7768c1d4b205ffb3f3c03d398a428c0de9df0fd487edd228ded176caca6",
+      "cases": [
+        "callbackWithLiteralPlusIsPreserved",
+        "testMultipleAllowlistEntries",
+        "testAllowedRedirectUriWithGlob",
+        "testNoRedirectUriParameter",
+        "testDisallowedRedirectUri",
+        "testRedirectUriNotMatchingAnyEntry",
+        "testAllowedRedirectUri",
+        "testBlankRedirectUriParameter"
+      ]
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.webapi.controller.security.oauth.DeviceEnrollmentRedirectTest",
+      "report_sha256": "b86510d8093dd0c73793d1acff7c6517e3a098b43eded84af1b565f48faf118e",
+      "cases": [
+        "callbackMustMatchLiteralPolicyBeforeTokenCreation"
+      ]
+    },
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.oidc.OidcLinkedLogoutIdentityTest",
+      "report_sha256": "ec3dbdbd28f000f97d28d4fea5b8588f249835d3ea6ac21cae20d1cd87b4994d",
+      "cases": [
+        "unauthenticatedTokenCannotMutateLinkedAccounts",
+        "suppliedCurrentNameCannotChooseTheActingAccount(String)[1]",
+        "suppliedCurrentNameCannotChooseTheActingAccount(String)[2]",
+        "rejectedSelectionCompletesOrdinaryLogout",
+        "successfulUidSelectionRedirectsToReloginWithoutLegacyMutation",
+        "anonymousPrincipalCannotMutateEvenWithUid",
+        "missingAuthenticationCannotMutateLinkedAccounts",
+        "missingPrincipalUidCannotFallBackToNames(String)[1]",
+        "missingPrincipalUidCannotFallBackToNames(String)[2]",
+        "missingPrincipalUidCannotFallBackToNames(String)[3]",
+        "nameOnlyPrincipalCannotFallBackToRequestIdentity",
+        "ordinaryLinkedLogoutDoesNotWrite",
+        "authenticatedUidDoesNotRequireTheCurrentParameter"
+      ]
+    },
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.webapi.controller.AuditControllerPagingTest",
+      "report_sha256": "182e7d380b50b45cb5522c757db4610180350f674422bcd3b25123f6d53d7cf3",
+      "cases": [
+        "pagedReviewPreservesSelectionAndFieldFilters",
+        "skipPagingTrueOverridesPagingTrue",
+        "disablingPagingOmitsPagerAndCountQuery",
+        "defaultRequestBoundsTheQueryAndIncludesPager",
+        "omittedOptionalEntityFilterDoesNotFailAuditReview",
+        "requestedPageAndSizeReachTheAuditService",
+        "skipPagingFalseOverridesPagingFalse"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FTA_SSL.4.1-AC-002",
+    "FPT_TDC.1.1-AC-003"
+  ]
+}
