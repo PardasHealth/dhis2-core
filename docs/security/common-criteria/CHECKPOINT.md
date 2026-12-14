@@ -17,3 +17,9 @@ statement and deleteScope counts, excluding dry runs and rollbacks.
 Fetch origin/work first, follow [strategy](IMPLEMENTATION_STRATEGY.md), rerun evidence
 commands and both renderers with --check. Sync the workbook and dispatch
 cc-audit-regression.yml on work when [Actions access](ci-2026-12-14.md) is restored.
+
+## Aggregate increment
+
+[AC-040 to AC-043](afta-aggregate-2026-12-14.md) passed ten local listener tests.
+Native producers, paired SQL delivery and hosted Actions are pending. AC-038 and
+AC-039 remain blocked as described above. Next finish AC-037 writer tests and evidence.

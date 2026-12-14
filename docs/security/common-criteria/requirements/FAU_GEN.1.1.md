@@ -358,7 +358,7 @@ AE-038 Aggregate data value creation. Verify the trigger and matching log and au
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Upsert limitation](../afta-aggregate-2026-12-14.md) Separate insert and update evidence is unavailable from the combined affected count.
 
 ### FAU_GEN.1.1-AC-039 · HIGH · Blocked
 
@@ -366,39 +366,39 @@ AE-039 Aggregate data value modification. Verify the trigger and matching log an
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Upsert limitation](../afta-aggregate-2026-12-14.md) Separate insert and update evidence is unavailable from the combined affected count.
 
-### FAU_GEN.1.1-AC-040 · HIGH · Blocked
+### FAU_GEN.1.1-AC-040 · HIGH · Partially Implemented
 
 AE-040 Aggregate data value deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-041 · HIGH · Blocked
+### FAU_GEN.1.1-AC-041 · HIGH · Partially Implemented
 
 AE-041 Aggregate data access. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-042 · HIGH · Blocked
+### FAU_GEN.1.1-AC-042 · HIGH · Partially Implemented
 
 AE-042 Data approval or rejection. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-043 · HIGH · Blocked
+### FAU_GEN.1.1-AC-043 · HIGH · Partially Implemented
 
 AE-043 Data approval reversal. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-044 · HIGH · Blocked
 
@@ -740,6 +740,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`0587705fac`](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) [afta-emergency-2026-12-14.md](../afta-emergency-2026-12-14.md)
 - [`c8b4d88ffe`](https://github.com/PardasHealth/dhis2-core/commit/c8b4d88ffe61717bdb4067efb90c82c98075fae1) [afta-tracker-2026-12-14.md](../afta-tracker-2026-12-14.md)
 - [`6baf023ade`](https://github.com/PardasHealth/dhis2-core/commit/6baf023adea8f5f3f284055c59c87fd14b967670) [afta-flush-2026-12-14.md](../afta-flush-2026-12-14.md)
+- [`7ecf336bd4`](https://github.com/PardasHealth/dhis2-core/commit/7ecf336bd4ac8c6908819fc8783ddb2291e89525) [afta-aggregate-2026-12-14.md](../afta-aggregate-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)

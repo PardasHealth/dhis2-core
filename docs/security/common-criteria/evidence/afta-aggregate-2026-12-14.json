@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "7ecf336bd4ac8c6908819fc8783ddb2291e89525",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only.",
+  "command": "mvn -o -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AggregateDataAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/dataapproval/DefaultDataApprovalService.java": "a8d8736691d6325c475cb8d890bc8a0ec7ea3ff7460af770a71dbd91aeb141a9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/AggregateDataAudit.java": "0fc9ceb035219dd8820d05450406286b64fe1ce84bc7441933e237c44847fa50",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataEntryStore.java": "af96874de532a913f7577c889da912dd7682d0cc4b100483fb4dbc939d94af78",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java": "df6aabdc1882b47ee77e2d7f61cb19653afff03b601ef5c6925387471006be82",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/AggregateDataAuditTest.java": "bf54494d8af8b4372b481394c3a4fbe8c3bcd8e51ff077be705095eca815662d"
+  },
+  "suites": [
+    {
+      "tests": 10,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.AggregateDataAuditTest",
+      "report_sha256": "930947c19312e27ffd1bedb30126a478b3f23c7f276f3d6534a9d6dd049558b0",
+      "cases": [
+        "recordsExactOperation(Operation, String, String)[1]",
+        "recordsExactOperation(Operation, String, String)[2]",
+        "recordsExactOperation(Operation, String, String)[3]",
+        "recordsExactOperation(Operation, String, String)[4]",
+        "recordsExactOperation(Operation, String, String)[5]",
+        "publishesOnlyOnCommit",
+        "recordsOnlyAffectedRows(boolean, boolean)[1]",
+        "recordsOnlyAffectedRows(boolean, boolean)[2]",
+        "recordsOnlyAffectedRows(boolean, boolean)[3]",
+        "recordsOnlyAffectedRows(boolean, boolean)[4]"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-040",
+    "FAU_GEN.1.1-AC-041",
+    "FAU_GEN.1.1-AC-042",
+    "FAU_GEN.1.1-AC-043"
+  ]
+}
