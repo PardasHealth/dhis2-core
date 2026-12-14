@@ -41,10 +41,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
-import org.hisp.dhis.commons.util.TextUtils;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
+import org.hisp.dhis.security.oauth2.dcr.DeviceRedirectPolicy;
 import org.hisp.dhis.setting.SystemSettingsProvider;
 import org.hisp.dhis.user.UserDetails;
 import org.hisp.dhis.user.UserService;
@@ -170,26 +169,9 @@ public class DhisOidcLogoutSuccessHandler implements LogoutSuccessHandler {
     linkedHandler.onLogoutSuccess(request, response, authentication);
   }
 
-  /**
-   * Check if the provided redirect URI is allowed based on the device enrollment redirect allowlist
-   * from system settings. Uses case-insensitive glob-to-regex matching, consistent with {@link
-   * org.hisp.dhis.commons.util.TextUtils#createRegexFromGlob}.
-   *
-   * @param redirectUri the redirect URI to check
-   * @return true if the redirect URI matches an entry in the allowlist, false otherwise
-   */
   private boolean isRedirectUriAllowed(String redirectUri) {
     if (redirectUri == null || redirectUri.isBlank()) return false;
-    String allowlist = settingsProvider.getCurrentSettings().getDeviceEnrollmentRedirectAllowlist();
-    if (allowlist == null || allowlist.isBlank()) return false;
-    for (String entry : allowlist.split(",")) {
-      String trimmed = entry.trim();
-      if (trimmed.isEmpty()) continue;
-      String regex = TextUtils.createRegexFromGlob(trimmed);
-      if (Pattern.compile(regex, Pattern.CASE_INSENSITIVE).matcher(redirectUri).matches()) {
-        return true;
-      }
-    }
-    return false;
+    return DeviceRedirectPolicy.allows(
+        redirectUri, settingsProvider.getCurrentSettings().getDeviceEnrollmentRedirectAllowlist());
   }
 }

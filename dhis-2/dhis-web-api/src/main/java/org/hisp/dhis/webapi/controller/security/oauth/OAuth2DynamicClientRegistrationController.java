@@ -32,10 +32,9 @@ package org.hisp.dhis.webapi.controller.security.oauth;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Set;
-import java.util.regex.Pattern;
 import org.hisp.dhis.common.OpenApi;
-import org.hisp.dhis.commons.util.TextUtils;
 import org.hisp.dhis.condition.AuthorizationServerEnabledCondition;
+import org.hisp.dhis.security.oauth2.dcr.DeviceRedirectPolicy;
 import org.hisp.dhis.security.oauth2.dcr.OAuth2DcrService;
 import org.hisp.dhis.security.oauth2.dcr.OAuth2DcrService.IatPair;
 import org.hisp.dhis.setting.SystemSettingsService;
@@ -160,30 +159,9 @@ public class OAuth2DynamicClientRegistrationController {
     return true;
   }
 
-  /**
-   * Checks whether the supplied redirect URI is permitted for device enrollment. Each non-blank
-   * entry in the {@code deviceEnrollmentRedirectAllowlist} system setting is converted to a regex
-   * via {@link TextUtils#createRegexFromGlob(String)} and matched case-insensitively against the
-   * candidate URI. A blank or missing allowlist rejects all redirect URIs.
-   *
-   * @param redirectUri the redirect URI proposed by the caller
-   * @return {@code true} if the redirect URI matches the allowlist, {@code false} otherwise
-   */
   private boolean isRedirectUriAllowed(String redirectUri) {
     if (redirectUri == null || redirectUri.isBlank()) return false;
-    String allowlist =
-        systemSettingsService.getCurrentSettings().getDeviceEnrollmentRedirectAllowlist();
-    if (!allowlist.isBlank()) {
-      for (String entry : allowlist.split(",")) {
-        String trimmed = entry.trim();
-        if (trimmed.isEmpty()) continue;
-        String regex = TextUtils.createRegexFromGlob(trimmed);
-        if (Pattern.compile(regex).matcher(redirectUri.toLowerCase()).matches()) {
-          return true;
-        }
-      }
-      return false;
-    }
-    return false;
+    return DeviceRedirectPolicy.allows(
+        redirectUri, systemSettingsService.getCurrentSettings().getDeviceEnrollmentRedirectAllowlist());
   }
 }

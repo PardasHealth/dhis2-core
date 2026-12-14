@@ -154,4 +154,14 @@ class DhisOidcLogoutSuccessHandlerTest {
 
     verify(response, never()).sendRedirect("https://attacker.com/steal");
   }
+
+  // FTA_SSL.4.1-AC-002. Punctuation in configured callbacks must remain literal.
+  @Test
+  void callbackWithLiteralPlusIsPreserved() throws Exception {
+    String callback = "myapp://callback/a+b";
+    when(request.getParameter("redirect_uri")).thenReturn(callback);
+    stubAllowlist(callback);
+    handler.onLogoutSuccess(request, response, authentication);
+    verify(response).sendRedirect(callback);
+  }
 }
