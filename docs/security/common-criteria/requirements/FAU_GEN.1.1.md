@@ -400,21 +400,21 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-044 · HIGH · Blocked
+### FAU_GEN.1.1-AC-044 · HIGH · Partially Implemented
 
 AE-044 Bulk data import. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-045 · HIGH · Blocked
+### FAU_GEN.1.1-AC-045 · HIGH · Partially Implemented
 
 AE-045 Bulk data export. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-046 · HIGH · Blocked
 
@@ -742,6 +742,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`6baf023ade`](https://github.com/PardasHealth/dhis2-core/commit/6baf023adea8f5f3f284055c59c87fd14b967670) [afta-flush-2026-12-14.md](../afta-flush-2026-12-14.md)
 - [`7ecf336bd4`](https://github.com/PardasHealth/dhis2-core/commit/7ecf336bd4ac8c6908819fc8783ddb2291e89525) [afta-aggregate-2026-12-14.md](../afta-aggregate-2026-12-14.md)
 - [`05f3262ddc`](https://github.com/PardasHealth/dhis2-core/commit/05f3262ddcc036b372aa1d8743e69fceb2a125be) [afta-export-2026-12-14.md](../afta-export-2026-12-14.md)
+- [`ffa0da2765`](https://github.com/PardasHealth/dhis2-core/commit/ffa0da27653e8b30f03769580392989e9eeacc57) [afta-bulk-2026-12-14.md](../afta-bulk-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)

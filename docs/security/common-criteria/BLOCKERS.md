@@ -7,8 +7,6 @@ Resolve each listed prerequisite before claiming coverage. Missing evidence does
 - [FAU_GEN.1.1-AC-003](requirements/FAU_GEN.1.1.md) AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-038](requirements/FAU_GEN.1.1.md) AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-039](requirements/FAU_GEN.1.1.md) AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-044](requirements/FAU_GEN.1.1.md) AE-044 Bulk data import. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-045](requirements/FAU_GEN.1.1.md) AE-045 Bulk data export. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-046](requirements/FAU_GEN.1.1.md) AE-046 Data element creation, modification or deletion. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-047](requirements/FAU_GEN.1.1.md) AE-047 Organisation unit creation, modification or deletion. Verify the trigger and matching log and audit database records.
 - [FAU_GEN.1.1-AC-048](requirements/FAU_GEN.1.1.md) AE-048 Data set creation, modification or deletion. Verify the trigger and matching log and audit database records.

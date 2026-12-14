@@ -21,6 +21,9 @@ cc-audit-regression.yml on work when [Actions access](ci-2026-12-14.md) is resto
 
 [AC-040 to AC-043](afta-aggregate-2026-12-14.md) passed ten local listener tests.
 Native producers, paired SQL delivery and hosted Actions are pending. AC-038 and
-AC-039 remain blocked as described above. Next FAU_GEN.1.1-AC-044 and AC-045. Continue partial work on DataEntryPipeline
-and DataExportPipeline. Test reported import outcomes including dry runs, successful writer
-return and failed close. Run AggregateDataAuditTest in dhis-services/dhis-service-core.
+AC-039 remain blocked as described above. [AC-044 and AC-045](afta-bulk-2026-12-14.md)
+passed the expanded 12-case local suite. Live paired collection remains outstanding.
+
+Next FAU_GEN.1.1-AC-046. Use the existing Hibernate completion listener pattern for
+DataElement create, update and delete. Verify rollback and excluded types before
+extending to AC-047 through AC-052. Keep AC-049 and AC-052 update-only.
