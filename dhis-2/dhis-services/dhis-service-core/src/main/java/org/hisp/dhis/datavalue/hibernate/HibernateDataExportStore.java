@@ -47,6 +47,8 @@ import javax.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Session;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Activity;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Operation;
 import org.hisp.dhis.common.UID;
 import org.hisp.dhis.common.UsageTestOnly;
 import org.hisp.dhis.datavalue.DataExportParams;
@@ -68,6 +70,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 public class HibernateDataExportStore implements DataExportStore {
+
+  private final org.springframework.context.ApplicationEventPublisher publisher;
 
   private final EntityManager entityManager;
 
@@ -103,7 +107,7 @@ public class HibernateDataExportStore implements DataExportStore {
         AND (cast(:coc as text) IS NOT NULL AND coc.uid = :coc OR :coc IS NULL AND coc.name = 'default')
         AND (cast(:aoc as text) IS NOT NULL AND aoc.uid = :aoc OR :aoc IS NULL AND aoc.name = 'default')
       LIMIT 1""";
-    return createQuery(sql)
+    DataExportValue result = createQuery(sql)
         .setParameter("de", key.dataElement())
         .setParameter("ou", key.orgUnit())
         .setParameter("pe", key.period().getIsoDate())
@@ -113,6 +117,12 @@ public class HibernateDataExportStore implements DataExportStore {
         .map(DataExportValue::of)
         .findFirst()
         .orElse(null);
+    // FAU_GEN.1.1-AC-041. Never include the requested key, value or comment.
+    if (result != null) {
+      String actor = CurrentUserUtil.hasCurrentUser() ? CurrentUserUtil.getCurrentUsername() : "";
+      publisher.publishEvent(new Activity(Operation.READ, actor, 1));
+    }
+    return result;
   }
 
   @Override

@@ -59,6 +59,8 @@ import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 import org.hibernate.Session;
 import org.hibernate.query.NativeQuery;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Activity;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Operation;
 import org.hisp.dhis.common.DateRange;
 import org.hisp.dhis.common.DbName;
 import org.hisp.dhis.common.IdProperty;
@@ -794,7 +796,9 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
         AND dv.attributeoptioncomboid = dx.aoc_id
         AND dv.sourceid IN (SELECT organisationunitid FROM ou_scope)
         AND dv.periodid IN (SELECT periodid FROM pe_scope)""";
-    return createScopeQuery(deletion, sql1).executeUpdate();
+    int affected = createScopeQuery(deletion, sql1).executeUpdate();
+    publishDeletion(affected, getCurrentUsername());
+    return affected;
   }
 
   private NativeQuery<?> createScopeQuery(DataEntryGroup.Scope scope, String sql1) {
@@ -925,6 +929,7 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
 
     String user = getCurrentUsername();
     AtomicInteger imported = new AtomicInteger();
+    AtomicInteger deleted = new AtomicInteger();
     session.doWork(
         conn -> {
           try (PreparedStatement stmt =
@@ -963,7 +968,9 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
                   applyEntryParameters(value, stmt, pOffset);
                   pOffset += 8;
                 }
-                imported.addAndGet(stmt.executeUpdate());
+                int affected = stmt.executeUpdate();
+                deleted.addAndGet(affected);
+                imported.addAndGet(affected);
               }
               from += n;
             }
@@ -972,7 +979,13 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
 
     session.clear();
 
+    publishDeletion(deleted.get(), user);
     return imported.get();
+  }
+
+  // FAU_GEN.1.1-AC-040. Only the deletion SQL supplies these counts, even in mixed batches.
+  private void publishDeletion(int affected, String actor) {
+    if (affected > 0) publisher.publishEvent(new Activity(Operation.SOFT_DELETE, actor, affected));
   }
 
   private static void applyEntryParameters(DataEntryRow value, PreparedStatement stmt, int offset)

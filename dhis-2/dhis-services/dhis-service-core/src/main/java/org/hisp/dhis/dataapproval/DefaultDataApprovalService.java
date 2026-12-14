@@ -46,6 +46,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Activity;
+import org.hisp.dhis.datavalue.AggregateDataAudit.Operation;
 import org.hisp.dhis.category.CategoryCombo;
 import org.hisp.dhis.category.CategoryOptionCombo;
 import org.hisp.dhis.common.IdentifiableObjectManager;
@@ -72,6 +74,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Service("org.hisp.dhis.dataapproval.DataApprovalService")
 public class DefaultDataApprovalService implements DataApprovalService {
+  private final org.springframework.context.ApplicationEventPublisher publisher;
+
   private final DataApprovalStore dataApprovalStore;
 
   private final DataApprovalAuditStore dataApprovalAuditStore;
@@ -573,6 +577,8 @@ public class DefaultDataApprovalService implements DataApprovalService {
     audit.setCreator(currentUser);
 
     dataApprovalAuditStore.save(audit);
+    // FAU_GEN.1.1-AC-042, FAU_GEN.1.1-AC-043. Keep the existing action semantics.
+    publisher.publishEvent(new Activity(Operation.valueOf(action.name()), currentUser.getUsername(), 1));
   }
 
   /** Returns the next higher (lower number) level within a workflow. */
