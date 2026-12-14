@@ -31,8 +31,13 @@ package org.hisp.dhis.artemis.audit;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Data;
@@ -121,6 +126,25 @@ public class Audit implements SerializableMessage {
     private String uid;
 
     private String code;
+
+    // FAU_GEN.2.1-AC-003, FAU_GEN.1.2-AC-003, FPT_TDC.1.1-AC-002.
+    // Keep the wire identity distinct from numbers and booleans Jackson coerces to strings.
+    @JsonDeserialize(using = ActorDeserializer.class)
+    public AuditBuilder createdBy(String actor) {
+      this.createdBy = actor;
+      return this;
+    }
+
+    public static final class ActorDeserializer extends JsonDeserializer<String> {
+      @Override
+      public String deserialize(JsonParser parser, DeserializationContext context)
+          throws IOException {
+        if (!parser.hasToken(JsonToken.VALUE_STRING)) {
+          throw new IOException("Invalid audit actor type");
+        }
+        return parser.getText();
+      }
+    }
 
     public AuditBuilder object(Object o) {
       if (o == null) {

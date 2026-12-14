@@ -60,6 +60,28 @@ class AuditMessageValidationTest {
     assertTrue(consumer.stored.isEmpty());
   }
 
+  // FAU_GEN.2.1-AC-003, FAU_GEN.1.2-AC-003, FPT_TDC.1.1-AC-002.
+  @ParameterizedTest
+  @ValueSource(strings = {"123", "true", "false", "{}", "[]"})
+  void nonTextActorCannotBecomeAnAccountName(String actor) {
+    var consumer = new TestConsumer();
+    var error =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                consumer.accept(
+                    "{\"auditType\":\"CREATE\",\"auditScope\":\"METADATA\",\"createdBy\":" + actor + "}"));
+    assertNull(error.getCause());
+    assertTrue(consumer.stored.isEmpty());
+  }
+
+  @Test
+  void numericUsernameRemainsText() throws Exception {
+    var consumer = new TestConsumer();
+    consumer.accept("{\"auditType\":\"CREATE\",\"auditScope\":\"METADATA\",\"createdBy\":\"00123\"}");
+    assertEquals("00123", consumer.stored.get(0).getCreatedBy());
+  }
+
   @Test
   void validStructuredPayloadRetainsActorAndSerializesData() throws Exception {
     var consumer = new TestConsumer();
