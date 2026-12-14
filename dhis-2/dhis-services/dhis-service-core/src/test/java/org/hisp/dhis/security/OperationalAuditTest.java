@@ -113,6 +113,21 @@ class OperationalAuditTest {
     }
   }
 
+  // FAU_GEN.1.1-AC-062
+  @Test
+  void policyDenialHasNoCredentialPayload() {
+    var audit = new OperationalAudit(mock(ApplicationContext.class), persistence, config, mapper);
+    audit.passwordPolicyDenied();
+    var captor = ArgumentCaptor.forClass(Audit.class);
+    verify(persistence).persist(captor.capture());
+    var row = captor.getValue();
+    assertEquals("AE-062", row.getCode());
+    assertEquals("DENIED", row.getAttributes().get("outcome"));
+    assertEquals("PASSWORD_POLICY", row.getAttributes().get("operation"));
+    assertFalse(row.getAttributes().containsKey("password"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), capture.messages);
+  }
+
   private static final class Capture extends AbstractAppender {
     final List<String> messages = new ArrayList<>();
 

@@ -80,6 +80,11 @@ public class OperationalAudit implements ApplicationListener<ApplicationContextE
     write("AE-058", "APP_REMOVE", removed ? "REMOVED" : "NOT_REMOVED");
   }
 
+  // FAU_GEN.1.1-AC-062. Exclude rejected credentials and validation messages.
+  public void passwordPolicyDenied() {
+    write("AE-062", "PASSWORD_POLICY", "DENIED");
+  }
+
   // FAU_GEN.1.1-AC-060. Observe the root application context, not a child or the OS.
   @Override
   public boolean supportsAsyncExecution() {

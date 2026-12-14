@@ -84,6 +84,7 @@ public class DefaultUserAccountService implements UserAccountService {
   private final PasswordValidationService passwordValidationService;
   private final DhisConfigurationProvider configProvider;
   private final PasswordManager passwordManager;
+  private final org.hisp.dhis.security.OperationalAudit audit;
 
   @Override
   public void validateUserRegistration(RegistrationParams params, String remoteAddress)
@@ -253,6 +254,7 @@ public class DefaultUserAccountService implements UserAccountService {
 
     // The old password was verified against the stored hash above, so plain equality is enough.
     if (newPassword.equals(oldPassword)) {
+      audit.passwordPolicyDenied();
       throw new BadRequestException("New password must be different from the old password");
     }
 
@@ -267,6 +269,7 @@ public class DefaultUserAccountService implements UserAccountService {
   /** Rejects a new password that is equal to the username or fails the password policy. */
   private void validateNewPassword(User user, String newPassword) throws BadRequestException {
     if (newPassword.trim().equals(user.getUsername().trim())) {
+      audit.passwordPolicyDenied();
       throw new BadRequestException("Password cannot be equal to username");
     }
 
@@ -279,6 +282,7 @@ public class DefaultUserAccountService implements UserAccountService {
                 .newUser(false)
                 .build());
     if (!result.isValid()) {
+      audit.passwordPolicyDenied();
       throw new BadRequestException(result.getErrorMessage());
     }
   }
@@ -424,6 +428,7 @@ public class DefaultUserAccountService implements UserAccountService {
             new CredentialsInfo(
                 params.getUsername(), params.getPassword(), params.getEmail(), true));
     if (!passwordValidationResult.isValid()) {
+      audit.passwordPolicyDenied();
       log.warn("Password validation failed");
       throw new BadRequestException(passwordValidationResult.getErrorMessage());
     }

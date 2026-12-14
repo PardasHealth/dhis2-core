@@ -69,6 +69,7 @@ class UserAccountServiceTest {
   @Mock private PasswordValidationService passwordValidationService;
   @Mock private DhisConfigurationProvider configProvider;
   @Mock private PasswordManager passwordManager;
+  @Mock private org.hisp.dhis.security.OperationalAudit audit;
 
   @BeforeEach
   public void init() {
@@ -80,7 +81,8 @@ class UserAccountServiceTest {
             settingsService,
             passwordValidationService,
             configProvider,
-            passwordManager);
+            passwordManager,
+            audit);
   }
 
   @Test
@@ -191,6 +193,8 @@ class UserAccountServiceTest {
             () -> userAccountService.updateExpiredPassword("mia", "Old_pw1!", "Old_pw1!"));
 
     assertEquals("New password must be different from the old password", exception.getMessage());
+    // FAU_GEN.1.1-AC-062
+    verify(audit).passwordPolicyDenied();
   }
 
   @Test
@@ -207,6 +211,7 @@ class UserAccountServiceTest {
     userAccountService.updateExpiredPassword("mia", "Old_pw1!", "New_pw1!");
 
     verify(userService).encodeAndSetPassword(user, "New_pw1!");
+    org.mockito.Mockito.verifyNoInteractions(audit);
     verify(userService).updateUser(eq(user), any(SystemUser.class));
   }
 
