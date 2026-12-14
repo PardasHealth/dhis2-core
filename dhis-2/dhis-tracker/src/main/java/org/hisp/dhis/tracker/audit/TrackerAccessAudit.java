@@ -129,6 +129,11 @@ public class TrackerAccessAudit {
     });
   }
 
+  // FAU_GEN.1.1-AC-037. The server writer returned. Client receipt is unknown.
+  public void recordExport(String actor, int rows) {
+    write("AE-037", actor, rows, "EXPORT", "TRACKED_ENTITY", "WRITTEN");
+  }
+
   private void write(String eventId, String username, int batchSize, String operation,
       String target, String outcome) {
 

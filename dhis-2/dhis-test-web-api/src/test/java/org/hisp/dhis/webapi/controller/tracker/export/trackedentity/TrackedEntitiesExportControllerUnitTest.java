@@ -40,7 +40,12 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import org.hisp.dhis.tracker.TrackerIdSchemeParams;
+import org.hisp.dhis.tracker.audit.TrackerAccessAudit;
 import org.hisp.dhis.tracker.export.trackedentity.TrackedEntityService;
+import org.hisp.dhis.user.SystemUser;
+import org.hisp.dhis.webapi.controller.tracker.export.CsvService;
+import org.hisp.dhis.webapi.controller.tracker.view.TrackedEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -49,6 +54,35 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class TrackedEntitiesExportControllerUnitTest {
   @Mock private TrackedEntityService trackedEntityService;
+
+  @Mock private TrackerAccessAudit accessAudit;
+  @Mock private CsvService<TrackedEntity> csv;
+
+  // FAU_GEN.1.1-AC-037
+  @Test
+  void recordsOnlyCompletedCsvWriters() throws Exception {
+    when(trackedEntityService.getOrderableFields())
+        .thenReturn(new HashSet<>(TrackedEntityMapper.ORDERABLE_FIELDS.values()));
+    var controller = new TrackedEntitiesExportController(
+        trackedEntityService, csv, null, null, accessAudit);
+    var params = new TrackedEntityRequestParams();
+    params.setProgram(org.hisp.dhis.common.UID.of("XhBYIraw7sv"));
+    params.setOrgUnitMode(org.hisp.dhis.common.OrganisationUnitSelectionMode.CAPTURE);
+    var user = org.mockito.Mockito.spy(new SystemUser());
+    org.mockito.Mockito.doReturn("reviewer").when(user).getUsername();
+    var scheme = new TrackerIdSchemeParams();
+    var response = new org.springframework.mock.web.MockHttpServletResponse();
+    controller.getTrackedEntitiesAsCsv(params, scheme, response, false, user);
+    controller.getTrackedEntitiesAsCsvZip(params, scheme, response, false, user);
+    controller.getTrackedEntitiesAsCsvGZip(params, scheme, response, false, user);
+    org.mockito.Mockito.verify(accessAudit, org.mockito.Mockito.times(3))
+        .recordExport(user.getUsername(), 0);
+    org.mockito.Mockito.doThrow(new java.io.IOException())
+        .when(csv).write(response.getOutputStream(), java.util.List.of(), true);
+    assertThrows(java.io.IOException.class,
+        () -> controller.getTrackedEntitiesAsCsv(params, scheme, response, false, user));
+    org.mockito.Mockito.verifyNoMoreInteractions(accessAudit);
+  }
 
   @Test
   void shouldFailInstantiatingControllerIfAnyOrderableFieldIsUnsupported() {
@@ -66,7 +100,7 @@ class TrackedEntitiesExportControllerUnitTest {
     Exception exception =
         assertThrows(
             IllegalStateException.class,
-            () -> new TrackedEntitiesExportController(trackedEntityService, null, null, null));
+            () -> new TrackedEntitiesExportController(trackedEntityService, null, null, null, null));
 
     assertAll(
         () ->

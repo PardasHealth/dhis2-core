@@ -109,6 +109,19 @@ class TrackerAccessAuditTest {
     assertEquals(logs ? 1 : 0, capture.messages.size());
   }
 
+  // FAU_GEN.1.1-AC-037
+  @Test
+  void exportRecordsWriterOutcomeInBothDestinations() {
+    new TrackerAccessAudit(config, mapper, persistence).recordExport("reviewer", 2);
+    var captor = ArgumentCaptor.forClass(Audit.class);
+    verify(persistence).persist(captor.capture());
+    var audit = captor.getValue();
+    assertEquals("AE-037", audit.getCode());
+    assertEquals("WRITTEN", audit.getAttributes().get("outcome"));
+    assertEquals(2, audit.getAttributes().get("batchSize"));
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
+  }
+
   @Test
   void databaseFailureRetainsLogWithoutPrivateDiagnostics() {
     doThrow(new IllegalStateException("private SQL")).when(persistence).persist(any());

@@ -60,6 +60,7 @@ import org.hisp.dhis.fileresource.ImageFileDimension;
 import org.hisp.dhis.program.Program;
 import org.hisp.dhis.tracker.PageParams;
 import org.hisp.dhis.tracker.TrackerIdSchemeParams;
+import org.hisp.dhis.tracker.audit.TrackerAccessAudit;
 import org.hisp.dhis.tracker.export.fieldfiltering.Fields;
 import org.hisp.dhis.tracker.export.fieldfiltering.FieldsParser;
 import org.hisp.dhis.tracker.export.trackedentity.TrackedEntityChangeLog;
@@ -121,6 +122,7 @@ class TrackedEntitiesExportController {
   private static final TrackedEntityChangeLogMapper TRACKED_ENTITY_CHANGE_LOG_MAPPER =
       Mappers.getMapper(TrackedEntityChangeLogMapper.class);
 
+  private final TrackerAccessAudit accessAudit;
   private final TrackedEntityService trackedEntityService;
 
   private final CsvService<TrackedEntity> entityCsvService;
@@ -133,7 +135,9 @@ class TrackedEntitiesExportController {
       TrackedEntityService trackedEntityService,
       CsvService<TrackedEntity> csvEventService,
       RequestHandler requestHandler,
-      TrackedEntityChangeLogService trackedEntityChangeLogService) {
+      TrackedEntityChangeLogService trackedEntityChangeLogService,
+      TrackerAccessAudit accessAudit) {
+    this.accessAudit = accessAudit;
     this.trackedEntityService = trackedEntityService;
     this.entityCsvService = csvEventService;
     this.requestHandler = requestHandler;
@@ -211,6 +215,7 @@ class TrackedEntitiesExportController {
     response.setContentType(CONTENT_TYPE_CSV);
 
     entityCsvService.write(response.getOutputStream(), trackedEntities, !skipHeader);
+    accessAudit.recordExport(currentUser.getUsername(), trackedEntities.size());
   }
 
   @GetMapping(produces = {CONTENT_TYPE_CSV_ZIP})
@@ -234,6 +239,7 @@ class TrackedEntitiesExportController {
 
     entityCsvService.writeZip(
         response.getOutputStream(), trackedEntities, !skipHeader, TE_CSV_FILE);
+    accessAudit.recordExport(currentUser.getUsername(), trackedEntities.size());
   }
 
   @GetMapping(produces = {CONTENT_TYPE_CSV_GZIP})
@@ -256,6 +262,7 @@ class TrackedEntitiesExportController {
     response.setContentType(CONTENT_TYPE_CSV_GZIP);
 
     entityCsvService.writeGzip(response.getOutputStream(), trackedEntities, !skipHeader);
+    accessAudit.recordExport(currentUser.getUsername(), trackedEntities.size());
   }
 
   private List<TrackedEntity> getTrackedEntitiesForCsv(
@@ -302,6 +309,7 @@ class TrackedEntitiesExportController {
       value = "/{uid}",
       produces = {CONTENT_TYPE_CSV, CONTENT_TYPE_TEXT_CSV})
   void getTrackedEntityByUidAsCsv(
+      @CurrentUser UserDetails currentUser,
       @PathVariable UID uid,
       TrackerIdSchemeParams idSchemeParams,
       HttpServletResponse response,
@@ -323,6 +331,7 @@ class TrackedEntitiesExportController {
     response.setContentType(CONTENT_TYPE_CSV);
     response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=trackedEntity.csv");
     entityCsvService.write(outputStream, List.of(trackedEntity), !skipHeader);
+    accessAudit.recordExport(currentUser.getUsername(), 1);
   }
 
   @GetMapping("/{trackedEntity}/attributes/{attribute}/file")
