@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "dc097bce732795a04f0e7902be51b99132bc049d",
+  "selected_rows": [
+    1
+  ],
+  "scope": "Import reports and successful JSON output in log and mock persistence tests.",
+  "command": "mvn -o -pl dhis-services/dhis-service-dxf2 -am -Punit-test -Dtest=MetadataChangeAuditTest,DefaultMetadataExportServiceTest,DefaultMetadataExportServiceMultiObjectTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/MetadataChangeAudit.java": "ac7e282fac3321e092bf66800afb1ad8413dfadb65ee625271c6eca7db7a3e1b",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/MetadataChangeAuditTest.java": "58dad467fc8fcc0724a8882f0f8019c872065c28ee7a13ebeece020164bc8b29",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataExportService.java": "efaca6b67fce12a6091637d875403aa87b6637a259ca54c7ef5826bf957e923e",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataImportService.java": "78c76e103068d8ff480875c903417cb210d129aff0876fb30872c85290b30649",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/test/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataExportServiceMultiObjectTest.java": "115aa415a4ae370e2898e8e9610dc5a46d90d934e0df2a1a809ce911411494bb",
+    "dhis-2/dhis-services/dhis-service-dxf2/src/test/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataExportServiceTest.java": "bcb3cca7f69df971cf01d7ee95d346fee54a0b462846bee1226c518ed529d932"
+  },
+  "suites": [
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.MetadataChangeAuditTest",
+      "report_sha256": "6b3bc014453f91d83577548fc797a62b508f6df134323efd5c7d42dfee184d46",
+      "cases": [
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[1]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[2]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[3]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[4]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[5]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[6]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[7]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[8]",
+        "ignoresUnrelatedEntities",
+        "registersAllCompletionHooksOnce",
+        "distinguishesImportReportsFromCompletedExports(Status)[1]",
+        "distinguishesImportReportsFromCompletedExports(Status)[2]",
+        "distinguishesImportReportsFromCompletedExports(Status)[3]"
+      ]
+    },
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.dxf2.metadata.DefaultMetadataExportServiceTest",
+      "report_sha256": "8120a3f5bb5f07b07d83dae33b687ce6af62b866a2f1bedec04817fbfaafd619",
+      "cases": [
+        "testGetMetadataWithDependenciesForDashboardWithMapView",
+        "deprecatedAnalyticClassesSchemaRemovedTest",
+        "recordsOnlyCompletedStreams",
+        "getParamsFromMapNoSecondary",
+        "testExportProgramWithOptionGroup",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[1]",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[2]",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[3]",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[4]",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[5]",
+        "deprecatedAnalyticSchemaPredicateTest(Schema, boolean)[6]",
+        "getParamsFromMapNotIncludedSecondary",
+        "getParamsFromMapIncludedSecondary"
+      ]
+    },
+    {
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.dxf2.metadata.DefaultMetadataExportServiceMultiObjectTest",
+      "report_sha256": "7bdcc43f2df86283e06b4b1a1d996aeda124bd7333a460254fc19428460a8742",
+      "cases": [
+        "mergesRootsOfDifferentTypesIntoOnePayload",
+        "unsupportedRootTypeContributesNothing",
+        "repeatedRootAppearsOnce",
+        "equalButDistinctInstancesCollapse",
+        "rootThatIsAlsoAnotherRootsDependencyAppearsOnce",
+        "foldOfSingleObjectEqualsLegacySingleCall",
+        "supportedRootTypesMatchTheDispatch",
+        "emptyInputYieldsEmptyResult",
+        "sharedDependencyAppearsOnce"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-053"
+  ]
+}

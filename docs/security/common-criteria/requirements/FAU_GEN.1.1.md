@@ -472,13 +472,13 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-053 · HIGH · Blocked
+### FAU_GEN.1.1-AC-053 · HIGH · Partially Implemented
 
 AE-053 Metadata import or export. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-transfer-2026-12-14.md) Import reports and successful JSON output in log and mock persistence tests. Native paired readback and CI remain open.
 
 [Local regression evidence](../ci-2026-12-14.md) — SecuritySettingMutationAuditTest
 
@@ -744,6 +744,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`05f3262ddc`](https://github.com/PardasHealth/dhis2-core/commit/05f3262ddcc036b372aa1d8743e69fceb2a125be) [afta-export-2026-12-14.md](../afta-export-2026-12-14.md)
 - [`ffa0da2765`](https://github.com/PardasHealth/dhis2-core/commit/ffa0da27653e8b30f03769580392989e9eeacc57) [afta-bulk-2026-12-14.md](../afta-bulk-2026-12-14.md)
 - [`cf7b80c7cc`](https://github.com/PardasHealth/dhis2-core/commit/cf7b80c7cccf8524ed601115d96f3e7d72b623b5) [afta-metadata-2026-12-14.md](../afta-metadata-2026-12-14.md)
+- [`dc097bce73`](https://github.com/PardasHealth/dhis2-core/commit/dc097bce732795a04f0e7902be51b99132bc049d) [afta-transfer-2026-12-14.md](../afta-transfer-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)

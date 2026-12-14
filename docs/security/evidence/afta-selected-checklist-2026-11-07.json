@@ -102,9 +102,9 @@
     "export": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-dxf2/src/main/java/org/hisp/dhis/dxf2/metadata/DefaultMetadataExportService.java",
-      "line": 420,
+      "line": 424,
       "symbol": "public void validate(",
-      "source_sha256": "f73fde04f951f488dea246ef911517a3cd6be2cfb65453b2758334077f822ce9"
+      "source_sha256": "efaca6b67fce12a6091637d875403aa87b6637a259ca54c7ef5826bf957e923e"
     },
     "sharingmapper": {
       "repository": "core",
@@ -2101,6 +2101,13 @@
           "trace": "afta-metadata-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "cf7b80c7cccf8524ed601115d96f3e7d72b623b5"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Import reports and successful JSON output in log and mock persistence tests.",
+          "trace": "afta-transfer-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "dc097bce732795a04f0e7902be51b99132bc049d"
         }
       ],
       "verification_followups": [
