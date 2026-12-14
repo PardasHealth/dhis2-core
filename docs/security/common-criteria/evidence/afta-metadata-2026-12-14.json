@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "cf7b80c7cccf8524ed601115d96f3e7d72b623b5",
+  "selected_rows": [
+    1,
+    2,
+    3
+  ],
+  "scope": "Selected metadata completion, actor UID and event field verification in callback tests.",
+  "command": "mvn -o -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=MetadataChangeAuditTest,UserAccountStatusAuditTest -Dsurefire.failIfNoSpecifiedTests=false test",
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/MetadataChangeAudit.java": "9ab4638246eb3c003c4ed7aa6129a3ac37fd737196aeccbccdf89c658aa7d9ac",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/MetadataChangeAuditTest.java": "2fb79d94223073fe5956c9c93ae6304b1b97b127faa161e287444bb60a3ac413",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/UserAccountStatusAuditTest.java": "b6e68be57590d85b3b930a09cb18253b63eea645eec6cccc01198c8181f6d6e6"
+  },
+  "suites": [
+    {
+      "tests": 10,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.MetadataChangeAuditTest",
+      "report_sha256": "bf372a22e81262c044e77306d50c47976a9572f5f2630e5e79eac893a2a77703",
+      "cases": [
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[1]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[2]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[3]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[4]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[5]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[6]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[7]",
+        "allowedActionsMatchBothDestinations(Class, String, boolean)[8]",
+        "ignoresUnrelatedEntities",
+        "registersAllCompletionHooksOnce"
+      ]
+    },
+    {
+      "tests": 26,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.UserAccountStatusAuditTest",
+      "report_sha256": "d7c91af7362f3647fd45add24b5b4dfb3208b7af28355fb4e478fc7459bb6028",
+      "cases": [
+        "configurationFailureDoesNotInterruptHibernateCompletion",
+        "equalDisabledSnapshotsAreNotTransitions(boolean)[1]",
+        "equalDisabledSnapshotsAreNotTransitions(boolean)[2]",
+        "infoSuppressionIsNotMistakenForCollectedLogs",
+        "storageFailureIsContainedWithoutProviderDetails",
+        "missingNativeInitiatorNeverFallsBackToNames(String)[1]",
+        "missingNativeInitiatorNeverFallsBackToNames(String)[2]",
+        "missingNativeInitiatorNeverFallsBackToNames(String)[3]",
+        "individualSinkFlagsAreRespected(boolean)[1]",
+        "individualSinkFlagsAreRespected(boolean)[2]",
+        "committedUpdatesUseSnapshotsWithoutReadingProfiles(boolean)[1]",
+        "committedUpdatesUseSnapshotsWithoutReadingProfiles(boolean)[2]",
+        "disabledSinksStayDisabled",
+        "missingEvidenceIsNotInferredFromTheCurrentUserObject(String)[1]",
+        "missingEvidenceIsNotInferredFromTheCurrentUserObject(String)[2]",
+        "missingEvidenceIsNotInferredFromTheCurrentUserObject(String)[3]",
+        "missingEvidenceIsNotInferredFromTheCurrentUserObject(String)[4]",
+        "missingEvidenceIsNotInferredFromTheCurrentUserObject(String)[5]",
+        "failedCompletionDoesNotInventConfirmedRollbackOrCommit(boolean)[1]",
+        "failedCompletionDoesNotInventConfirmedRollbackOrCommit(boolean)[2]",
+        "otherEntityKindsAreIgnored",
+        "onlyUserPersistersNeedTheCompletionHook(boolean)[1]",
+        "onlyUserPersistersNeedTheCompletionHook(boolean)[2]",
+        "unrelatedDirtyPropertiesAreNotStatusEvents",
+        "registersOneListenerOnTheActualPostCommitGroup",
+        "serializationFailureIsContained"
+      ]
+    }
+  ],
+  "limitations": "Unit evidence only. Hosted CI and production collection unverified. No full requirement closed.",
+  "criteria": [
+    "FAU_GEN.1.1-AC-046",
+    "FAU_GEN.1.1-AC-047",
+    "FAU_GEN.1.1-AC-048",
+    "FAU_GEN.1.1-AC-049",
+    "FAU_GEN.1.1-AC-050",
+    "FAU_GEN.1.1-AC-051",
+    "FAU_GEN.1.1-AC-052",
+    "FAU_GEN.1.2-AC-001",
+    "FAU_GEN.2.1-AC-001"
+  ]
+}

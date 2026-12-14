@@ -18,7 +18,7 @@ Map each required date/time, type, subject and outcome field; test success/failu
 
 Selected Audit record fields control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
 ### FAU_GEN.1.2-AC-002 · HIGH · Partially Implemented
 
@@ -58,5 +58,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`b80da28532`](https://github.com/PardasHealth/dhis2-core/commit/b80da28532223c385729f1886f802cf5e9bc3365) [afta-audit-event-type.md](../afta-audit-event-type.md)
 - [`0587705fac`](https://github.com/PardasHealth/dhis2-core/commit/0587705facc5706674fb7998a91807f5f290ca27) [afta-emergency-2026-12-14.md](../afta-emergency-2026-12-14.md)
 - [`c381393901`](https://github.com/PardasHealth/dhis2-core/commit/c38139390174b771c6bd93be1a0cbc6b34ba2542) [afta-actor-2026-12-14.md](../afta-actor-2026-12-14.md)
+- [`cf7b80c7cc`](https://github.com/PardasHealth/dhis2-core/commit/cf7b80c7cccf8524ed601115d96f3e7d72b623b5) [afta-metadata-2026-12-14.md](../afta-metadata-2026-12-14.md)
 
 Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

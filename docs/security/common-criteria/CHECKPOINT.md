@@ -24,6 +24,10 @@ Native producers, paired SQL delivery and hosted Actions are pending. AC-038 and
 AC-039 remain blocked as described above. [AC-044 and AC-045](afta-bulk-2026-12-14.md)
 passed the expanded 12-case local suite. Live paired collection remains outstanding.
 
-Next FAU_GEN.1.1-AC-046. Use the existing Hibernate completion listener pattern for
-DataElement create, update and delete. Verify rollback and excluded types before
-extending to AC-047 through AC-052. Keep AC-049 and AC-052 update-only.
+[AC-046 through AC-052](afta-metadata-2026-12-14.md) passed ten callback/registration
+tests and 26 existing account status tests. Live paired collection and full
+FAU_GEN.1.2-AC-001 and FAU_GEN.2.1-AC-001 attribution remain open.
+
+Next FAU_GEN.1.1-AC-053. Reuse MetadataChangeAudit for DefaultMetadataImportService
+and DefaultMetadataExportService. Exclude validation-only imports and failed writers,
+distinguish report status from final commit, and test the stream boundary.

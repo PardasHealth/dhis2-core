@@ -416,61 +416,61 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-046 · HIGH · Blocked
+### FAU_GEN.1.1-AC-046 · HIGH · Partially Implemented
 
 AE-046 Data element creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-047 · HIGH · Blocked
+### FAU_GEN.1.1-AC-047 · HIGH · Partially Implemented
 
 AE-047 Organisation unit creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-048 · HIGH · Blocked
+### FAU_GEN.1.1-AC-048 · HIGH · Partially Implemented
 
 AE-048 Data set creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-049 · HIGH · Blocked
+### FAU_GEN.1.1-AC-049 · HIGH · Partially Implemented
 
 AE-049 Program and program stage modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-050 · HIGH · Blocked
+### FAU_GEN.1.1-AC-050 · HIGH · Partially Implemented
 
 AE-050 Indicator creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-051 · HIGH · Blocked
+### FAU_GEN.1.1-AC-051 · HIGH · Partially Implemented
 
 AE-051 Dashboard creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-052 · HIGH · Blocked
+### FAU_GEN.1.1-AC-052 · HIGH · Partially Implemented
 
 AE-052 Validation rule modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-Producer and paired collection evidence still needed. See [generation survey](../afta-audit-generation-survey.md).
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-053 · HIGH · Blocked
 
@@ -743,6 +743,7 @@ The following references are candidates or boundaries until verified. Unlinked m
 - [`7ecf336bd4`](https://github.com/PardasHealth/dhis2-core/commit/7ecf336bd4ac8c6908819fc8783ddb2291e89525) [afta-aggregate-2026-12-14.md](../afta-aggregate-2026-12-14.md)
 - [`05f3262ddc`](https://github.com/PardasHealth/dhis2-core/commit/05f3262ddcc036b372aa1d8743e69fceb2a125be) [afta-export-2026-12-14.md](../afta-export-2026-12-14.md)
 - [`ffa0da2765`](https://github.com/PardasHealth/dhis2-core/commit/ffa0da27653e8b30f03769580392989e9eeacc57) [afta-bulk-2026-12-14.md](../afta-bulk-2026-12-14.md)
+- [`cf7b80c7cc`](https://github.com/PardasHealth/dhis2-core/commit/cf7b80c7cccf8524ed601115d96f3e7d72b623b5) [afta-metadata-2026-12-14.md](../afta-metadata-2026-12-14.md)
 - [`f3c921cc6b`](https://github.com/PardasHealth/dhis2-core/commit/f3c921cc6bc455914e61e96e29431e2a610f1311) [afta-http-replication-verification.md](../afta-http-replication-verification.md)
 - [`88bc65e1e0`](https://github.com/PardasHealth/dhis2-core/commit/88bc65e1e0a8e4c974fb79a890ea33b0446f7aa3) [afta-job-runner-verification.md](../afta-job-runner-verification.md)
 - [`1db8c5248d`](https://github.com/PardasHealth/dhis2-core/commit/1db8c5248d7dc0274e40dc2d87144db8f9d2585f) [afta-job-runner-native-verification.md](../afta-job-runner-native-verification.md)
