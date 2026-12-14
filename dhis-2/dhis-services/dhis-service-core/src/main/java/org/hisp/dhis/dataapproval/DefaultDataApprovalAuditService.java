@@ -29,7 +29,6 @@
  */
 package org.hisp.dhis.dataapproval;
 
-import com.google.common.collect.Sets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -81,11 +80,11 @@ public class DefaultDataApprovalAuditService implements DataApprovalAuditService
       Set<DataApprovalLevel> userLevels =
           new HashSet<>(dataApprovalLevelService.getUserDataApprovalLevels(currentUser));
 
-      if (params.hasLevels()) {
-        params.setLevels(Sets.intersection(params.getLevels(), userLevels));
-      } else {
-        params.setLevels(userLevels);
-      }
+      // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
+      // An empty level filter means unrestricted in the store. Deny before querying it.
+      if (params.hasLevels()) userLevels.retainAll(params.getLevels());
+      if (userLevels.isEmpty()) return List.of();
+      params.setLevels(userLevels);
     }
 
     List<DataApprovalAudit> audits = dataApprovalAuditStore.getDataApprovalAudits(params);

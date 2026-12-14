@@ -212,7 +212,7 @@ jobs:
         working-directory: dhis-2
         run: |
           mvn -B -ntp -pl dhis-test-integration -am -Pintegration-test \
-            -Dtest=TrackedEntityAuditConcurrencyTest,TrackedEntityAuditStoreTest,DefaultTrackedEntityAuditServiceTest,TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test
+            -Dtest=DataApprovalAuditServiceTest#approvalAuditLevelRestrictions+testDeleteDataApprovalAudits,TrackedEntityAuditConcurrencyTest,TrackedEntityAuditStoreTest,DefaultTrackedEntityAuditServiceTest,TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Verify required authentication and web reports actually executed
         working-directory: dhis-2
         run: |
@@ -245,6 +245,7 @@ jobs:
               "org.hisp.dhis.webapi.controller.tracker.export.trackedentity.TrackedEntitiesExportControllerUnitTest",
               "org.hisp.dhis.tracker.audit.AuditReviewAccessTest",
               "org.hisp.dhis.tracker.audit.TrackedEntityAuditConcurrencyTest",
+              "org.hisp.dhis.dataapproval.DataApprovalAuditServiceTest",
               "org.hisp.dhis.tracker.audit.TrackedEntityAuditStoreTest",
               "org.hisp.dhis.tracker.audit.DefaultTrackedEntityAuditServiceTest",
               "org.hisp.dhis.tracker.acl.TrackerOwnershipTransferPublicationTest",

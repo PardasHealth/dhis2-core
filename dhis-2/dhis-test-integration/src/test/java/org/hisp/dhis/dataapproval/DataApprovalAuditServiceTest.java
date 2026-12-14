@@ -320,6 +320,33 @@ class DataApprovalAuditServiceTest extends PostgresIntegrationTestBase {
     userService.updateUser(userZ);
   }
 
+  // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
+  @Test
+  void approvalAuditLevelRestrictions() {
+    injectSecurityContextUser(userB);
+    var denied = new DataApprovalAuditQueryParams().setLevels(Set.of(level1));
+    assertTrue(dataApprovalAuditService.getDataApprovalAudits(denied).isEmpty());
+    // Reusing a denied request must never widen it to all the user's levels.
+    assertEquals(Set.of(level1), denied.getLevels());
+    assertTrue(dataApprovalAuditService.getDataApprovalAudits(denied).isEmpty());
+    var mixed = new DataApprovalAuditQueryParams().setLevels(Set.of(level1, level2));
+    var readable = dataApprovalAuditService.getDataApprovalAudits(mixed);
+    assertEquals(3, readable.size());
+    assertTrue(readable.stream().allMatch(row -> level2.equals(row.getLevel())));
+
+    var store = org.mockito.Mockito.mock(DataApprovalAuditStore.class);
+    var noGrants = new DefaultDataApprovalAuditService(store,
+        org.mockito.Mockito.mock(DataApprovalLevelService.class), userService,
+        org.mockito.Mockito.mock(org.hisp.dhis.security.acl.AclService.class));
+    assertTrue(noGrants.getDataApprovalAudits(new DataApprovalAuditQueryParams()).isEmpty());
+    org.mockito.Mockito.verifyNoInteractions(store);
+
+    injectSecurityContextUser(superUser);
+    assertEquals(9, dataApprovalAuditService.getDataApprovalAudits(
+        new DataApprovalAuditQueryParams()).size());
+    assertEquals(3, dataApprovalAuditService.getDataApprovalAudits(denied).size());
+  }
+
   @Test
   void testDeleteDataApprovalAudits() {
     DataApprovalAuditQueryParams params = new DataApprovalAuditQueryParams();
