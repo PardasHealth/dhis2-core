@@ -35,8 +35,10 @@ including 13 overlapping metadata tests. AC-059 and AC-061 need deployment produ
 [AC-062](afta-policy-2026-12-14.md) passed 22 local cases. Other policy
 boundaries and native paired evidence remain open.
 
-Next FAU_SAR.2.1-AC-001 with FAU_SAR.1.1-AC-001 and FAU_SAR.3.1-AC-001.
-DefaultDataApprovalAuditService.getDataApprovalAudits must short-circuit when
-the allowed level set or its intersection with requested levels is empty.
-HibernateDataApprovalAuditStore treats absent levels as unrestricted. Test authorized,
-denied and superuser paths against the existing integration fixtures.
+[Approval level restrictions](afta-levels-2026-12-14.md) passed both selected
+PostgreSQL tests for FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001 and FAU_SAR.3.1-AC-001.
+
+Next FAU_SAR.2.1-AC-001 with FDP_ACC.1.1-AC-001 and FDP_ACF.1.2-AC-001.
+Apply organisation hierarchy and attribute combo access at HibernateDataValueChangelogStore
+before retrieving or counting entries. Test filtered and unfiltered queries with
+DataValueChangelogStoreTest and DataValueChangelogQueryBuilderTest.

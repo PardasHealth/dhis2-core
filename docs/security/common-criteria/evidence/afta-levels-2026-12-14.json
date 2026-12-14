@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-14",
+  "implementation_commit": "242a3649e57da3264d4aaf218a5f6a67c5553d7f",
+  "selected_rows": [
+    4,
+    6,
+    7
+  ],
+  "scope": "Bound approval audit review to permitted levels before executing the query.",
+  "command": [
+    "mvn -o -pl dhis-test-integration -am -Pintegration-test -Dtest=DataApprovalAuditServiceTest#approvalAuditLevelRestrictions+testDeleteDataApprovalAudits -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Java 21.0.12.1, release 17, Maven 3.9.11. Local SMS 0.3.2 built from DHIS2 tag 74f6bbcabce84ae47df21c966ba00dba5a4217d6 with declared dependencies because JitPack returned 403.",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/dataapproval/DefaultDataApprovalAuditService.java": "835871a4d7a094106b7d3fa250ea093ae66142317c67bc41eef866b6769424d9",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/dataapproval/DataApprovalAuditServiceTest.java": "016612e021b34ccd9084aed609fd81e5398bbc7673e3738c2af233fec8c80db2"
+  },
+  "suites": [
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.dataapproval.DataApprovalAuditServiceTest",
+      "report_sha256": "5f314240c01df09d3c901e2d81aebaf0c23e66f127d1ddd2a873958795c66889",
+      "cases": [
+        "testDeleteDataApprovalAudits",
+        "approvalAuditLevelRestrictions"
+      ]
+    }
+  ],
+  "limitations": "Local selected tests only. Hosted CI and production roles remain open.",
+  "criteria": [
+    "FAU_SAR.1.1-AC-001",
+    "FAU_SAR.2.1-AC-001",
+    "FAU_SAR.3.1-AC-001"
+  ]
+}

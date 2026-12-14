@@ -18,7 +18,7 @@ Identify authorized reviewer roles and prove all selected records can be retriev
 
 Selected Read audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
 ### FAU_SAR.1.1-AC-002 · HIGH · Partially Implemented
 
@@ -39,5 +39,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 
 - [`efc1529382`](https://github.com/PardasHealth/dhis2-core/commit/efc15293821dcd9469160173abf8fcae3a02a05a) [afta-audit-review-paging.md](../afta-audit-review-paging.md)
 - [`64126de4b8`](https://github.com/PardasHealth/dhis2-core/commit/64126de4b82a56937f08c8cdd4d414188a87142b) [afta-review-2026-12-14.md](../afta-review-2026-12-14.md)
+- [`242a3649e5`](https://github.com/PardasHealth/dhis2-core/commit/242a3649e57da3264d4aaf218a5f6a67c5553d7f) [afta-levels-2026-12-14.md](../afta-levels-2026-12-14.md)
 
 Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

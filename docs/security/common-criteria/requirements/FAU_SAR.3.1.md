@@ -18,7 +18,7 @@ Specify the selected filter/sort criteria and demonstrate each combination and a
 
 Selected Search/filter audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
 ## Source and verification
 
@@ -30,5 +30,6 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 - [`efc1529382`](https://github.com/PardasHealth/dhis2-core/commit/efc15293821dcd9469160173abf8fcae3a02a05a) [afta-audit-review-paging.md](../afta-audit-review-paging.md)
+- [`242a3649e5`](https://github.com/PardasHealth/dhis2-core/commit/242a3649e57da3264d4aaf218a5f6a67c5553d7f) [afta-levels-2026-12-14.md](../afta-levels-2026-12-14.md)
 
 Historical record; changed sources require rerun. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

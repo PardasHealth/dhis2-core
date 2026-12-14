@@ -2376,6 +2376,13 @@
           "trace": "afta-review-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "64126de4b82a56937f08c8cdd4d414188a87142b"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Bound approval audit review to permitted levels before executing the query.",
+          "trace": "afta-levels-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "242a3649e57da3264d4aaf218a5f6a67c5553d7f"
         }
       ]
     },
@@ -2432,6 +2439,13 @@
           "trace": "afta-review-2026-12-14.md",
           "full_requirement_closed": false,
           "implementation_commit": "64126de4b82a56937f08c8cdd4d414188a87142b"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Bound approval audit review to permitted levels before executing the query.",
+          "trace": "afta-levels-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "242a3649e57da3264d4aaf218a5f6a67c5553d7f"
         }
       ]
     },
@@ -2460,6 +2474,13 @@
           "trace": "afta-audit-review-paging.md",
           "full_requirement_closed": false,
           "implementation_commit": "efc15293821dcd9469160173abf8fcae3a02a05a"
+        },
+        {
+          "date": "2026-12-14",
+          "scope": "Bound approval audit review to permitted levels before executing the query.",
+          "trace": "afta-levels-2026-12-14.md",
+          "full_requirement_closed": false,
+          "implementation_commit": "242a3649e57da3264d4aaf218a5f6a67c5553d7f"
         }
       ]
     },
