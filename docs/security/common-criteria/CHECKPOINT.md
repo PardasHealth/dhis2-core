@@ -37,7 +37,38 @@ mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=DataValueChangelogSt
    the workbook, remove the recovery patch once landed, push work and check CI.
    Next independent HIGH criterion is FIA_USB.1.3-AC-001. Verify post-commit
    session expiration for direct group removals using GroupMembershipMutationEvent.
-   No group-removal change has been applied.
+   The group-removal implementation is staged below and has not been applied to the build.
+
+## Pending group-removal verification
+
+FIA_USB.1.3-AC-001 remains HIGH and Partially Implemented. The [pending implementation](evidence/pending-group-revocation-f3d478a037.patch)
+is also available as [candidate b485bc11c3](https://github.com/PardasHealth/dhis2-core/commit/b485bc11c3fdae8329fecc47946f57a917c761e9).
+It was reconstructed and checked against the three candidate files at base f3d478a037.
+No Java execution or hosted CI result is available for this candidate. The executor
+reported offline. There is no PR or completion credit.
+
+Under dhis-2/dhis-services/dhis-service-core, org.hisp.dhis.user.UserRoleSessionInvalidationListener.onGroupMembershipChanged
+uses GroupMembershipMutationEvent and UserService.invalidateUserSessions. An affected
+member is resolved by subject UID after commit, independently of audit delivery.
+Nontransactional events use the existing fallback convention. The unit test class
+UserRoleSessionInvalidationListenerTest checks commit versus rollback, addition and
+removal of all memberships. The proposed cc-audit-regression.yml change selects and
+requires that suite. No database or application configuration changes are required.
+
+After checking for equivalent local edits, apply this patch after the changelog patch.
+The workflow hunks are disjoint. Run from the repository root.
+
+```sh
+git apply --check docs/security/common-criteria/evidence/pending-group-revocation-f3d478a037.patch
+git apply docs/security/common-criteria/evidence/pending-group-revocation-f3d478a037.patch
+cd dhis-2
+mvn -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserRoleSessionInvalidationListenerTest,UserSessionInvalidationTest,GroupMembershipMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+Verify native membership removal, missing users, repeated bulk events and session
+expiry at the next request. SSO, other write paths, failures and cross-node timing
+remain unverified. Record results with the existing traceability generator and
+workbook before claiming progress. Remove the recovery patch once landed.
 
 ## Earlier verified local increments
 
