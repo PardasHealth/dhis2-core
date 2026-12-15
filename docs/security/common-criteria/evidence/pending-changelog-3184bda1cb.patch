@@ -1,0 +1,150 @@
+diff --git a/.github/workflows/cc-audit-regression.yml b/.github/workflows/cc-audit-regression.yml
+--- a/.github/workflows/cc-audit-regression.yml
++++ b/.github/workflows/cc-audit-regression.yml
+@@ -188,7 +188,7 @@ jobs:
+         working-directory: dhis-2
+         run: |
+           mvn -B -ntp -pl dhis-web-api -am -Punit-test \
+-            -Dtest=UserAccountServiceTest,OperationalAuditTest,DefaultAppManagerTest,DefaultMetadataExportServiceTest,MetadataChangeAuditTest,AggregateDataAuditTest,TrackerAccessAuditTest,DeviceEnrollmentRedirectTest,AuditReviewAccessTest,TrackerOwnershipTransferAuditTest,TrackerOwnershipTransferPublicationTest,DefaultTrackerOwnershipManagerTest,Http401LoginUrlAuthenticationEntryPointTest,AuditingAccessDeniedHandlerTest,PermissionReportDenialAuditTest,PermissionReportDenialObserverTest,AccessDeniedAuditTest,AccessDeniedAdvicePublicationTest,SharingPermissionAuditTest,SharingPermissionUpdateProducerTest,SqlSharingRemovalPublicationTest,SharingValidationBoundaryTest,JobFinishAuditTest,JobFinishStoreTest,JobStartAuditTest,JobStartStoreTest,JobRunnerOutcomeTest,JobConfigurationMutationAuditTest,JobConfigurationMutationStoreTest,SecuritySettingMutationAuditTest,SecuritySettingMutationStoreTest,BulkRoleMembershipStoreTest,InitialRoleAssignmentAuditTest,RoleAssignmentMutationAuditTest,RoleAssignmentCollectionAuditTest,GroupMembershipMutationAuditTest,GroupMembershipMutationStoreTest,UserAccountStatusAuditTest,UserAccessMutationAuditTest,UserAccessMutationStoreTest,UserAccountMutationAuditTest,UserAccountMutationStoreTest,TwoFactorMutationAuditTest,TwoFactorMutationProducerTest,ApiTokenMutationAuditTest,ApiTokenMutationStoreTest,SessionDestroyedAuditTest,PasswordRestoreAuditTest,PasswordRestoreOutcomeTest,LoginLockoutAuditTest,AuditLogRecordTest,AuditLifecycleRecordTest,AuthenticationPrecheckAuditTest,AuthenticationDualAuditTest,AuthenticationSwitchAuditTargetTest,ImpersonationAccountStatusTest,OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
++            -Dtest=DataValueChangelogQueryBuilderTest,UserAccountServiceTest,OperationalAuditTest,DefaultAppManagerTest,DefaultMetadataExportServiceTest,MetadataChangeAuditTest,AggregateDataAuditTest,TrackerAccessAuditTest,DeviceEnrollmentRedirectTest,AuditReviewAccessTest,TrackerOwnershipTransferAuditTest,TrackerOwnershipTransferPublicationTest,DefaultTrackerOwnershipManagerTest,Http401LoginUrlAuthenticationEntryPointTest,AuditingAccessDeniedHandlerTest,PermissionReportDenialAuditTest,PermissionReportDenialObserverTest,AccessDeniedAuditTest,AccessDeniedAdvicePublicationTest,SharingPermissionAuditTest,SharingPermissionUpdateProducerTest,SqlSharingRemovalPublicationTest,SharingValidationBoundaryTest,JobFinishAuditTest,JobFinishStoreTest,JobStartAuditTest,JobStartStoreTest,JobRunnerOutcomeTest,JobConfigurationMutationAuditTest,JobConfigurationMutationStoreTest,SecuritySettingMutationAuditTest,SecuritySettingMutationStoreTest,BulkRoleMembershipStoreTest,InitialRoleAssignmentAuditTest,RoleAssignmentMutationAuditTest,RoleAssignmentCollectionAuditTest,GroupMembershipMutationAuditTest,GroupMembershipMutationStoreTest,UserAccountStatusAuditTest,UserAccessMutationAuditTest,UserAccessMutationStoreTest,UserAccountMutationAuditTest,UserAccountMutationStoreTest,TwoFactorMutationAuditTest,TwoFactorMutationProducerTest,ApiTokenMutationAuditTest,ApiTokenMutationStoreTest,SessionDestroyedAuditTest,PasswordRestoreAuditTest,PasswordRestoreOutcomeTest,LoginLockoutAuditTest,AuditLogRecordTest,AuditLifecycleRecordTest,AuthenticationPrecheckAuditTest,AuthenticationDualAuditTest,AuthenticationSwitchAuditTargetTest,ImpersonationAccountStatusTest,OidcLinkedLogoutIdentityTest,DhisOidcLogoutSuccessHandlerTest,OidcKeystorePasswordBufferTest,AuthorizationServerKeyPasswordBufferTest,JwtFailureDiagnosticsTest,JwtRegistrationFreshnessTest,OidcUserMappingPolicyTest,JwtMappingClaimPolicyTest,JwtAccountStatePolicyTest,OidcAuthorizationParameterPolicyTest,OidcPkceFailurePolicyTest,GenericOidcProviderBuilderTest,GenericOidcProviderBuilderConfigParserTest,CodeGeneratorSecretBufferTest,EmailChallengeSecretBufferTest,TotpQrOwnedBufferTest,TwoFactorReplayFingerprintBufferTest,TotpQrFailureDiagnosticsTest,TotpFailureDiagnosticsTest,TotpEnrollmentSecretBufferTest,TotpValidationSecretBufferTest,ApiTokenGenerationBufferTest,HashSecretBufferTest,CrcSecretBufferTest,ApiTokenChecksumBufferTest,ApiTokenSecretBufferTest,OidcEventIdentityTest,TwoFactorFailureEventTest,TwoFactorEmailChallengeIdentityTest,TwoFactorProvisioningUriTest,CurrentUserIdentityResolverTest,TwoFactorIdentityMutationTest,AtomicCacheUpdateTest,UserFailureCounterConcurrencyTest,AuditControllerPagingTest,UserSessionInvalidationTest,TwoFactorAuthenticationPolicyTest,AuthenticationAuditRecordTest,AuthenticationListenerTest,ApiTokenAuthManagerTest,ApiTokenResolverTest,ApiTokenIpConstraintTest,CspFilterTest,LoginConfigCorsFilterTest \
+             -Dsurefire.failIfNoSpecifiedTests=false test
+       - name: Verify atomic cache updates against disposable Redis
+         working-directory: dhis-2
+@@ -212,7 +212,7 @@ jobs:
+         working-directory: dhis-2
+         run: |
+           mvn -B -ntp -pl dhis-test-integration -am -Pintegration-test \
+-            -Dtest=DataApprovalAuditServiceTest#approvalAuditLevelRestrictions+testDeleteDataApprovalAudits,TrackedEntityAuditConcurrencyTest,TrackedEntityAuditStoreTest,DefaultTrackedEntityAuditServiceTest,TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test
++            -Dtest=DataValueChangelogStoreTest,DataApprovalAuditServiceTest#approvalAuditLevelRestrictions+testDeleteDataApprovalAudits,TrackedEntityAuditConcurrencyTest,TrackedEntityAuditStoreTest,DefaultTrackedEntityAuditServiceTest,TrackerOwnershipTransferManagerTest -Dsurefire.failIfNoSpecifiedTests=false test
+       - name: Verify required authentication and web reports actually executed
+         working-directory: dhis-2
+         run: |
+@@ -246,6 +246,8 @@ jobs:
+               "org.hisp.dhis.tracker.audit.AuditReviewAccessTest",
+               "org.hisp.dhis.tracker.audit.TrackedEntityAuditConcurrencyTest",
+               "org.hisp.dhis.dataapproval.DataApprovalAuditServiceTest",
++              "org.hisp.dhis.datavalue.DataValueChangelogStoreTest",
++              "org.hisp.dhis.datavalue.hibernate.DataValueChangelogQueryBuilderTest",
+               "org.hisp.dhis.tracker.audit.TrackedEntityAuditStoreTest",
+               "org.hisp.dhis.tracker.audit.DefaultTrackedEntityAuditServiceTest",
+               "org.hisp.dhis.tracker.acl.TrackerOwnershipTransferPublicationTest",
+diff --git a/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java b/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java
+--- a/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java
++++ b/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java
+@@ -379,7 +379,7 @@ public List<String> getDataSetsNoDataReadAccess(@Nonnull Stream<UID> dataSets) {
+    *     read data of every category option, plus the default combo (no sharing guards on default),
+    *     limited to the explicitly requested AOCs if there are any
+    */
+-  private static long[] getAllowedAocIds(
++  static long[] getAllowedAocIds(
+       SQL.QueryAPI api, UserDetails user, @CheckForNull List<UID> attributeOptionCombos) {
+     // a single bigint column comes back as a plain number per row, not as an Object[] row
+     return createAllowedAocQuery(api, user, attributeOptionCombos).stream(Number.class)
+diff --git a/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java b/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java
+--- a/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java
++++ b/dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java
+@@ -32,6 +32,7 @@
+ import jakarta.persistence.EntityManager;
+ import java.util.Date;
+ import java.util.List;
++import java.util.Set;
+ import javax.annotation.CheckForNull;
+ import javax.annotation.Nonnull;
+ import org.hisp.dhis.common.UID;
+@@ -48,6 +49,7 @@
+ import org.hisp.dhis.sql.NativeSQL;
+ import org.hisp.dhis.sql.QueryBuilder;
+ import org.hisp.dhis.sql.SQL;
++import org.hisp.dhis.user.CurrentUserUtil;
+ import org.intellij.lang.annotations.Language;
+ import org.springframework.context.ApplicationEventPublisher;
+ import org.springframework.jdbc.core.JdbcTemplate;
+@@ -100,16 +102,37 @@ public void deleteByOptionCombo(@Nonnull UID categoryOptionCombo) {
+ 
+   @Override
+   public List<DataValueChangelog> getEntries(DataValueChangelogQueryParams params) {
+-    return createEntriesQuery(params, NativeSQL.of(getSession())).stream(DataValueChangelog.class)
+-        .toList();
++    QueryBuilder query = readableEntries(params);
++    return query == null ? List.of() : query.stream(DataValueChangelog.class).toList();
+   }
+ 
+   @Override
+   public int countEntries(DataValueChangelogQueryParams params) {
+-    return createEntriesQuery(params, NativeSQL.of(getSession())).count();
++    QueryBuilder query = readableEntries(params);
++    return query == null ? 0 : query.count();
++  }
++
++  // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
++  // FDP_ACC.1.1-AC-001, FDP_ACF.1.2-AC-001. Restrict before counting and paging.
++  @CheckForNull
++  private QueryBuilder readableEntries(DataValueChangelogQueryParams params) {
++    var user = CurrentUserUtil.getCurrentUserDetails();
++    SQL.QueryAPI api = NativeSQL.of(getSession());
++    if (user.isSuper()) return createEntriesQuery(params, api);
++    Set<String> roots = user.getUserOrgUnitIds();
++    if (roots == null || roots.isEmpty()) return null;
++    long[] allowed = HibernateDataExportStore.getAllowedAocIds(
++        api, user, params.cc() == null ? null : List.of(params.cc()));
++    if (allowed.length == 0) return null;
++    return createEntriesQuery(params, api, roots, allowed);
+   }
+ 
+   static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api) {
++    return createEntriesQuery(params, api, Set.of(), null);
++  }
++
++  private static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api,
++      Set<String> roots, @CheckForNull long[] allowed) {
+     String sql =
+         """
+       SELECT *
+@@ -120,6 +143,8 @@ static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL
+       JOIN datasetelement dse ON dva.dataelementid = dse.dataelementid
+       JOIN dataset ds ON dse.datasetid = ds.datasetid
+       WHERE 1=1 -- below filters might be erased...
++        AND EXISTS (SELECT 1 FROM organisationunit parent JOIN organisationunit child ON child.organisationunitid = dva.organisationunitid WHERE parent.uid = ANY(:reviewRoots) AND (child.organisationunitid = parent.organisationunitid OR child.path LIKE parent.path || '/%'))
++        AND EXISTS (SELECT 1 FROM unnest(CAST(:reviewAoc AS bigint[])) a(id) WHERE a.id = dva.attributeoptioncomboid)
+         AND dva.audittype = ANY(:types)
+         AND dva.categoryoptioncomboid = (SELECT coc.categoryoptioncomboid FROM categoryoptioncombo coc WHERE coc.uid = :coc)
+         AND dva.attributeoptioncomboid = (SELECT aoc.categoryoptioncomboid FROM categoryoptioncombo aoc WHERE aoc.uid = :aoc)
+@@ -131,6 +156,8 @@ static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL
+ 
+     PagedParams paged = params.paged();
+     return SQL.of(sql, api)
++        .setParameter("reviewRoots", roots, java.util.function.Function.identity())
++        .setParameter("reviewAoc", allowed)
+         .setParameter("types", params.type(), DataValueChangelogType::name)
+         .setParameter("pe", params.pe(), Period::getIsoDate)
+         .setParameter("ds", params.ds())
+diff --git a/dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java b/dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java
+--- a/dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java
++++ b/dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java
+@@ -113,6 +113,26 @@ void setUp() {
+         createDataValue(dataElementC, periodA, orgUnitC, coc3, coc3, "6"));
+   }
+ 
++  // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
++  // FDP_ACC.1.1-AC-001, FDP_ACF.1.2-AC-001.
++  @Test
++  void restrictsAuditRowsAndCountsToReadableData() {
++    var defaultCombo = categoryService.getDefaultCategoryOptionCombo();
++    var other = createOrganisationUnit('X');
++    manager.save(other);
++    addDataValues(
++        createDataValue(dataElementA, periodA, orgUnitA, defaultCombo, defaultCombo, "7"),
++        createDataValue(dataElementA, periodA, other, defaultCombo, defaultCombo, "8"));
++    var query = decodeInput(DataValueChangelogQueryParams.class, Map.of("cc", UID.of(defaultCombo)));
++    assertEquals(2, dataValueChangelogStore.countEntries(query));
++    injectSecurityContextUser(createAndAddUser(false, "reviewer", orgUnitA, orgUnitA));
++    assertEquals(1, dataValueChangelogStore.getEntries(query).size());
++    assertEquals(1, dataValueChangelogStore.countEntries(query));
++    var denied = decodeInput(DataValueChangelogQueryParams.class, "ou=" + other.getUid());
++    assertTrue(dataValueChangelogStore.getEntries(denied).isEmpty());
++    assertEquals(0, dataValueChangelogStore.countEntries(denied));
++  }
++
+   @Test
+   @DisplayName("Deleting audits by category option combo deletes the correct entries")
+   void testAddGetDataValueAuditFromDataValue() {

@@ -1,4 +1,45 @@
-# Resume on work · 14 December 2026
+# Resume on work · 15 December 2026
+
+## Interrupted HIGH implementation
+
+Current criterion **FAU_SAR.2.1-AC-001**, also mapped to FAU_SAR.1.1-AC-001,
+FAU_SAR.3.1-AC-001, FDP_ACC.1.1-AC-001 and FDP_ACF.1.2-AC-001.
+Status remains Partially Implemented. No new completion credit. Last pushed local
+verification was [approval review](afta-levels-2026-12-14.md) at 3184bda1cb.
+GitHub reported zero runs for that SHA. The cloud executor became unavailable
+before the changelog PostgreSQL result could be recovered.
+
+The [recovery patch](evidence/pending-changelog-3184bda1cb.patch) contains the pending
+Java implementation, integration test and workflow selection. It is not applied
+to the build. Its reconstructed [candidate commit](https://github.com/PardasHealth/dhis2-core/commit/af2c86ca2ddb7fd31d712aa6f744c0462b97647c)
+is based on 3184bda1cb4e306001c2213ac474b46e14113d9c. The four-file diff was replayed against
+that base and checked against the reconstructed text. This is a source consistency
+check only. The previous workspace reported 15 passing query-builder tests before
+interruption. No Maven result has been obtained for the reconstructed copy.
+
+1. Fetch origin/work and preserve any recovered local edits. Compare existing changes
+   before applying the patch. If already present, skip application. From a clean work
+   checkout run `git apply --check docs/security/common-criteria/evidence/pending-changelog-3184bda1cb.patch`
+   followed by `git apply docs/security/common-criteria/evidence/pending-changelog-3184bda1cb.patch`.
+2. Verify org.hisp.dhis.datavalue.hibernate.HibernateDataValueChangelogStore.readableEntries
+   restricts both getEntries and countEntries to the caller's organisation hierarchy
+   and HibernateDataExportStore.getAllowedAocIds. Verify no grants yields zero rows,
+   explicit filters cannot widen scope and superuser retrieval remains compatible.
+3. From dhis-2 run both commands below. Inspect the Surefire reports, including
+   DataValueChangelogStoreTest.restrictsAuditRowsAndCountsToReadableData.
+
+```sh
+mvn -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=DataValueChangelogQueryBuilderTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=DataValueChangelogStoreTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+4. Record actual results and hashes, regenerate the existing matrix and charts, sync
+   the workbook, remove the recovery patch once landed, push work and check CI.
+   Next independent HIGH criterion is FIA_USB.1.3-AC-001. Verify post-commit
+   session expiration for direct group removals using GroupMembershipMutationEvent.
+   No group-removal change has been applied.
+
+## Earlier verified local increments
 
 No requirement or HIGH criterion has passed every gate. All 148 HIGH IDs remain
 open in [acceptance.csv](acceptance.csv). Last local increments [AC-027 through AC-029](afta-tracker-2026-12-14.md)
