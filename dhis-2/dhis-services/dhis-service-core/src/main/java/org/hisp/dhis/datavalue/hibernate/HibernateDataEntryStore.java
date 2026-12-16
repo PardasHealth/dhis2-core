@@ -41,6 +41,7 @@ import static org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails;
 import static org.hisp.dhis.user.CurrentUserUtil.getCurrentUsername;
 
 import jakarta.persistence.EntityManager;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -938,6 +939,7 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
             stmt.execute();
           }
           if (!upserts.isEmpty()) {
+            WriteCounts before = WriteCounts.read(conn);
             int from = 0;
             int size = upserts.size();
             while (from < size) {
@@ -954,6 +956,7 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
               }
               from += n;
             }
+            WriteCounts.read(conn).publishSince(before, imported.get(), user, publisher);
           }
           if (!deletions.isEmpty()) {
             int from = 0;
@@ -981,6 +984,36 @@ public class HibernateDataEntryStore extends HibernateGenericStore<DataValue>
 
     publishDeletion(deleted.get(), user);
     return imported.get();
+  }
+
+  // FAU_GEN.1.1-AC-038, FAU_GEN.1.1-AC-039. PostgreSQL counts only this transaction.
+  // Snapshot immediately around the upsert statements, excluding soft deletes and prior writes.
+  private record WriteCounts(long inserted, long updated) {
+    static WriteCounts read(Connection connection) throws SQLException {
+      try (var statement = connection.prepareStatement(
+              """
+              SELECT pg_stat_get_xact_tuples_inserted('datavalue'::regclass),
+                     pg_stat_get_xact_tuples_updated('datavalue'::regclass)
+              """);
+          var result = statement.executeQuery()) {
+        if (!result.next()) throw new SQLException("Missing data value write counters");
+        return new WriteCounts(result.getLong(1), result.getLong(2));
+      }
+    }
+
+    void publishSince(WriteCounts before, int affected, String actor,
+        ApplicationEventPublisher events) {
+      long creates = inserted - before.inserted;
+      long changes = updated - before.updated;
+      if (creates < 0 || changes < 0 || creates + changes != affected) {
+        // Disabled statistics or additional trigger writes must never yield invented event types.
+        org.slf4j.LoggerFactory.getLogger(HibernateDataEntryStore.class)
+            .error("AGGREGATE_AUDIT_FAILURE action=UPSERT_COUNTS_UNCONFIRMED");
+        return;
+      }
+      if (creates > 0) events.publishEvent(new Activity(Operation.CREATE, actor, (int) creates));
+      if (changes > 0) events.publishEvent(new Activity(Operation.UPDATE, actor, (int) changes));
+    }
   }
 
   // FAU_GEN.1.1-AC-040. Only the deletion SQL supplies these counts, even in mixed batches.

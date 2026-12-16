@@ -54,6 +54,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class AggregateDataAudit {
   // FAU_GEN.1.1-AC-041, FAU_GEN.1.1-AC-042, FAU_GEN.1.1-AC-043.
   public enum Operation {
+    CREATE("AE-038"),
+    UPDATE("AE-039"),
     SOFT_DELETE("AE-040"),
     READ("AE-041"),
     STREAM_READ("AE-041"),
@@ -111,7 +113,7 @@ public class AggregateDataAudit {
       fields.put("occurredAt", now.toString());
       fields.put("operation", event.operation().name());
       fields.put("target", switch (event.operation()) {
-        case READ, STREAM_READ, SOFT_DELETE -> "AGGREGATE_DATA_VALUE";
+        case CREATE, UPDATE, READ, STREAM_READ, SOFT_DELETE -> "AGGREGATE_DATA_VALUE";
         case IMPORT, EXPORT -> "DATA_VALUE_SET";
         default -> "DATA_APPROVAL";
       });

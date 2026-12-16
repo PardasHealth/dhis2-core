@@ -47,3 +47,44 @@ They do not execute a backup or change a system clock.
 ```sh
 mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLogManagementPostgresTest,AuditIntegrityPostgresTest,AuditLifecyclePostgresTest,AuditRepositoryFailureRecoveryTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
+
+## AE-038 and AE-039 · latest regression
+
+[Source and launcher hashes](evidence/afta-fau-regression-2026-12-16.json)
+cover eight suites. The current counts supersede the earlier runs above.
+The local cached Commons IO 2.22.0 failed both CRC and SHA-1 verification.
+The isolated replacement from Maven Central matched the recorded SHA-1 and
+passed ZIP verification. The original cache was left unchanged. The direct
+JUnit run with the replacement passed 111 tests with no skips or aborts.
+
+| Suite | Passed |
+| --- | ---: |
+| AggregateDataAuditTest | 15 |
+| DataExportQueryBuilderTest | 19 |
+| DataValueChangelogQueryBuilderTest | 15 |
+| DataValueChangelogStoreTest | 5 |
+| AuditRepositoryFailureRecoveryTest | 1 |
+| AuditLifecyclePostgresTest | 16 |
+| AuditLogManagementPostgresTest | 19 |
+| AuditIntegrityPostgresTest | 21 |
+
+In HibernateDataEntryStore.upsertValues, WriteCounts.read samples PostgreSQL
+transaction-local insert and update statistics on the same JDBC connection
+before and after upsert batches. WriteCounts.publishSince requires nonnegative
+deltas totaling the JDBC affected count. It excludes subsequent soft deletes.
+It reports UPSERT_COUNTS_UNCONFIRMED on a mismatch rather than claiming an
+action. Require track_counts, an active transaction and the ordinary datavalue
+table. Partitioned deployments, custom triggers, speculative conflict accounting
+and unavailable statistics need separate validation. Two extra SQL round trips
+per nonempty upsert group have not been benchmarked in production.
+
+DataValueChangelogStoreTest.distinguishesCommittedWriteKindsBeforeTransactionCompletion
+exercises the real store in a test transaction and observes the events before
+rollback. AggregateDataAudit.onActivity records CREATE or UPDATE only after
+commit. AuditLifecyclePostgresTest.aggregateActivityReachesBothSinksOnlyAfterCommit
+verifies both actions with actual PostgreSQL and file readback from separately
+published activities. This is complementary evidence, not one end-to-end test.
+[Concurrent SQL control](checks/test-audit-upsert-counts.sh) passed on an
+isolated PostgreSQL 17 cluster. Writer A reported one insert and no updates.
+Writer B reported one insert and one conflict update. Its rollback left only
+the first writer's value. This test does not execute the application service.

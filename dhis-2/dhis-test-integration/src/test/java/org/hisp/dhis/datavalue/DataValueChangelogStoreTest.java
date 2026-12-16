@@ -54,6 +54,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
+@org.springframework.test.context.event.RecordApplicationEvents
 class DataValueChangelogStoreTest extends PostgresIntegrationTestBase {
 
   @Autowired private DataValueChangelogStore dataValueChangelogStore;
@@ -111,6 +112,25 @@ class DataValueChangelogStoreTest extends PostgresIntegrationTestBase {
         createDataValue(dataElementB, periodC, orgUnitB, coc2, coc2, "4"),
         createDataValue(dataElementC, periodC, orgUnitC, coc3, coc3, "5"),
         createDataValue(dataElementC, periodA, orgUnitC, coc3, coc3, "6"));
+  }
+
+  // FAU_GEN.1.1-AC-038, FAU_GEN.1.1-AC-039
+  @Test
+  void distinguishesCommittedWriteKindsBeforeTransactionCompletion(
+      @Autowired DataEntryStore entries,
+      @Autowired org.springframework.test.context.event.ApplicationEvents events) {
+    var first = new DataEntryValue(0, UID.of(dataElementA), UID.of(orgUnitA),
+        null, null, periodA, "100", null, false, false);
+    var second = new DataEntryValue(1, UID.of(dataElementA), UID.of(orgUnitA),
+        UID.of(coc2), UID.of(coc2), periodA, "200", null, false, false);
+    events.clear();
+    assertEquals(1, entries.upsertValues(List.of(first)));
+    assertEquals(2, entries.upsertValues(List.of(first, second)));
+    var changes = events.stream(AggregateDataAudit.Activity.class).toList();
+    assertEquals(List.of(AggregateDataAudit.Operation.CREATE, AggregateDataAudit.Operation.CREATE,
+            AggregateDataAudit.Operation.UPDATE),
+        changes.stream().map(AggregateDataAudit.Activity::operation).toList());
+    assertTrue(changes.stream().allMatch(event -> event.affected() == 1));
   }
 
   // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.

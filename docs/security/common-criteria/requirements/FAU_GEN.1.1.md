@@ -352,21 +352,21 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-038 · HIGH · Blocked
+### FAU_GEN.1.1-AC-038 · HIGH · Partially Implemented
 
 AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Upsert limitation](../afta-aggregate-2026-12-14.md) Separate insert and update evidence is unavailable from the combined affected count.
+[Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
 
-### FAU_GEN.1.1-AC-039 · HIGH · Blocked
+### FAU_GEN.1.1-AC-039 · HIGH · Partially Implemented
 
 AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Upsert limitation](../afta-aggregate-2026-12-14.md) Separate insert and update evidence is unavailable from the combined affected count.
+[Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
 
 ### FAU_GEN.1.1-AC-040 · HIGH · Partially Implemented
 

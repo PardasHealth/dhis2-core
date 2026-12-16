@@ -4,8 +4,6 @@
 
 Resolve each listed prerequisite before claiming coverage. Missing evidence does not establish that functionality is absent.
 
-- [FAU_GEN.1.1-AC-038](requirements/FAU_GEN.1.1.md) AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
-- [FAU_GEN.1.1-AC-039](requirements/FAU_GEN.1.1.md) AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
 - [FCS_COP.1.1(1)-AC-001](requirements/FCS_COP.1.1(1).md) For this particular iteration, obtain operation, approved algorithm, mode, key size, standard and provider requirements; then map and test the matching operation. Do not assign an iteration to a feature by guesswork.
 - [FCS_COP.1.1(2)-AC-001](requirements/FCS_COP.1.1(2).md) For this particular iteration, obtain operation, approved algorithm, mode, key size, standard and provider requirements; then map and test the matching operation. Do not assign an iteration to a feature by guesswork.
 - [FDP_RIP.2.1-AC-001](requirements/FDP_RIP.2.1.md) Define the protected resources and platform boundary; demonstrate allocation/deallocation protection for memory, files, media, replicas and backups. The linked buffer-hygiene changes do not establish complete protected-resource coverage.

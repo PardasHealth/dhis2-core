@@ -111,7 +111,7 @@ class AggregateDataAuditTest {
 
   // FAU_GEN.1.1-AC-041, FAU_GEN.1.1-AC-042, FAU_GEN.1.1-AC-043.
   @ParameterizedTest
-  @CsvSource({"READ,AE-041,OBSERVED", "STREAM_READ,AE-041,OBSERVED", "APPROVE,AE-042,COMMITTED", "ACCEPT,AE-042,COMMITTED",
+  @CsvSource({"CREATE,AE-038,COMMITTED", "UPDATE,AE-039,COMMITTED", "READ,AE-041,OBSERVED", "STREAM_READ,AE-041,OBSERVED", "APPROVE,AE-042,COMMITTED", "ACCEPT,AE-042,COMMITTED",
       "UNAPPROVE,AE-043,COMMITTED", "UNACCEPT,AE-043,COMMITTED"})
   void recordsExactOperation(AggregateDataAudit.Operation operation, String code, String outcome) {
     var audit = new AggregateDataAudit(config, mapper, persistence);

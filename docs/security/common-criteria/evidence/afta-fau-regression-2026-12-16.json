@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-16",
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/AggregateDataAudit.java": "e36ea5f95a628df4868a30e5a7b653541482916e2c11beb2b2cba178a22e88ac",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataEntryStore.java": "7e93cf7921bb30dc76171e03d4d5193b03180d53c13e168bbf6b52e049e400e9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java": "157856c02bce2561b0e7ab507f08cd46c684f0986a862e1cb0914133c2986601",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java": "3293eeb7d47e7aff10f424158ad46fe0bfff08194f73fe18970531a80f9844aa",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "0852e8327a28215830b360fb5fc91113456d309e6a7c1cfdb86b67386e5e6e6d",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/AggregateDataAuditTest.java": "653587fe39c2ef2e219cbb6afd70fcd0d22bf084c14c4be842ae7cecc47aad8f",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataExportQueryBuilderTest.java": "8a2b1774bcdf01ffb918571ff5de4d5de0c28519c2c98ef9d6a6a85a6189b609",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataValueChangelogQueryBuilderTest.java": "b82245eefb176ace0b024ee037871041140070a3446cf7944d8561132ae2d1f8",
+    "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/AuditIntegrityGuard.java": "099a0832e1c877a74d116c4d5143c34a7c67a25b7664d26a1ab140082334e764",
+    "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditIntegrityPostgresTest.java": "539a5a284c5494796bafab17ede0b801d03a0823079f96155c06ac9f074c6b2a",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLifecyclePostgresTest.java": "0242e29e8d356eae515224c175976faae99a6f8b4471bf1295b6e493dcbe49cf",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "d8c8a7de1a81bcf40cc9c94bee15ece77fca337a7ae2594fa018d24cdef60df0",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditRepositoryFailureRecoveryTest.java": "bda85c8e5c780361f6cac370021091db315880f9ece659d2b22ddb2f837c5b11",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java": "b899f1ee9bc1677ccfe04e5004ac6fae0d49081c27c825dc0a174491a9dea808"
+  },
+  "suites": [
+    {
+      "tests": 15,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "f1ea1915f80b562d2ec2a387542cddf76ca2571ae4c4563e94f78bbadaf5eaa9",
+      "class": "org.hisp.dhis.datavalue.AggregateDataAuditTest"
+    },
+    {
+      "tests": 19,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "f1ea1915f80b562d2ec2a387542cddf76ca2571ae4c4563e94f78bbadaf5eaa9",
+      "class": "org.hisp.dhis.datavalue.hibernate.DataExportQueryBuilderTest"
+    },
+    {
+      "tests": 15,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "f1ea1915f80b562d2ec2a387542cddf76ca2571ae4c4563e94f78bbadaf5eaa9",
+      "class": "org.hisp.dhis.datavalue.hibernate.DataValueChangelogQueryBuilderTest"
+    },
+    {
+      "tests": 16,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "4d8474846d64fbf0d14dcb99e166073d7f70884b0cd84d46e9790cf697ce18cd",
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest"
+    },
+    {
+      "tests": 19,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "4d8474846d64fbf0d14dcb99e166073d7f70884b0cd84d46e9790cf697ce18cd",
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest"
+    },
+    {
+      "tests": 21,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "4d8474846d64fbf0d14dcb99e166073d7f70884b0cd84d46e9790cf697ce18cd",
+      "class": "org.hisp.dhis.audit.AuditIntegrityPostgresTest"
+    },
+    {
+      "tests": 5,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "22e10bbbbac504b0e70c7693bdec5324c7762e7916b721143eaa0d96b3107335",
+      "class": "org.hisp.dhis.datavalue.DataValueChangelogStoreTest"
+    },
+    {
+      "tests": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "report_sha256": "22e10bbbbac504b0e70c7693bdec5324c7762e7916b721143eaa0d96b3107335",
+      "class": "org.hisp.dhis.audit.AuditRepositoryFailureRecoveryTest"
+    }
+  ],
+  "criteria": [
+    "FAU_GEN.1.1-AC-003",
+    "FAU_GEN.1.1-AC-005",
+    "FAU_GEN.1.1-AC-038",
+    "FAU_GEN.1.1-AC-039",
+    "FAU_GEN.1.1-AC-041",
+    "FAU_GEN.1.1-AC-059",
+    "FAU_GEN.1.1-AC-061"
+  ],
+  "environment": "Direct JUnit Platform 6.1.3, JDK 21 javac --release 17, Epsilon GC, resolved Maven classpaths with checksum-verified isolated Commons IO 2.22.0. Hashes identify combined launcher output per group, not Surefire XML."
+}
