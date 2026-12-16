@@ -1,4 +1,16 @@
-# Resume on work · 15 December 2026
+# Resume on work · 16 December 2026
+
+## 16 December 2026 · Verification pending
+
+[69265cbf32](https://github.com/PardasHealth/dhis2-core/commit/69265cbf32ab750d583e730a5dceaf050d0eb519) applies both recovered changes to Java, tests and cc-audit-regression.yml.
+Do not reapply either patch. The instructions below describe the earlier recovery state.
+Both diffs matched their candidate files independently before combining the workflow changes.
+The offline executor prevented Maven and PostgreSQL verification. No completion credit.
+Resume with FAU_SAR.2.1-AC-001 and the two Maven commands in step 3, then run the
+FIA_USB.1.3-AC-001 Maven command below. Check hosted CI, regenerate traceability
+and synchronize verified results before closing any criterion.
+
+## Historical recovery instructions
 
 ## Interrupted HIGH implementation
 
@@ -9,7 +21,7 @@ verification was [approval review](afta-levels-2026-12-14.md) at 3184bda1cb.
 GitHub reported zero runs for that SHA. The cloud executor became unavailable
 before the changelog PostgreSQL result could be recovered.
 
-The [recovery patch](evidence/pending-changelog-3184bda1cb.patch) contains the pending
+The [recovery patch](https://github.com/PardasHealth/dhis2-core/blob/e5a0fff720fd0087ee06955cf33ff5ad8c2056fc/docs/security/common-criteria/evidence/pending-changelog-3184bda1cb.patch) contains the pending
 Java implementation, integration test and workflow selection. It is not applied
 to the build. Its reconstructed [candidate commit](https://github.com/PardasHealth/dhis2-core/commit/af2c86ca2ddb7fd31d712aa6f744c0462b97647c)
 is based on 3184bda1cb4e306001c2213ac474b46e14113d9c. The four-file diff was replayed against
@@ -41,7 +53,7 @@ mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=DataValueChangelogSt
 
 ## Pending group-removal verification
 
-FIA_USB.1.3-AC-001 remains HIGH and Partially Implemented. The [pending implementation](evidence/pending-group-revocation-f3d478a037.patch)
+FIA_USB.1.3-AC-001 remains HIGH and Partially Implemented. The [pending implementation](https://github.com/PardasHealth/dhis2-core/blob/e5a0fff720fd0087ee06955cf33ff5ad8c2056fc/docs/security/common-criteria/evidence/pending-group-revocation-f3d478a037.patch)
 is also available as [candidate b485bc11c3](https://github.com/PardasHealth/dhis2-core/commit/b485bc11c3fdae8329fecc47946f57a917c761e9).
 It was reconstructed and checked against the three candidate files at base f3d478a037.
 No Java execution or hosted CI result is available for this candidate. The executor

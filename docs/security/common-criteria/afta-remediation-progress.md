@@ -6,6 +6,11 @@ It is not AFTA/Common Criteria approval or a statement that all listed gaps are 
 
 ## Risk-based phase
 
+## 16 December 2026 · Verification pending
+
+[69265cbf32](https://github.com/PardasHealth/dhis2-core/commit/69265cbf32ab750d583e730a5dceaf050d0eb519) applies both recovered changes to Java, tests and cc-audit-regression.yml.
+Verification remains outstanding for FAU_SAR.2.1-AC-001 and FIA_USB.1.3-AC-001. See [checkpoint](CHECKPOINT.md) for related criteria and tests.
+
 [Resume checkpoint](CHECKPOINT.md) · [Levels review](afta-levels-2026-12-14.md) · [Policy tests](afta-policy-2026-12-14.md) · [Operations tests](afta-operations-2026-12-14.md) · [Transfer tests](afta-transfer-2026-12-14.md) · [Metadata tests](afta-metadata-2026-12-14.md) · [Bulk tests](afta-bulk-2026-12-14.md) · [Export tests](afta-export-2026-12-14.md) · [Aggregate tests](afta-aggregate-2026-12-14.md) · [Tracker writes](afta-flush-2026-12-14.md) · [Tracker access evidence](afta-tracker-2026-12-14.md)
 
 [Criteria](acceptance.csv) cover 82 source rows including the duplicate. 148 HIGH checks remain open, including the 62 approved events. [Three deferrals](DEFERRED_BACKLOG.md) and [blockers](BLOCKERS.md) are tracked separately. Only completed evaluation evidence counts toward compliance. See the [Drive register](https://docs.google.com/spreadsheets/d/1n43C-o0-fu87aID5tHLfHyLJulKo7ntJXGTXnEsr3Jk/edit#gid=20261214).
