@@ -59,6 +59,8 @@ import org.hisp.dhis.security.AuditLifecycleRecordListener;
 import org.hisp.dhis.security.SecurityAuditPersistence;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -281,16 +283,27 @@ class AuditLifecyclePostgresTest {
     assertBoth(2);
   }
 
-  // FAU_GEN.1.1-AC-041
-  @Test
+  // FAU_GEN.1.1-AC-040, FAU_GEN.1.1-AC-041, FAU_GEN.1.1-AC-042, FAU_GEN.1.1-AC-043
+  @ParameterizedTest
+  @CsvSource({
+    "SOFT_DELETE, AE-040, COMMITTED, AGGREGATE_DATA_VALUE",
+    "READ, AE-041, OBSERVED, AGGREGATE_DATA_VALUE",
+    "STREAM_READ, AE-041, OBSERVED, AGGREGATE_DATA_VALUE",
+    "APPROVE, AE-042, COMMITTED, DATA_APPROVAL",
+    "ACCEPT, AE-042, COMMITTED, DATA_APPROVAL",
+    "UNAPPROVE, AE-043, COMMITTED, DATA_APPROVAL",
+    "UNACCEPT, AE-043, COMMITTED, DATA_APPROVAL"
+  })
   @Tag("aggregate")
-  void aggregateStreamObservationReachesBothSinksOnlyAfterCommit() throws Exception {
+  void aggregateActivityReachesBothSinksOnlyAfterCommit(
+      AggregateDataAudit.Operation operation, String code, String outcome, String target)
+      throws Exception {
     try (var context = context(true)) {
       context.register(AggregateDataAudit.class);
       context.refresh();
       var transaction = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
       var event =
-          new AggregateDataAudit.Activity(AggregateDataAudit.Operation.STREAM_READ, "reader", 1);
+          new AggregateDataAudit.Activity(operation, "reader", 1);
       var query = AuditQuery.builder().klass(Set.of(AggregateDataAudit.class.getName())).build();
       transaction.executeWithoutResult(
           status -> {
@@ -309,8 +322,19 @@ class AuditLifecyclePostgresTest {
       var row = rows.get(0);
       assertEquals("reader", row.getCreatedBy());
       var payload = mapper.readTree(row.getData());
-      assertEquals("AE-041", payload.path("eventId").asText());
-      assertEquals("OBSERVED", payload.path("outcome").asText());
+      assertEquals(code, payload.path("eventId").asText());
+      assertEquals(outcome, payload.path("outcome").asText());
+      assertEquals(target, payload.path("target").asText());
+      assertEquals(operation.name(), payload.path("operation").asText());
+      assertEquals("reader", payload.path("actor").asText());
+      assertFalse(payload.path("occurredAt").asText().isBlank());
+      if (operation == AggregateDataAudit.Operation.STREAM_READ) {
+        assertFalse(payload.has("readRows"));
+        assertFalse(payload.has("affectedRows"));
+      } else {
+        String count = operation == AggregateDataAudit.Operation.READ ? "readRows" : "affectedRows";
+        assertEquals(1, payload.path(count).asInt());
+      }
       assertEquals(row.getUid(), payload.path("recordId").asText());
       assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), Files.readAllLines(logFile));
     }

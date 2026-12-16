@@ -26,6 +26,14 @@ Storage topics are provisional pending the approved edition. The numbering
 differs from the supplied 2026 reference. See [provenance](afta-source-provenance.md)
 and [storage evidence](audit-storage-failure-verification.md).
 
+## Latest verification
+
+[AE-040 through AE-043](afta-fau-paired-2026-12-16.md) passed seven paired
+activity cases and seven lifecycle regressions. This supersedes the eight-test
+fixture at 58944525d3. Do not add overlapping reruns. The latest local suite
+counts are 47 focused unit, 14 lifecycle and aggregate integration, and four
+changelog integration tests. Full producer journeys remain open.
+
 ## Resume generation
 
 Use [acceptance.csv](acceptance.csv) for stable IDs and [the trace register](afta-requirement-traceability.csv)

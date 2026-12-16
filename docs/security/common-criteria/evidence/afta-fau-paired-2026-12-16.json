@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-16",
+  "criteria": [
+    "FAU_GEN.1.1-AC-040",
+    "FAU_GEN.1.1-AC-041",
+    "FAU_GEN.1.1-AC-042",
+    "FAU_GEN.1.1-AC-043"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/dataapproval/DefaultDataApprovalService.java": "a8d8736691d6325c475cb8d890bc8a0ec7ea3ff7460af770a71dbd91aeb141a9",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/AggregateDataAudit.java": "156d98c311acc688c1d473492ff38f781edbe8e87eac79b64b3cb1b778f71d7a",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataEntryStore.java": "af96874de532a913f7577c889da912dd7682d0cc4b100483fb4dbc939d94af78",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java": "157856c02bce2561b0e7ab507f08cd46c684f0986a862e1cb0914133c2986601",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLifecyclePostgresTest.java": "9c739233054c84fa68bcf769148c0b876ee062610bf26bb9507926f0ae7d549c"
+  },
+  "suites": [
+    {
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest",
+      "report_sha256": "dd41ff5a155b9b457e18b890d12b187e09c70c6f581491528b287f8670378203",
+      "cases": [
+        "repeatedStartStopAndRestartProduceFourDistinctCorrelatedRecords",
+        "lifecycleRecordsSurviveRollbackOfSurroundingTransaction",
+        "rejectedStartupWriteIsVisibleAndDoesNotClaimBothSinkSuccess",
+        "parentAndChildContextsDoNotDuplicateEachOthersDatabaseRecords",
+        "disabledSinksDoNotWriteCanonicalRecords",
+        "startAndCloseReachBothSinksBeforeBeanDestruction",
+        "asyncMulticasterCannotMoveDatabaseWritesBeyondLifecycleBoundary",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[1]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[2]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[3]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[4]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[5]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[6]",
+        "aggregateActivityReachesBothSinksOnlyAfterCommit(Operation, String, String, String)[7]"
+      ]
+    }
+  ],
+  "command": [
+    "mvn -B -ntp -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLifecyclePostgresTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Maven 3.9.12 JDK 21 release 17. Same JVM options as the 16 December local FAU run."
+}
