@@ -32,6 +32,7 @@ package org.hisp.dhis.datavalue.hibernate;
 import jakarta.persistence.EntityManager;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 import org.hisp.dhis.common.UID;
@@ -48,6 +49,7 @@ import org.hisp.dhis.period.Period;
 import org.hisp.dhis.sql.NativeSQL;
 import org.hisp.dhis.sql.QueryBuilder;
 import org.hisp.dhis.sql.SQL;
+import org.hisp.dhis.user.CurrentUserUtil;
 import org.intellij.lang.annotations.Language;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -100,16 +102,37 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
 
   @Override
   public List<DataValueChangelog> getEntries(DataValueChangelogQueryParams params) {
-    return createEntriesQuery(params, NativeSQL.of(getSession())).stream(DataValueChangelog.class)
-        .toList();
+    QueryBuilder query = readableEntries(params);
+    return query == null ? List.of() : query.stream(DataValueChangelog.class).toList();
   }
 
   @Override
   public int countEntries(DataValueChangelogQueryParams params) {
-    return createEntriesQuery(params, NativeSQL.of(getSession())).count();
+    QueryBuilder query = readableEntries(params);
+    return query == null ? 0 : query.count();
+  }
+
+  // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
+  // FDP_ACC.1.1-AC-001, FDP_ACF.1.2-AC-001. Restrict before counting and paging.
+  @CheckForNull
+  private QueryBuilder readableEntries(DataValueChangelogQueryParams params) {
+    var user = CurrentUserUtil.getCurrentUserDetails();
+    SQL.QueryAPI api = NativeSQL.of(getSession());
+    if (user.isSuper()) return createEntriesQuery(params, api);
+    Set<String> roots = user.getUserOrgUnitIds();
+    if (roots == null || roots.isEmpty()) return null;
+    long[] allowed = HibernateDataExportStore.getAllowedAocIds(
+        api, user, params.cc() == null ? null : List.of(params.cc()));
+    if (allowed.length == 0) return null;
+    return createEntriesQuery(params, api, roots, allowed);
   }
 
   static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api) {
+    return createEntriesQuery(params, api, Set.of(), null);
+  }
+
+  private static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api,
+      Set<String> roots, @CheckForNull long[] allowed) {
     String sql =
         """
       SELECT *
@@ -120,6 +143,8 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
       JOIN datasetelement dse ON dva.dataelementid = dse.dataelementid
       JOIN dataset ds ON dse.datasetid = ds.datasetid
       WHERE 1=1 -- below filters might be erased...
+        AND EXISTS (SELECT 1 FROM organisationunit parent JOIN organisationunit child ON child.organisationunitid = dva.organisationunitid WHERE parent.uid = ANY(:reviewRoots) AND (child.organisationunitid = parent.organisationunitid OR child.path LIKE parent.path || '/%'))
+        AND EXISTS (SELECT 1 FROM unnest(CAST(:reviewAoc AS bigint[])) a(id) WHERE a.id = dva.attributeoptioncomboid)
         AND dva.audittype = ANY(:types)
         AND dva.categoryoptioncomboid = (SELECT coc.categoryoptioncomboid FROM categoryoptioncombo coc WHERE coc.uid = :coc)
         AND dva.attributeoptioncomboid = (SELECT aoc.categoryoptioncomboid FROM categoryoptioncombo aoc WHERE aoc.uid = :aoc)
@@ -131,6 +156,8 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
 
     PagedParams paged = params.paged();
     return SQL.of(sql, api)
+        .setParameter("reviewRoots", roots, java.util.function.Function.identity())
+        .setParameter("reviewAoc", allowed)
         .setParameter("types", params.type(), DataValueChangelogType::name)
         .setParameter("pe", params.pe(), Period::getIsoDate)
         .setParameter("ds", params.ds())

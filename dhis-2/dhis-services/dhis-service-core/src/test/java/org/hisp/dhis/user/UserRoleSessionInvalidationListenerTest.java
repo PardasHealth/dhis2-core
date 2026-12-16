@@ -39,12 +39,19 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.hisp.dhis.common.UID;
+import org.hisp.dhis.security.GroupMembershipMutationEvent;
+import org.hisp.dhis.security.GroupMembershipMutationEvent.Operation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.transaction.event.TransactionalEventListenerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionSynchronizationUtils;
 
 /**
  * Unit test of {@link UserRoleSessionInvalidationListener}.
@@ -82,6 +89,53 @@ class UserRoleSessionInvalidationListenerTest {
     listener.onUserRoleAuthoritiesChanged(new UserRoleAuthoritiesChangedEvent(ROLE_UID));
 
     verify(userService, times(usernames.size())).invalidateUserSessions(anyString());
+  }
+
+  // FIA_USB.1.3-AC-001
+  @Test
+  void expiresOnlyTheRemovedMemberAfterCommit() {
+    var member = new User();
+    member.setUsername("member");
+    when(userService.getUser("MemberUid01")).thenReturn(member);
+    try (var context = new AnnotationConfigApplicationContext()) {
+      context.register(TransactionalEventListenerFactory.class);
+      context.registerBean(UserRoleSessionInvalidationListener.class, () -> listener);
+      context.refresh();
+      for (int status : List.of(TransactionSynchronization.STATUS_ROLLED_BACK,
+          TransactionSynchronization.STATUS_COMMITTED)) {
+        TransactionSynchronizationManager.initSynchronization();
+        TransactionSynchronizationManager.setActualTransactionActive(true);
+        try {
+          context.publishEvent(new GroupMembershipMutationEvent(
+              context, "MemberUid01", "GroupUid001", "ActorUid001", Operation.REMOVE_MEMBER, 1));
+          org.mockito.Mockito.verifyNoInteractions(userService);
+          TransactionSynchronizationUtils.triggerAfterCompletion(status);
+        } finally {
+          TransactionSynchronizationManager.clearSynchronization();
+          TransactionSynchronizationManager.setActualTransactionActive(false);
+        }
+      }
+      verify(userService).getUser("MemberUid01");
+      verify(userService).invalidateUserSessions("member");
+      org.mockito.Mockito.verifyNoMoreInteractions(userService);
+    }
+  }
+
+  @Test
+  void membershipAdditionDoesNotExpireSessions() {
+    listener.onGroupMembershipChanged(new GroupMembershipMutationEvent(
+        this, "MemberUid01", "GroupUid001", "ActorUid001", Operation.ADD_MEMBER, 1));
+    org.mockito.Mockito.verifyNoInteractions(userService);
+  }
+
+  @Test
+  void removalOfAllGroupsUsesSubjectInsteadOfCaller() {
+    var member = new User();
+    member.setUsername("member");
+    when(userService.getUser("MemberUid01")).thenReturn(member);
+    listener.onGroupMembershipChanged(new GroupMembershipMutationEvent(
+        this, "MemberUid01", "GroupUid001", null, Operation.REMOVE_ALL_MEMBERSHIPS, 1));
+    verify(userService).invalidateUserSessions("member");
   }
 
   @Test

@@ -113,6 +113,26 @@ class DataValueChangelogStoreTest extends PostgresIntegrationTestBase {
         createDataValue(dataElementC, periodA, orgUnitC, coc3, coc3, "6"));
   }
 
+  // FAU_SAR.1.1-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
+  // FDP_ACC.1.1-AC-001, FDP_ACF.1.2-AC-001.
+  @Test
+  void restrictsAuditRowsAndCountsToReadableData() {
+    var defaultCombo = categoryService.getDefaultCategoryOptionCombo();
+    var other = createOrganisationUnit('X');
+    manager.save(other);
+    addDataValues(
+        createDataValue(dataElementA, periodA, orgUnitA, defaultCombo, defaultCombo, "7"),
+        createDataValue(dataElementA, periodA, other, defaultCombo, defaultCombo, "8"));
+    var query = decodeInput(DataValueChangelogQueryParams.class, Map.of("cc", UID.of(defaultCombo)));
+    assertEquals(2, dataValueChangelogStore.countEntries(query));
+    injectSecurityContextUser(createAndAddUser(false, "reviewer", orgUnitA, orgUnitA));
+    assertEquals(1, dataValueChangelogStore.getEntries(query).size());
+    assertEquals(1, dataValueChangelogStore.countEntries(query));
+    var denied = decodeInput(DataValueChangelogQueryParams.class, "ou=" + other.getUid());
+    assertTrue(dataValueChangelogStore.getEntries(denied).isEmpty());
+    assertEquals(0, dataValueChangelogStore.countEntries(denied));
+  }
+
   @Test
   @DisplayName("Deleting audits by category option combo deletes the correct entries")
   void testAddGetDataValueAuditFromDataValue() {

@@ -379,7 +379,7 @@ public class HibernateDataExportStore implements DataExportStore {
    *     read data of every category option, plus the default combo (no sharing guards on default),
    *     limited to the explicitly requested AOCs if there are any
    */
-  private static long[] getAllowedAocIds(
+  static long[] getAllowedAocIds(
       SQL.QueryAPI api, UserDetails user, @CheckForNull List<UID> attributeOptionCombos) {
     // a single bigint column comes back as a plain number per row, not as an Object[] row
     return createAllowedAocQuery(api, user, attributeOptionCombos).stream(Number.class)

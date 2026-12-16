@@ -33,6 +33,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hisp.dhis.security.GroupMembershipMutationEvent;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -83,6 +84,18 @@ public class UserRoleSessionInvalidationListener {
         return;
       }
       batches.get(i).forEach(userService::invalidateUserSessions);
+    }
+  }
+
+  // FIA_USB.1.3-AC-001. A removed group may still be present in a session principal.
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  public void onGroupMembershipChanged(GroupMembershipMutationEvent event) {
+    if (event.getOperation() == GroupMembershipMutationEvent.Operation.ADD_MEMBER) return;
+    String uid = event.getSubjectUid();
+    if (uid == null || uid.isBlank()) return;
+    User subject = userService.getUser(uid);
+    if (subject != null && subject.getUsername() != null && !subject.getUsername().isBlank()) {
+      userService.invalidateUserSessions(subject.getUsername());
     }
   }
 
