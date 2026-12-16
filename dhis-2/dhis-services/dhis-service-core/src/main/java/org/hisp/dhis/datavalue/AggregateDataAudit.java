@@ -56,6 +56,7 @@ public class AggregateDataAudit {
   public enum Operation {
     SOFT_DELETE("AE-040"),
     READ("AE-041"),
+    STREAM_READ("AE-041"),
     APPROVE("AE-042"),
     ACCEPT("AE-042"),
     UNAPPROVE("AE-043"),
@@ -79,7 +80,8 @@ public class AggregateDataAudit {
   @TransactionalEventListener
   public void onActivity(Activity event) {
     if (event.affected() <= 0) return;
-    write(event, event.operation() == Operation.READ ? "OBSERVED" : "COMMITTED", false);
+    boolean read = event.operation() == Operation.READ || event.operation() == Operation.STREAM_READ;
+    write(event, read ? "OBSERVED" : "COMMITTED", false);
   }
 
   // FAU_GEN.1.1-AC-044 and FAU_GEN.1.1-AC-045. Pipeline outcomes, not row commits.
@@ -109,14 +111,14 @@ public class AggregateDataAudit {
       fields.put("occurredAt", now.toString());
       fields.put("operation", event.operation().name());
       fields.put("target", switch (event.operation()) {
-        case READ, SOFT_DELETE -> "AGGREGATE_DATA_VALUE";
+        case READ, STREAM_READ, SOFT_DELETE -> "AGGREGATE_DATA_VALUE";
         case IMPORT, EXPORT -> "DATA_VALUE_SET";
         default -> "DATA_APPROVAL";
       });
       fields.put("actor", event.actor());
       fields.put("outcome", outcome);
       if (event.operation() == Operation.IMPORT) fields.put("dryRun", dryRun);
-      if (event.affected() > 0) {
+      if (event.affected() > 0 && event.operation() != Operation.STREAM_READ) {
         fields.put(event.operation() == Operation.READ ? "readRows" : "affectedRows", event.affected());
       }
       String payload = mapper.writeValueAsString(fields);

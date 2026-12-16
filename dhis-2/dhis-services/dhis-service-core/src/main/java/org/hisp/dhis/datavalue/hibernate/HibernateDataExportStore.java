@@ -41,6 +41,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
@@ -145,8 +146,20 @@ public class HibernateDataExportStore implements DataExportStore {
             ? null
             : getAllowedAocIds(api, currentUser, params.getAttributeOptionCombos());
     if (aocAllowed != null && aocAllowed.length == 0) return Stream.empty();
-    return createExportQuery(params, api, currentUser, aocAllowed).stream()
-        .map(DataExportValue::of);
+    return auditReads(
+        createExportQuery(params, api, currentUser, aocAllowed).stream().map(DataExportValue::of),
+        currentUser.getUsername());
+  }
+
+  // FAU_GEN.1.1-AC-041. One observation per nonempty stream, even for short-circuit reads.
+  Stream<DataExportValue> auditReads(Stream<DataExportValue> values, String actor) {
+    AtomicBoolean observed = new AtomicBoolean();
+    return values.peek(
+        ignored -> {
+          if (observed.compareAndSet(false, true)) {
+            publisher.publishEvent(new Activity(Operation.STREAM_READ, actor, 1));
+          }
+        });
   }
 
   /**

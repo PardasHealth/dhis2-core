@@ -1,5 +1,9 @@
 # AFTA remediation implementation progress
 
+## 16 December 2026 · FAU only
+
+Follow the [FAU progress matrix](FAU_PROGRESS.md) before older instructions. Continue FAU_GEN.1.1 first. Preserve all other work and stop after the selected FAU class. The [local verification record](afta-fau-local-2026-12-16.md) supersedes the earlier pending changelog checks.
+
 Updated: **14 December 2026**. Scope: the [user-selected AFTA checklist](afta-selected-requirements-review.md).
 This records implemented changes separately from the remaining requirements.
 It is not AFTA/Common Criteria approval or a statement that all listed gaps are closed.

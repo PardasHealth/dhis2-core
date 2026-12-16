@@ -43,6 +43,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
+import org.hisp.dhis.datavalue.AggregateDataAudit;
+import org.hisp.dhis.datavalue.DataExportValue;
 import org.hisp.dhis.common.UID;
 import org.hisp.dhis.datavalue.DataExportParams;
 import org.hisp.dhis.sql.AbstractQueryBuilderTest;
@@ -58,6 +61,23 @@ import org.junit.jupiter.api.Test;
  * @author Jan Bernitt
  */
 class DataExportQueryBuilderTest extends AbstractQueryBuilderTest {
+
+  // FAU_GEN.1.1-AC-041
+  @Test
+  void observesOnlyConsumedStreamsOnce() {
+    var events = new java.util.ArrayList<Object>();
+    var store = new HibernateDataExportStore(events::add, null);
+    var value = org.mockito.Mockito.mock(DataExportValue.class);
+    var lazy = store.auditReads(Stream.of(value, value), "reader");
+    assertTrue(store.auditReads(Stream.empty(), "reader").findFirst().isEmpty());
+    assertTrue(events.isEmpty());
+    assertEquals(List.of(value, value), lazy.toList());
+    var observation =
+        new AggregateDataAudit.Activity(AggregateDataAudit.Operation.STREAM_READ, "reader", 1);
+    assertEquals(List.of(observation), events);
+    assertEquals(value, store.auditReads(Stream.of(value, value), "reader").findFirst().orElseThrow());
+    assertEquals(List.of(observation, observation), events);
+  }
 
   @Test
   void testFilter_All() {

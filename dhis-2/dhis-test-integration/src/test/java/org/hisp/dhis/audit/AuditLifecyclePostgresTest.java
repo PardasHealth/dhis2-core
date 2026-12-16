@@ -52,6 +52,7 @@ import org.apache.logging.log4j.core.appender.FileAppender;
 import org.apache.logging.log4j.core.config.Property;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.hisp.dhis.artemis.audit.AuditLifecycleListener;
+import org.hisp.dhis.datavalue.AggregateDataAudit;
 import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.AuditLifecycleRecordListener;
@@ -112,7 +113,7 @@ class AuditLifecyclePostgresTest {
   }
 
   @BeforeEach
-  void setup() throws Exception {
+  void setup(TestInfo test) throws Exception {
     source =
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
@@ -122,7 +123,12 @@ class AuditLifecyclePostgresTest {
         new ClassPathResource("org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
             .getContentAsString(StandardCharsets.UTF_8));
     repository = new JdbcAuditRepository(jdbc, mapper);
-    logger = (Logger) LogManager.getLogger(AuditLifecycleRecordListener.class);
+    logger =
+        (Logger)
+            LogManager.getLogger(
+                test.getTags().contains("aggregate")
+                    ? AggregateDataAudit.class
+                    : AuditLifecycleRecordListener.class);
     var configuration = logger.getContext().getConfiguration();
     original = configuration.getLoggers().get(logger.getName());
     var isolated =
@@ -273,6 +279,41 @@ class AuditLifecyclePostgresTest {
     }
     assertTrue(queued.isEmpty());
     assertBoth(2);
+  }
+
+  // FAU_GEN.1.1-AC-041
+  @Test
+  @Tag("aggregate")
+  void aggregateStreamObservationReachesBothSinksOnlyAfterCommit() throws Exception {
+    try (var context = context(true)) {
+      context.register(AggregateDataAudit.class);
+      context.refresh();
+      var transaction = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+      var event =
+          new AggregateDataAudit.Activity(AggregateDataAudit.Operation.STREAM_READ, "reader", 1);
+      var query = AuditQuery.builder().klass(Set.of(AggregateDataAudit.class.getName())).build();
+      transaction.executeWithoutResult(
+          status -> {
+            context.publishEvent(event);
+            status.setRollbackOnly();
+          });
+      assertTrue(repository.query(query).isEmpty());
+      assertTrue(capture.messages.isEmpty());
+      transaction.executeWithoutResult(
+          status -> {
+            context.publishEvent(event);
+            assertTrue(capture.messages.isEmpty());
+          });
+      List<Audit> rows = repository.query(query);
+      assertEquals(1, rows.size());
+      var row = rows.get(0);
+      assertEquals("reader", row.getCreatedBy());
+      var payload = mapper.readTree(row.getData());
+      assertEquals("AE-041", payload.path("eventId").asText());
+      assertEquals("OBSERVED", payload.path("outcome").asText());
+      assertEquals(row.getUid(), payload.path("recordId").asText());
+      assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), Files.readAllLines(logFile));
+    }
   }
 
   private AnnotationConfigApplicationContext context(boolean enabled) {

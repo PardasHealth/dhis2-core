@@ -18,7 +18,7 @@ Test permitted and forbidden review through every API and direct database route;
 
 Selected Restrict audit review control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
 ### FAU_SAR.2.1-AC-002 · HIGH · Partially Implemented
 

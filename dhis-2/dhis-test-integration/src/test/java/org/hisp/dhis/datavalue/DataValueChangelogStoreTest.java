@@ -124,13 +124,29 @@ class DataValueChangelogStoreTest extends PostgresIntegrationTestBase {
         createDataValue(dataElementA, periodA, orgUnitA, defaultCombo, defaultCombo, "7"),
         createDataValue(dataElementA, periodA, other, defaultCombo, defaultCombo, "8"));
     var query = decodeInput(DataValueChangelogQueryParams.class, Map.of("cc", UID.of(defaultCombo)));
+    var readable = new DataValueKey(dataElementA, periodA, orgUnitA, defaultCombo, defaultCombo);
+    var outside = new DataValueKey(dataElementA, periodA, other, defaultCombo, defaultCombo);
+    assertEquals(1, dataValueChangelogStore.getEntries(outside).size());
     assertEquals(2, dataValueChangelogStore.countEntries(query));
     injectSecurityContextUser(createAndAddUser(false, "reviewer", orgUnitA, orgUnitA));
     assertEquals(1, dataValueChangelogStore.getEntries(query).size());
     assertEquals(1, dataValueChangelogStore.countEntries(query));
+    assertEquals(1, dataValueChangelogStore.getEntries(readable).size());
+    assertTrue(dataValueChangelogStore.getEntries(outside).isEmpty());
     var denied = decodeInput(DataValueChangelogQueryParams.class, "ou=" + other.getUid());
     assertTrue(dataValueChangelogStore.getEntries(denied).isEmpty());
     assertEquals(0, dataValueChangelogStore.countEntries(denied));
+  }
+
+  @Test
+  void deniesAllChangelogQueriesWithoutOrganisationUnits() {
+    var query = decodeInput(DataValueChangelogQueryParams.class, Map.of("cc", UID.of(coc1)));
+    var key = new DataValueKey(dataElementA, periodA, orgUnitA, coc1, coc1);
+    assertEquals(1, dataValueChangelogStore.getEntries(key).size());
+    injectSecurityContextUser(createAndAddUser("unassignedReviewer"));
+    assertTrue(dataValueChangelogStore.getEntries(key).isEmpty());
+    assertTrue(dataValueChangelogStore.getEntries(query).isEmpty());
+    assertEquals(0, dataValueChangelogStore.countEntries(query));
   }
 
   @Test

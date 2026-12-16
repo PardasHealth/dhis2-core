@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-16",
+  "criteria": [
+    "FAU_GEN.1.1-AC-041",
+    "FAU_SAR.1.1-AC-001",
+    "FAU_SAR.2.1-AC-001",
+    "FAU_SAR.3.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java": "3293eeb7d47e7aff10f424158ad46fe0bfff08194f73fe18970531a80f9844aa",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java": "157856c02bce2561b0e7ab507f08cd46c684f0986a862e1cb0914133c2986601",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/AggregateDataAudit.java": "156d98c311acc688c1d473492ff38f781edbe8e87eac79b64b3cb1b778f71d7a",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/AggregateDataAuditTest.java": "494e21a047cfd787b370624a912006976d735ea5d493a81a4cd3957536495b76",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataExportQueryBuilderTest.java": "8a2b1774bcdf01ffb918571ff5de4d5de0c28519c2c98ef9d6a6a85a6189b609",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLifecyclePostgresTest.java": "dbd950f0a9850693058ae41e442c7a729cda73948933fce958bf0d55d9783040",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataValueChangelogQueryBuilderTest.java": "b82245eefb176ace0b024ee037871041140070a3446cf7944d8561132ae2d1f8",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java": "1771f0855c465de9e82bb89c7ef29e469fa3d6b3ef995a41da605b15fbf3af1d"
+  },
+  "suites": [
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.AggregateDataAuditTest",
+      "report_sha256": "0e6bdb4a7de222a4c2d2a919d76ea1fb8b6be90a42161527ca6350ba64f47026",
+      "cases": [
+        "importPreservesStatusAndDryRun",
+        "exportRequiresSuccessfulWriterClose",
+        "recordsExactOperation(Operation, String, String)[1]",
+        "recordsExactOperation(Operation, String, String)[2]",
+        "recordsExactOperation(Operation, String, String)[3]",
+        "recordsExactOperation(Operation, String, String)[4]",
+        "recordsExactOperation(Operation, String, String)[5]",
+        "recordsExactOperation(Operation, String, String)[6]",
+        "publishesOnlyOnCommit",
+        "recordsOnlyAffectedRows(boolean, boolean)[1]",
+        "recordsOnlyAffectedRows(boolean, boolean)[2]",
+        "recordsOnlyAffectedRows(boolean, boolean)[3]",
+        "recordsOnlyAffectedRows(boolean, boolean)[4]"
+      ]
+    },
+    {
+      "tests": 19,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.hibernate.DataExportQueryBuilderTest",
+      "report_sha256": "c25c6a2aa720d850995a3485a9affb50c7fe333f42775ae100a8efd6e6f6d27e",
+      "cases": [
+        "testAocAccess_noList_noAocFilter",
+        "testFilter_DataElement",
+        "testFilter_OrgUnitWithChildren",
+        "testFilter_AllNotDeleted",
+        "testFilter_OrgUnitGroup_NoSuper",
+        "testFilter_LastUpdated",
+        "testAocAccess_emptyList_rejected",
+        "testAllowedAocQuery_explicitAocs_onlyThoseAreLookedUp",
+        "testFilter_Period",
+        "testFilter_LastUpdatedDuration",
+        "testAocAccess_allowedAocs_semiJoinOnIds",
+        "testFilter_DataElementGroup",
+        "testFilter_OrgUnitGroup",
+        "observesOnlyConsumedStreamsOnce",
+        "testAocAccess_explicitAocs_keepAllowedListToo",
+        "testFilter_OrgUnit",
+        "testAllowedAocQuery_noExplicitAocs_allAttributeAocs",
+        "testFilter_OrgUnitGroupWithChildren",
+        "testFilter_All"
+      ]
+    },
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest",
+      "report_sha256": "649ccbb38fecf7a441a6d4d9be4a6246423b433dbc9f90e081f0a07f622dd902",
+      "cases": [
+        "aggregateStreamObservationReachesBothSinksOnlyAfterCommit",
+        "repeatedStartStopAndRestartProduceFourDistinctCorrelatedRecords",
+        "lifecycleRecordsSurviveRollbackOfSurroundingTransaction",
+        "rejectedStartupWriteIsVisibleAndDoesNotClaimBothSinkSuccess",
+        "parentAndChildContextsDoNotDuplicateEachOthersDatabaseRecords",
+        "disabledSinksDoNotWriteCanonicalRecords",
+        "startAndCloseReachBothSinksBeforeBeanDestruction",
+        "asyncMulticasterCannotMoveDatabaseWritesBeyondLifecycleBoundary"
+      ]
+    },
+    {
+      "tests": 15,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.hibernate.DataValueChangelogQueryBuilderTest",
+      "report_sha256": "3cc46f5b8e227dbddef8c79a3069b358a5ce8ac3302e7b141a768e746c1a2018",
+      "cases": [
+        "testFilterByOrgUnits",
+        "testFilterByPeriods",
+        "testCountByTypes",
+        "testFilterByPeriods_Single",
+        "testFilterByAttributeOptionCombo",
+        "testFilterByDataSets",
+        "testFilterByCategoryOptionCombo",
+        "testFilterByTypes_Single",
+        "testCountByTypes_Single",
+        "testFilterByDataElements",
+        "testFilterByOrgUnits_Single",
+        "testFilterByDataSets_Single",
+        "testFilterByMixed",
+        "testFilterByTypes",
+        "testFilterByDataElements_Single"
+      ]
+    },
+    {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.DataValueChangelogStoreTest",
+      "report_sha256": "d7838d0933a4ca7c7cc0a6c6dfe806f2de4506a9b4bf0b162b2b8679b8abb8b7",
+      "cases": [
+        "testAddGetDataValueAuditFromDataValue",
+        "deniesAllChangelogQueriesWithoutOrganisationUnits",
+        "testAuditRowIdComesFromDedicatedSequence",
+        "restrictsAuditRowsAndCountsToReadableData"
+      ]
+    }
+  ],
+  "command": [
+    "mvn -B -ntp -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=AggregateDataAuditTest,DataExportQueryBuilderTest,DataValueChangelogQueryBuilderTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -B -ntp -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLifecyclePostgresTest,DataValueChangelogStoreTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Maven 3.9.12, JDK 21 unit and integration tests targeting Java 17. See local review for JVM options."
+}

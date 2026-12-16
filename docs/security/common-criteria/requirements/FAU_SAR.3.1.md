@@ -18,7 +18,7 @@ Specify the selected filter/sort criteria and demonstrate each combination and a
 
 Selected Search/filter audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
 ## Source and verification
 

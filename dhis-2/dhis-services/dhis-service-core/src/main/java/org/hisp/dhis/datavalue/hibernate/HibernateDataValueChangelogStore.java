@@ -116,23 +116,51 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
   // FDP_ACC.1.1-AC-001, FDP_ACF.1.2-AC-001. Restrict before counting and paging.
   @CheckForNull
   private QueryBuilder readableEntries(DataValueChangelogQueryParams params) {
-    var user = CurrentUserUtil.getCurrentUserDetails();
     SQL.QueryAPI api = NativeSQL.of(getSession());
-    if (user.isSuper()) return createEntriesQuery(params, api);
+    ReviewScope scope = reviewScope(api, params.cc());
+    return scope == null ? null : createEntriesQuery(params, api, scope);
+  }
+
+  private record ReviewScope(Set<String> roots, @CheckForNull long[] allowed) {
+    private static final ReviewScope UNRESTRICTED = new ReviewScope(Set.of(), null);
+    private static final String FILTER =
+        """
+        AND EXISTS (
+          SELECT 1 FROM organisationunit parent
+          JOIN organisationunit child ON child.organisationunitid = dva.organisationunitid
+          WHERE parent.uid = ANY(:reviewRoots)
+            AND (child.organisationunitid = parent.organisationunitid
+              OR child.path LIKE parent.path || '/%'))
+        AND EXISTS (SELECT 1 FROM unnest(CAST(:reviewAoc AS bigint[])) a(id)
+                    WHERE a.id = dva.attributeoptioncomboid)
+        """;
+
+    QueryBuilder query(String sql, SQL.QueryAPI api) {
+      if (this == UNRESTRICTED) return SQL.of(sql.replace("/* review scope */", ""), api);
+      return SQL.of(sql.replace("/* review scope */", FILTER), api)
+          .setParameter("reviewRoots", roots, java.util.function.Function.identity())
+          .setParameter("reviewAoc", allowed);
+    }
+  }
+
+  @CheckForNull
+  private static ReviewScope reviewScope(SQL.QueryAPI api, @CheckForNull UID aoc) {
+    var user = CurrentUserUtil.getCurrentUserDetails();
+    if (user.isSuper()) return ReviewScope.UNRESTRICTED;
     Set<String> roots = user.getUserOrgUnitIds();
-    if (roots == null || roots.isEmpty()) return null;
-    long[] allowed = HibernateDataExportStore.getAllowedAocIds(
-        api, user, params.cc() == null ? null : List.of(params.cc()));
-    if (allowed.length == 0) return null;
-    return createEntriesQuery(params, api, roots, allowed);
+    if (roots == null || roots.isEmpty() || roots.stream().anyMatch(java.util.Objects::isNull))
+      return null;
+    long[] allowed =
+        HibernateDataExportStore.getAllowedAocIds(api, user, aoc == null ? null : List.of(aoc));
+    return allowed.length == 0 ? null : new ReviewScope(roots, allowed);
   }
 
   static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api) {
-    return createEntriesQuery(params, api, Set.of(), null);
+    return createEntriesQuery(params, api, ReviewScope.UNRESTRICTED);
   }
 
-  private static QueryBuilder createEntriesQuery(DataValueChangelogQueryParams params, SQL.QueryAPI api,
-      Set<String> roots, @CheckForNull long[] allowed) {
+  private static QueryBuilder createEntriesQuery(
+      DataValueChangelogQueryParams params, SQL.QueryAPI api, ReviewScope scope) {
     String sql =
         """
       SELECT *
@@ -143,8 +171,7 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
       JOIN datasetelement dse ON dva.dataelementid = dse.dataelementid
       JOIN dataset ds ON dse.datasetid = ds.datasetid
       WHERE 1=1 -- below filters might be erased...
-        AND EXISTS (SELECT 1 FROM organisationunit parent JOIN organisationunit child ON child.organisationunitid = dva.organisationunitid WHERE parent.uid = ANY(:reviewRoots) AND (child.organisationunitid = parent.organisationunitid OR child.path LIKE parent.path || '/%'))
-        AND EXISTS (SELECT 1 FROM unnest(CAST(:reviewAoc AS bigint[])) a(id) WHERE a.id = dva.attributeoptioncomboid)
+        /* review scope */
         AND dva.audittype = ANY(:types)
         AND dva.categoryoptioncomboid = (SELECT coc.categoryoptioncomboid FROM categoryoptioncombo coc WHERE coc.uid = :coc)
         AND dva.attributeoptioncomboid = (SELECT aoc.categoryoptioncomboid FROM categoryoptioncombo aoc WHERE aoc.uid = :aoc)
@@ -155,9 +182,7 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
       ORDER BY dva.created DESC""";
 
     PagedParams paged = params.paged();
-    return SQL.of(sql, api)
-        .setParameter("reviewRoots", roots, java.util.function.Function.identity())
-        .setParameter("reviewAoc", allowed)
+    return scope.query(sql, api)
         .setParameter("types", params.type(), DataValueChangelogType::name)
         .setParameter("pe", params.pe(), Period::getIsoDate)
         .setParameter("ds", params.ds())
@@ -190,6 +215,9 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
 
   @Override
   public List<DataValueChangelogEntry> getEntries(@Nonnull DataValueKey key) {
+    SQL.QueryAPI api = NativeSQL.of(getSession());
+    ReviewScope scope = reviewScope(api, key.attributeOptionCombo());
+    if (scope == null) return List.of();
     @Language("sql")
     String sql =
         """
@@ -203,13 +231,13 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
         JOIN categoryoptioncombo aoc ON dva.attributeoptioncomboid = aoc.categoryoptioncomboid
         WHERE -- allow for erasure
                 de.uid = :de
+            /* review scope */
             AND ou.uid = :ou
             AND pe.iso = :iso
             AND (cast(:coc as text) IS NOT NULL AND coc.uid = :coc OR :coc IS NULL AND coc.name = 'default')
             AND (cast(:aoc as text) IS NOT NULL AND aoc.uid = :aoc OR :aoc IS NULL AND aoc.name = 'default')
         ORDER BY dva.created DESC""";
-    return SQL
-        .of(sql, NativeSQL.of(getSession()))
+    return scope.query(sql, api)
         .setParameter("de", key.dataElement())
         .setParameter("ou", key.orgUnit())
         .setParameter("iso", key.period().getIsoDate())

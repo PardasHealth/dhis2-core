@@ -1,5 +1,9 @@
 # Risk-based implementation
 
+## 16 December 2026 · FAU only
+
+Follow the [FAU progress matrix](FAU_PROGRESS.md) before older instructions. Continue FAU_GEN.1.1 first. Preserve all other work and stop after the selected FAU class. The [local verification record](afta-fau-local-2026-12-16.md) supersedes the earlier pending changelog checks.
+
 [Hosted CI blocker and local evidence boundary](ci-2026-12-14.md)
 
 Read [current progress](afta-remediation-progress.md), [scope provenance](afta-source-provenance.md)

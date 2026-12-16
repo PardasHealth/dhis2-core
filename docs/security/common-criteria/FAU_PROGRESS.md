@@ -1,0 +1,42 @@
+# Security audit progress · 16 December 2026
+
+FAU is the exclusive implementation scope. Continue with generation before moving
+to the dependent controls. Do not start another class on completion. The selected
+checklist has 12 FAU requirements across nine components. The register contains
+79 HIGH criteria, 70 partial and nine blocked. None has passed every gate.
+There are no selected MEDIUM or LOW FAU criteria to defer. Reclassifying missing
+evidence would leave mandatory behavior unverified.
+
+| Order | Selected requirement | HIGH partial / blocked | Next evidence needed |
+| --- | --- | --- | --- |
+| 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 57 / 5 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
+| 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 3 / 0 | Verify time, type, subject and result against each generated record. |
+| 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 3 / 0 | Verify failed, automated and service identities independently of the recorder. |
+| 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 1 / 0 | Obtain selected attributes and test AuditMatrixConfigurer against the event inventory. |
+| 4 | [FAU_SAR.1.1](requirements/FAU_SAR.1.1.md) Authorized review | 2 / 0 | Verify reviewer roles and retrieval for all selected records. |
+| 4 | [FAU_SAR.1.2](requirements/FAU_SAR.1.2.md) Readability | 1 / 0 | Verify field interpretation in the selected review interface. |
+| 4 | [FAU_SAR.2.1](requirements/FAU_SAR.2.1.md) Restricted review | 2 / 0 | Exercise denied API and database access with approved grants. |
+| 4 | [FAU_SAR.3.1](requirements/FAU_SAR.3.1.md) Search and sort | 1 / 0 | Exercise permitted filter combinations under the same restrictions. |
+| 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 0 / 1 | Confirm clause and deletion protections. |
+| 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 0 / 1 | Confirm clause and modification protections. |
+| 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 0 / 1 | Confirm threshold, measurement and required action. |
+| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 0 / 1 | Confirm full-store behavior and recovery policy. |
+
+Storage topics are provisional pending the approved edition. The numbering
+differs from the supplied 2026 reference. See [provenance](afta-source-provenance.md)
+and [storage evidence](audit-storage-failure-verification.md).
+
+## Resume generation
+
+Use [acceptance.csv](acceptance.csv) for stable IDs and [the trace register](afta-requirement-traceability.csv)
+for source paths, tests, dated evidence and source drift. Partial means a bounded
+control or evidence exists. It does not mean the full event passed. Preserve
+the existing switches, transaction outcomes and shared security persistence.
+
+* AE-003 needs an authoritative effective configuration change and actor.
+  [Configuration review](afta-audit-configuration-change-review.md) distinguishes initialization from modification.
+* AE-038 and AE-039 require the actual insert and conflict-update counts from
+  the same transaction. Never infer these from a preliminary lookup or input.
+* AE-059 and AE-061 require trusted backup, restore and clock-change sources.
+  Application startup and clock sampling do not establish those actions.
+* Verify [hosted runs](ci-2026-12-14.md) for each pushed SHA. Keep Actions settings unchanged.

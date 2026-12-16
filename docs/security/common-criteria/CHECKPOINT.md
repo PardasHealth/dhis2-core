@@ -1,5 +1,9 @@
 # Resume on work · 16 December 2026
 
+## 16 December 2026 · FAU only
+
+Follow the [FAU progress matrix](FAU_PROGRESS.md) before older instructions. Continue FAU_GEN.1.1 first. Preserve all other work and stop after the selected FAU class. The [local verification record](afta-fau-local-2026-12-16.md) supersedes the earlier pending changelog checks.
+
 ## 16 December 2026 · Verification pending
 
 [69265cbf32](https://github.com/PardasHealth/dhis2-core/commit/69265cbf32ab750d583e730a5dceaf050d0eb519) applies both recovered changes to Java, tests and cc-audit-regression.yml.

@@ -111,7 +111,7 @@ class AggregateDataAuditTest {
 
   // FAU_GEN.1.1-AC-041, FAU_GEN.1.1-AC-042, FAU_GEN.1.1-AC-043.
   @ParameterizedTest
-  @CsvSource({"READ,AE-041,OBSERVED", "APPROVE,AE-042,COMMITTED", "ACCEPT,AE-042,COMMITTED",
+  @CsvSource({"READ,AE-041,OBSERVED", "STREAM_READ,AE-041,OBSERVED", "APPROVE,AE-042,COMMITTED", "ACCEPT,AE-042,COMMITTED",
       "UNAPPROVE,AE-043,COMMITTED", "UNACCEPT,AE-043,COMMITTED"})
   void recordsExactOperation(AggregateDataAudit.Operation operation, String code, String outcome) {
     var audit = new AggregateDataAudit(config, mapper, persistence);
@@ -119,6 +119,11 @@ class AggregateDataAuditTest {
     var captor = ArgumentCaptor.forClass(Audit.class);
     verify(persistence).persist(captor.capture());
     var row = captor.getValue();
+    if (operation == AggregateDataAudit.Operation.STREAM_READ) {
+      assertEquals("AGGREGATE_DATA_VALUE", row.getAttributes().get("target"));
+      assertEquals(null, row.getAttributes().get("readRows"));
+      assertEquals(null, row.getAttributes().get("affectedRows"));
+    }
     assertEquals(code, row.getCode());
     assertEquals(operation.name(), row.getAttributes().get("operation"));
     assertEquals(outcome, row.getAttributes().get("outcome"));

@@ -18,7 +18,7 @@ Identify authorized reviewer roles and prove all selected records can be retriev
 
 Selected Read audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
 ### FAU_SAR.1.1-AC-002 · HIGH · Partially Implemented
 

@@ -382,7 +382,7 @@ AE-041 Aggregate data access. Verify the trigger and matching log and audit data
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
+[Stream evidence](../afta-fau-local-2026-12-16.md) [Local evidence](../afta-aggregate-2026-12-14.md) Aggregate soft-delete, single-value read and approval action records after commit. Unit and Spring callback evidence only. Native paired readback and CI remain open.
 
 ### FAU_GEN.1.1-AC-042 · HIGH · Partially Implemented
 
