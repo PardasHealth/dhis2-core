@@ -58,7 +58,7 @@ AE-005 Audit log deletion. Verify the trigger and matching log and audit databas
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
+[Deletion checks](../afta-fau-storage-2026-12-16.md) [Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
 
 ### FAU_GEN.1.1-AC-006 · HIGH · Partially Implemented
 

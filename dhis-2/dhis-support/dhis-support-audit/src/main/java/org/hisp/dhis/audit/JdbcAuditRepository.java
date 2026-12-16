@@ -43,6 +43,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -165,18 +166,41 @@ public class JdbcAuditRepository implements AuditRepository, ApplicationEventPub
     observeDeletion(AuditLogOperationEvent.Operation.DELETE_QUERY, () -> deleteMatching(query));
   }
 
+  // FAU_GEN.1.1-AC-005. Validate the same identity and time bounds that reach DELETE.
   private int deleteMatching(AuditQuery query) {
-    if (query == null
-        || query.getRange() == null
-        || query.getRange().getFrom() == null
-        || query.getRange().getTo() == null
-        || !query.getRange().getFrom().isBefore(query.getRange().getTo())
-        || (query.getUid().isEmpty() && query.getCode().isEmpty())) {
+    if (query == null) throw new IllegalArgumentException("Missing audit deletion query");
+    var range = query.getRange();
+    Set<String> uids = deletionIdentifiers(query.getUid());
+    Set<String> codes = deletionIdentifiers(query.getCode());
+    if (range == null
+        || range.getFrom() == null
+        || range.getTo() == null
+        || !range.getFrom().isBefore(range.getTo())
+        || (uids.isEmpty() && codes.isEmpty())) {
       throw new IllegalArgumentException(
           "Audit deletion requires a bounded time range and a UID or code filter");
     }
+    AuditQuery bounded =
+        AuditQuery.builder()
+            .range(range)
+            .uid(uids)
+            .code(codes)
+            .auditType(query.getAuditType())
+            .auditScope(query.getAuditScope())
+            .klass(query.getKlass())
+            .auditAttributes(query.getAuditAttributes())
+            .build();
     MapSqlParameterSource params = new MapSqlParameterSource();
-    return namedJdbcTemplate.update("DELETE FROM audit" + buildQuery(query, params), params);
+    return namedJdbcTemplate.update("DELETE FROM audit" + buildQuery(bounded, params), params);
+  }
+
+  private static Set<String> deletionIdentifiers(Set<String> identifiers) {
+    if (identifiers == null) throw new IllegalArgumentException("Missing audit deletion filters");
+    var snapshot = new java.util.HashSet<>(identifiers);
+    if (snapshot.stream().anyMatch(id -> id == null || id.isBlank())) {
+      throw new IllegalArgumentException("Audit deletion requires nonblank identifiers");
+    }
+    return snapshot;
   }
 
   @Override

@@ -17,13 +17,14 @@ evidence would leave mandatory behavior unverified.
 | 4 | [FAU_SAR.1.2](requirements/FAU_SAR.1.2.md) Readability | 1 / 0 | Verify field interpretation in the selected review interface. |
 | 4 | [FAU_SAR.2.1](requirements/FAU_SAR.2.1.md) Restricted review | 2 / 0 | Exercise denied API and database access with approved grants. |
 | 4 | [FAU_SAR.3.1](requirements/FAU_SAR.3.1.md) Search and sort | 1 / 0 | Exercise permitted filter combinations under the same restrictions. |
-| 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 0 / 1 | Confirm clause and deletion protections. |
-| 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 0 / 1 | Confirm clause and modification protections. |
-| 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 0 / 1 | Confirm threshold, measurement and required action. |
-| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 0 / 1 | Confirm full-store behavior and recovery policy. |
+| 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 0 / 1 | Confirm location versus the checklist deletion mapping. |
+| 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 0 / 1 | No literal 2026 element. Confirm the mapping and protection mode. |
+| 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 0 / 1 | Resolve literal deletion versus checklist threshold response. |
+| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 0 / 1 | Resolve literal threshold versus checklist full-store policy. |
 
-Storage topics are provisional pending the approved edition. The numbering
-differs from the supplied 2026 reference. See [provenance](afta-source-provenance.md)
+The [ISO/AFTA cross-reference](FAU_ISO_AFTA.md) distinguishes the literal 2026
+clauses from proposed interpretations. The AFTA numbering and assignments
+remain unresolved. See [provenance](afta-source-provenance.md)
 and [storage evidence](audit-storage-failure-verification.md).
 
 ## Latest verification

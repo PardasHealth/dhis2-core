@@ -280,6 +280,29 @@ class AuditLogManagementPostgresTest {
         "SUCCESS", mapper.readTree(assertBoth(1).get(0).getData()).get("outcome").asText());
   }
 
+  // FAU_GEN.1.1-AC-005
+  @Test
+  void rejectsBlankDeletionFiltersEvenAlongsideValidCodes() throws Exception {
+    seed();
+    var now = java.time.LocalDateTime.now();
+    var range = AuditQuery.range(now.minusDays(1), now.plusDays(1));
+    for (var query :
+        List.of(
+            AuditQuery.builder().range(range).uid(Set.of(" ")).code(Set.of("seed-code")).build(),
+            AuditQuery.builder().range(range).code(Set.of("", "seed-code")).build(),
+            AuditQuery.builder().range(range).uid(java.util.Collections.singleton(null)).build())) {
+      assertThrows(IllegalArgumentException.class, () -> observer.delete(query));
+    }
+    assertEquals(1, repository.count(seedQuery()));
+    for (Audit record : assertBoth(3)) {
+      assertEquals("AE-005", record.getCode());
+      var payload = mapper.readTree(record.getData());
+      assertEquals("FAILURE", payload.path("outcome").asText());
+      assertFalse(payload.has("affectedRows"));
+      assertFalse(record.getData().contains("seed-code"));
+    }
+  }
+
   @Test
   void invalidDeleteRecordsFailureAndPreservesGuard() throws Exception {
     seed();

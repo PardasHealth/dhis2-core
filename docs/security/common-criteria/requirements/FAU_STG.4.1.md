@@ -18,7 +18,7 @@ Obtain the AFTA edition/text before comparing deletion/modification protection, 
 
 Selected Audit storage numbering control. Normative definition needed before security behavior can be verified.
 
-
+[ISO and AFTA cross-reference](../FAU_ISO_AFTA.md) Literal numbering verified. Original mapping and ST operations remain open.
 
 ## Source and verification
 
