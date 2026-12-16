@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import javax.sql.DataSource;
 import org.apache.logging.log4j.Level;
@@ -52,6 +53,7 @@ import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.AuditLogRecordListener;
+import org.hisp.dhis.security.InfrastructureAudit;
 import org.hisp.dhis.security.SecurityAuditPersistence;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -110,7 +112,7 @@ class AuditLogManagementPostgresTest {
   }
 
   @BeforeEach
-  void setup() throws Exception {
+  void setup(TestInfo test) throws Exception {
     source =
         new DriverManagerDataSource(
             POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
@@ -120,7 +122,7 @@ class AuditLogManagementPostgresTest {
         new ClassPathResource("org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
             .getContentAsString(StandardCharsets.UTF_8));
     repository = new JdbcAuditRepository(jdbc, mapper);
-    logger = (Logger) LogManager.getLogger(AuditLogRecordListener.class);
+    logger = (Logger) LogManager.getLogger(test.getTags().contains("relay") ? InfrastructureAudit.class : AuditLogRecordListener.class);
     var configuration = logger.getContext().getConfiguration();
     original = configuration.getLoggers().get(logger.getName());
     var isolated =
@@ -159,6 +161,231 @@ class AuditLogManagementPostgresTest {
     logger.getContext().updateLoggers();
     capture.stop();
     if (logFileAppender != null) logFileAppender.stop();
+  }
+
+  // FAU_GEN.1.1-AC-003, FAU_GEN.1.1-AC-059, FAU_GEN.1.1-AC-061.
+  // FAU_STG.3.1-AC-001, FAU_STG.4.1-AC-001.
+  private Properties relayConfig() throws Exception {
+    for (String dir : List.of("pending", "buffered", "done", "logged", "held", "retry", "rejected", "ignored"))
+      Files.createDirectory(logDirectory.resolve(dir));
+    Properties p = new Properties();
+    p.setProperty("directory", logDirectory.toString());
+    p.setProperty("capacityBytes", "100000000");
+    for (String code : List.of("003", "059", "061")) {
+      String prefix = "source.agent" + code + ".";
+      p.setProperty(prefix + "key", code.substring(1).repeat(32));
+      p.setProperty(prefix + "event", "AE-" + code);
+      p.setProperty(prefix + "service", "agent" + code);
+      p.setProperty(prefix + "host", "host1");
+      p.setProperty(prefix + "target", "db1");
+      if (!code.equals("061")) p.setProperty(prefix + "actor", "operator1");
+    }
+    return p;
+  }
+
+  private InfrastructureAudit relay() {
+    return new InfrastructureAudit(context.getBean(AuditService.class), jdbc, mapper,
+        context.getBean(PlatformTransactionManager.class));
+  }
+
+  private Path submit(String code, String details) throws Exception {
+    var id = java.util.UUID.randomUUID();
+    String message = "v1|agent" + code + "|" + id + "|" + java.util.UUID.randomUUID() + "|"
+        + System.currentTimeMillis() + "|" + details;
+    var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+    mac.init(new javax.crypto.spec.SecretKeySpec(
+        java.util.HexFormat.of().parseHex(code.substring(1).repeat(32)), "HmacSHA256"));
+    String signature = java.util.HexFormat.of().formatHex(
+        mac.doFinal(message.getBytes(StandardCharsets.UTF_8)));
+    return Files.writeString(logDirectory.resolve("pending/" + id + ".event"), message + "|" + signature);
+  }
+
+  @Tag("relay")
+  @Test
+  void reconcilesIndependentRestoreEvidenceWithoutDuplicateRows() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    var event = submit("059", "RESTORE|STARTED|NONE|-|-");
+    collector.drain(p);
+    var original = repository.query(AuditQuery.builder().build()).get(0).getData();
+    Path done = logDirectory.resolve("done").resolve(event.getFileName());
+    Path buffered = logDirectory.resolve("buffered").resolve(event.getFileName());
+    Files.move(done, buffered);
+    collector.drain(p);
+    assertEquals(1, repository.count(AuditQuery.builder().build()));
+    jdbc.execute("TRUNCATE TABLE audit");
+    assertTrue(Files.exists(done));
+    assertTrue(Files.readString(logFile).contains(original));
+    Files.move(done, buffered);
+    relay().drain(p);
+    var restored = repository.query(AuditQuery.builder().build());
+    assertEquals(1, restored.size());
+    assertEquals(original, restored.get(0).getData());
+    assertEquals(1, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
+  }
+
+  @Tag("relay")
+  @Test
+  void configurationStagesUseAuthenticatedUidOrExplicitUnknown() throws Exception {
+    var collector = relay();
+    var correlation = java.util.UUID.randomUUID();
+    actor();
+    for (var stage : InfrastructureAudit.Stage.values()) {
+      collector.recordConfiguration(InfrastructureAudit.Change.SELECTION, stage, correlation);
+    }
+    org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    collector.recordConfiguration(InfrastructureAudit.Change.STORAGE,
+        InfrastructureAudit.Stage.EFFECTIVE, correlation);
+    var rows = repository.query(AuditQuery.builder().code(Set.of("AE-003")).build());
+    assertEquals(5, rows.size());
+    var lines = Files.readAllLines(logFile);
+    for (var row : rows) {
+      var data = mapper.readTree(row.getData());
+      assertEquals(correlation.toString(), data.path("correlationId").asText());
+      assertEquals(data.path("operation").asText().equals("STORAGE") ? "UNKNOWN" : "Reader12345",
+          row.getCreatedBy());
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+    }
+    jdbc.execute("ALTER TABLE audit ADD CONSTRAINT reject_new CHECK (false) NOT VALID");
+    assertThrows(IllegalStateException.class,
+        () -> collector.recordConfiguration(InfrastructureAudit.Change.STORAGE,
+            InfrastructureAudit.Stage.REQUESTED, correlation));
+  }
+
+  @Tag("relay")
+  @Test
+  void reportsCapacityTransitionsUsingConfiguredQuota() throws Exception {
+    var p = relayConfig();
+    seed();
+    long size = jdbc.queryForObject("select pg_total_relation_size('audit')", Long.class);
+    var collector = relay();
+    p.setProperty("capacityBytes", String.valueOf(size * 100 / 80));
+    collector.drain(p);
+    collector.drain(p);
+    assertEquals(1, capture.messages.stream().filter(x -> x.contains("severity=WARNING")).count());
+    p.setProperty("capacityBytes", String.valueOf(size * 100 / 95));
+    collector.drain(p);
+    assertTrue(Files.readString(logFile).contains("reason=CRITICAL"));
+    p.setProperty("capacityBytes", String.valueOf(size));
+    collector.drain(p);
+    assertTrue(Files.readString(logFile).contains("reason=FULL"));
+    p.setProperty("capacityBytes", String.valueOf(size * 2));
+    p.setProperty("warning", "50");
+    p.setProperty("critical", "75");
+    collector.drain(p);
+    assertEquals(2, capture.messages.stream().filter(x -> x.contains("severity=WARNING")).count());
+    p.setProperty("warning", "90");
+    collector.drain(p);
+    assertTrue(Files.readString(logFile).contains("reason=UNKNOWN"));
+    assertEquals(1, repository.count(seedQuery()));
+  }
+
+  @Tag("relay")
+  @Test
+  void authenticatesSourcesAndPairsSafeRecords() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    for (String stage : List.of("REQUESTED", "PERSISTED", "EFFECTIVE"))
+      submit("003", "THRESHOLDS|" + stage + "|NONE|-|-");
+    submit("003", "DESTINATION|FAILED|DENIED|-|-");
+    for (String action : List.of("BACKUP", "RESTORE")) {
+      submit("059", action + "|STARTED|NONE|-|-");
+      submit("059", action + "|COMPLETED|NONE|-|-");
+      submit("059", action + "|FAILED|IO|-|-");
+    }
+    submit("061", "CORRECTION|COMPLETED|NONE|5000|4000");
+    submit("061", "MANUAL|COMPLETED|NONE|5000|6000");
+    submit("061", "SYNC_CONFIG|COMPLETED|NONE|-|-");
+    submit("061", "SYNC_FAILURE|FAILED|TIMEOUT|-|-");
+    submit("061", "DENIED|FAILED|DENIED|-|-");
+    var routine = submit("061", "CORRECTION|COMPLETED|NONE|5000|5999");
+    collector.drain(p);
+    assertFalse(Files.exists(routine));
+    var lines = Files.readAllLines(logFile);
+    var rows = repository.query(AuditQuery.builder().build());
+    assertEquals(15, rows.size());
+    for (Audit row : rows) {
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      var data = mapper.readTree(row.getData());
+      assertEquals(row.getUid(), data.path("recordId").asText());
+      assertEquals(row.getCode().equals("AE-061") ? "UNKNOWN" : "operator1", row.getCreatedBy());
+      assertEquals("agent" + row.getCode().substring(3), data.path("service").asText());
+      if (data.path("operation").asText().equals("CORRECTION"))
+        assertEquals(1000, data.path("adjustmentMillis").asLong());
+    }
+  }
+
+  @Tag("relay")
+  @Test
+  void rejectsTamperingWrongSourceUnsafeFieldsAndReplay() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    var good = submit("059", "BACKUP|COMPLETED|NONE|-|-");
+    String copy = Files.readString(good);
+    var invalid = submit("059", "BACKUP|STARTED|NONE|-|-");
+    Files.writeString(invalid, Files.readString(invalid).replace("BACKUP", "RESTORE"));
+    submit("003", "BACKUP|STARTED|NONE|-|-");
+    submit("003", "STORAGE|FAILED|sensitive-value|-|-");
+    submit("061", "MANUAL|FAILED|IO|-|-|admin");
+    collector.drain(p);
+    Files.writeString(good, copy);
+    collector.drain(p);
+    assertEquals(1, repository.count(AuditQuery.builder().build()));
+    assertEquals(1, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
+    assertFalse(Files.readString(logFile).contains("sensitive-value"));
+    try (var rejected = Files.list(logDirectory.resolve("rejected"))) {
+      assertEquals(5, rejected.count());
+    }
+  }
+
+  @Tag("relay")
+  @Test
+  void fullStoragePreservesAndRecoversWithoutConcurrentDuplication() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    seed();
+    p.setProperty("capacityBytes", "1");
+    p.setProperty("fullResponse", "STOP");
+    var pending = submit("059", "RESTORE|STARTED|NONE|-|-");
+    collector.drain(p);
+    assertTrue(Files.exists(logDirectory.resolve("buffered").resolve(pending.getFileName())));
+    assertTrue(Files.exists(logDirectory.resolve("STOP")));
+    assertEquals(1, repository.count(seedQuery()));
+    assertTrue(Files.readString(logFile).contains("reason=FULL"));
+    p.setProperty("capacityBytes", "100000000");
+    var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+    try {
+      var a = pool.submit(() -> { collector.drain(p); return true; });
+      var b = pool.submit(() -> { collector.drain(p); return true; });
+      assertTrue(a.get() && b.get());
+    } finally {
+      pool.shutdownNow();
+    }
+    assertFalse(Files.exists(logDirectory.resolve("STOP")));
+    assertEquals(2, repository.count(AuditQuery.builder().build()));
+    assertEquals(1, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
+  }
+
+  @Tag("relay")
+  @Test
+  void unavailableDatabaseAndPersistentRejectionKeepDurableEvidence() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    var file = submit("059", "RESTORE|FAILED|IO|-|-");
+    jdbc.execute("ALTER TABLE audit RENAME TO unavailable_audit");
+    collector.drain(p);
+    assertTrue(Files.exists(logDirectory.resolve("buffered").resolve(file.getFileName())));
+    assertTrue(Files.readString(logFile).contains("RESTORE"));
+    jdbc.execute("ALTER TABLE unavailable_audit RENAME TO audit");
+    jdbc.execute("ALTER TABLE audit ADD CONSTRAINT reject_all CHECK (false)");
+    for (int i = 0; i < 4; i++) collector.drain(p);
+    Path held = logDirectory.resolve("held").resolve(file.getFileName());
+    assertTrue(Files.exists(held));
+    assertEquals(3, capture.messages.stream().filter(x -> x.contains("reason=WRITE_FAILED")).count());
+    jdbc.execute("ALTER TABLE audit DROP CONSTRAINT reject_all");
+    Files.move(held, file);
+    relay().drain(p);
+    assertEquals(1, repository.count(AuditQuery.builder().build()));
   }
 
   @Test

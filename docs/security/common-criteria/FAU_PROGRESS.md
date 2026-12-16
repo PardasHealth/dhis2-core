@@ -3,13 +3,13 @@
 FAU is the exclusive implementation scope. Continue with generation before moving
 to the dependent controls. Do not start another class on completion. The selected
 checklist has 12 FAU requirements across nine components. The register contains
-79 HIGH criteria, 70 partial and nine blocked. None has passed every gate.
+79 HIGH criteria, 77 partial and two blocked. None has passed every gate.
 There are no selected MEDIUM or LOW FAU criteria to defer. Reclassifying missing
 evidence would leave mandatory behavior unverified.
 
 | Order | Selected requirement | HIGH partial / blocked | Next evidence needed |
 | --- | --- | --- | --- |
-| 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 57 / 5 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
+| 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 60 / 2 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
 | 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 3 / 0 | Verify time, type, subject and result against each generated record. |
 | 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 3 / 0 | Verify failed, automated and service identities independently of the recorder. |
 | 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 1 / 0 | Obtain selected attributes and test AuditMatrixConfigurer against the event inventory. |
@@ -17,10 +17,10 @@ evidence would leave mandatory behavior unverified.
 | 4 | [FAU_SAR.1.2](requirements/FAU_SAR.1.2.md) Readability | 1 / 0 | Verify field interpretation in the selected review interface. |
 | 4 | [FAU_SAR.2.1](requirements/FAU_SAR.2.1.md) Restricted review | 2 / 0 | Exercise denied API and database access with approved grants. |
 | 4 | [FAU_SAR.3.1](requirements/FAU_SAR.3.1.md) Search and sort | 1 / 0 | Exercise permitted filter combinations under the same restrictions. |
-| 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 0 / 1 | Confirm location versus the checklist deletion mapping. |
-| 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 0 / 1 | No literal 2026 element. Confirm the mapping and protection mode. |
-| 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 0 / 1 | Resolve literal deletion versus checklist threshold response. |
-| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 0 / 1 | Resolve literal threshold versus checklist full-store policy. |
+| 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 1 / 0 | Confirm location versus the checklist deletion mapping. |
+| 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 1 / 0 | No literal 2026 element. Confirm the mapping and protection mode. |
+| 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 1 / 0 | Resolve literal deletion versus checklist threshold response. |
+| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 1 / 0 | Resolve literal threshold versus checklist full-store policy. |
 
 The [ISO/AFTA cross-reference](FAU_ISO_AFTA.md) distinguishes the literal 2026
 clauses from proposed interpretations. The AFTA numbering and assignments
@@ -28,6 +28,12 @@ remain unresolved. See [provenance](afta-source-provenance.md)
 and [storage evidence](audit-storage-failure-verification.md).
 
 ## Latest verification
+
+[Relay and capacity policy](FAU_RELAY.md) · [Local test matrix](FAU_VERIFICATION.md).
+The owner supplied provisional decisions after worksheet verification. Seven
+HIGH entries moved from blocked to partial in the repository. The sheet remains
+the historical baseline. No priority changed. The STG source rows still have
+unresolved formal mapping in the selection inventory.
 
 [AE-040 through AE-043](afta-fau-paired-2026-12-16.md) passed seven paired
 activity cases and seven lifecycle regressions. This supersedes the eight-test
@@ -42,10 +48,10 @@ for source paths, tests, dated evidence and source drift. Partial means a bounde
 control or evidence exists. It does not mean the full event passed. Preserve
 the existing switches, transaction outcomes and shared security persistence.
 
-* AE-003 needs an authoritative effective configuration change and actor.
-  [Configuration review](afta-audit-configuration-change-review.md) distinguishes initialization from modification.
+* AE-003 has an authenticated configuration hook and external stage records.
+  Verify the actual deployment writer and effective values without logging secrets.
 * AE-038 and AE-039 require the actual insert and conflict-update counts from
   the same transaction. Never infer these from a preliminary lookup or input.
-* AE-059 and AE-061 require trusted backup, restore and clock-change sources.
+* AE-059 and AE-061 have a signed collector. Verify actual backup, restore and clock agents.
   Application startup and clock sampling do not establish those actions.
 * Verify [hosted runs](ci-2026-12-14.md) for each pushed SHA. Keep Actions settings unchanged.

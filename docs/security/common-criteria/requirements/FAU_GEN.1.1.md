@@ -32,13 +32,13 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous canonical lifecycle collection](../afta-lifecycle-dual-sink.md) has real Spring/PostgreSQL and log-file readback evidence, including restart, hierarchy, rollback and async dispatch.
 
-### FAU_GEN.1.1-AC-003 · HIGH · Blocked
+### FAU_GEN.1.1-AC-003 · HIGH · Partially Implemented
 
 AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
+[Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
 
 [Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
 
@@ -526,13 +526,13 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-059 · HIGH · Blocked
+### FAU_GEN.1.1-AC-059 · HIGH · Partially Implemented
 
 AE-059 Database backup or restoration. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
+[Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
 ### FAU_GEN.1.1-AC-060 · HIGH · Partially Implemented
 
@@ -542,13 +542,13 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
 
-### FAU_GEN.1.1-AC-061 · HIGH · Blocked
+### FAU_GEN.1.1-AC-061 · HIGH · Partially Implemented
 
 AE-061 System time modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
+[Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
 ### FAU_GEN.1.1-AC-062 · HIGH · Partially Implemented
 

@@ -1,0 +1,49 @@
+# Local verification and source index · 16 December 2026
+
+[FAU matrix](FAU_PROGRESS.md) · [Deployment prerequisites](FAU_RELAY.md) · [ISO source crosswalk](FAU_ISO_AFTA.md)
+
+The first eight worksheet columns were reviewed as source context. The 79 IDs
+and acceptance values in A:G agreed before the new controls. The local register
+now advances AE-003, AE-059, AE-061 and four storage criteria to partial. No
+worksheet edits or new formal selections. Earlier evidence remains dated.
+
+The Java source is [InfrastructureAudit](../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java).
+The [integration suite](../../../dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java)
+uses a real PostgreSQL container, Spring transactions, the production repository
+and an immediate-flush file appender. The fixtures sign synthetic observations.
+They do not execute a backup or change a system clock.
+
+| HIGH criterion | Methods | Verification |
+| --- | --- | --- |
+| FAU_GEN.1.1-AC-003 | recordConfiguration, verify, persist | configurationStagesUseAuthenticatedUidOrExplicitUnknown checks native UID, absent identity, all stages and a rejected database write. |
+| FAU_GEN.1.1-AC-059 | verify, process, persist | authenticatesSourcesAndPairsSafeRecords checks backup and restore starts, completions and failures. reconcilesIndependentRestoreEvidenceWithoutDuplicateRows removes test rows and rebuilds the same payload from the retained envelope. |
+| FAU_GEN.1.1-AC-061 | verify | Signed manual changes, correction at 1000 ms, exclusion at 999 ms, sync configuration, failure and denial. rejectsTamperingWrongSourceUnsafeFieldsAndReplay checks rejection and no secret echo. |
+| FAU_STG.1.1-AC-001 and .1.2-AC-001 | JdbcAuditRepository.deleteMatching, verifyStoredRecord and AuditIntegrityGuard | [Protection and recovery](afta-fau-storage-2026-12-16.md) covers deletion guards, tamper detection and database failures. Direct SQL and file grants remain environmental. |
+| FAU_STG.3.1-AC-001 | level, available, drain | reportsCapacityTransitionsUsingConfiguredQuota checks inclusive warning, critical, full, invalid settings and configured overrides. |
+| FAU_STG.4.1-AC-001 | processQueue, process, persist | fullStoragePreservesAndRecoversWithoutConcurrentDuplication and unavailableDatabaseAndPersistentRejectionKeepDurableEvidence cover concurrent drains, quota exhaustion, missing table, rejected writes, three-attempt hold and operator recovery. |
+
+## Execution
+
+* Direct JUnit Platform 6.1.3 on JDK 21, javac release 17, isolated Testcontainers
+  PostgreSQL, using the integration module's resolved classpath. The expanded
+  AuditLogManagementPostgresTest passed 19 cases. AuditIntegrityPostgresTest
+  passed 21 and AuditLifecyclePostgresTest passed 14. The application-context
+  AuditRepositoryFailureRecoveryTest passed its one case separately. Zero failures, skips or
+  aborts. This rerun supersedes overlapping cases in earlier evidence. See
+  [the JVM fallback](afta-fau-storage-2026-12-16.md). To rerun in a healthy
+  Maven environment, use the command below from dhis-2.
+* [Producer](../../../scripts/security/audit_event.py) and
+  [tests](../../../scripts/security/test_audit_event.py) passed four cases via
+  `python3 -B -m unittest discover -s scripts/security`. These cover signed
+  format, rejection of unsafe fields, queue bounds and STOP admission policy.
+* `sh docs/security/common-criteria/checks/test-audit-storage-size.sh` passed
+  in a disposable PostgreSQL 17 cluster for above, equal, below, invalid and
+  missing limits, unsupported tables, absent schema, and preservation of data.
+* A simulated quota, rejected writes and a missing table do not establish
+  physical disk exhaustion, production time provenance, authenticated agent
+  deployment, independent alert delivery, or the full business-operation policy.
+  No hosted runs were returned for 58944525d3, ed84e2244c or 98e528c626.
+
+```sh
+mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=AuditLogManagementPostgresTest,AuditIntegrityPostgresTest,AuditLifecyclePostgresTest,AuditRepositoryFailureRecoveryTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
