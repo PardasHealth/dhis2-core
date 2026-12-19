@@ -18,7 +18,7 @@ Demonstrate attribution for every required event, including failed authenticatio
 
 Selected Link events to users control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
+[Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
 ### FAU_GEN.2.1-AC-002 · HIGH · Partially Implemented
 

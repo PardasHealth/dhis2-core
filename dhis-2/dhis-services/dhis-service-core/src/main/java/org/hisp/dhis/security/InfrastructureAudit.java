@@ -179,6 +179,9 @@ public class InfrastructureAudit {
       Files.move(file, root.resolve("rejected").resolve(UUID.randomUUID().toString()));
       return;
     }
+    Path logged = root.resolve("logged").resolve(name);
+    boolean previouslyLogged = Files.exists(logged, LinkOption.NOFOLLOW_LINKS);
+    if (previouslyLogged) fields.remove("routine");
     if (Boolean.TRUE.equals(fields.get("routine"))) {
       Files.move(file, root.resolve("ignored").resolve(UUID.randomUUID().toString()));
       return;
@@ -191,16 +194,28 @@ public class InfrastructureAudit {
       Files.move(file, root.resolve("rejected").resolve(UUID.randomUUID().toString()));
       return;
     }
-    Path logged = root.resolve("logged").resolve(name);
-    if (Files.exists(logged)) {
-      fields.put("observedAt", Instant.parse(Files.readString(logged)).toString());
-    }
-    String payload = mapper.writeValueAsString(fields);
-    if (!Files.exists(logged)) {
+    // FAU_GEN.2.1-AC-001. Rebinding a source must not rewrite an observed identity.
+    String payload;
+    if (previouslyLogged) {
+      try (var input = Files.newInputStream(logged, LinkOption.NOFOLLOW_LINKS)) {
+        byte[] bytes = input.readNBytes(129);
+        require(bytes.length <= 128);
+        String[] receipt = new String(bytes, StandardCharsets.US_ASCII).split(" ", -1);
+        require(receipt.length == 2);
+        fields.put("observedAt", Instant.parse(receipt[0]).toString());
+        payload = mapper.writeValueAsString(fields);
+        require(receipt[1].equals(payloadHash(payload)));
+      } catch (Exception mismatch) {
+        log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=RECEIPT_MISMATCH");
+        Files.move(file, root.resolve("held").resolve(name));
+        return;
+      }
+    } else {
+      payload = mapper.writeValueAsString(fields);
       if (!log.isInfoEnabled()) throw new IllegalStateException("Audit logger unavailable");
       log.info("SECURITY_AUDIT_RECORD {}", payload);
-      Files.writeString(logged, fields.get("observedAt").toString(), StandardOpenOption.CREATE_NEW,
-          StandardOpenOption.SYNC);
+      Files.writeString(logged, fields.get("observedAt") + " " + payloadHash(payload),
+          StandardOpenOption.CREATE_NEW, StandardOpenOption.SYNC);
     }
     if (!writable) {
       Files.move(file, root.resolve("buffered").resolve(name));
@@ -220,6 +235,11 @@ public class InfrastructureAudit {
     }
     Files.move(file, done);
     Files.deleteIfExists(retry);
+  }
+
+  private static String payloadHash(String payload) throws java.security.NoSuchAlgorithmException {
+    return HexFormat.of().formatHex(
+        MessageDigest.getInstance("SHA-256").digest(payload.getBytes(StandardCharsets.UTF_8)));
   }
 
   public enum Change {
@@ -336,7 +356,7 @@ public class InfrastructureAudit {
         require(Set.of("STARTED", "COMPLETED", "FAILED").contains(outcome));
       }
       case "AE-061" -> {
-        for (String identity : Set.of("loginUid", "effectiveUid")) {
+        for (String identity : java.util.List.of("loginUid", "effectiveUid")) {
           String uid = config.getProperty(prefix + identity);
           if (uid != null) {
             require(uid.matches("[0-9]{1,10}"));

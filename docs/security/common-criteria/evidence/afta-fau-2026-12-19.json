@@ -22,9 +22,9 @@
     "FAU_GEN.1.1-AC-062"
   ],
   "source_sha256": {
-    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "f9b7aed5de6e92a9efdfb3b8137093661d37fe06caa4556e490816564c70548e",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "c450cab72eb735781b9df47156afa23b0b2c51da065c1d6323bf3f081d96c3cf",
     "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/MetadataChangeAudit.java": "ac7e282fac3321e092bf66800afb1ad8413dfadb65ee625271c6eca7db7a3e1b",
-    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "125b5084e2b25f9f0575c14af33d6cd1ca98f0124b643d7fe90876d69a29b624",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "ec005a8fdcc343d0c1147e1fcd6d080a22a508c2be132bf6cc5a8259442c2344",
     "scripts/security/audit_event.py": "eb7034ef55cb8590c37e1b154c7d7bd43610a554b411fda22bd97ab25efca7b0",
     "scripts/security/test_audit_event.py": "0daeaff93379655330261087f0713db3663d63581986b7e639c69d92e76832a2",
     "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/AggregateDataAudit.java": "e36ea5f95a628df4868a30e5a7b653541482916e2c11beb2b2cba178a22e88ac",
@@ -34,11 +34,11 @@
   "suites": [
     {
       "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest",
-      "tests": 32,
+      "tests": 34,
       "errors": 0,
       "failures": 0,
       "skipped": 0,
-      "report_sha256": "10d2869ed774f3315a0bac5c7c1b5b2b1e455cd640a38358b38fa28928548f57"
+      "report_sha256": "765ad11699717f1f8154082a9dae204d199b57f0db7ecefe236d395c7afe2e3b"
     }
   ],
   "environment": "Direct JUnit Platform on JDK 21, release 17, disposable PostgreSQL and Log4j file. Controlled Hibernate callbacks."

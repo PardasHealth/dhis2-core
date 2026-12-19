@@ -18,7 +18,7 @@ Map each required date/time, type, subject and outcome field; test success/failu
 
 Selected Audit record fields control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
+[Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
 ### FAU_GEN.1.2-AC-002 · HIGH · Partially Implemented
 

@@ -128,7 +128,24 @@ observation. Retry the original envelope after ambiguous delivery.
   logged, then move affected done envelopes to buffered in bounded batches.
   Restart collection. The transaction takes a PostgreSQL advisory lock and
   checks the event UUID before adding a missing row through AuditService.
-  Existing IDs are skipped. Retained observation times preserve the paired
-  payload. A process failure between file logging and receipt creation can
+  Existing IDs are skipped. Receipts bind observation time to the SHA-256
+  digest of the exact logged JSON. Already logged corrections keep their original
+  selection even when the significance threshold rises. Changed identity or
+  payload, malformed and legacy timestamp-only receipts cause RECEIPT_MISMATCH
+  and hold the signed event. Restore the original source mapping before retry.
+  The digest detects inconsistencies and relies on protected receipt storage. A process failure between file logging and receipt creation can
   duplicate a log line. Deduplicate by record ID. A log API call alone cannot
   attest remote delivery. Never clear logged receipts to force reconciliation.
+
+
+## Upgrading timestamp-only receipts
+
+Pause collection and back up the queue and original file logs independently.
+For each legacy receipt needed for retry or restore, locate the trusted original
+SECURITY_AUDIT_RECORD line by recordId and verify its observedAt matches the
+receipt. Preserve the timestamp and append one ASCII space followed by the
+lowercase hex SHA-256 digest of the original UTF-8 JSON bytes, excluding the
+log prefix and line ending. Do not reserialize the JSON. Install the replacement
+atomically with the original access restrictions and move held events to
+buffered. Resume collection and compare both destinations. If the trusted log
+is unavailable or conflicting, retain the original evidence for investigation.

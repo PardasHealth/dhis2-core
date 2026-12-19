@@ -4,7 +4,7 @@
 
 ## December 19
 
-[Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 32 passing
+[Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 34 passing
 AuditLogManagementPostgresTest cases. The direct JUnit run used the verified
 temporary Commons IO dependency from the paging run.
 
@@ -37,6 +37,14 @@ temporary Commons IO dependency from the paging run.
   At a configured 2000 ms threshold, a failed zero change and successful 2000 ms
   change reach both destinations. A successful 1999 ms change is routine.
   Both out-of-range clock values are rejected before collection.
+
+* FAU_GEN.1.2-AC-001 and FAU_GEN.2.1-AC-001 map to InfrastructureAudit.process
+  and verify. preservesObservedIdentityAndSelectionAcrossRetries checks a changed
+  operator binding, clock threshold change and both OS identities. Recovery
+  matches the two logged payloads without duplicate records.
+  legacyReceiptRequiresOriginalLogForRecovery verifies the
+  [receipt upgrade](FAU_RELAY.md#upgrading-timestamp-only-receipts) and holds
+  unverifiable evidence until the original log can be checked.
 
 ## December 16
 

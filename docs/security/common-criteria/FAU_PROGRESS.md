@@ -2,10 +2,10 @@
 
 ## 19 December 2026 · FAU only
 
-[Local evidence](FAU_VERIFICATION.md#december-19) covers 32 PostgreSQL tests and
+[Local evidence](FAU_VERIFICATION.md#december-19) covers 34 PostgreSQL tests and
 five producer tests, including failed clock corrections. GitHub listed no runs
-for d99f22b841 or 80c3afd7a0. Settings require an authenticated administrator.
-Continue with live producer coverage and recovery. All 79 HIGH entries remain partial.
+for d99f22b841, 80c3afd7a0 or 06e8adb2ba. Settings require an authenticated administrator.
+Review [legacy receipts](FAU_RELAY.md#upgrading-timestamp-only-receipts) before rollout. Continue live producer checks. All 79 HIGH entries remain partial.
 
 ## 18 December 2026 · FAU only
 

@@ -220,6 +220,70 @@ class AuditLogManagementPostgresTest {
 
   @Tag("relay")
   @Test
+  void preservesObservedIdentityAndSelectionAcrossRetries() throws Exception {
+    var p = relayConfig();
+    p.setProperty("capacityBytes", "1");
+    p.setProperty("source.agent061.loginUid", "1001");
+    p.setProperty("source.agent061.effectiveUid", "0");
+    var restore = submit("059", "RESTORE|STARTED|NONE|-|-");
+    submit("061", "CORRECTION|COMPLETED|NONE|0|1000");
+    relay().drain(p);
+    p.setProperty("capacityBytes", "100000000");
+    p.setProperty("clockMinimumMillis", "2000");
+    p.setProperty("source.agent059.actor", "replacement");
+    relay().drain(p);
+    var held = logDirectory.resolve("held").resolve(restore.getFileName());
+    assertTrue(Files.exists(held));
+    assertTrue(Files.readString(logFile).contains("reason=RECEIPT_MISMATCH"));
+    assertEquals(1, repository.count(AuditQuery.builder().build()));
+    p.setProperty("source.agent059.actor", "operator1");
+    Files.move(held, restore);
+    relay().drain(p);
+    var lines = Files.readAllLines(logFile);
+    assertEquals(2, lines.stream().filter(line -> line.startsWith("SECURITY_AUDIT_RECORD")).count());
+    var rows = repository.query(AuditQuery.builder().build());
+    assertEquals(2, rows.size());
+    for (var row : rows) {
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      assertFalse(row.getData().contains("replacement"));
+      if (row.getCode().equals("AE-061")) {
+        var fields = mapper.readTree(row.getData());
+        assertEquals("1001", fields.get("loginUid").asText());
+        assertEquals("0", fields.get("effectiveUid").asText());
+      }
+    }
+  }
+
+  @Tag("relay")
+  @Test
+  void legacyReceiptRequiresOriginalLogForRecovery() throws Exception {
+    var p = relayConfig();
+    p.setProperty("capacityBytes", "1");
+    var event = submit("059", "BACKUP|COMPLETED|NONE|-|-");
+    relay().drain(p);
+    String prefix = "SECURITY_AUDIT_RECORD ";
+    String payload = Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix))
+        .findFirst().orElseThrow().substring(prefix.length());
+    String timestamp = mapper.readTree(payload).get("observedAt").asText();
+    Path receipt = logDirectory.resolve("logged").resolve(event.getFileName());
+    Files.writeString(receipt, timestamp);
+    p.setProperty("capacityBytes", "100000000");
+    relay().drain(p);
+    assertEquals(0, repository.count(AuditQuery.builder().build()));
+    assertEquals(timestamp, Files.readString(receipt));
+    var hash = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(payload.getBytes(StandardCharsets.UTF_8));
+    Files.writeString(receipt, timestamp + " " + java.util.HexFormat.of().formatHex(hash));
+    Files.move(logDirectory.resolve("held").resolve(event.getFileName()), event);
+    relay().drain(p);
+    var rows = repository.query(AuditQuery.builder().build());
+    assertEquals(1, rows.size());
+    assertEquals(payload, rows.get(0).getData());
+    assertEquals(1, Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix)).count());
+  }
+
+  @Tag("relay")
+  @Test
   void reconcilesIndependentRestoreEvidenceWithoutDuplicateRows() throws Exception {
     var p = relayConfig();
     var collector = relay();
