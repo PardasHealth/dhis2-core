@@ -166,4 +166,20 @@ public class AuditMatrixConfigurer {
     }
     return config.isEnabled(ConfigurationKey.AUDIT_LOGGER);
   }
+
+  // FAU_SEL.1.1-AC-001. Never include configured identities in diagnostics.
+  Set<String> selection(ConfigurationKey key) {
+    String raw = config.getProperty(key);
+    if (StringUtils.isEmpty(raw)) return Set.of();
+    var values = new java.util.HashSet<String>();
+    for (String value : raw.split(";", -1)) {
+      String item = value.strip();
+      if (item.isBlank() || item.length() > 255 || item.chars().anyMatch(Character::isISOControl)
+          || (key == ConfigurationKey.AUDIT_SELECTION_OBJECTS && !item.matches("[A-Za-z][A-Za-z0-9]{10}"))) {
+        throw new IllegalArgumentException("Invalid audit subject or object selection");
+      }
+      values.add(item);
+    }
+    return Set.copyOf(values);
+  }
 }

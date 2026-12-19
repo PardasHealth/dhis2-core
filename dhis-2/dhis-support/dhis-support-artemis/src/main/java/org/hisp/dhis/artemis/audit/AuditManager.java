@@ -106,6 +106,9 @@ public class AuditManager {
       audit.setCreatedBy(usernameSupplier.get());
     }
 
+    // FAU_SEL.1.1-AC-001. Resolve the username before evaluating optional READ filters.
+    if (auditMatrix.excludesRead(audit)) return;
+
     if (audit.getData() == null) {
       audit.setData(
           this.objectFactory.create(

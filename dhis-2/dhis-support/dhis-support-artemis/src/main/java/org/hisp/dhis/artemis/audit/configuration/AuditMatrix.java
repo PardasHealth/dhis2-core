@@ -34,6 +34,7 @@ import java.util.Set;
 import org.hisp.dhis.artemis.audit.Audit;
 import org.hisp.dhis.audit.AuditScope;
 import org.hisp.dhis.audit.AuditType;
+import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.springframework.stereotype.Component;
 
 /**
@@ -43,8 +44,13 @@ import org.springframework.stereotype.Component;
 public class AuditMatrix {
   private final Map<AuditScope, Set<AuditType>> matrix;
 
+  private final Set<String> subjects;
+  private final Set<String> objects;
+
   public AuditMatrix(AuditMatrixConfigurer auditMatrixConfigurer) {
     this.matrix = auditMatrixConfigurer.configure();
+    subjects = auditMatrixConfigurer.selection(ConfigurationKey.AUDIT_SELECTION_SUBJECTS);
+    objects = auditMatrixConfigurer.selection(ConfigurationKey.AUDIT_SELECTION_OBJECTS);
   }
 
   public boolean isEnabled(Audit audit) {
@@ -53,6 +59,17 @@ public class AuditMatrix {
 
   public boolean isEnabled(AuditScope auditScope, AuditType auditType) {
     return matrix.get(auditScope).contains(auditType);
+  }
+
+  // FAU_SEL.1.1-AC-001. Only narrow explicitly enabled optional READ events.
+  public boolean excludesRead(Audit audit) {
+    if (audit.getAuditType() != AuditType.READ) return false;
+    return outside(subjects, audit.getCreatedBy()) || outside(objects, audit.getUid());
+  }
+
+  private static boolean outside(Set<String> selected, String value) {
+    // Preserve evidence when attribution is unavailable.
+    return !selected.isEmpty() && value != null && !value.isBlank() && !selected.contains(value);
   }
 
   public boolean isReadEnabled() {

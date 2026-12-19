@@ -132,6 +132,52 @@ class AuditMatrixLocalePolicyTest {
         });
   }
 
+  // FAU_SEL.1.1-AC-001
+  @org.junit.jupiter.api.Test
+  void optionalReadsMatchBothDimensionsAfterActorResolution() {
+    var config = mock(DhisConfigurationProvider.class);
+    when(config.isEnabled(ConfigurationKey.AUDIT_DATABASE)).thenReturn(true);
+    when(config.getProperty(ConfigurationKey.AUDIT_API_MATRIX)).thenReturn("READ;SECURITY");
+    when(config.getProperty(ConfigurationKey.AUDIT_SELECTION_SUBJECTS)).thenReturn("reviewer;other");
+    when(config.getProperty(ConfigurationKey.AUDIT_SELECTION_OBJECTS)).thenReturn("ObjectUid01");
+    var matrix = new AuditMatrix(new AuditMatrixConfigurer(config, new ArtemisConfigData()));
+    var publisher = mock(AuditProducerSupplier.class);
+    var usernames = mock(UsernameSupplier.class);
+    when(usernames.get()).thenReturn("reviewer");
+    var manager = new AuditManager(publisher, mock(AuditScheduler.class),
+        mock(AuditProducerConfiguration.class), matrix, mock(AuditObjectFactory.class), usernames);
+    var selected = read(null, "ObjectUid01");
+    var unknown = read("other", null);
+    var mandatory = Audit.builder().auditScope(AuditScope.API).auditType(AuditType.SECURITY)
+        .createdBy("outside").data("{}").build();
+    manager.send(selected);
+    manager.send(read("outside", "ObjectUid01"));
+    manager.send(read("reviewer", "ObjectUid02"));
+    manager.send(unknown);
+    manager.send(mandatory);
+    verify(publisher).publish(selected);
+    verify(publisher).publish(unknown);
+    verify(publisher).publish(mandatory);
+    verifyNoMoreInteractions(publisher);
+    assertEquals("reviewer", selected.getCreatedBy());
+  }
+
+  private static Audit read(String actor, String uid) {
+    return Audit.builder().auditScope(AuditScope.API).auditType(AuditType.READ)
+        .createdBy(actor).uid(uid).data("{}").build();
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {";", " ", "sensitive-value", "ObjectUid01;;ObjectUid02"})
+  void invalidObjectSelectorsFailWithoutEcho(String raw) {
+    var config = mock(DhisConfigurationProvider.class);
+    when(config.getProperty(ConfigurationKey.AUDIT_SELECTION_OBJECTS)).thenReturn(raw);
+    var subject = new AuditMatrixConfigurer(config, new ArtemisConfigData());
+    var error = assertThrows(IllegalArgumentException.class,
+        () -> subject.selection(ConfigurationKey.AUDIT_SELECTION_OBJECTS));
+    assertEquals("Invalid audit subject or object selection", error.getMessage());
+  }
+
   private static AuditMatrixConfigurer matrix(String apiSelection) {
     var config = mock(DhisConfigurationProvider.class);
     when(config.isEnabled(ConfigurationKey.AUDIT_DATABASE)).thenReturn(true);

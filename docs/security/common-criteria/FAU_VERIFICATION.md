@@ -176,3 +176,27 @@ securityReviewRequiresAuthorityAndProjectsOnlySelectedFields on PostgreSQL
 and validatesAndBoundsSecurityRequestsWithoutCaching in standalone MockMvc.
 Production role approval, live interceptor behavior, direct database grants
 and evaluator readability remain separate evidence.
+
+## Optional read selection
+
+FAU_SEL.1.1-AC-001 uses AuditMatrixConfigurer.selection, AuditMatrix.excludesRead
+and AuditManager.send. Two optional dhis.conf properties apply after scope and
+type selection and username resolution. Set `audit.selection.subjects` to exact
+usernames and `audit.selection.objects` to DHIS2 object UIDs, separated by
+semicolons. Leave empty for unrestricted selection. Values within a list are
+alternatives. Both configured dimensions must match when known. Missing identity
+or UID never excludes an event on that dimension. Restart to apply.
+Only optional Artemis READ events are narrowed. SECURITY and independent
+canonical producers are unaffected. These attributes are provisional.
+
+[34 local cases](evidence/afta-selection-2026-12-19.json) include
+AuditMatrixLocalePolicyTest.optionalReadsMatchBothDimensionsAfterActorResolution
+and invalidObjectSelectorsFailWithoutEcho. Hosted execution remains outstanding.
+
+### Local Maven regression on 19 December
+
+The integration-test profile for dhis-test-integration and dependencies passed
+93 cases with zero failures and errors. AuditLogManagementPostgresTest ran 35,
+AuditIntegrityPostgresTest 21, AuditRepositoryTest 26 and PasswordRestorePostgresTest
+11. The two pre-existing disabled 200k insertion benchmarks were skipped.
+These results overlap the direct launcher runs above. No hosted run is implied.

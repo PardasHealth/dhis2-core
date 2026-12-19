@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-19",
+  "criteria": [
+    "FAU_SEL.1.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/AuditManager.java": "6f0b1989bf8c28238dfe3f740c9395a40cb7b755064c8e3c9e3721917b339397",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrix.java": "719ed353dc7682db59a7f3ae8054024a55e7011afae45679c7a22b96efbce6bc",
+    "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java": "956de64bfcb4983466b4132a66e4fcf3077d734e04e23f085e64c87bb18882d2",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/AuditManagerTest.java": "f48e6b5927a58bc68add24f14e9baf754589c4554e517f8c49e0039a93d73a88",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurerTest.java": "ebc09a9a624882e80d8b587c9a7f43d86399c7df5e7e5471a99476864ae7c4d6",
+    "dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixLocalePolicyTest.java": "d34f5cf3dfef414b87b2db038583ab7e9904e3e8851dbb1d074af73a24ca11f0",
+    "dhis-2/dhis-support/dhis-support-external/src/main/java/org/hisp/dhis/external/conf/ConfigurationKey.java": "8db05fcacd677409b3dcdf0183b78ed3fcad1a0891bdadb1e1a299d0b7cf1f6c"
+  },
+  "suites": [
+    {
+      "tests": 13,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "00fd372889d04a1a3ad02aad871191300587b2aaa59823bd695a1626193636bd",
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixConfigurerTest"
+    },
+    {
+      "tests": 20,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "00fd372889d04a1a3ad02aad871191300587b2aaa59823bd695a1626193636bd",
+      "class": "org.hisp.dhis.artemis.audit.configuration.AuditMatrixLocalePolicyTest"
+    },
+    {
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "00fd372889d04a1a3ad02aad871191300587b2aaa59823bd695a1626193636bd",
+      "class": "org.hisp.dhis.artemis.audit.AuditManagerTest"
+    }
+  ],
+  "environment": "Direct JUnit Platform, Java 21 release 17."
+}

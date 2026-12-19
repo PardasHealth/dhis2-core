@@ -12,20 +12,20 @@ AuditMatrixConfigurer selects event types by configured audit scope.
 
 Match the required subject/object/event selection attributes; scope/type selection alone does not prove all AFTA options.
 
-### FAU_SEL.1.1-AC-001 · HIGH · Partially Implemented
+### FAU_SEL.1.1-AC-001 · HIGH · Implemented
 
 Match the required subject/object/event selection attributes; scope/type selection alone does not prove all AFTA options.
 
 Selected Select events to audit control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Selection validation](../afta-fau-selection-2026-12-18.md) One read per scope and explicit disablement with sanitized diagnostics.
+[Subject and object selectors](../FAU_VERIFICATION.md#optional-read-selection) [Selection validation](../afta-fau-selection-2026-12-18.md) One read per scope and explicit disablement with sanitized diagnostics.
 
-- **Existing control** — AuditMatrixConfigurer scope and event type selection
-- **Remaining code** — Add subject and object filtering beyond scope and type.
-- **Missing local tests** — Verify combinations with subject and object criteria.
+- **Existing control** — AuditMatrix scope, event type and optional READ subject and object selectors.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for the selected READ filters and security bypass.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Confirm selected subject and object attributes.
-- **Implementation blocker** — The baseline has no selected attribute values.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

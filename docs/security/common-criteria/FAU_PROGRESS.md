@@ -2,14 +2,15 @@
 
 ## FAU implementation review · 19 December 2026
 
-72 of 79 HIGH criteria have an implemented application control. Seven have code
+73 of 79 HIGH criteria have an implemented application control. Six have code
 gaps. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.
 [AE-006 recovery](FAU_RELAY.md#ae-006-incident-recovery) shipped in 07360a8935.
 [AE-012](FAU_VERIFICATION.md#password-changes) passed 46 focused cases.
 [Common review](FAU_VERIFICATION.md#common-security-review) passed 35 PostgreSQL cases and one MockMvc test.
-Hosted CI returned no runs for 07360a8935 and c6de726ae6. Approval exists, settings access
+[Optional reads](FAU_VERIFICATION.md#optional-read-selection) passed 34 cases.
+Hosted CI returned no runs for 07360a8935, c6de726ae6 and b2e9f86249. Approval exists, settings access
 is unavailable. Compliance remains open. No MEDIUM or LOW FAU entries.
 
 ## 19 December 2026 · FAU only
@@ -37,7 +38,7 @@ evidence would leave mandatory behavior unverified.
 | 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 59 / 3 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
 | 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 2 / 1 | Verify time, type, subject and result against each generated record. |
 | 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 2 / 1 | Verify failed, automated and service identities independently of the recorder. |
-| 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 0 / 1 | Obtain selected attributes and test AuditMatrixConfigurer against the event inventory. |
+| 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 1 / 0 | Confirm attribute assignments and deployment policy. |
 | 4 | [FAU_SAR.1.1](requirements/FAU_SAR.1.1.md) Authorized review | 2 / 0 | Verify reviewer roles and retrieval for all selected records. |
 | 4 | [FAU_SAR.1.2](requirements/FAU_SAR.1.2.md) Readability | 1 / 0 | Verify field interpretation in the selected review interface. |
 | 4 | [FAU_SAR.2.1](requirements/FAU_SAR.2.1.md) Restricted review | 2 / 0 | Exercise denied API and database access with approved grants. |
@@ -69,8 +70,7 @@ remain open even where a local control passed.
 ## Outstanding implementation
 
 AE-003, AE-006 and AE-062 have incomplete producer coverage. GEN.1.2 and GEN.2.1
-AC-001 need failure and asynchronous actor mappings. SEL needs
-subject and object selection. STG.4.1 needs full-store handling beyond the relay.
+AC-001 need failure and asynchronous actor mappings. STG.4.1 needs full-store handling beyond the relay.
 Use the requirement links above for individual code and test gaps.
 
 ## Resume generation

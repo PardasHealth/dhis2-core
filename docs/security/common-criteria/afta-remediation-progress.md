@@ -2,14 +2,15 @@
 
 ## FAU implementation review · 19 December 2026
 
-72 of 79 HIGH criteria have an implemented application control. Seven have code
+73 of 79 HIGH criteria have an implemented application control. Six have code
 gaps. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.
 [AE-006 recovery](FAU_RELAY.md#ae-006-incident-recovery) shipped in 07360a8935.
 [AE-012](FAU_VERIFICATION.md#password-changes) passed 46 focused cases.
 [Common review](FAU_VERIFICATION.md#common-security-review) passed 35 PostgreSQL cases and one MockMvc test.
-Hosted CI returned no runs for 07360a8935 and c6de726ae6. Approval exists, settings access
+[Optional reads](FAU_VERIFICATION.md#optional-read-selection) passed 34 cases.
+Hosted CI returned no runs for 07360a8935, c6de726ae6 and b2e9f86249. Approval exists, settings access
 is unavailable. Compliance remains open. No MEDIUM or LOW FAU entries.
 
 ## 19 December 2026 · FAU only
