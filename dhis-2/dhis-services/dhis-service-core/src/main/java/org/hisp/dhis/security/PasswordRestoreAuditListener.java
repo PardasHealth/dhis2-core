@@ -119,11 +119,19 @@ public class PasswordRestoreAuditListener implements ApplicationListener<Passwor
     fields.put("occurredAt", occurredAt.toString());
     fields.put("stagedAt", Instant.ofEpochMilli(event.getTimestamp()).toString());
     fields.put("actor", "SYSTEM");
-    fields.put("initiatorVerified", false);
-    fields.put("operation", "INTERNAL_PASSWORD_RESTORE");
-    fields.put("restoreType", event.getRestoreType().name());
-    fields.put(
-        "targetSource", knownTarget ? "RESTORE_ARGUMENT_UID" : "UNRESOLVED_RESTORE_ARGUMENT");
+    boolean restore = event.getOperation() == PasswordRestoreEvent.Operation.INTERNAL_PASSWORD_RESTORE;
+    boolean metadata = event.getOperation() == PasswordRestoreEvent.Operation.METADATA_PASSWORD_CHANGE;
+    boolean knownActor = event.getActorUid() != null && !event.getActorUid().isBlank();
+    fields.put("initiatorVerified", knownActor && !metadata);
+    if (knownActor) {
+      fields.put("actorUid", event.getActorUid());
+      fields.put("actorSource", metadata ? "NATIVE_THREAD_UID_SNAPSHOT" : "VERIFIED_CURRENT_PASSWORD");
+    }
+    fields.put("operation", event.getOperation().name());
+    if (restore) fields.put("restoreType", event.getRestoreType().name());
+    fields.put("targetSource", restore
+        ? (knownTarget ? "RESTORE_ARGUMENT_UID" : "UNRESOLVED_RESTORE_ARGUMENT")
+        : (knownTarget ? "ACCOUNT_UID" : "UNRESOLVED_ACCOUNT"));
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
     fields.put("outcome", outcome);
     fields.put("completionScope", observed ? "ENCLOSING_SPRING_TRANSACTION" : "UNVERIFIED");
@@ -142,7 +150,11 @@ public class PasswordRestoreAuditListener implements ApplicationListener<Passwor
       attributes.put("eventId", eventId);
       attributes.put("recordId", recordId);
       attributes.put("outcome", outcome);
-      attributes.put("restoreType", event.getRestoreType().name());
+      if (!restore) {
+        attributes.put("operation", event.getOperation().name());
+      } else {
+        attributes.put("restoreType", event.getRestoreType().name());
+      }
       if (knownTarget) attributes.put("subjectUid", event.getSubjectUid());
       Audit audit =
           Audit.builder()

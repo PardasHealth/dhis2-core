@@ -20,6 +20,13 @@ Selected Search/filter audit records control. The remaining acceptance evidence 
 
 [Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
+- **Existing control** — Scoped query filters and deterministic audit paging
+- **Remaining code** — Implement remaining approved common trail filters.
+- **Missing local tests** — Exercise the cross-product of approved filters and sort orders.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm the selected filter and sort attributes.
+- **Implementation blocker** — Selection and common trail coverage are incomplete.
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.

@@ -125,6 +125,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @RequiredArgsConstructor
 public class MeController {
   @Nonnull private final ContextService contextService;
+  @Nonnull private final org.hisp.dhis.security.OperationalAudit audit;
   @Nonnull private final DhisConfigurationProvider config;
   @Nonnull private final UserService userService;
   @Nonnull private final UserControllerUtils userControllerUtils;
@@ -352,8 +353,12 @@ public class MeController {
 
     updatePassword(currentUser, newPassword);
     manager.update(currentUser);
-
-    userService.invalidateUserSessions(currentUser.getUsername());
+    // FAU_GEN.1.1-AC-012. The existing session invalidation must run even on audit failure.
+    try {
+      if (!currentUser.isExternalAuth()) audit.selfPasswordChanged(currentUser.getUid());
+    } finally {
+      userService.invalidateUserSessions(currentUser.getUsername());
+    }
   }
 
   @OpenApi.Document(group = OpenApi.Document.GROUP_MANAGE)

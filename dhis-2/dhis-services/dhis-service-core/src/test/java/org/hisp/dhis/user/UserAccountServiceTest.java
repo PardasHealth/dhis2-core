@@ -211,12 +211,14 @@ class UserAccountServiceTest {
     userAccountService.updateExpiredPassword("mia", "Old_pw1!", "New_pw1!");
 
     verify(userService).encodeAndSetPassword(user, "New_pw1!");
-    org.mockito.Mockito.verifyNoInteractions(audit);
+    verify(audit).expiredPasswordChanged("ExpiredUid1");
+    org.mockito.Mockito.verifyNoMoreInteractions(audit);
     verify(userService).updateUser(eq(user), any(SystemUser.class));
   }
 
   private User expiredPasswordUser() {
     User user = new User();
+    user.setUid("ExpiredUid1");
     user.setUsername("mia");
     user.setPassword("encoded-old");
     return user;

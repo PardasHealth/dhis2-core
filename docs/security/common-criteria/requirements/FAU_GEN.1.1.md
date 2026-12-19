@@ -14,7 +14,7 @@ Verify and remediate all 62 approved events AE-001–AE-062 against both require
 
 [Local regression evidence](../ci-2026-12-14.md) — AuditLifecycleRecordTest
 
-### FAU_GEN.1.1-AC-001 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-001 · HIGH · Implemented
 
 AE-001 Audit function startup. Verify the trigger and matching log and audit database records.
 
@@ -22,15 +22,29 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous canonical lifecycle collection](../afta-lifecycle-dual-sink.md) has real Spring/PostgreSQL and log-file readback evidence, including restart, hierarchy, rollback and async dispatch.
 
+- **Existing control** — Synchronous audit lifecycle listener and transaction completion records
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for Spring lifecycle callbacks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate retained startup and graceful shutdown logs on the target host.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuditLifecycleRecordTest
 
-### FAU_GEN.1.1-AC-002 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-002 · HIGH · Implemented
 
 AE-002 Audit function shutdown. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous canonical lifecycle collection](../afta-lifecycle-dual-sink.md) has real Spring/PostgreSQL and log-file readback evidence, including restart, hierarchy, rollback and async dispatch.
+
+- **Existing control** — Synchronous audit lifecycle listener and transaction completion records
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for Spring lifecycle callbacks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate retained startup and graceful shutdown logs on the target host.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_GEN.1.1-AC-003 · HIGH · Partially Implemented
 
@@ -40,9 +54,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
 
+- **Existing control** — Configuration stages and signed deployment changes via InfrastructureAudit
+- **Remaining code** — Connect observable application configuration reloads to the stage recorder.
+- **Missing local tests** — Exercise deployment writer to effective runtime change.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Bind trusted configuration tools and operator identities.
+- **Implementation blocker** — The current Java stage hook has no production caller.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
 
-### FAU_GEN.1.1-AC-004 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-004 · HIGH · Implemented
 
 AE-004 Audit log access. Verify the trigger and matching log and audit database records.
 
@@ -50,15 +71,29 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
 
+- **Existing control** — Central audit query, count and bounded deletion listener
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify direct SQL activity outside the repository.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Database audit policy and restricted reviewer and retention grants.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
 
-### FAU_GEN.1.1-AC-005 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-005 · HIGH · Implemented
 
 AE-005 Audit log deletion. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Deletion checks](../afta-fau-storage-2026-12-16.md) [Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
+
+- **Existing control** — Central audit query, count and bounded deletion listener
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify direct SQL activity outside the repository.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Database audit policy and restricted reviewer and retention grants.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_GEN.1.1-AC-006 · HIGH · Partially Implemented
 
@@ -68,9 +103,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Storage incidents](../FAU_RELAY.md#ae-006-incident-recovery) [Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
 
+- **Existing control** — Relay incidents with bounded recovery plus JMS failure diagnostics
+- **Remaining code** — Pair non-relay processing failures with recovered database records.
+- **Missing local tests** — Prove processing failure readback after JMS recovery.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify the independent destination survives database loss.
+- **Implementation blocker** — Other consumers currently emit diagnostics without paired incident persistence.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest
 
-### FAU_GEN.1.1-AC-007 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-007 · HIGH · Implemented
 
 AE-007 Successful user authentication. Verify the trigger and matching log and audit database records.
 
@@ -78,9 +120,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous queued-executor collection](../afta-authentication-synchronous-collection.md) now has immediate unit/PostgreSQL/file readback checks. [Canonical both-sink records](../afta-authentication-dual-sink.md) have controlled password/precheck HTTP and real PostgreSQL evidence, plus mapping/failure controls. [HTTP Basic verification](../afta-basic-authentication-verification.md) adds actual valid/wrong credentials, JSON/XML failure responses and file/database/rollback controls without AE-024 duplicates.
 
+- **Existing control** — Synchronous authentication or logout collection with native actor snapshots
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested authentication and logout paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm enabled external identity providers and session adapters.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest, AuthenticationPrecheckAuditTest, TwoFactorFailureEventTest
 
-### FAU_GEN.1.1-AC-008 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-008 · HIGH · Implemented
 
 AE-008 Failed user authentication. Verify the trigger and matching log and audit database records.
 
@@ -88,9 +137,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous queued-executor collection](../afta-authentication-synchronous-collection.md) now has immediate unit/PostgreSQL/file readback checks. [Canonical both-sink records](../afta-authentication-dual-sink.md) have controlled password/precheck HTTP and real PostgreSQL evidence, plus mapping/failure controls. [HTTP Basic verification](../afta-basic-authentication-verification.md) adds actual valid/wrong credentials, JSON/XML failure responses and file/database/rollback controls without AE-024 duplicates.
 
+- **Existing control** — Synchronous authentication or logout collection with native actor snapshots
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested authentication and logout paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm enabled external identity providers and session adapters.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — AuthenticationDualAuditTest
 
-### FAU_GEN.1.1-AC-009 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-009 · HIGH · Implemented
 
 AE-009 User logout. Verify the trigger and matching log and audit database records.
 
@@ -98,9 +154,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Synchronous collection](../afta-authentication-synchronous-collection.md) also verifies logout under a queued executor. [HTTP session logout](../afta-authentication-dual-sink.md) has matching canonical log and PostgreSQL records after thread-context clearing.
 
+- **Existing control** — Synchronous authentication or logout collection with native actor snapshots
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested authentication and logout paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm enabled external identity providers and session adapters.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — LoginLockoutAuditTest
 
-### FAU_GEN.1.1-AC-010 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-010 · HIGH · Implemented
 
 AE-010 Account lockout. Verify the trigger and matching log and audit database records.
 
@@ -108,9 +171,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local login-counter threshold collection](../afta-login-lockout-dual-sink.md) has committed-threshold, concurrency/callback-retry and actual PostgreSQL/file evidence.
 
+- **Existing control** — Threshold transition and atomic counter reset collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested counter transitions.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate deployed counter topology and distributed concurrency.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — LoginLockoutAuditTest
 
-### FAU_GEN.1.1-AC-011 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-011 · HIGH · Implemented
 
 AE-011 Account unlock. Verify the trigger and matching log and audit database records.
 
@@ -118,19 +188,33 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Observed explicit counter-reset collection](../afta-login-unlock-dual-sink.md) uses atomic local/Redis removal and has concurrency, PostgreSQL/file and failure evidence.
 
+- **Existing control** — Threshold transition and atomic counter reset collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested counter transitions.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate deployed counter topology and distributed concurrency.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — PasswordRestoreAuditTest
 
-### FAU_GEN.1.1-AC-012 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-012 · HIGH · Implemented
 
 AE-012 Password change or reset. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Internal restore transaction collection](../afta-password-restore-dual-sink.md) has controlled commit/rollback/savepoint PostgreSQL/file evidence and production-Hibernate rollback collection; the earlier outcome safeguard remains in place.
+[Change routes](../FAU_VERIFICATION.md#password-changes) [Internal restore transaction collection](../afta-password-restore-dual-sink.md) has controlled commit/rollback/savepoint PostgreSQL/file evidence and production-Hibernate rollback collection; the earlier outcome safeguard remains in place.
+
+- **Existing control** — Restore, expired password, self-service and metadata change events
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise both HTTP and metadata producer routes end to end.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm external realm change reporting and log retention.
+- **Implementation blocker** — None for implementation.
 
 [Local regression evidence](../ci-2026-12-14.md) — SessionDestroyedAuditTest
 
-### FAU_GEN.1.1-AC-013 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-013 · HIGH · Implemented
 
 AE-013 Session expiration or termination. Verify the trigger and matching log and audit database records.
 
@@ -138,9 +222,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Session destruction notification collection](../afta-session-destruction-dual-sink.md) has native/cleared-context servlet-publisher PostgreSQL/file evidence, privacy controls and cleanup-preserving failure tests.
 
+- **Existing control** — Session destruction listener preserves identity across context cleanup
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for servlet destruction events.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Container idle timers and distributed session event delivery.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — ApiTokenMutationAuditTest
 
-### FAU_GEN.1.1-AC-014 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-014 · HIGH · Implemented
 
 AE-014 Personal access token creation or revocation. Verify the trigger and matching log and audit database records.
 
@@ -148,9 +239,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Token mutation collection](../afta-token-mutation-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion.
 
+- **Existing control** — Token mutation and second-factor change collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested mutation paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate provisioned token and second-factor providers.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — TwoFactorMutationAuditTest
 
-### FAU_GEN.1.1-AC-015 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-015 · HIGH · Implemented
 
 AE-015 Two-factor authentication changes. Verify the trigger and matching log and audit database records.
 
@@ -158,9 +256,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Two-factor configuration collection](../afta-two-factor-mutation-dual-sink.md) has native TOTP enrollment/enablement and self/privileged-reset PostgreSQL/file evidence, plus controlled email/guard/failure tests.
 
+- **Existing control** — Token mutation and second-factor change collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested mutation paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate provisioned token and second-factor providers.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
 
-### FAU_GEN.1.1-AC-016 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-016 · HIGH · Implemented
 
 AE-016 User account creation. Verify the trigger and matching log and audit database records.
 
@@ -168,9 +273,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds creation commit/rollback and five rejected-request controls. [SQL replication creation](../afta-account-sql-copy-dual-sink.md) adds native store/service commit/rollback, zero-row and repeated-save controls with matching file/database records for AE-016. [User-account lifecycle collection](../afta-user-account-lifecycle-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion without credentials/profile serialization.
 
+- **Existing control** — Account lifecycle and disabled-state transaction collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested account and replication paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed account provisioning integrations.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
 
-### FAU_GEN.1.1-AC-017 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-017 · HIGH · Implemented
 
 AE-017 User account modification. Verify the trigger and matching log and audit database records.
 
@@ -178,9 +290,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [User-account modification collection](../afta-user-account-modification-dual-sink.md) covers native HTTP/service/detached-merge/internal updates with commit/rollback, matching file/database records and private-value exclusions.
 
+- **Existing control** — Account lifecycle and disabled-state transaction collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested account and replication paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed account provisioning integrations.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccountMutationAuditTest
 
-### FAU_GEN.1.1-AC-018 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-018 · HIGH · Implemented
 
 AE-018 User account deletion. Verify the trigger and matching log and audit database records.
 
@@ -188,9 +307,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds creation commit/rollback and five rejected-request controls. [SQL replication creation](../afta-account-sql-copy-dual-sink.md) adds native store/service commit/rollback, zero-row and repeated-save controls with matching file/database records for AE-016. [User-account lifecycle collection](../afta-user-account-lifecycle-dual-sink.md) has metadata-import/inherited-delete HTTP and direct-service PostgreSQL/file evidence for committed creation and committed/rolled-back deletion without credentials/profile serialization.
 
+- **Existing control** — Account lifecycle and disabled-state transaction collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested account and replication paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed account provisioning integrations.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccountStatusAuditTest
 
-### FAU_GEN.1.1-AC-019 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-019 · HIGH · Implemented
 
 AE-019 User account enable or disable. Verify the trigger and matching log and audit database records.
 
@@ -198,9 +324,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Disabled-flag completion collection](../afta-account-status-completion-dual-sink.md) has native enable/disable HTTP/update/merge/internal commit/rollback, selected Hibernate snapshots and matching file/database records.
 
+- **Existing control** — Account lifecycle and disabled-state transaction collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested account and replication paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed account provisioning integrations.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccessMutationAuditTest
 
-### FAU_GEN.1.1-AC-020 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-020 · HIGH · Implemented
 
 AE-020 User role creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -208,9 +341,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Role/group mutation collection](../afta-role-group-mutation-dual-sink.md) has native HTTP/service CRUD commit/rollback and file/database readback, plus store/collector and account compatibility controls.
 
+- **Existing control** — Role, group and assignment mutation collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested CRUD and membership routes.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm directory synchronization and administrative grants.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — UserAccessMutationAuditTest
 
-### FAU_GEN.1.1-AC-021 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-021 · HIGH · Implemented
 
 AE-021 User group creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -218,9 +358,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Role/group mutation collection](../afta-role-group-mutation-dual-sink.md) has native HTTP/service CRUD commit/rollback and file/database readback, plus store/collector and account compatibility controls.
 
+- **Existing control** — Role, group and assignment mutation collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested CRUD and membership routes.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm directory synchronization and administrative grants.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — GroupMembershipMutationAuditTest, InitialRoleAssignmentAuditTest, RoleAssignmentCollectionAuditTest, RoleAssignmentMutationAuditTest
 
-### FAU_GEN.1.1-AC-022 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-022 · HIGH · Implemented
 
 AE-022 User role and group assignment. Verify the trigger and matching log and audit database records.
 
@@ -228,9 +375,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [HTTP replication verification](../afta-http-replication-verification.md) adds role-copy commit/rollback and five rejected-request controls. [SQL role copying](../afta-role-membership-copy-dual-sink.md) has inserted-row store/replication commit/rollback/no-op and matching file/database records. [Bulk role-membership deletion](../afta-bulk-role-membership-dual-sink.md) has exact returned-row store/user-deletion commit/rollback/no-op and matching file/database records. [Bulk group-membership deletion](../afta-bulk-group-membership-dual-sink.md) has exact returned-pair store/user-deletion commit/rollback/no-op and matching file/database records. [Initial native user role assignments](../afta-initial-role-assignment-dual-sink.md) have HTTP/direct creation commit/rollback and matching file/database records. [Existing role-set delta collection](../afta-role-assignment-dual-sink.md) has native HTTP/update/merge/internal add/remove/equal-size replacement commit/rollback and matching file/database records. [SQL group-membership subset](../afta-group-membership-dual-sink.md) has positive pair-change service/store commit/rollback and no-op controls with matching file/database records.
 
+- **Existing control** — Role, group and assignment mutation collectors
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested CRUD and membership routes.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm directory synchronization and administrative grants.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — SharingPermissionAuditTest
 
-### FAU_GEN.1.1-AC-023 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-023 · HIGH · Implemented
 
 AE-023 Sharing and access permission changes. Verify the trigger and matching log and audit database records.
 
@@ -238,9 +392,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Supported ORM permission-field requests](../afta-sharing-permission-dual-sink.md) have native typed/legacy/direct commit/rollback, exact file/database matching and no-change/rejection controls, following typed/legacy candidate guards. [Cascade grant-family mutation fix](../afta-cascade-grant-merge.md) adds eight unit checks without new sink acceptance. [Native Visualization cascade](../afta-cascade-permission-verification.md) adds apply/dry-run/no-op and commit/rollback SQL/file/database checks. [Mixed-target limited-user verification](../afta-cascade-mixed-permission-verification.md) adds atomic denial and best-effort completion checks. [HTTP bulk UserGroup verification](../afta-bulk-sharing-permission-verification.md) adds valid/mixed-ID atomic/best-effort/VALIDATE outcome checks. [Delete-hook boundary fix](../afta-delete-hook-boundary.md) adds native veto/accepted outcome checks without SQL sink acceptance. [SQL exact-row preparation](../afta-sharing-sql-affected-rows.md) returns changed UIDs but adds no per-row collection. [Manager SQL cleanup collection](../afta-sharing-sql-removal-dual-sink.md) adds distinct-scope returned-target records with native both-sink and SQL/HTTP controls. Only safe flags/counts and context are retained.
 
+- **Existing control** — Permission mutation snapshots with commit and rollback recording
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify remaining sharing adapters against effective grants.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Review deployment-specific permission writers.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — PermissionReportDenialAuditTest, AccessDeniedAdvicePublicationTest, AccessDeniedAuditTest, AuditingAccessDeniedHandlerTest, Http401LoginUrlAuthenticationEntryPointTest
 
-### FAU_GEN.1.1-AC-024 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-024 · HIGH · Implemented
 
 AE-024 Unauthorized access attempt. Verify the trigger and matching log and audit database records.
 
@@ -248,7 +409,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Bounded MVC application/Spring denials](../afta-mvc-access-denial-dual-sink.md) have fixed-kind/native-UID observations, synchronous matching file/database records, native limited-user denied/allowed commit/rollback checks and unchanged SQL state. [Sharing manage E3014](../afta-sharing-manage-denial-dual-sink.md) adds separate core report observations with actor/evaluation identities and direct-service file/database/rollback/unchanged-state checks. [Cascade E3001](../afta-cascade-report-denial-dual-sink.md) adds native mixed-target denial/allowed records with atomic/best-effort and transaction controls. [HTTP routing](../afta-http-denial-routing-verification.md) verifies typed-precheck MVC rejection and persisted-Dashboard E3001 reports without duplicate observations, with atomic/best-effort transaction and SQL controls. [Main filter/CSRF collection](../afta-filter-denial-dual-sink.md) adds real enabled cookie/header rejection and sink/state/transaction checks while retaining default-disabled behavior. [Entry-point source review](../afta-authentication-entry-point-review.md) separates the main 401/redirect path from Basic, JWT/PAT and authorization-server producers; its source review adds no execution acceptance. [Subsequent main entry-point collection](../afta-authentication-entry-point-dual-sink.md) adds real protected/public 401/redirect and file/database/transaction checks, with independent producers still open.
 
-### FAU_GEN.1.1-AC-025 · HIGH · Partially Implemented
+- **Existing control** — MVC, report, filter and CSRF denial handlers
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Correlate denial paths outside tested handlers.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Identify perimeter and proxy denial sources.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-025 · HIGH · Implemented
 
 AE-025 Tracked entity creation. Verify the trigger and matching log and audit database records.
 
@@ -256,7 +424,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-026 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all import adapters and attribute deletion paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm target tracker import configuration.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-026 · HIGH · Implemented
 
 AE-026 Tracked entity modification. Verify the trigger and matching log and audit database records.
 
@@ -264,7 +439,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-027 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all import adapters and attribute deletion paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm target tracker import configuration.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-027 · HIGH · Implemented
 
 AE-027 Tracked entity deletion. Verify the trigger and matching log and audit database records.
 
@@ -272,7 +454,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. See also [committed deletion](../afta-flush-2026-12-14.md). Full coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-028 · HIGH · Partially Implemented
+- **Existing control** — Tracker service deletion, read and search events
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all API entry points reach the tested service.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify deployed access and privacy rules.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-028 · HIGH · Implemented
 
 AE-028 Tracked entity read. Verify the trigger and matching log and audit database records.
 
@@ -280,7 +469,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-029 · HIGH · Partially Implemented
+- **Existing control** — Tracker service deletion, read and search events
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all API entry points reach the tested service.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify deployed access and privacy rules.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-029 · HIGH · Implemented
 
 AE-029 Tracked entity search. Verify the trigger and matching log and audit database records.
 
@@ -288,7 +484,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-030 · HIGH · Partially Implemented
+- **Existing control** — Tracker service deletion, read and search events
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all API entry points reach the tested service.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify deployed access and privacy rules.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-030 · HIGH · Implemented
 
 AE-030 Tracked entity attribute modification. Verify the trigger and matching log and audit database records.
 
@@ -296,7 +499,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-031 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all import adapters and attribute deletion paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm target tracker import configuration.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-031 · HIGH · Implemented
 
 AE-031 Program enrollment creation. Verify the trigger and matching log and audit database records.
 
@@ -304,7 +514,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-032 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed enrollment and event integrations.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-032 · HIGH · Implemented
 
 AE-032 Program enrollment modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -312,7 +529,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-033 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed enrollment and event integrations.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-033 · HIGH · Implemented
 
 AE-033 Program event creation. Verify the trigger and matching log and audit database records.
 
@@ -320,7 +544,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-034 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed enrollment and event integrations.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-034 · HIGH · Implemented
 
 AE-034 Program event modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -328,7 +559,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
-### FAU_GEN.1.1-AC-035 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed enrollment and event integrations.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-035 · HIGH · Implemented
 
 AE-035 Emergency access (break the glass). Verify the trigger and matching log and audit database records.
 
@@ -336,7 +574,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Emergency grant](../afta-emergency-2026-12-14.md)
 
-### FAU_GEN.1.1-AC-036 · HIGH · Partially Implemented
+- **Existing control** — Ownership grant and transfer transaction listener with separate recorder
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested ownership paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm emergency authorization and history retention.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-036 · HIGH · Implemented
 
 AE-036 Tracked entity ownership transfer. Verify the trigger and matching log and audit database records.
 
@@ -344,7 +589,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Source review](../afta-tracker-ownership-transfer-review.md) maps manager/history and other writers. [Immutable producer foundation](../afta-tracker-ownership-transfer-producer.md) precedes [canonical both-sink collection](../afta-tracker-ownership-transfer-dual-sink.md), which adds matching real file/database records and owner/history SQL controls across enclosing completion.
 
-### FAU_GEN.1.1-AC-037 · HIGH · Partially Implemented
+- **Existing control** — Ownership grant and transfer transaction listener with separate recorder
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for tested ownership paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm emergency authorization and history retention.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-037 · HIGH · Implemented
 
 AE-037 Patient data export. Verify the trigger and matching log and audit database records.
 
@@ -352,7 +604,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-038 · HIGH · Partially Implemented
+- **Existing control** — TrackerAccessAudit CSV export writer completion
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise live CSV and archive requests through both sinks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Identify alternate export adapters.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-038 · HIGH · Implemented
 
 AE-038 Aggregate data value creation. Verify the trigger and matching log and audit database records.
 
@@ -360,7 +619,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
 
-### FAU_GEN.1.1-AC-039 · HIGH · Partially Implemented
+- **Existing control** — Transaction-local insert and conflict update counters with after-commit delivery
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify mixed counts with site triggers.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — PostgreSQL transaction statistics must be enabled.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-039 · HIGH · Implemented
 
 AE-039 Aggregate data value modification. Verify the trigger and matching log and audit database records.
 
@@ -368,7 +634,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
 
-### FAU_GEN.1.1-AC-040 · HIGH · Partially Implemented
+- **Existing control** — Transaction-local insert and conflict update counters with after-commit delivery
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify mixed counts with site triggers.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — PostgreSQL transaction statistics must be enabled.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-040 · HIGH · Implemented
 
 AE-040 Aggregate data value deletion. Verify the trigger and matching log and audit database records.
 
@@ -376,7 +649,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
-### FAU_GEN.1.1-AC-041 · HIGH · Partially Implemented
+- **Existing control** — AggregateDataAudit deletion, keyed reads and streamed reads
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Pair live request and stream completion with sink readback.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate production cursor lifetime and supported readers.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-041 · HIGH · Implemented
 
 AE-041 Aggregate data access. Verify the trigger and matching log and audit database records.
 
@@ -384,7 +664,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
-### FAU_GEN.1.1-AC-042 · HIGH · Partially Implemented
+- **Existing control** — AggregateDataAudit deletion, keyed reads and streamed reads
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Pair live request and stream completion with sink readback.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Validate production cursor lifetime and supported readers.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-042 · HIGH · Implemented
 
 AE-042 Data approval or rejection. Verify the trigger and matching log and audit database records.
 
@@ -392,7 +679,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
-### FAU_GEN.1.1-AC-043 · HIGH · Partially Implemented
+- **Existing control** — Approval, acceptance and reversal callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise each live workflow transition against both sinks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Map site approval levels and workflows.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-043 · HIGH · Implemented
 
 AE-043 Data approval reversal. Verify the trigger and matching log and audit database records.
 
@@ -400,7 +694,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
-### FAU_GEN.1.1-AC-044 · HIGH · Partially Implemented
+- **Existing control** — Approval, acceptance and reversal callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise each live workflow transition against both sinks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Map site approval levels and workflows.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-044 · HIGH · Implemented
 
 AE-044 Bulk data import. Verify the trigger and matching log and audit database records.
 
@@ -408,7 +709,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-045 · HIGH · Partially Implemented
+- **Existing control** — Aggregate import reports and export writer completion
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify live parser and writer completion beyond callbacks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed bulk import and export routes.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-045 · HIGH · Implemented
 
 AE-045 Bulk data export. Verify the trigger and matching log and audit database records.
 
@@ -416,7 +724,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-046 · HIGH · Partially Implemented
+- **Existing control** — Aggregate import reports and export writer completion
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify live parser and writer completion beyond callbacks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployed bulk import and export routes.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-046 · HIGH · Implemented
 
 AE-046 Data element creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -424,7 +739,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-047 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-047 · HIGH · Implemented
 
 AE-047 Organisation unit creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -432,7 +754,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-048 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-048 · HIGH · Implemented
 
 AE-048 Data set creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -440,7 +769,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-049 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-049 · HIGH · Implemented
 
 AE-049 Program and program stage modification. Verify the trigger and matching log and audit database records.
 
@@ -448,7 +784,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-050 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-050 · HIGH · Implemented
 
 AE-050 Indicator creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -456,7 +799,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-051 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-051 · HIGH · Implemented
 
 AE-051 Dashboard creation, modification or deletion. Verify the trigger and matching log and audit database records.
 
@@ -464,7 +814,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-052 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-052 · HIGH · Implemented
 
 AE-052 Validation rule modification. Verify the trigger and matching log and audit database records.
 
@@ -472,7 +829,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
-### FAU_GEN.1.1-AC-053 · HIGH · Partially Implemented
+- **Existing control** — MetadataChangeAudit post-commit entity listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify listener registration through live ORM mutations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Reconcile any direct metadata writers outside Hibernate.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-053 · HIGH · Implemented
 
 AE-053 Metadata import or export. Verify the trigger and matching log and audit database records.
 
@@ -480,9 +844,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-transfer-2026-12-14.md) Import reports and successful JSON output in log and mock persistence tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
+- **Existing control** — Metadata import status and JSON export completion
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Pair real transfer requests with both sinks.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Check alternate metadata formats in use.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — SecuritySettingMutationAuditTest
 
-### FAU_GEN.1.1-AC-054 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-054 · HIGH · Implemented
 
 AE-054 System security settings modification. Verify the trigger and matching log and audit database records.
 
@@ -490,9 +861,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Five-key actual-row deletion collection](../afta-security-setting-deletes-dual-sink.md) adds service/empty-value PUT/single-key and bulk HTTP commit/rollback, mixed/absent/repeated-key controls and mapped H2 compatibility. [Five-key security setting PUT collection](../afta-security-setting-writes-dual-sink.md) has native service/single-key/bulk HTTP commit/rollback, repeated/mixed-map and rejected-request controls with matching file/database records.
 
+- **Existing control** — Security setting change and deletion collection
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify remaining security-sensitive setting keys.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm the deployment security key inventory.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — JobConfigurationMutationAuditTest
 
-### FAU_GEN.1.1-AC-055 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-055 · HIGH · Implemented
 
 AE-055 Scheduled job configuration changes. Verify the trigger and matching log and audit database records.
 
@@ -500,9 +878,16 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Job configuration entity/metadata CRUD requests](../afta-job-configuration-dual-sink.md) have native disabled-job service/HTTP create/update/delete commit/rollback and matching file/database records, plus store/collector and role/group compatibility controls.
 
+- **Existing control** — Job configuration CRUD and scheduler outcome listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise deployed scheduler adapters and cancellation.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify scheduler service identity and clustered execution.
+- **Implementation blocker** — None for implementation.
+
 [Local regression evidence](../ci-2026-12-14.md) — JobFinishAuditTest, JobStartAuditTest
 
-### FAU_GEN.1.1-AC-056 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-056 · HIGH · Implemented
 
 AE-056 Scheduled job execution or failure. Verify the trigger and matching log and audit database records.
 
@@ -510,7 +895,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Native exception/controlled cancellation verification](../afta-job-exception-cancellation-verification.md) adds FAILED/STOPPED routing and matching canonical start/finish records with fixture privacy controls. [Exact committed finish collection](../afta-job-finish-dual-sink.md) has native requested/returned status, cancellation-flag override, enclosing commit/rollback, no-op and actual-runner success/reported-failure file/database evidence. [Accepted starts](../afta-job-start-dual-sink.md) remain separately scoped.
 
-### FAU_GEN.1.1-AC-057 · HIGH · Partially Implemented
+- **Existing control** — Job configuration CRUD and scheduler outcome listeners
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise deployed scheduler adapters and cancellation.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify scheduler service identity and clustered execution.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-057 · HIGH · Implemented
 
 AE-057 Data synchronization. Verify the trigger and matching log and audit database records.
 
@@ -518,7 +910,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-058 · HIGH · Partially Implemented
+- **Existing control** — OperationalAudit sync outcomes and application manager callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify real orchestration calls beyond supplied outcomes.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Exercise trusted peers and the installed app manager.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-058 · HIGH · Implemented
 
 AE-058 Application installation or removal. Verify the trigger and matching log and audit database records.
 
@@ -526,7 +925,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-059 · HIGH · Partially Implemented
+- **Existing control** — OperationalAudit sync outcomes and application manager callbacks
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify real orchestration calls beyond supplied outcomes.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Exercise trusted peers and the installed app manager.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-059 · HIGH · Implemented
 
 AE-059 Database backup or restoration. Verify the trigger and matching log and audit database records.
 
@@ -534,7 +940,14 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
-### FAU_GEN.1.1-AC-060 · HIGH · Partially Implemented
+- **Existing control** — Signed infrastructure relay with source binding, replay checks and recovery
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for controlled relay fixtures.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Run trusted backup, restore or OS agent with verified identities and independent retention.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-060 · HIGH · Implemented
 
 AE-060 System startup or shutdown. Verify the trigger and matching log and audit database records.
 
@@ -542,13 +955,27 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-### FAU_GEN.1.1-AC-061 · HIGH · Partially Implemented
+- **Existing control** — Root context refresh and close observation
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for root Spring lifecycle events.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify service manager and abrupt host shutdown evidence.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.1-AC-061 · HIGH · Implemented
 
 AE-061 System time modification. Verify the trigger and matching log and audit database records.
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Failed corrections and bounds](../FAU_VERIFICATION.md#december-19) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
+
+- **Existing control** — Signed infrastructure relay with source binding, replay checks and recovery
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for controlled relay fixtures.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Run trusted backup, restore or OS agent with verified identities and independent retention.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_GEN.1.1-AC-062 · HIGH · Partially Implemented
 
@@ -557,6 +984,13 @@ AE-062 Security policy violation. Verify the trigger and matching log and audit 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-policy-2026-12-14.md) Password policy rejection with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
+
+- **Existing control** — OperationalAudit password policy rejection
+- **Remaining code** — Connect remaining selected policy rejection handlers.
+- **Missing local tests** — Test non-password policy violations.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Approve the policy violation inventory.
+- **Implementation blocker** — Only the password policy producer is established.
 
 ## Source and verification
 

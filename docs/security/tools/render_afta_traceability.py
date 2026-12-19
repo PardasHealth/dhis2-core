@@ -162,6 +162,11 @@ def criterion_pages(rows):
     with (OUTPUT / 'acceptance.csv').open() as source:
         criteria = list(csv.DictReader(source))
     fau = [c for c in criteria if c['requirement'].startswith('FAU_')]
+    with (OUTPUT / 'evidence/fau-verification.csv').open() as source:
+        coverage = list(csv.DictReader(source))
+    by_id = {entry['id']: entry for entry in coverage}
+    require(len(coverage) == len(by_id) == len(fau) and
+            set(by_id) == {c['id'] for c in fau}, 'Missing or duplicate FAU verification entry')
     if fau and all(c['priority'] == 'HIGH' for c in fau):
         backlog.extend([f"FAU has {len(fau)} HIGH criteria and no MEDIUM or LOW deferrals.", ""])
     checks = {}
@@ -220,6 +225,19 @@ def criterion_pages(rows):
                 local((OUTPUT / target).relative_to(ROOT))
             lines.extend([f"### {cid} · {priority} · {status}", '', c['criterion'], '',
                           c['rationale'], '', trace.replace('](', '](../'), ''])
+            if cid in by_id:
+                detail = by_id[cid]
+                require(all(value and value.strip() for value in detail.values()), cid)
+                require((status == 'Implemented') == detail['remaining_code'].startswith('None identified'),
+                        f'Implementation status conflicts with remaining work for {cid}')
+                lines.extend([
+                    f"- **Existing control** — {detail['implementation']}",
+                    f"- **Remaining code** — {detail['remaining_code']}",
+                    f"- **Missing local tests** — {detail['missing_local_tests']}",
+                    "- **Hosted CI** — No verified security workflow run on the delivery SHA. "
+                    "[Access limitation](../ci-2026-12-14.md).",
+                    f"- **External evidence** — {detail['external_evidence']}",
+                    f"- **Implementation blocker** — {detail['implementation_blocker']}", ''])
         lines.extend(['## Source and verification', '',
                       'The following references are candidates or boundaries until verified. '
                       'Unlinked methods, tests, configuration and deployment evidence remain open.', ''])

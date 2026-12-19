@@ -34,15 +34,34 @@ import lombok.Getter;
 import org.hisp.dhis.user.RestoreType;
 import org.springframework.context.ApplicationEvent;
 
-/** A validated internal restore staged for a transaction; contains no proof or credentials. */
+/** A validated internal restore or expired-password change staged for a transaction; contains no proof or credentials. */
 @Getter
 public class PasswordRestoreEvent extends ApplicationEvent {
   private final String subjectUid;
   private final RestoreType restoreType;
 
+  // FAU_GEN.1.1-AC-012. The recorder and the subject of an administrative change differ.
+  public enum Operation {
+    INTERNAL_PASSWORD_RESTORE, EXPIRED_PASSWORD_CHANGE, SELF_PASSWORD_CHANGE, METADATA_PASSWORD_CHANGE
+  }
+
+  private final Operation operation;
+  private final String actorUid;
+
+  PasswordRestoreEvent(Object owner, String uid, Operation operation, String actorUid) {
+    super(owner);
+    if (operation == Operation.INTERNAL_PASSWORD_RESTORE) throw new IllegalArgumentException();
+    this.operation = Objects.requireNonNull(operation);
+    this.subjectUid = uid;
+    this.actorUid = actorUid;
+    this.restoreType = null;
+  }
+
   public PasswordRestoreEvent(Object owner, String subjectUid, RestoreType restoreType) {
     super(owner);
     this.subjectUid = subjectUid;
     this.restoreType = Objects.requireNonNull(restoreType);
+    this.operation = Operation.INTERNAL_PASSWORD_RESTORE;
+    this.actorUid = null;
   }
 }

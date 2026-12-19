@@ -184,6 +184,60 @@ class PasswordRestorePostgresTest {
     assertBoth("COMMITTED", 1, proof);
   }
 
+  // FAU_GEN.1.1-AC-012
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+  void expiredChangeRecordsVerifiedUidAfterCompletion(boolean rollback) throws Exception {
+    var audit = new org.hisp.dhis.security.OperationalAudit(
+        context, context.getBean(SecurityAuditPersistence.class),
+        context.getBean(DhisConfigurationProvider.class), mapper);
+    transaction().executeWithoutResult(status -> {
+      audit.expiredPasswordChanged("ExpiredUid1");
+      assertTrue(records().isEmpty());
+      assertTrue(capture.messages.isEmpty());
+      if (rollback) status.setRollbackOnly();
+    });
+    var rows = records();
+    assertEquals(1, rows.size());
+    var row = rows.get(0);
+    assertEquals("SYSTEM", row.getCreatedBy());
+    var data = mapper.readTree(row.getData());
+    assertEquals("EXPIRED_PASSWORD_CHANGE", data.get("operation").asText());
+    assertEquals("ExpiredUid1", data.get("actorUid").asText());
+    assertEquals("ExpiredUid1", data.get("subjectUid").asText());
+    assertTrue(data.get("initiatorVerified").asBoolean());
+    assertFalse(data.has("restoreType"));
+    assertEquals(rollback ? "ROLLED_BACK" : "COMMITTED", data.get("outcome").asText());
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + row.getData()), Files.readAllLines(logFile));
+  }
+
+  @Test
+  void passwordChangeRoutesKeepSubjectSeparateFromUnresolvedActor() throws Exception {
+    var audit = new org.hisp.dhis.security.OperationalAudit(
+        context, context.getBean(SecurityAuditPersistence.class),
+        context.getBean(DhisConfigurationProvider.class), mapper);
+    audit.selfPasswordChanged("SelfUser123");
+    transaction().executeWithoutResult(status -> audit.metadataPasswordChanged("OtherUsr123"));
+    var rows = records();
+    assertEquals(2, rows.size());
+    var lines = Files.readAllLines(logFile);
+    for (var row : rows) {
+      var data = mapper.readTree(row.getData());
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      if (data.get("subjectUid").asText().equals("SelfUser123")) {
+        assertEquals("SELF_PASSWORD_CHANGE", data.get("operation").asText());
+        assertEquals("SelfUser123", data.get("actorUid").asText());
+        assertEquals("TRANSACTION_UNVERIFIED", data.get("outcome").asText());
+      } else {
+        assertEquals("OtherUsr123", data.get("subjectUid").asText());
+        assertEquals("METADATA_PASSWORD_CHANGE", data.get("operation").asText());
+        assertFalse(data.has("actorUid"));
+        assertFalse(data.get("initiatorVerified").asBoolean());
+        assertEquals("COMMITTED", data.get("outcome").asText());
+      }
+    }
+  }
+
   @Test
   void rollbackPreservesTargetAndRecordsARolledBackAttempt() throws Exception {
     var proof = proof(org.hisp.dhis.user.RestoreType.RECOVER_PASSWORD);

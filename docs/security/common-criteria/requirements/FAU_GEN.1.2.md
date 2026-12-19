@@ -20,7 +20,14 @@ Selected Audit record fields control. The remaining acceptance evidence is essen
 
 [Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
-### FAU_GEN.1.2-AC-002 · HIGH · Partially Implemented
+- **Existing control** — Structured event fields and UTC outcomes across collectors
+- **Remaining code** — Fill missing failure record mappings with AE-006 integration.
+- **Missing local tests** — Complete the field-by-event matrix for background, failure and administrative paths.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm selected event-specific subject fields.
+- **Implementation blocker** — Non-relay incidents lack paired structured records.
+
+### FAU_GEN.1.2-AC-002 · HIGH · Implemented
 
 Record emergency access type, time and enclosing outcome.
 
@@ -28,13 +35,27 @@ Emergency grants must be attributable and distinguish rollback from commit.
 
 [Emergency grant](../afta-emergency-2026-12-14.md)
 
-### FAU_GEN.1.2-AC-003 · HIGH · Partially Implemented
+- **Existing control** — Emergency grant time, outcome and actor UID separate from recorder
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for grant commit and rollback.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm deployment identity mapping for emergency operators.
+- **Implementation blocker** — None for implementation.
+
+### FAU_GEN.1.2-AC-003 · HIGH · Implemented
 
 Reject non-text JMS actor values before collection and preserve text usernames.
 
 Numeric or Boolean coercion can assign a false identity.
 
 [Actor validation](../afta-actor-2026-12-14.md)
+
+- **Existing control** — Typed JMS actor deserialization preserves numeric-looking usernames
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for text and non-text deserialization.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify broker trust, replay and dead-letter policy.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

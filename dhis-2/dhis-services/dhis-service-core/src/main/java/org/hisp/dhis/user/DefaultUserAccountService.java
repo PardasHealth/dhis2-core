@@ -263,7 +263,8 @@ public class DefaultUserAccountService implements UserAccountService {
     userService.encodeAndSetPassword(user, newPassword);
     userService.updateUser(user, new SystemUser());
 
-    log.info("Expired password updated for user: {}", user.getUsername());
+    // FAU_GEN.1.1-AC-012. Publish only the UID while the transaction is active.
+    audit.expiredPasswordChanged(user.getUid());
   }
 
   /** Rejects a new password that is equal to the username or fails the password policy. */

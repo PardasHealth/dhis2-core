@@ -20,6 +20,13 @@ Selected Select events to audit control. The remaining acceptance evidence is es
 
 [Selection validation](../afta-fau-selection-2026-12-18.md) One read per scope and explicit disablement with sanitized diagnostics.
 
+- **Existing control** — AuditMatrixConfigurer scope and event type selection
+- **Remaining code** — Add subject and object filtering beyond scope and type.
+- **Missing local tests** — Verify combinations with subject and object criteria.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Confirm selected subject and object attributes.
+- **Implementation blocker** — The baseline has no selected attribute values.
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.

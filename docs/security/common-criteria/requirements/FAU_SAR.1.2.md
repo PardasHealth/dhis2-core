@@ -18,7 +18,14 @@ Confirm the AFTA readability requirement and demonstrate reviewer interpretation
 
 Selected Understand audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
+[Review projection](../afta-audit-review-paging.md)
 
+- **Existing control** — Structured audit records and tracked-entity review projection
+- **Remaining code** — Expose missing event fields in the authorized common review projection.
+- **Missing local tests** — Verify required field interpretation through the reviewer interface.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Obtain evaluator readability criteria and reviewer interpretation.
+- **Implementation blocker** — Depends on common trail review coverage.
 
 ## Source and verification
 

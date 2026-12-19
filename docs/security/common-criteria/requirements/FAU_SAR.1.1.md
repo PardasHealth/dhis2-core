@@ -20,13 +20,27 @@ Selected Read audit records control. The remaining acceptance evidence is essent
 
 [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
-### FAU_SAR.1.1-AC-002 · HIGH · Partially Implemented
+- **Existing control** — Reviewer-scoped tracker, changelog and approval queries
+- **Remaining code** — Provide authorized retrieval for uncovered security event types.
+- **Missing local tests** — Demonstrate authorized access to the full selected event inventory.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Approve reviewer roles and direct grants.
+- **Implementation blocker** — Coverage of the common security trail is incomplete.
+
+### FAU_SAR.1.1-AC-002 · HIGH · Implemented
 
 Apply paging to readable tracked-entity audit records.
 
 Hidden entries must not displace authorized records.
 
 [Implementation and local tests](../afta-review-2026-12-14.md)
+
+- **Existing control** — Shared readableQuery applies visibility before paging and count
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for readable page and count fixtures.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Verify deployed tracker sharing and reviewer assignments.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

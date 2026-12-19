@@ -80,6 +80,26 @@ public class OperationalAudit implements ApplicationListener<ApplicationContextE
     write("AE-058", "APP_REMOVE", removed ? "REMOVED" : "NOT_REMOVED");
   }
 
+  // FAU_GEN.1.1-AC-012
+  public void expiredPasswordChanged(String subjectUid) {
+    context.publishEvent(new PasswordRestoreEvent(context, subjectUid,
+        PasswordRestoreEvent.Operation.EXPIRED_PASSWORD_CHANGE, subjectUid));
+  }
+
+  public void selfPasswordChanged(String subjectUid) {
+    context.publishEvent(new PasswordRestoreEvent(context, subjectUid,
+        PasswordRestoreEvent.Operation.SELF_PASSWORD_CHANGE, subjectUid));
+  }
+
+  public void metadataPasswordChanged(String subjectUid) {
+    var auth = SecurityContextHolder.getContext().getAuthentication();
+    String actor = auth != null && auth.isAuthenticated()
+        && !(auth instanceof AnonymousAuthenticationToken)
+        && auth.getPrincipal() instanceof UserDetails caller ? caller.getUid() : null;
+    context.publishEvent(new PasswordRestoreEvent(context, subjectUid,
+        PasswordRestoreEvent.Operation.METADATA_PASSWORD_CHANGE, actor));
+  }
+
   // FAU_GEN.1.1-AC-062. Exclude rejected credentials and validation messages.
   public void passwordPolicyDenied() {
     write("AE-062", "PASSWORD_POLICY", "DENIED");

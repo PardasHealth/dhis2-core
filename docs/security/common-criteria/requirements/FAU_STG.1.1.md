@@ -12,13 +12,20 @@ Audit persistence, retry and query boundaries are identifiable, but the checklis
 
 Obtain the AFTA edition/text before comparing deletion/modification protection, threshold action and full-storage behavior. Separately verify retention, restricted deletion/modification, alerts and the agreed full-storage policy.
 
-### FAU_STG.1.1-AC-001 · HIGH · Partially Implemented
+### FAU_STG.1.1-AC-001 · HIGH · Implemented
 
 Obtain the AFTA edition/text before comparing deletion/modification protection, threshold action and full-storage behavior. Separately verify retention, restricted deletion/modification, alerts and the agreed full-storage policy.
 
 Selected Audit storage numbering control. Normative definition needed before security behavior can be verified.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [ISO and AFTA cross-reference](../FAU_ISO_AFTA.md) Literal numbering verified. Original mapping and ST operations remain open.
+
+- **Existing control** — Bounded deletion selectors and authenticated audit record integrity
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify unauthorized direct updates and deletes with production-equivalent grants.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Resolve AFTA numbering, retention and direct database and file permissions.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

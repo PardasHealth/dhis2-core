@@ -136,3 +136,19 @@ published activities. This is complementary evidence, not one end-to-end test.
 isolated PostgreSQL 17 cluster. Writer A reported one insert and no updates.
 Writer B reported one insert and one conflict update. Its rollback left only
 the first writer's value. This test does not execute the application service.
+
+## Password changes
+
+FAU_GEN.1.1-AC-012 now covers DefaultUserAccountService.updateExpiredPassword,
+MeController.changePassword and UserObjectBundleHook.postUpdate. OperationalAudit
+publishes a UID-only event to PasswordRestoreAuditListener. It keeps existing
+restore semantics and distinguishes a verified current password from a metadata
+actor snapshot. Missing metadata callers are never inferred from the subject.
+Without a transaction the outcome remains TRANSACTION_UNVERIFIED.
+
+[Source and suite hashes](evidence/afta-password-changes-2026-12-19.json)
+record 35 service, listener and hook cases plus 11 PostgreSQL cases.
+UserAccountServiceTest checks publication. PasswordRestorePostgresTest checks
+commit, rollback, self-service and unresolved metadata actor readback in both
+destinations. MeController compiled separately. The producer HTTP request and
+metadata import were not exercised end to end by these 46 cases.

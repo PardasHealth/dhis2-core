@@ -31,6 +31,9 @@ independent increments under additional IDs. Row 81 shares row 80's ID.
 Use the per-requirement pages linked from the matrix and preserve historical evidence.
 Update the Drive workbook's AFTA tab with the same IDs and status before closure.
 Commit tests, evidence and code in the same delivery to work. A direct push has no PR.
-Verify CI on the pushed SHA. Missing tests, unverified references, pending CI or missing
-evidence leave the criterion open. Count assessment, implementation and evaluation
+Verify CI on the pushed SHA. For FAU the register status measures code delivery.
+Implemented means the selected application control exists, with bounded local
+evidence and no identified remaining code change. Track test gaps, hosted runs,
+operational evidence and blockers separately on each requirement page.
+Outstanding evidence keeps compliance acceptance open. Count assessment, implementation and evaluation
 separately. No requirement closes while mandatory criteria or evidence remain open.

@@ -1,11 +1,22 @@
 # Resume on work · 19 December 2026
 
+## FAU implementation review · 19 December 2026
+
+68 of 79 HIGH criteria have an implemented application control. Eleven have code
+gaps. [Acceptance](acceptance.csv) records implementation separately from
+[verification gaps](evidence/fau-verification.csv). Requirement pages join
+both by permanent ID. The original worksheet assessment is unchanged.
+[AE-006 recovery](FAU_RELAY.md#ae-006-incident-recovery) shipped in 07360a8935.
+[AE-012](FAU_VERIFICATION.md#password-changes) passed 46 focused cases.
+Hosted CI returned no runs for 07360a8935. Approval exists, settings access
+is unavailable. Compliance remains open. No MEDIUM or LOW FAU entries.
+
 ## 19 December 2026 · FAU only
 
 [Local evidence](FAU_VERIFICATION.md#december-19) covers 34 PostgreSQL tests and
 five producer tests, including failed clock corrections. GitHub listed no runs
 for d99f22b841, 80c3afd7a0 or 06e8adb2ba. Settings require an authenticated administrator.
-Review [legacy receipts](FAU_RELAY.md#upgrading-timestamp-only-receipts) before rollout. Continue live producer checks. All 79 HIGH entries remain partial.
+Review [legacy receipts](FAU_RELAY.md#upgrading-timestamp-only-receipts) before rollout. Continue live producer checks. Historical counts below precede the implementation review.
 
 ## 18 December 2026 · FAU only
 

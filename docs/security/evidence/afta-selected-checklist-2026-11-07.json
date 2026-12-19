@@ -937,21 +937,21 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PasswordRestoreEvent.java",
       "symbol": "public class PasswordRestoreEvent extends ApplicationEvent",
       "line": 39,
-      "source_sha256": "2155e66129f05e0cdebd781179c47d05c3d0a1b0ce616b50e6f65724620fae40"
+      "source_sha256": "fbdfb2c4342766ffe6df7770091de1c0e812d714ad5e955a0a1c1205247b2764"
     },
     "passwordrestoresink": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PasswordRestoreAuditListener.java",
       "symbol": "public void onApplicationEvent(PasswordRestoreEvent event)",
       "line": 68,
-      "source_sha256": "1deb480c8fa1ca073664964508c8c22875501e97e7257eb55d2656be68753b19"
+      "source_sha256": "f375e3df84c1b4c8878c334fc6db839a85a6f266e55d29d991495a3898345b7d"
     },
     "passwordrestorecompletion": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/PasswordRestoreAuditListener.java",
       "symbol": "public void afterCompletion(int status)",
       "line": 90,
-      "source_sha256": "1deb480c8fa1ca073664964508c8c22875501e97e7257eb55d2656be68753b19"
+      "source_sha256": "f375e3df84c1b4c8878c334fc6db839a85a6f266e55d29d991495a3898345b7d"
     },
     "sessiondestroysink": {
       "repository": "core",

@@ -20,6 +20,13 @@ Selected Audit storage numbering control. Normative definition needed before sec
 
 [Policy and concurrency](../FAU_VERIFICATION.md#december-19) [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [ISO and AFTA cross-reference](../FAU_ISO_AFTA.md) Literal numbering verified. Original mapping and ST operations remain open.
 
+- **Existing control** — Relay STOP and BUFFER policies, durable retry and explicit holds
+- **Remaining code** — Extend failure response beyond the trusted relay to uncovered writers.
+- **Missing local tests** — Exercise non-relay full-store paths and independent delivery.
+- **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
+- **External evidence** — Approve guarded operations and validate independent storage.
+- **Implementation blocker** — Relay policy does not cover all synchronous writers.
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.

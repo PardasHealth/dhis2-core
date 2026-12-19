@@ -80,6 +80,7 @@ public class UserObjectBundleHook extends AbstractObjectBundleHook<User> {
   private final UserSettingsService userSettingsService;
 
   private final DhisConfigurationProvider dhisConfig;
+  private final org.hisp.dhis.security.OperationalAudit audit;
 
   @Override
   public void validate(User user, ObjectBundle bundle, Consumer<ErrorReport> addReports) {
@@ -218,6 +219,8 @@ public class UserObjectBundleHook extends AbstractObjectBundleHook<User> {
         persistedUser.clearInvitation();
       }
       getSession().update(persistedUser);
+      // FAU_GEN.1.1-AC-012
+      if (!persistedUser.isExternalAuth()) audit.metadataPasswordChanged(persistedUser.getUid());
     }
 
     updateUserSettings(persistedUser);
