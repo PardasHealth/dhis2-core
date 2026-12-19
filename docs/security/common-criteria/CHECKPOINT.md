@@ -2,11 +2,10 @@
 
 ## 19 December 2026 · FAU only
 
-[Metadata and storage](FAU_VERIFICATION.md#december-19) passed 28 PostgreSQL and
-five producer cases. The 79 HIGH entries remain partial. Continue paired
-readback for export, bulk transfer, synchronization, application lifecycle and
-policy violations. GitHub listed no runs for d99f22b841. The settings page
-required sign-in and the connector cannot enable Actions.
+[Local evidence](FAU_VERIFICATION.md#december-19) covers 32 PostgreSQL tests and
+five producer tests, including failed clock corrections. GitHub listed no runs
+for d99f22b841 or 80c3afd7a0. Settings require an authenticated administrator.
+Continue with live producer coverage and recovery. All 79 HIGH entries remain partial.
 
 ## 18 December 2026 · FAU only
 

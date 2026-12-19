@@ -350,7 +350,7 @@ AE-037 Patient data export. Verify the trigger and matching log and audit databa
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. Native paired readback and CI remain open.
+[Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-038 · HIGH · Partially Implemented
 
@@ -406,7 +406,7 @@ AE-044 Bulk data import. Verify the trigger and matching log and audit database 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. Native paired readback and CI remain open.
+[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-045 · HIGH · Partially Implemented
 
@@ -414,7 +414,7 @@ AE-045 Bulk data export. Verify the trigger and matching log and audit database 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. Native paired readback and CI remain open.
+[Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-046 · HIGH · Partially Implemented
 
@@ -516,7 +516,7 @@ AE-057 Data synchronization. Verify the trigger and matching log and audit datab
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-058 · HIGH · Partially Implemented
 
@@ -524,7 +524,7 @@ AE-058 Application installation or removal. Verify the trigger and matching log 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-059 · HIGH · Partially Implemented
 
@@ -540,7 +540,7 @@ AE-060 System startup or shutdown. Verify the trigger and matching log and audit
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. Native paired readback and CI remain open.
+[Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ### FAU_GEN.1.1-AC-061 · HIGH · Partially Implemented
 
@@ -548,7 +548,7 @@ AE-061 System time modification. Verify the trigger and matching log and audit d
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
+[Trusted relay](../FAU_RELAY.md) [Failed corrections and bounds](../FAU_VERIFICATION.md#december-19) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
 ### FAU_GEN.1.1-AC-062 · HIGH · Partially Implemented
 
@@ -556,7 +556,7 @@ AE-062 Security policy violation. Verify the trigger and matching log and audit 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-policy-2026-12-14.md) Password policy rejection with log and mock persistence. Native paired readback and CI remain open.
+[Local evidence](../afta-policy-2026-12-14.md) Password policy rejection with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
 ## Source and verification
 

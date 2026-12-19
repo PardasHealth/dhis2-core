@@ -4,7 +4,7 @@
 
 ## December 19
 
-[Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 28 passing
+[Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 32 passing
 AuditLogManagementPostgresTest cases. The direct JUnit run used the verified
 temporary Commons IO dependency from the paging run.
 
@@ -23,6 +23,20 @@ temporary Commons IO dependency from the paging run.
   audit_event.publication_lock, contention rejection, retry and the queue limit.
   The process lock serializes threads before they open the POSIX lock file.
   Separate processes continue to use POSIX locks. Busy producers must retry.
+
+* FAU_GEN.1.1-AC-037 maps to TrackerAccessAudit.recordExport in
+  patientExportReachesFileAndDatabase. AC-044 and AC-045 map to AggregateDataAudit
+  recordImport and recordExport in bulkTransferReachesFileAndDatabase. The fixture
+  calls package-private methods reflectively for each report status and dry-run
+  flag. These cases verify writer reports without claiming client receipt.
+* AC-057, AC-058, AC-060 and AC-062 map to OperationalAudit in
+  operationalOutcomesReachFileAndDatabase. It refreshes and closes a real Spring
+  root context, supplies sync and app outcomes and invokes the denial callback.
+  The fixture distinguishes absent context identity from a request UID.
+* AC-061 maps to InfrastructureAudit.verify in failedClockCorrectionsAreNeverRoutine.
+  At a configured 2000 ms threshold, a failed zero change and successful 2000 ms
+  change reach both destinations. A successful 1999 ms change is routine.
+  Both out-of-range clock values are rejected before collection.
 
 ## December 16
 

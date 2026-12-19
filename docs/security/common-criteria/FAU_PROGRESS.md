@@ -2,11 +2,10 @@
 
 ## 19 December 2026 · FAU only
 
-[Metadata and storage](FAU_VERIFICATION.md#december-19) passed 28 PostgreSQL and
-five producer cases. The 79 HIGH entries remain partial. Continue paired
-readback for export, bulk transfer, synchronization, application lifecycle and
-policy violations. GitHub listed no runs for d99f22b841. The settings page
-required sign-in and the connector cannot enable Actions.
+[Local evidence](FAU_VERIFICATION.md#december-19) covers 32 PostgreSQL tests and
+five producer tests, including failed clock corrections. GitHub listed no runs
+for d99f22b841 or 80c3afd7a0. Settings require an authenticated administrator.
+Continue with live producer coverage and recovery. All 79 HIGH entries remain partial.
 
 ## 18 December 2026 · FAU only
 
@@ -55,6 +54,36 @@ set comprises 49 unit and 62 PostgreSQL tests. Prior dated records are
 preserved. Formal source decisions, live triggers and operational evidence
 remain open even where a local control passed.
 
+## Remaining verification by event
+
+Each number below is the suffix of FAU_GEN.1.1-AC. The linked
+[criterion entries](requirements/FAU_GEN.1.1.md) retain the individual evidence.
+Hosted CI is outstanding for every group. These are verification boundaries,
+not claims that every route lacks an implementation.
+
+| Suffix | Remaining check |
+| --- | --- |
+| 001–002, 060 | Verify deployed start, shutdown drain and interrupted delivery. |
+| 003, 059, 061 | Exercise trusted deployment writers, restore reconciliation and real host attribution. |
+| 004–005 | Exercise direct grants and every reviewer and retention route. |
+| 006 | Inject simultaneous destination loss and verify independent alerts and recovery. |
+| 007–009, 013, 024 | Compare enabled providers, session termination and independent denial handlers for duplicates and missing actors. |
+| 010–012, 014–015 | Verify alternate administrative, token, recovery and second-factor paths against the same committed outcomes. |
+| 016–023, 054–055 | Compare direct, bulk and asynchronous administrative changes with native actor snapshots. |
+| 025–034 | Verify import, deletion, read and search entry points beyond the tested service and import fixtures. |
+| 035–036 | Verify emergency grant and ownership transaction outcomes through each caller. |
+| 037, 044–045, 053 | Correlate writer or importer completion with both destinations through live requests. |
+| 038–043 | Verify actual mutation, streaming and approval triggers with target database statistics and rollback. |
+| 046–052 | Exercise registered Hibernate listeners through live CRUD transactions. |
+| 056–058 | Verify scheduler, remote synchronization and app manager outcomes outside callback fixtures. |
+| 062 | Check independent policy denials beyond password rejection. |
+
+For both GEN field and identity requirements, AC-002 needs emergency caller
+verification and AC-003 needs broker-path validation of text and non-text actors.
+For both SAR review AC-002 entries, verify visibility, count and page boundaries
+with deployed authorization. AC-001 gaps for all eleven supporting requirements
+are in the matrix above.
+
 ## Resume generation
 
 Use [acceptance.csv](acceptance.csv) for stable IDs and [the trace register](afta-requirement-traceability.csv)
@@ -68,4 +97,4 @@ the existing switches, transaction outcomes and shared security persistence.
   Verify statistics and additional database triggers on each target environment.
 * AE-059 and AE-061 have a signed collector. Verify actual backup, restore and clock agents.
   Application startup and clock sampling do not establish those actions.
-* Verify [hosted runs](ci-2026-12-14.md) for each pushed SHA. Keep Actions settings unchanged.
+* Verify [hosted runs](ci-2026-12-14.md) for each pushed SHA. Enable Actions when settings access permits.

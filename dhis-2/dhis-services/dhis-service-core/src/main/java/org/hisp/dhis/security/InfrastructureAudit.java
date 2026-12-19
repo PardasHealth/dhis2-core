@@ -349,13 +349,17 @@ public class InfrastructureAudit {
         if (!f[8].equals("-") || !f[9].equals("-")) {
           long before = Long.parseLong(f[8]);
           long after = Long.parseLong(f[9]);
+          require(before >= 0 && before <= 253402300799999L);
+          require(after >= 0 && after <= 253402300799999L);
           long delta = Math.subtractExact(Math.max(before, after), Math.min(before, after));
           fields.put("previousTime", Instant.ofEpochMilli(before).toString());
           fields.put("newTime", Instant.ofEpochMilli(after).toString());
           fields.put("adjustmentMillis", delta);
           long minimum = Long.parseLong(config.getProperty("clockMinimumMillis", "1000"));
           require(minimum > 0);
-          if (operation.equals("CORRECTION") && delta < minimum) fields.put("routine", true);
+          if (operation.equals("CORRECTION") && outcome.equals("COMPLETED") && delta < minimum) {
+            fields.put("routine", true);
+          }
         } else require(!operation.equals("CORRECTION"));
       }
       default -> throw new IllegalArgumentException("Unauthorized source");

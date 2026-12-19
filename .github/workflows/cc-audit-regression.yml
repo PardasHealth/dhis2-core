@@ -173,6 +173,10 @@ jobs:
                   for method, minimum in {
                       "metadataCallbacksReachFileAndDatabase": 8,
                       "metadataTransferReportsReachFileAndDatabase": 1,
+                      "operationalOutcomesReachFileAndDatabase": 1,
+                      "bulkTransferReachesFileAndDatabase": 1,
+                      "patientExportReachesFileAndDatabase": 1,
+                      "failedClockCorrectionsAreNeverRoutine": 1,
                       "fullStoragePreservesAndRecoversWithoutConcurrentDuplication": 1,
                   }.items():
                       if sum(case.startswith(method) for case in passed) < minimum:

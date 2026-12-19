@@ -55,6 +55,9 @@ import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.AuditLogRecordListener;
 import org.hisp.dhis.security.InfrastructureAudit;
 import org.hisp.dhis.security.MetadataChangeAudit;
+import org.hisp.dhis.security.OperationalAudit;
+import org.hisp.dhis.datavalue.AggregateDataAudit;
+import org.hisp.dhis.tracker.audit.TrackerAccessAudit;
 import org.hisp.dhis.security.SecurityAuditPersistence;
 import org.hisp.dhis.common.IdentifiableObject;
 import org.hibernate.persister.entity.EntityPersister;
@@ -131,7 +134,13 @@ class AuditLogManagementPostgresTest {
         new ClassPathResource("org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
             .getContentAsString(StandardCharsets.UTF_8));
     repository = new JdbcAuditRepository(jdbc, mapper);
-    logger = (Logger) LogManager.getLogger(test.getTags().contains("metadata") ? MetadataChangeAudit.class : test.getTags().contains("relay") ? InfrastructureAudit.class : AuditLogRecordListener.class);
+    Class<?> producer = AuditLogRecordListener.class;
+    if (test.getTags().contains("relay")) producer = InfrastructureAudit.class;
+    if (test.getTags().contains("metadata")) producer = MetadataChangeAudit.class;
+    if (test.getTags().contains("operations")) producer = OperationalAudit.class;
+    if (test.getTags().contains("transfer")) producer = AggregateDataAudit.class;
+    if (test.getTags().contains("patient")) producer = TrackerAccessAudit.class;
+    logger = (Logger) LogManager.getLogger(producer);
     var configuration = logger.getContext().getConfiguration();
     original = configuration.getLoggers().get(logger.getName());
     var isolated =
@@ -321,6 +330,34 @@ class AuditLogManagementPostgresTest {
       assertEquals("agent" + row.getCode().substring(3), data.path("service").asText());
       if (data.path("operation").asText().equals("CORRECTION"))
         assertEquals(1000, data.path("adjustmentMillis").asLong());
+    }
+  }
+
+  @Tag("relay")
+  @Test
+  void failedClockCorrectionsAreNeverRoutine() throws Exception {
+    var settings = relayConfig();
+    settings.setProperty("clockMinimumMillis", "2000");
+    submit("061", "CORRECTION|FAILED|TIMEOUT|5000|5000");
+    submit("061", "CORRECTION|COMPLETED|NONE|5000|6999");
+    submit("061", "CORRECTION|COMPLETED|NONE|5000|3000");
+    submit("061", "MANUAL|COMPLETED|NONE|-1|0");
+    submit("061", "MANUAL|COMPLETED|NONE|0|253402300800000");
+    relay().drain(settings);
+    var expected = new java.util.HashSet<>(Set.of("FAILED/TIMEOUT/0", "COMPLETED/NONE/2000"));
+    var lines = Files.readAllLines(logFile);
+    for (var row : repository.query(AuditQuery.builder().build())) {
+      assertEquals("AE-061", row.getCode());
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      var data = mapper.readTree(row.getData());
+      assertTrue(expected.remove(data.get("outcome").asText() + "/"
+          + data.get("failureCategory").asText() + "/" + data.get("adjustmentMillis").asText()));
+    }
+    assertTrue(expected.isEmpty());
+    try (var rejected = Files.list(logDirectory.resolve("rejected"));
+        var ignored = Files.list(logDirectory.resolve("ignored"))) {
+      assertEquals(2, rejected.count());
+      assertEquals(1, ignored.count());
     }
   }
 
@@ -674,16 +711,8 @@ class AuditLogManagementPostgresTest {
 
   private void assertMetadataRecords(String code, String target, Set<String> expected)
       throws Exception {
-    var lines = Files.readAllLines(logFile);
-    var rows = repository.query(AuditQuery.builder().build());
-    assertEquals(expected.size(), rows.size());
-    assertEquals(rows.size(), lines.size());
-    var ids = new java.util.HashSet<String>();
-    for (var row : rows) {
-      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+    for (var row : pairedRows(expected.size())) {
       var fields = mapper.readTree(row.getData());
-      assertTrue(ids.add(row.getUid()));
-      assertEquals(row.getUid(), fields.get("recordId").asText());
       assertEquals(code, row.getCode());
       assertEquals(code, fields.get("eventId").asText());
       assertEquals(target, fields.get("target").asText());
@@ -695,6 +724,117 @@ class AuditLogManagementPostgresTest {
       assertTrue(expected.remove(fields.get("operation").asText() + "/" + fields.get("outcome").asText()));
     }
     assertTrue(expected.isEmpty());
+  }
+
+  // FAU_GEN.1.1-AC-057, FAU_GEN.1.1-AC-058, FAU_GEN.1.1-AC-060, FAU_GEN.1.1-AC-062
+  @Test
+  @Tag("operations")
+  void operationalOutcomesReachFileAndDatabase() throws Exception {
+    var expected = new java.util.HashSet<String>();
+    try (var root = context(true)) {
+      root.register(OperationalAudit.class);
+      root.refresh();
+      expected.add("AE-060/CONTEXT_REFRESHED/OBSERVED");
+      var collector = root.getBean(OperationalAudit.class);
+      actor();
+      for (var status : org.hisp.dhis.dxf2.importsummary.ImportStatus.values()) {
+        collector.push(status);
+        expected.add("AE-057/DATA_VALUE_PUSH/" + status.name());
+      }
+      collector.push(null);
+      expected.add("AE-057/DATA_VALUE_PUSH/NO_RESPONSE");
+      for (var status : org.hisp.dhis.feedback.Status.values()) {
+        collector.pull(status);
+        expected.add("AE-057/METADATA_PULL/" + status.name());
+      }
+      collector.pull(null);
+      expected.add("AE-057/METADATA_PULL/NO_REPORT");
+      for (var status : org.hisp.dhis.appmanager.AppStatus.values()) {
+        collector.installation(status);
+        expected.add("AE-058/APP_INSTALL/" + status.name());
+      }
+      collector.removal(true);
+      collector.removal(false);
+      expected.add("AE-058/APP_REMOVE/REMOVED");
+      expected.add("AE-058/APP_REMOVE/NOT_REMOVED");
+      collector.passwordPolicyDenied();
+      expected.add("AE-062/PASSWORD_POLICY/DENIED");
+      org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+    expected.add("AE-060/CONTEXT_CLOSING/OBSERVED");
+    for (var row : pairedRows(expected.size())) {
+      var fields = mapper.readTree(row.getData());
+      assertEquals("SYSTEM", row.getCreatedBy());
+      if (row.getCode().equals("AE-060")) {
+        assertFalse(fields.has("actorUid"));
+      } else {
+        assertEquals("Reader12345", fields.get("actorUid").asText());
+      }
+      assertTrue(expected.remove(row.getCode() + "/" + fields.get("operation").asText()
+          + "/" + fields.get("outcome").asText()));
+    }
+    assertTrue(expected.isEmpty());
+  }
+
+  // FAU_GEN.1.1-AC-037
+  @Test
+  @Tag("patient")
+  void patientExportReachesFileAndDatabase() throws Exception {
+    new TrackerAccessAudit(context.getBean(DhisConfigurationProvider.class), mapper,
+        context.getBean(SecurityAuditPersistence.class)).recordExport("audit-reader", 3);
+    var row = pairedRows(1).get(0);
+    var fields = mapper.readTree(row.getData());
+    assertEquals("AE-037", row.getCode());
+    assertEquals("audit-reader", row.getCreatedBy());
+    assertEquals("audit-reader", fields.get("actor").asText());
+    assertEquals(3, fields.get("batchSize").asInt());
+    assertEquals("WRITTEN", fields.get("outcome").asText());
+    assertEquals("EXPORT", fields.get("operation").asText());
+  }
+
+  // FAU_GEN.1.1-AC-044, FAU_GEN.1.1-AC-045
+  @Test
+  @Tag("transfer")
+  void bulkTransferReachesFileAndDatabase() throws Exception {
+    actor();
+    var collector = new AggregateDataAudit(context.getBean(DhisConfigurationProvider.class),
+        mapper, context.getBean(SecurityAuditPersistence.class));
+    var expected = new java.util.HashSet<String>();
+    for (var status : org.hisp.dhis.dxf2.importsummary.ImportStatus.values()) {
+      for (boolean dryRun : List.of(true, false)) {
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+            collector, "recordImport", status, dryRun);
+        expected.add("AE-044/IMPORT/" + status.name() + "/" + dryRun);
+      }
+    }
+    org.springframework.test.util.ReflectionTestUtils.invokeMethod(collector, "recordExport");
+    expected.add("AE-045/EXPORT/WRITTEN/absent");
+    for (var row : pairedRows(expected.size())) {
+      var fields = mapper.readTree(row.getData());
+      assertEquals("audit-reader", row.getCreatedBy());
+      assertEquals("audit-reader", fields.get("actor").asText());
+      assertEquals("DATA_VALUE_SET", fields.get("target").asText());
+      assertTrue(expected.remove(row.getCode() + "/" + fields.get("operation").asText()
+          + "/" + fields.get("outcome").asText() + "/" + fields.path("dryRun").asText("absent")));
+    }
+    assertTrue(expected.isEmpty());
+  }
+
+  private List<Audit> pairedRows(int count) throws Exception {
+    var lines = Files.readAllLines(logFile);
+    var rows = repository.query(AuditQuery.builder().build());
+    assertEquals(count, rows.size());
+    assertEquals(count, lines.size());
+    var ids = new java.util.HashSet<String>();
+    for (var row : rows) {
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      var fields = mapper.readTree(row.getData());
+      assertTrue(ids.add(row.getUid()));
+      assertEquals(row.getUid(), fields.get("recordId").asText());
+      assertEquals(row.getCode(), fields.get("eventId").asText());
+      java.time.Instant.parse(fields.get("occurredAt").asText());
+    }
+    return rows;
   }
 
   private void actor() {
