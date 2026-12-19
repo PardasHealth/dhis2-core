@@ -73,6 +73,19 @@ public class AuditQuery {
   /** This narrows the search by filtering records base on the values of {@link AuditAttributes} */
   @Builder.Default private AuditAttributes auditAttributes = new AuditAttributes();
 
+  /** Read-only cursor over the selected security trail, newest inserted record first. */
+  private ReviewPage reviewPage;
+
+  public record ReviewPage(Long beforeId, int limit, String recorder) {
+    public ReviewPage {
+      if (limit < 1 || limit > 100 || (beforeId != null && beforeId <= 0)
+          || (recorder != null && (recorder.isBlank() || recorder.length() > 255
+              || recorder.chars().anyMatch(Character::isISOControl)))) {
+        throw new IllegalArgumentException("Invalid audit review page");
+      }
+    }
+  }
+
   /** From/To dates to query from. */
   private Range range;
 

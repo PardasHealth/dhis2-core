@@ -940,6 +940,51 @@ class AuditLogManagementPostgresTest {
                 .authenticated(principal, null, List.of()));
   }
 
+  // FAU_SAR.1.1-AC-001, FAU_SAR.1.2-AC-001, FAU_SAR.2.1-AC-001, FAU_SAR.3.1-AC-001.
+  @Test
+  void securityReviewRequiresAuthorityAndProjectsOnlySelectedFields() throws Exception {
+    var review = new SecurityAuditReview(context.getBean(AuditService.class), mapper);
+    actor();
+    assertThrows(org.springframework.security.access.AccessDeniedException.class,
+        () -> review.read(null, null, null, null, null, 50));
+    assertTrue(records().isEmpty());
+    var security = org.springframework.security.core.context.SecurityContextHolder.getContext();
+    security.setAuthentication(org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+        .authenticated(security.getAuthentication().getPrincipal(), null,
+            List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ALL"))));
+    var from = java.time.Instant.parse("2026-01-01T00:00:00Z");
+    var until = from.plusSeconds(60);
+    seed();
+    for (String code : List.of("AE-001", "AE-062", "AE-063", "AE-062")) {
+      repository.save(Audit.builder().auditScope(AuditScope.API).auditType(AuditType.SECURITY)
+          .createdAt(java.time.LocalDateTime.ofInstant(from, java.time.ZoneOffset.UTC))
+          .createdBy("fixture").klass("fixture").uid(java.util.UUID.randomUUID().toString())
+          .code(code).data("""
+              {"outcome":"FAILED","operation":"POLICY","actorUid":"ActorUid123",
+               "subjectUid":"Subject1234","details":"private-fixture"}
+              """).build());
+    }
+    var first = review.read(null, "fixture", from, until, null, 2);
+    assertEquals(List.of("AE-062", "AE-062"), first.stream().map(SecurityAuditReview.Entry::event).toList());
+    assertTrue(first.get(0).id() > first.get(1).id());
+    var entry = first.get(0);
+    assertEquals("FAILED", entry.outcome());
+    assertEquals("POLICY", entry.operation());
+    assertEquals("ActorUid123", entry.actorUid());
+    assertEquals("Subject1234", entry.subjectUid());
+    assertEquals(from, entry.time());
+    assertFalse(mapper.copy().findAndRegisterModules().writeValueAsString(first).contains("private-fixture"));
+    assertEquals("AE-001", review.read(null, "fixture", from, until, first.get(1).id(), 2).get(0).event());
+    assertEquals(2, review.read("AE-062", "fixture", from, until, null, 100).size());
+    assertTrue(review.read(null, "fixture", from.minusSeconds(1), from, null, 1).isEmpty());
+    assertTrue(review.read(null, "unknown", from, until, null, 1).isEmpty());
+    assertThrows(IllegalArgumentException.class, () -> review.read("AE-063", null, null, null, null, 1));
+    assertThrows(IllegalArgumentException.class, () -> review.read(null, null, from, from, null, 1));
+    assertThrows(IllegalArgumentException.class, () -> review.read(null, null, null, null, null, 101));
+    assertThrows(IllegalArgumentException.class, () -> review.read(null, null, null, null, 0L, 1));
+    assertEquals(5, records().size());
+  }
+
   private Audit seed() {
     Audit audit =
         Audit.builder()

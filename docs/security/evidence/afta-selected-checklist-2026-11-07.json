@@ -53,16 +53,16 @@
     "auditquery": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
-      "line": 233,
+      "line": 234,
       "symbol": "public List<Audit> query(",
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditdelete": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
       "line": 165,
       "symbol": "public void delete(AuditQuery",
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditselection": {
       "repository": "core",
@@ -515,16 +515,16 @@
     "auditintegritywrite": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
-      "line": 408,
+      "line": 424,
       "symbol": "private MapSqlParameterSource buildParameterSource(",
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditintegrityread": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
-      "line": 464,
+      "line": 480,
       "symbol": "private StoredRecord verifyStoredRecord(",
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditmonotonic": {
       "repository": "core",
@@ -607,15 +607,15 @@
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
       "symbol": "private static byte[] compress(",
-      "line": 504,
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "line": 520,
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditcodecdecompress": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
       "symbol": "private static String decompress(",
-      "line": 536,
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "line": 552,
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "securetokencharacters": {
       "repository": "core",
@@ -845,8 +845,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java",
       "symbol": "private void deletionResult(",
-      "line": 292,
-      "source_sha256": "28b3d0ae8c247e14698e72496beca798d6e2850f8c6e1aa000957d2bb615b3be"
+      "line": 297,
+      "source_sha256": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3"
     },
     "auditprocessingfailure": {
       "repository": "core",

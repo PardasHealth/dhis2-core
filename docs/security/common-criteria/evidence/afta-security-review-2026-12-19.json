@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-19",
+  "criteria": [
+    "FAU_SAR.1.1-AC-001",
+    "FAU_SAR.1.2-AC-001",
+    "FAU_SAR.2.1-AC-001",
+    "FAU_SAR.3.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/audit/AuditQuery.java": "31a25791bc2d9c32df2e3f88f7cfda138c89d96a8bb0fb398b38b2cef692eec8",
+    "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/JdbcAuditRepository.java": "373cb654a1d43495d27dc574395f1bd5d5d916b1205864c952006140406183b3",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "e239880a41fb3825c1e064f943aa5cf1a13465eeecfa14ff5315be3631b846bd",
+    "dhis-2/dhis-support/dhis-support-audit/src/main/java/org/hisp/dhis/audit/SecurityAuditReview.java": "942336da817fcd4b4da5041790b79584f4d93234db8deab863d1703c09d21616",
+    "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/controller/SecurityAuditReviewController.java": "5a99dfd6ad09e33fa587ae90751e49f210a003915a48aad003cff74797dc17b4",
+    "dhis-2/dhis-web-api/src/test/java/org/hisp/dhis/webapi/controller/SecurityAuditReviewControllerTest.java": "22fcf2b27f6ce2f57278ef9778733354ddaa45c96df13f344ba85e7b685d9060"
+  },
+  "suites": [
+    {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "4c6a7a2e1b730e1641f2a1ed4813f800a39d334466a4c4e9dde08914ba2b920e",
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "3f472430b69ec94645a9bc5d5aa168570f3c072b703c0ad852bb0ed5c35650ab",
+      "class": "org.hisp.dhis.webapi.controller.SecurityAuditReviewControllerTest"
+    }
+  ],
+  "environment": "Java 21 release 17. Standalone Spring MVC with mocked service and separate PostgreSQL repository integration."
+}

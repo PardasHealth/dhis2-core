@@ -152,3 +152,27 @@ UserAccountServiceTest checks publication. PasswordRestorePostgresTest checks
 commit, rollback, self-service and unresolved metadata actor readback in both
 destinations. MeController compiled separately. The producer HTTP request and
 metadata import were not exercised end to end by these 46 cases.
+
+## Common security review
+
+FAU_SAR.1.1, 1.2, 2.1 and 3.1 AC-001 use SecurityAuditReviewController.read,
+SecurityAuditReview.read and JdbcAuditRepository.queryRecords. The provisional
+review role is ALL, consistent with the existing security administration route.
+The service also checks authentication and authority before repository access.
+The ordinary read observer and enabled integrity checks remain in the path.
+
+Request `GET /api/audits/security?event=AE-004&from=2026-01-01T00:00:00Z&limit=50`.
+Optional exact recorder and event filters combine with inclusive from and
+exclusive until (requires from). The result is a no-store JSON array ordered by
+descending audit ID. Supply the last id as beforeId for the next page. The
+default limit is 50, maximum 100. Invalid filters return 400. Only SECURITY
+records coded AE-001 through AE-062 qualify. Time is UTC. Recorder is the
+stored createdBy. Actor and subject UIDs, operation and outcome may be absent
+on older events. Never infer the initiator from the recorder. Raw data and
+arbitrary attributes are excluded.
+
+[Verification](evidence/afta-security-review-2026-12-19.json) includes
+securityReviewRequiresAuthorityAndProjectsOnlySelectedFields on PostgreSQL
+and validatesAndBoundsSecurityRequestsWithoutCaching in standalone MockMvc.
+Production role approval, live interceptor behavior, direct database grants
+and evaluator readability remain separate evidence.

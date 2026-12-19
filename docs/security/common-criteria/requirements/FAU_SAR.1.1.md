@@ -12,20 +12,20 @@ JdbcAuditRepository.query provides a record retrieval path. Tracked-entity audit
 
 Identify authorized reviewer roles and prove all selected records can be retrieved through authorized interfaces.
 
-### FAU_SAR.1.1-AC-001 · HIGH · Partially Implemented
+### FAU_SAR.1.1-AC-001 · HIGH · Implemented
 
 Identify authorized reviewer roles and prove all selected records can be retrieved through authorized interfaces.
 
 Selected Read audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Common security review](../FAU_VERIFICATION.md#common-security-review) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
-- **Existing control** — Reviewer-scoped tracker, changelog and approval queries
-- **Remaining code** — Provide authorized retrieval for uncovered security event types.
-- **Missing local tests** — Demonstrate authorized access to the full selected event inventory.
+- **Existing control** — SecurityAuditReview restricts the 62-code trail to ALL and audits the read.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify all producer formats in a full application HTTP run.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Approve reviewer roles and direct grants.
-- **Implementation blocker** — Coverage of the common security trail is incomplete.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_SAR.1.1-AC-002 · HIGH · Implemented
 

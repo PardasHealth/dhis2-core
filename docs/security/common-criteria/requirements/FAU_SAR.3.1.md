@@ -12,20 +12,20 @@ JdbcAuditRepository builds audit queries and parameterized filters. Tracked-enti
 
 Specify the selected filter/sort criteria and demonstrate each combination and access restriction.
 
-### FAU_SAR.3.1-AC-001 · HIGH · Partially Implemented
+### FAU_SAR.3.1-AC-001 · HIGH · Implemented
 
 Specify the selected filter/sort criteria and demonstrate each combination and access restriction.
 
 Selected Search/filter audit records control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Common security review](../FAU_VERIFICATION.md#common-security-review) [Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
-- **Existing control** — Scoped query filters and deterministic audit paging
-- **Remaining code** — Implement remaining approved common trail filters.
-- **Missing local tests** — Exercise the cross-product of approved filters and sort orders.
+- **Existing control** — Bounded descending ID cursor plus event, recorder and half-open UTC filters.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Verify site-specific filter combinations in a full application HTTP run.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Confirm the selected filter and sort attributes.
-- **Implementation blocker** — Selection and common trail coverage are incomplete.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

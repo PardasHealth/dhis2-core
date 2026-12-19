@@ -169,6 +169,7 @@ public class JdbcAuditRepository implements AuditRepository, ApplicationEventPub
   // FAU_GEN.1.1-AC-005. Validate the same identity and time bounds that reach DELETE.
   private int deleteMatching(AuditQuery query) {
     if (query == null) throw new IllegalArgumentException("Missing audit deletion query");
+    if (query.getReviewPage() != null) throw new IllegalArgumentException("Read-only audit query");
     var range = query.getRange();
     Set<String> uids = deletionIdentifiers(query.getUid());
     Set<String> codes = deletionIdentifiers(query.getCode());
@@ -237,8 +238,12 @@ public class JdbcAuditRepository implements AuditRepository, ApplicationEventPub
 
   private List<Audit> queryRecords(AuditQuery query) {
     MapSqlParameterSource params = new MapSqlParameterSource();
-    return namedJdbcTemplate.query(
-        "SELECT * FROM audit" + buildQuery(query, params), params, this::mapAuditRow);
+    String sql = "SELECT * FROM audit" + buildQuery(query, params);
+    if (query.getReviewPage() != null) {
+      params.addValue("pageSize", query.getReviewPage().limit());
+      sql += " ORDER BY auditId DESC LIMIT :pageSize";
+    }
+    return namedJdbcTemplate.query(sql, params, this::mapAuditRow);
   }
 
   private record Caller(String actor, String uid) {}
@@ -358,6 +363,17 @@ public class JdbcAuditRepository implements AuditRepository, ApplicationEventPub
       throw new IllegalArgumentException("Audit query cannot be null");
     }
     List<String> conditions = new ArrayList<>();
+    var page = query.getReviewPage();
+    if (page != null) {
+      if (page.beforeId() != null) {
+        conditions.add("auditId < :beforeId");
+        params.addValue("beforeId", page.beforeId());
+      }
+      if (page.recorder() != null) {
+        conditions.add("createdBy = :recorder");
+        params.addValue("recorder", page.recorder());
+      }
+    }
     if (!query.getAuditType().isEmpty()) {
       conditions.add("auditType IN (:auditTypes)");
       params.addValue("auditTypes", query.getAuditType().stream().map(Enum::name).toList());

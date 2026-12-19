@@ -12,20 +12,20 @@ Selected API/application controls exist, but the deployed audit-reader boundary 
 
 Test permitted and forbidden review through every API and direct database route; freeze grants and reviewer roles.
 
-### FAU_SAR.2.1-AC-001 · HIGH · Partially Implemented
+### FAU_SAR.2.1-AC-001 · HIGH · Implemented
 
 Test permitted and forbidden review through every API and direct database route; freeze grants and reviewer roles.
 
 Selected Restrict audit review control. The remaining acceptance evidence is essential to verify enforcement.
 
-[Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
+[Common security review](../FAU_VERIFICATION.md#common-security-review) [Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
-- **Existing control** — Readable entity restrictions, approval levels and scoped changelog queries
-- **Remaining code** — Apply reviewer checks to outstanding common trail routes.
-- **Missing local tests** — Test allowed and denied access to all review routes.
+- **Existing control** — Controller and service enforce ALL before querying the common trail.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Exercise the deployed interceptor and database grants.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Provision least-privilege database roles and validate direct access.
-- **Implementation blocker** — Depends on the common reviewer policy.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_SAR.2.1-AC-002 · HIGH · Implemented
 
