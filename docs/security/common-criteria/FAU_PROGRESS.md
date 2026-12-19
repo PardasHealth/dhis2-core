@@ -1,4 +1,8 @@
-# Security audit progress · 16 December 2026
+# Security audit progress · 18 December 2026
+
+## 18 December 2026 · FAU only
+
+[Selection validation](afta-fau-selection-2026-12-18.md) passed 28 cases. The [16 December regression](FAU_VERIFICATION.md) remains the baseline for generation and storage. GitHub returned no runs for bc30c0452c. Continue authorized review and readable filtering. Preserve the original checklist and open criteria.
 
 FAU is the exclusive implementation scope. Continue with generation before moving
 to the dependent controls. Do not start another class on completion. The selected

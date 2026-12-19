@@ -67,9 +67,9 @@
     "auditselection": {
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java",
-      "line": 85,
+      "line": 83,
       "symbol": "public Map<AuditScope, Set<AuditType>> configure(",
-      "source_sha256": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa"
+      "source_sha256": "8bec139ae496c6138b9f214164b2002c5a01507c0eb3afdd23d0c4c6264b863a"
     },
     "acl": {
       "repository": "core",
@@ -761,8 +761,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/audit/configuration/AuditMatrixConfigurer.java",
       "symbol": "ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase(Locale.ROOT))",
-      "line": 90,
-      "source_sha256": "831cc074b9ce2a803da8cd01d73b59d27e476afc61ba6b15b2bcfee35a279eaa"
+      "line": 88,
+      "source_sha256": "8bec139ae496c6138b9f214164b2002c5a01507c0eb3afdd23d0c4c6264b863a"
     },
     "auditcontextlifecycle": {
       "repository": "core",

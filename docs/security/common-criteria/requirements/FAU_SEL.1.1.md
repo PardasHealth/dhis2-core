@@ -18,7 +18,7 @@ Match the required subject/object/event selection attributes; scope/type selecti
 
 Selected Select events to audit control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Selection validation](../afta-fau-selection-2026-12-18.md) One read per scope and explicit disablement with sanitized diagnostics.
 
 ## Source and verification
 

@@ -1,5 +1,9 @@
 # AFTA remediation implementation progress
 
+## 18 December 2026 · FAU only
+
+[Selection validation](afta-fau-selection-2026-12-18.md) passed 28 cases. The [16 December regression](FAU_VERIFICATION.md) remains the baseline for generation and storage. GitHub returned no runs for bc30c0452c. Continue authorized review and readable filtering. Preserve the original checklist and open criteria.
+
 ## 16 December 2026 · FAU only
 
 Follow the [FAU progress matrix](FAU_PROGRESS.md) before older instructions. Continue FAU_GEN.1.1 first. Preserve all other work and stop after the selected FAU class. The [local verification record](afta-fau-local-2026-12-16.md) supersedes the earlier pending changelog checks.

@@ -38,6 +38,7 @@ import static org.hisp.dhis.audit.AuditType.READ;
 import static org.hisp.dhis.audit.AuditType.SECURITY;
 import static org.hisp.dhis.audit.AuditType.UPDATE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -127,8 +128,30 @@ class AuditMatrixConfigurerTest {
 
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> this.subject.configure());
-    assertTrue(ex.getMessage().contains("READX"));
+    assertFalse(ex.getMessage().contains("READX"));
     assertTrue(ex.getMessage().contains("audit.metadata"));
+  }
+
+  // FAU_SEL.1.1-AC-001
+  @Test
+  void rejectsImplicitDisableAndNeverEchoesRawTokens() {
+    enableLoggerSink();
+    for (String value : new String[] {" ", ";;", " ; ; ", "READ;secret-marker\nunsafe"}) {
+      when(config.getProperty(ConfigurationKey.AUDIT_METADATA_MATRIX)).thenReturn(value);
+      var failure = assertThrows(IllegalArgumentException.class, subject::configure);
+      assertTrue(failure.getMessage().contains("audit.metadata"));
+      assertFalse(failure.getMessage().contains("secret-marker"));
+      assertFalse(failure.getMessage().contains("\n"));
+    }
+  }
+
+  @Test
+  void eachScopeUsesOneConfigurationSnapshot() {
+    enableLoggerSink();
+    when(config.getProperty(ConfigurationKey.AUDIT_METADATA_MATRIX))
+        .thenReturn("SECURITY", "DISABLED");
+    assertEquals(Set.of(SECURITY), subject.configure().get(METADATA));
+    assertEquals(Set.of(), subject.configure().get(METADATA));
   }
 
   @Test

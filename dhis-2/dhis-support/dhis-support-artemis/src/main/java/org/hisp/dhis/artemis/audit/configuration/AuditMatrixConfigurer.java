@@ -29,12 +29,10 @@
  */
 package org.hisp.dhis.artemis.audit.configuration;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -89,8 +87,9 @@ public class AuditMatrixConfigurer {
       Optional<ConfigurationKey> confKey =
           ConfigurationKey.getByKey(PROPERTY_PREFIX + scope.name().toLowerCase(Locale.ROOT));
 
-      if (confKey.isPresent() && !StringUtils.isEmpty(config.getProperty(confKey.get()))) {
-        matrix.put(scope, parseAuditTypes(scope, config.getProperty(confKey.get())));
+      String selection = confKey.map(config::getProperty).orElse(null);
+      if (!StringUtils.isEmpty(selection)) {
+        matrix.put(scope, parseAuditTypes(scope, selection));
       } else {
         matrix.put(scope, DEFAULT_AUDIT_CONFIGURATION);
       }
@@ -103,30 +102,31 @@ public class AuditMatrixConfigurer {
 
   private static Set<AuditType> parseAuditTypes(AuditScope scope, String configuredTypesString) {
     Set<AuditType> auditTypes = EnumSet.noneOf(AuditType.class);
-    List<String> invalid = new ArrayList<>();
+    // FAU_SEL.1.1-AC-001. Only explicit DISABLED can select an empty set.
+    boolean disabled = false;
+    boolean invalid = false;
     for (String token : configuredTypesString.split(AUDIT_TYPE_STRING_SEPAR)) {
       String trimmed = token.trim();
-      // DISABLED is not an AuditType enum value but is documented as a way to disable a scope
-      // (e.g. audit.tracker=DISABLED). It worked by accident before: the old code iterated all
-      // AuditType values checking if each was in the input, and since "DISABLED" matched none,
-      // every type got false. We preserve this behavior explicitly.
-      if (trimmed.isEmpty() || "DISABLED".equals(trimmed)) {
+      if (trimmed.isEmpty()) continue;
+      if ("DISABLED".equals(trimmed)) {
+        disabled = true;
         continue;
       }
       try {
         auditTypes.add(AuditType.valueOf(trimmed));
       } catch (IllegalArgumentException e) {
-        invalid.add(trimmed);
+        invalid = true;
+        break;
       }
     }
 
-    if (!invalid.isEmpty()) {
+    if (invalid || (auditTypes.isEmpty() && !disabled)) {
       String validTypes =
           Arrays.stream(AuditType.values()).map(AuditType::name).collect(Collectors.joining(", "));
       throw new IllegalArgumentException(
           String.format(
-              "Invalid audit type(s) %s in config audit.%s. Valid types are: %s, DISABLED",
-              invalid, scope.name().toLowerCase(Locale.ROOT), validTypes));
+              "Invalid audit selection in config audit.%s. Valid types are: %s, DISABLED",
+              scope.name().toLowerCase(Locale.ROOT), validTypes));
     }
 
     return auditTypes;

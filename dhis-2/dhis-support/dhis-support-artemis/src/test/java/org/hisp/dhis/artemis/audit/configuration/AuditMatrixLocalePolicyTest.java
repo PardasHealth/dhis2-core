@@ -77,7 +77,7 @@ class AuditMatrixLocalePolicyTest {
           var error =
               assertThrows(IllegalArgumentException.class, () -> matrix("READX").configure());
           assertTrue(error.getMessage().contains("audit.api"));
-          assertTrue(error.getMessage().contains("READX"));
+          assertFalse(error.getMessage().contains("READX"));
         });
   }
 
