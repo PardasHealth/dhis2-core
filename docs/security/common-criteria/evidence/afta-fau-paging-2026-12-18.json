@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-18",
+  "criteria": [
+    "FAU_SAR.2.1-AC-001",
+    "FAU_SAR.3.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java": "07b68c5480fbab3ae6138c55d21fe5eb04a5d9ba05c878f562f869462f5a0935",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataValueChangelogQueryBuilderTest.java": "a59676a8cb84a329b4ed46b67748fb8455d77d0f016b461185cfbfd6dbeac35e",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java": "0537735e2e56c1069b7423bfb923faa9e1268bb6dbf628fbd96f5623981b5774"
+  },
+  "suites": [
+    {
+      "tests": 15,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "190e70115a1d21cb186086afe956888c12a8b47c03b6a4a628e73aeffc8f1f78",
+      "class": "org.hisp.dhis.datavalue.hibernate.DataValueChangelogQueryBuilderTest"
+    },
+    {
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "17f2a0b17125ce0b22fa2935e993a843e9a0e15e9006a2720c3da566d6f9d1e5",
+      "class": "org.hisp.dhis.datavalue.DataValueChangelogStoreTest"
+    }
+  ],
+  "environment": "Direct JUnit Platform, JDK 21 --release 17, disposable PostgreSQL. Combined unit log includes 19 export tests."
+}

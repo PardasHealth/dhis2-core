@@ -159,6 +159,7 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
     return createEntriesQuery(params, api, ReviewScope.UNRESTRICTED);
   }
 
+  // FAU_SAR.3.1-AC-001. Bulk changes can share a timestamp across page boundaries.
   private static QueryBuilder createEntriesQuery(
       DataValueChangelogQueryParams params, SQL.QueryAPI api, ReviewScope scope) {
     String sql =
@@ -179,7 +180,7 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
         AND de.uid = ANY(:de)
         AND ou.uid = ANY(:ou)
         AND pe.iso = ANY(:pe)
-      ORDER BY dva.created DESC""";
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""";
 
     PagedParams paged = params.paged();
     return scope.query(sql, api)
@@ -236,7 +237,7 @@ public class HibernateDataValueChangelogStore extends HibernateGenericStore<Data
             AND pe.iso = :iso
             AND (cast(:coc as text) IS NOT NULL AND coc.uid = :coc OR :coc IS NULL AND coc.name = 'default')
             AND (cast(:aoc as text) IS NOT NULL AND aoc.uid = :aoc OR :aoc IS NULL AND aoc.name = 'default')
-        ORDER BY dva.created DESC""";
+        ORDER BY dva.created DESC, dva.datavalueauditid DESC""";
     return scope.query(sql, api)
         .setParameter("de", key.dataElement())
         .setParameter("ou", key.orgUnit())

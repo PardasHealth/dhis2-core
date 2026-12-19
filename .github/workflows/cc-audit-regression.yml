@@ -379,6 +379,13 @@ jobs:
               errors = int(root.attrib.get("errors", 0))
               if tests <= skipped or failures or errors:
                   raise SystemExit(f"Invalid test result for {name}: {root.attrib}")
+              if name == "org.hisp.dhis.datavalue.DataValueChangelogStoreTest":
+                  if not any(
+                      case.get("name") == "pagesEqualTimestampsInIdOrderAfterApplyingReviewScope"
+                      and case.find("skipped") is None
+                      for case in root.findall("testcase")
+                  ):
+                      raise SystemExit("Missing restricted audit paging regression")
               seen.add(name)
           if missing := expected - seen:
               raise SystemExit(f"Required test reports missing: {sorted(missing)}")

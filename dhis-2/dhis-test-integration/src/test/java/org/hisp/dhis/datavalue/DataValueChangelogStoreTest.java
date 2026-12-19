@@ -158,6 +158,34 @@ class DataValueChangelogStoreTest extends PostgresIntegrationTestBase {
     assertEquals(0, dataValueChangelogStore.countEntries(denied));
   }
 
+  // FAU_SAR.2.1-AC-001 and FAU_SAR.3.1-AC-001
+  @Test
+  void pagesEqualTimestampsInIdOrderAfterApplyingReviewScope() {
+    var combo = categoryService.getDefaultCategoryOptionCombo();
+    var outside = createOrganisationUnit('Y');
+    manager.save(outside);
+    addDataValues(
+        createDataValue(dataElementA, periodA, orgUnitA, coc1, combo, "11"),
+        createDataValue(dataElementA, periodA, outside, coc1, combo, "12"),
+        createDataValue(dataElementA, periodA, orgUnitA, coc2, combo, "13"));
+    jdbcTemplate.update(
+        "UPDATE datavalueaudit SET created = timestamp '2026-01-01 12:00:00' "
+            + "WHERE attributeoptioncomboid = ?", combo.getId());
+    var expected = jdbcTemplate.queryForList(
+        "SELECT datavalueauditid FROM datavalueaudit WHERE attributeoptioncomboid = ? "
+            + "AND organisationunitid = ? ORDER BY datavalueauditid DESC",
+        Long.class, combo.getId(), orgUnitA.getId());
+    assertEquals(2, expected.size());
+    injectSecurityContextUser(createAndAddUser(false, "pagedReviewer", orgUnitA, orgUnitA));
+    for (int page : List.of(1, 2, 3, 1)) {
+      var query = decodeInput(DataValueChangelogQueryParams.class,
+          "cc=" + combo.getUid() + "&paging=true&pageSize=1&page=" + page);
+      assertEquals(2, dataValueChangelogStore.countEntries(query));
+      var ids = dataValueChangelogStore.getEntries(query).stream().map(DataValueChangelog::getId).toList();
+      assertEquals(page == 3 ? List.of() : List.of(expected.get(page - 1)), ids);
+    }
+  }
+
   @Test
   void deniesAllChangelogQueriesWithoutOrganisationUnits() {
     var query = decodeInput(DataValueChangelogQueryParams.class, Map.of("cc", UID.of(coc1)));

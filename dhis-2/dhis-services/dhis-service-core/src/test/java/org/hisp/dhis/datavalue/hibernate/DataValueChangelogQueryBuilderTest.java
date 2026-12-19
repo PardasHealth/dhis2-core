@@ -58,7 +58,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       SELECT *
       FROM datavalueaudit dva
       WHERE dva.audittype = ANY(:types)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("types"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -72,7 +72,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       SELECT *
       FROM datavalueaudit dva
       WHERE dva.audittype = :types
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("types"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -114,7 +114,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN dataelement de ON dva.dataelementid = de.dataelementid
       WHERE de.uid = ANY(:de)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("de"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -129,7 +129,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN dataelement de ON dva.dataelementid = de.dataelementid
       WHERE de.uid = :de
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("de"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -144,7 +144,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN organisationunit ou ON dva.organisationunitid = ou.organisationunitid
       WHERE ou.uid = ANY(:ou)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("ou"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -159,7 +159,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN organisationunit ou ON dva.organisationunitid = ou.organisationunitid
       WHERE ou.uid = :ou
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("ou"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -175,7 +175,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       JOIN datasetelement dse ON dva.dataelementid = dse.dataelementid
       JOIN dataset ds ON dse.datasetid = ds.datasetid
       WHERE ds.uid = ANY(:ds)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("ds"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -191,7 +191,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       JOIN datasetelement dse ON dva.dataelementid = dse.dataelementid
       JOIN dataset ds ON dse.datasetid = ds.datasetid
       WHERE ds.uid = :ds
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("ds"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -206,7 +206,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN period pe ON dva.periodid = pe.periodid
       WHERE pe.iso = ANY(:pe)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("pe"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -221,7 +221,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       FROM datavalueaudit dva
       JOIN period pe ON dva.periodid = pe.periodid
       WHERE pe.iso = :pe
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("pe"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -235,7 +235,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       SELECT *
       FROM datavalueaudit dva
       WHERE dva.categoryoptioncomboid = (SELECT coc.categoryoptioncomboid FROM categoryoptioncombo coc WHERE coc.uid = :coc)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("coc"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -249,7 +249,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       SELECT *
       FROM datavalueaudit dva
       WHERE dva.attributeoptioncomboid = (SELECT aoc.categoryoptioncomboid FROM categoryoptioncombo aoc WHERE aoc.uid = :aoc)
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("aoc"),
         createEntriesQuery(params, createSpyQuery()));
   }
@@ -270,7 +270,7 @@ class DataValueChangelogQueryBuilderTest extends AbstractQueryBuilderTest {
       WHERE dva.audittype = :types
         AND ds.uid = ANY(:ds)
         AND pe.iso = :pe
-      ORDER BY dva.created DESC""",
+      ORDER BY dva.created DESC, dva.datavalueauditid DESC""",
         Set.of("types", "ds", "pe"),
         createEntriesQuery(params, createSpyQuery()));
   }

@@ -2,6 +2,8 @@
 
 ## 18 December 2026 · FAU only
 
+[Restricted paging](afta-fau-paging-2026-12-18.md) passed 15 query tests and six PostgreSQL tests. GitHub listed no runs for 46dea80144. Cross-route authorization and concurrent changes between page requests remain open.
+
 [Selection validation](afta-fau-selection-2026-12-18.md) passed 28 cases. The [16 December regression](FAU_VERIFICATION.md) remains the baseline for generation and storage. GitHub returned no runs for bc30c0452c. Continue authorized review and readable filtering. Preserve the original checklist and open criteria.
 
 ## 16 December 2026 · FAU only
