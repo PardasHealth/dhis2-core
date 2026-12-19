@@ -180,6 +180,7 @@ jobs:
                       "preservesObservedIdentityAndSelectionAcrossRetries": 1,
                       "legacyReceiptRequiresOriginalLogForRecovery": 1,
                       "fullStoragePreservesAndRecoversWithoutConcurrentDuplication": 1,
+                      "unavailableDatabaseAndPersistentRejectionKeepDurableEvidence": 1,
                   }.items():
                       if sum(case.startswith(method) for case in passed) < minimum:
                           raise SystemExit(f"Missing audit coverage for {method}")

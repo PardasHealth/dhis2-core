@@ -4,6 +4,8 @@
 
 ## December 19
 
+[AE-006 incident recovery](FAU_RELAY.md#ae-006-incident-recovery) passed within the 34-case run.
+
 [Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 34 passing
 AuditLogManagementPostgresTest cases. The direct JUnit run used the verified
 temporary Commons IO dependency from the paging run.

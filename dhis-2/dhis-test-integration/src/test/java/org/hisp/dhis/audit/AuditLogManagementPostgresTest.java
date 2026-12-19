@@ -235,14 +235,14 @@ class AuditLogManagementPostgresTest {
     var held = logDirectory.resolve("held").resolve(restore.getFileName());
     assertTrue(Files.exists(held));
     assertTrue(Files.readString(logFile).contains("reason=RECEIPT_MISMATCH"));
-    assertEquals(1, repository.count(AuditQuery.builder().build()));
+    assertEquals(2, repository.count(AuditQuery.builder().build()));
     p.setProperty("source.agent059.actor", "operator1");
     Files.move(held, restore);
     relay().drain(p);
     var lines = Files.readAllLines(logFile);
-    assertEquals(2, lines.stream().filter(line -> line.startsWith("SECURITY_AUDIT_RECORD")).count());
+    assertEquals(3, lines.stream().filter(line -> line.startsWith("SECURITY_AUDIT_RECORD")).count());
     var rows = repository.query(AuditQuery.builder().build());
-    assertEquals(2, rows.size());
+    assertEquals(3, rows.size());
     for (var row : rows) {
       assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
       assertFalse(row.getData().contains("replacement"));
@@ -262,24 +262,24 @@ class AuditLogManagementPostgresTest {
     var event = submit("059", "BACKUP|COMPLETED|NONE|-|-");
     relay().drain(p);
     String prefix = "SECURITY_AUDIT_RECORD ";
-    String payload = Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix))
+    String payload = Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix) && line.contains("AE-059"))
         .findFirst().orElseThrow().substring(prefix.length());
     String timestamp = mapper.readTree(payload).get("observedAt").asText();
     Path receipt = logDirectory.resolve("logged").resolve(event.getFileName());
     Files.writeString(receipt, timestamp);
     p.setProperty("capacityBytes", "100000000");
     relay().drain(p);
-    assertEquals(0, repository.count(AuditQuery.builder().build()));
+    assertEquals(0, repository.count(AuditQuery.builder().code(Set.of("AE-059")).build()));
     assertEquals(timestamp, Files.readString(receipt));
     var hash = java.security.MessageDigest.getInstance("SHA-256")
         .digest(payload.getBytes(StandardCharsets.UTF_8));
     Files.writeString(receipt, timestamp + " " + java.util.HexFormat.of().formatHex(hash));
     Files.move(logDirectory.resolve("held").resolve(event.getFileName()), event);
     relay().drain(p);
-    var rows = repository.query(AuditQuery.builder().build());
+    var rows = repository.query(AuditQuery.builder().code(Set.of("AE-059")).build());
     assertEquals(1, rows.size());
     assertEquals(payload, rows.get(0).getData());
-    assertEquals(1, Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix)).count());
+    assertEquals(1, Files.readAllLines(logFile).stream().filter(line -> line.startsWith(prefix) && line.contains("AE-059")).count());
   }
 
   @Tag("relay")
@@ -481,8 +481,9 @@ class AuditLogManagementPostgresTest {
       pool.shutdownNow();
     }
     assertFalse(Files.exists(logDirectory.resolve("STOP")));
-    assertEquals(2, repository.count(AuditQuery.builder().build()));
-    assertEquals(1, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
+    assertEquals(3, repository.count(AuditQuery.builder().build()));
+    assertIncident("FULL");
+    assertEquals(2, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
   }
 
   @Tag("relay")
@@ -502,9 +503,37 @@ class AuditLogManagementPostgresTest {
     assertTrue(Files.exists(held));
     assertEquals(3, capture.messages.stream().filter(x -> x.contains("reason=WRITE_FAILED")).count());
     jdbc.execute("ALTER TABLE audit DROP CONSTRAINT reject_all");
+    assertEquals(2, capture.messages.stream().filter(x -> x.contains("reason=INCIDENT_HELD")).count());
+    for (String cause : List.of("UNAVAILABLE", "WRITE")) {
+      var attempts = logDirectory.resolve("retry/failure-" + cause);
+      assertEquals(3, Files.size(attempts));
+      Files.writeString(attempts, "");
+    }
     Files.move(held, file);
     relay().drain(p);
-    assertEquals(1, repository.count(AuditQuery.builder().build()));
+    relay().drain(p);
+    assertEquals(3, repository.count(AuditQuery.builder().build()));
+    assertIncident("UNAVAILABLE");
+    assertIncident("WRITE");
+  }
+
+  // FAU_GEN.1.1-AC-006
+  private void assertIncident(String cause) throws Exception {
+    var rows = repository.query(AuditQuery.builder().code(Set.of("AE-006")).build());
+    var lines = Files.readAllLines(logFile);
+    int matches = 0;
+    for (var row : rows) {
+      var fields = mapper.readTree(row.getData());
+      if (!cause.equals(fields.get("failureCategory").asText())) continue;
+      matches++;
+      assertEquals("SYSTEM", row.getCreatedBy());
+      assertEquals("FAILED", fields.get("outcome").asText());
+      assertEquals(row.getUid(), fields.get("recordId").asText());
+      java.time.Instant.parse(fields.get("occurredAt").asText());
+      assertEquals(1, lines.stream().filter(line -> line.equals("SECURITY_AUDIT_RECORD " + row.getData())).count());
+    }
+    assertEquals(1, matches);
+    assertFalse(Files.exists(logDirectory.resolve("failure-" + cause)));
   }
 
   @Test

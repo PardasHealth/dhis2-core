@@ -66,7 +66,7 @@ AE-006 Audit storage or processing failure. Verify the trigger and matching log 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
+[Storage incidents](../FAU_RELAY.md#ae-006-incident-recovery) [Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
 
 [Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest
 

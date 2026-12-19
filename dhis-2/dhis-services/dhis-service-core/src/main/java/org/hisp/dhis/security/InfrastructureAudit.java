@@ -147,8 +147,65 @@ public class InfrastructureAudit {
       } else {
         Files.deleteIfExists(stop);
       }
-      if (writable) processQueue(root, "buffered", config, true);
+      if (writable) {
+        for (Failure reason : Failure.values()) failureRecord(root, reason, true);
+        processQueue(root, "buffered", config, true);
+      } else {
+        failureRecord(root, state.equals("FULL") ? Failure.FULL : Failure.UNAVAILABLE, false);
+      }
       processQueue(root, "pending", config, writable);
+    }
+  }
+
+  // FAU_GEN.1.1-AC-006. One outstanding incident per cause under the relay lock.
+  private enum Failure { FULL, UNAVAILABLE, WRITE }
+
+  private void failureRecord(Path root, Failure reason, boolean recover) {
+    Path incident = root.resolve("failure-" + reason);
+    Path attempts = root.resolve("retry").resolve("failure-" + reason);
+    try {
+      if (!Files.exists(incident, LinkOption.NOFOLLOW_LINKS)) {
+        if (recover) return;
+        Files.deleteIfExists(attempts);
+        Files.writeString(incident, UUID.randomUUID() + " " + Instant.now(),
+            StandardOpenOption.CREATE_NEW, StandardOpenOption.SYNC);
+      }
+      if (Files.exists(attempts) && Files.size(attempts) >= 3) return;
+      String[] parts;
+      try (var input = Files.newInputStream(incident, LinkOption.NOFOLLOW_LINKS)) {
+        parts = new String(input.readNBytes(81), StandardCharsets.US_ASCII).split(" ", -1);
+        require(parts.length == 2 && input.read() == -1);
+      }
+      var fields = new AuditAttributes();
+      fields.put("recordId", UUID.fromString(parts[0]).toString());
+      fields.put("occurredAt", Instant.parse(parts[1]).toString());
+      fields.put("eventId", "AE-006");
+      fields.put("actor", "SYSTEM");
+      fields.put("operation", "AUDIT_STORAGE");
+      fields.put("target", "AUDIT_DATABASE");
+      fields.put("outcome", "FAILED");
+      fields.put("failureCategory", reason.name());
+      String payload = mapper.writeValueAsString(fields);
+      if (!Files.exists(attempts)) {
+        log.error("SECURITY_AUDIT_RECORD {}", payload);
+        Files.createFile(attempts);
+      }
+      if (!recover) return;
+      try {
+        persist(fields, payload);
+      } catch (RuntimeException unavailable) {
+        Files.writeString(attempts, "x", StandardOpenOption.APPEND, StandardOpenOption.SYNC);
+        log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INCIDENT_DELIVERY_FAILED");
+        if (Files.size(attempts) >= 3) {
+          log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INCIDENT_HELD");
+        }
+        return;
+      }
+      Files.delete(incident);
+      Files.deleteIfExists(attempts);
+    } catch (Exception unavailable) {
+      // Never enter ordinary event failure handling from this path.
+      log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INCIDENT_SPOOL_FAILED");
     }
   }
 
@@ -226,6 +283,7 @@ public class InfrastructureAudit {
       persist(fields, payload);
     } catch (RuntimeException failure) {
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=WRITE_FAILED");
+      failureRecord(root, Failure.WRITE, false);
       Files.writeString(retry, "x", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
       if (Files.size(retry) >= 3) {
         Files.move(file, root.resolve("held").resolve(name));

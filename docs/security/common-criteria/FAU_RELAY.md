@@ -149,3 +149,21 @@ log prefix and line ending. Do not reserialize the JSON. Install the replacement
 atomically with the original access restrictions and move held events to
 buffered. Resume collection and compare both destinations. If the trusted log
 is unavailable or conflicting, retain the original evidence for investigation.
+
+## AE-006 incident recovery
+
+InfrastructureAudit.failureRecord logs a SYSTEM incident for FULL, UNAVAILABLE
+or WRITE and records its UUID and UTC time in a protected failure-CAUSE file
+outside PostgreSQL. Repeated observations of the same unresolved cause share
+one incident. Ordinary alerts continue. Recovery uses the same UUID and payload.
+Three rejected incident writes stop automatic retries without generating another
+incident. After repairing the database, pause collection, preserve the incident
+and retry evidence, truncate only the corresponding retry/failure-CAUSE file
+to zero bytes and resume. Keep the empty file to suppress duplicate logging.
+An unavailable spool emits INCIDENT_SPOOL_FAILED. Collect stderr and logs
+independently. A crash before the retry marker may repeat a log UUID.
+
+AuditLogManagementPostgresTest.fullStoragePreservesAndRecoversWithoutConcurrentDuplication
+and unavailableDatabaseAndPersistentRejectionKeepDurableEvidence verify one
+matching file and database record per cause after recovery. These tests cover
+the relay. Independent JMS and other producers still need paired incident delivery.
