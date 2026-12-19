@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
 import tempfile
@@ -5,7 +6,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from audit_event import publish
+from audit_event import publication_lock, publish
 
 
 class ProducerTest(unittest.TestCase):
@@ -30,6 +31,18 @@ class ProducerTest(unittest.TestCase):
         parts = body.decode().split("|")
         self.assertEqual(["v1", "pg-agent", event, str(self.correlation)], parts[:4])
         self.assertEqual(["BACKUP", "STARTED", "NONE", "-", "-"], parts[5:])
+
+    def test_thread_contention_and_retry_at_capacity(self):
+        # FAU_STG.4.1-AC-001. A second thread must not open and close the POSIX lock.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with publication_lock(self.root):
+                with self.assertRaises(BlockingIOError):
+                    pool.submit(self.send, limit=1).result(timeout=5)
+                self.assertFalse(list(self.root.glob("*/*.event")))
+            event = pool.submit(self.send, limit=1).result(timeout=5)
+            with self.assertRaises(BufferError):
+                self.send(limit=1)
+            self.assertEqual([event], [p.stem for p in self.root.glob("*/*.event")])
 
     def test_no_overwrite_on_overflow(self):
         self.send(limit=1)

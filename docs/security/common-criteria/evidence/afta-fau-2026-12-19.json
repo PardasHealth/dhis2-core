@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-19",
+  "criteria": [
+    "FAU_GEN.1.1-AC-046",
+    "FAU_GEN.1.1-AC-047",
+    "FAU_GEN.1.1-AC-048",
+    "FAU_GEN.1.1-AC-049",
+    "FAU_GEN.1.1-AC-050",
+    "FAU_GEN.1.1-AC-051",
+    "FAU_GEN.1.1-AC-052",
+    "FAU_GEN.1.1-AC-053",
+    "FAU_STG.4.1-AC-001",
+    "FAU_GEN.1.2-AC-001",
+    "FAU_GEN.2.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "f5b9142c3a67e6c81b8f57383f5ced6804ea97dff74b7a5a5eff87217c421034",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/MetadataChangeAudit.java": "ac7e282fac3321e092bf66800afb1ad8413dfadb65ee625271c6eca7db7a3e1b",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "bd3e0fbf5739440cf93beafeffc6f402851502e620a87a363a0c45824156dbbf",
+    "scripts/security/audit_event.py": "eb7034ef55cb8590c37e1b154c7d7bd43610a554b411fda22bd97ab25efca7b0",
+    "scripts/security/test_audit_event.py": "0daeaff93379655330261087f0713db3663d63581986b7e639c69d92e76832a2"
+  },
+  "suites": [
+    {
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest",
+      "tests": 28,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "a672b498dd193a44c3e994f424e800de9003850cb76a21a8d005b2dff4c595d2"
+    }
+  ],
+  "environment": "Direct JUnit Platform on JDK 21, release 17, disposable PostgreSQL and Log4j file. Controlled Hibernate callbacks."
+}

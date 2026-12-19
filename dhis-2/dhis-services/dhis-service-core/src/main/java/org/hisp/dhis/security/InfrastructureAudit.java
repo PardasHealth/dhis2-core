@@ -144,7 +144,7 @@ public class InfrastructureAudit {
       stopped = !writable && "STOP".equals(config.getProperty("fullResponse"));
       if (stopped) {
         Files.writeString(stop, "STOP");
-      } else if (writable) {
+      } else {
         Files.deleteIfExists(stop);
       }
       if (writable) processQueue(root, "buffered", config, true);

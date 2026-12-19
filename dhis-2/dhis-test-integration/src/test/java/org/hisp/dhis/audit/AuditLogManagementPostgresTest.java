@@ -54,7 +54,16 @@ import org.hisp.dhis.external.conf.ConfigurationKey;
 import org.hisp.dhis.external.conf.DhisConfigurationProvider;
 import org.hisp.dhis.security.AuditLogRecordListener;
 import org.hisp.dhis.security.InfrastructureAudit;
+import org.hisp.dhis.security.MetadataChangeAudit;
 import org.hisp.dhis.security.SecurityAuditPersistence;
+import org.hisp.dhis.common.IdentifiableObject;
+import org.hibernate.persister.entity.EntityPersister;
+import org.hibernate.event.spi.PostInsertEvent;
+import org.hibernate.event.spi.PostUpdateEvent;
+import org.hibernate.event.spi.PostDeleteEvent;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.mockito.Mockito.doReturn;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -122,7 +131,7 @@ class AuditLogManagementPostgresTest {
         new ClassPathResource("org/hisp/dhis/db/migration/2.34/V2_34_8__Create_Audit_Table.sql")
             .getContentAsString(StandardCharsets.UTF_8));
     repository = new JdbcAuditRepository(jdbc, mapper);
-    logger = (Logger) LogManager.getLogger(test.getTags().contains("relay") ? InfrastructureAudit.class : AuditLogRecordListener.class);
+    logger = (Logger) LogManager.getLogger(test.getTags().contains("metadata") ? MetadataChangeAudit.class : test.getTags().contains("relay") ? InfrastructureAudit.class : AuditLogRecordListener.class);
     var configuration = logger.getContext().getConfiguration();
     original = configuration.getLoggers().get(logger.getName());
     var isolated =
@@ -352,6 +361,15 @@ class AuditLogManagementPostgresTest {
     assertTrue(Files.exists(logDirectory.resolve("STOP")));
     assertEquals(1, repository.count(seedQuery()));
     assertTrue(Files.readString(logFile).contains("reason=FULL"));
+    // FAU_STG.4.1-AC-001: policy changes take effect even before capacity recovers.
+    p.setProperty("fullResponse", "BUFFER");
+    collector.drain(p);
+    assertFalse(Files.exists(logDirectory.resolve("STOP")));
+    assertTrue(Files.exists(logDirectory.resolve("buffered").resolve(pending.getFileName())));
+    assertEquals(1, repository.count(seedQuery()));
+    p.setProperty("fullResponse", "STOP");
+    collector.drain(p);
+    assertTrue(Files.exists(logDirectory.resolve("STOP")));
     p.setProperty("capacityBytes", "100000000");
     var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
     try {
@@ -583,6 +601,100 @@ class AuditLogManagementPostgresTest {
 
   private TransactionTemplate transaction() {
     return new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+  }
+
+  // FAU_GEN.1.1-AC-046, FAU_GEN.1.1-AC-047, FAU_GEN.1.1-AC-048, FAU_GEN.1.1-AC-049,
+  // FAU_GEN.1.1-AC-050, FAU_GEN.1.1-AC-051, FAU_GEN.1.1-AC-052.
+  // FAU_GEN.1.2-AC-001, FAU_GEN.2.1-AC-001.
+  @Tag("metadata")
+  @ParameterizedTest
+  @CsvSource({
+    "org.hisp.dhis.dataelement.DataElement,AE-046,true",
+    "org.hisp.dhis.organisationunit.OrganisationUnit,AE-047,true",
+    "org.hisp.dhis.dataset.DataSet,AE-048,true",
+    "org.hisp.dhis.program.Program,AE-049,false",
+    "org.hisp.dhis.program.ProgramStage,AE-049,false",
+    "org.hisp.dhis.indicator.Indicator,AE-050,true",
+    "org.hisp.dhis.dashboard.Dashboard,AE-051,true",
+    "org.hisp.dhis.validation.ValidationRule,AE-052,false"
+  })
+  void metadataCallbacksReachFileAndDatabase(Class<? extends IdentifiableObject> type,
+      String code, boolean all) throws Exception {
+    var observer = metadataCollector();
+    EntityPersister persister = mock(EntityPersister.class);
+    doReturn(type).when(persister).getMappedClass();
+    assertTrue(observer.requiresPostCommitHanding(persister));
+    var entity = mock(type);
+    when(entity.getUid()).thenReturn("Subject1234");
+    var insert = mock(PostInsertEvent.class);
+    var update = mock(PostUpdateEvent.class);
+    var delete = mock(PostDeleteEvent.class);
+    when(insert.getEntity()).thenReturn(entity);
+    when(update.getEntity()).thenReturn(entity);
+    when(delete.getEntity()).thenReturn(entity);
+    when(insert.getPersister()).thenReturn(persister);
+    when(update.getPersister()).thenReturn(persister);
+    when(delete.getPersister()).thenReturn(persister);
+    actor();
+    observer.onPostInsert(insert);
+    observer.onPostUpdate(update);
+    observer.onPostDelete(delete);
+    observer.onPostInsertCommitFailed(insert);
+    observer.onPostUpdateCommitFailed(update);
+    observer.onPostDeleteCommitFailed(delete);
+    var expected = new java.util.HashSet<String>();
+    for (String action : all ? List.of("CREATE", "UPDATE", "DELETE") : List.of("UPDATE")) {
+      expected.add(action + "/COMMITTED");
+      expected.add(action + "/COMMIT_NOT_CONFIRMED");
+    }
+    assertMetadataRecords(code, type.getSimpleName(), expected);
+  }
+
+  private MetadataChangeAudit metadataCollector() {
+    return new MetadataChangeAudit(
+        null, context.getBean(SecurityAuditPersistence.class),
+        context.getBean(DhisConfigurationProvider.class), mapper);
+  }
+
+  // FAU_GEN.1.1-AC-053
+  @Test
+  @Tag("metadata")
+  void metadataTransferReportsReachFileAndDatabase() throws Exception {
+    actor();
+    var collector = metadataCollector();
+    var expected = new java.util.HashSet<String>();
+    for (var status : org.hisp.dhis.feedback.Status.values()) {
+      collector.importReported(status);
+      expected.add("IMPORT/REPORTED_" + status.name());
+    }
+    collector.exportWritten();
+    expected.add("EXPORT/WRITTEN");
+    assertMetadataRecords("AE-053", "METADATA", expected);
+  }
+
+  private void assertMetadataRecords(String code, String target, Set<String> expected)
+      throws Exception {
+    var lines = Files.readAllLines(logFile);
+    var rows = repository.query(AuditQuery.builder().build());
+    assertEquals(expected.size(), rows.size());
+    assertEquals(rows.size(), lines.size());
+    var ids = new java.util.HashSet<String>();
+    for (var row : rows) {
+      assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+      var fields = mapper.readTree(row.getData());
+      assertTrue(ids.add(row.getUid()));
+      assertEquals(row.getUid(), fields.get("recordId").asText());
+      assertEquals(code, row.getCode());
+      assertEquals(code, fields.get("eventId").asText());
+      assertEquals(target, fields.get("target").asText());
+      assertEquals("SYSTEM", row.getCreatedBy());
+      assertEquals("Reader12345", fields.get("actorUid").asText());
+      assertFalse(fields.get("initiatorVerified").asBoolean());
+      java.time.Instant.parse(fields.get("occurredAt").asText());
+      if (!code.equals("AE-053")) assertEquals("Subject1234", fields.get("subjectUid").asText());
+      assertTrue(expected.remove(fields.get("operation").asText() + "/" + fields.get("outcome").asText()));
+    }
+    assertTrue(expected.isEmpty());
   }
 
   private void actor() {

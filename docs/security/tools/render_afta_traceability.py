@@ -161,6 +161,9 @@ def criterion_pages(rows):
                 'Missing evidence does not establish that functionality is absent.', '']
     with (OUTPUT / 'acceptance.csv').open() as source:
         criteria = list(csv.DictReader(source))
+    fau = [c for c in criteria if c['requirement'].startswith('FAU_')]
+    if fau and all(c['priority'] == 'HIGH' for c in fau):
+        backlog.extend([f"FAU has {len(fau)} HIGH criteria and no MEDIUM or LOW deferrals.", ""])
     checks = {}
     with (OUTPUT / 'evidence/service-regressions-2026-12-14.csv').open() as source:
         for check in csv.DictReader(source):

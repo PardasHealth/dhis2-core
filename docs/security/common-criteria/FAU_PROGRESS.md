@@ -1,4 +1,12 @@
-# Security audit progress · 18 December 2026
+# Security audit progress · 19 December 2026
+
+## 19 December 2026 · FAU only
+
+[Metadata and storage](FAU_VERIFICATION.md#december-19) passed 28 PostgreSQL and
+five producer cases. The 79 HIGH entries remain partial. Continue paired
+readback for export, bulk transfer, synchronization, application lifecycle and
+policy violations. GitHub listed no runs for d99f22b841. The settings page
+required sign-in and the connector cannot enable Actions.
 
 ## 18 December 2026 · FAU only
 

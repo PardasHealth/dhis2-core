@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Trusted local producer. No network, subprocess, arbitrary metadata or caller-supplied actor."""
 import argparse
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import hmac
@@ -9,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import threading
 import time
 import uuid
 
@@ -51,6 +53,22 @@ def sync_dir(directory):
         os.close(fd)
 
 
+# FAU_STG.4.1-AC-001. POSIX record locks are shared by threads in a process.
+_publication = threading.Lock()
+
+
+@contextmanager
+def publication_lock(root):
+    if not _publication.acquire(blocking=False):
+        raise BlockingIOError
+    try:
+        with (root / "lock").open("a") as lock:
+            fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+    finally:
+        _publication.release()
+
+
 def publish(root, source, key, operation, outcome, correlation, failure="NONE",
             before=None, after=None, limit=10000):
     validate(operation, outcome, failure, before, after)
@@ -62,8 +80,7 @@ def publish(root, source, key, operation, outcome, correlation, failure="NONE",
                      operation, outcome, failure, "-" if before is None else str(before),
                      "-" if after is None else str(after)]).encode("ascii")
     envelope = body + b"|" + hmac.new(key, body, hashlib.sha256).hexdigest().encode("ascii")
-    with (root / "lock").open("a") as lock:
-        fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with publication_lock(root):
         if (root / "STOP").exists() and outcome in {"STARTED", "REQUESTED"}:
             raise BufferError
         count = 0

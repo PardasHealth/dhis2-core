@@ -422,7 +422,7 @@ AE-046 Data element creation, modification or deletion. Verify the trigger and m
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-047 · HIGH · Partially Implemented
 
@@ -430,7 +430,7 @@ AE-047 Organisation unit creation, modification or deletion. Verify the trigger 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-048 · HIGH · Partially Implemented
 
@@ -438,7 +438,7 @@ AE-048 Data set creation, modification or deletion. Verify the trigger and match
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-049 · HIGH · Partially Implemented
 
@@ -446,7 +446,7 @@ AE-049 Program and program stage modification. Verify the trigger and matching l
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-050 · HIGH · Partially Implemented
 
@@ -454,7 +454,7 @@ AE-050 Indicator creation, modification or deletion. Verify the trigger and matc
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-051 · HIGH · Partially Implemented
 
@@ -462,7 +462,7 @@ AE-051 Dashboard creation, modification or deletion. Verify the trigger and matc
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-052 · HIGH · Partially Implemented
 
@@ -470,7 +470,7 @@ AE-052 Validation rule modification. Verify the trigger and matching log and aud
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. Native paired readback and CI remain open.
+[Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 ### FAU_GEN.1.1-AC-053 · HIGH · Partially Implemented
 
@@ -478,7 +478,7 @@ AE-053 Metadata import or export. Verify the trigger and matching log and audit 
 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
-[Local evidence](../afta-transfer-2026-12-14.md) Import reports and successful JSON output in log and mock persistence tests. Native paired readback and CI remain open.
+[Local evidence](../afta-transfer-2026-12-14.md) Import reports and successful JSON output in log and mock persistence tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
 [Local regression evidence](../ci-2026-12-14.md) — SecuritySettingMutationAuditTest
 

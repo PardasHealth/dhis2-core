@@ -1,6 +1,30 @@
-# Local verification and source index · 16 December 2026
+# Local verification and source index · 19 December 2026
 
 [FAU matrix](FAU_PROGRESS.md) · [Deployment prerequisites](FAU_RELAY.md) · [ISO source crosswalk](FAU_ISO_AFTA.md)
+
+## December 19
+
+[Source and report hashes](evidence/afta-fau-2026-12-19.json) cover 28 passing
+AuditLogManagementPostgresTest cases. The direct JUnit run used the verified
+temporary Commons IO dependency from the paging run.
+
+* FAU_GEN.1.1-AC-046 through 052 map to MetadataChangeAudit post-commit callbacks
+  and metadataCallbacksReachFileAndDatabase. Eight entity types exercise commit
+  and unconfirmed outcomes, including update-only restrictions. AC-053 maps to
+  importReported and exportWritten in metadataTransferReportsReachFileAndDatabase.
+  assertMetadataRecords compares every stored payload with the file and checks
+  unique IDs, timestamps, operations, subjects, outcomes and recorder versus
+  thread UID for FAU_GEN.1.2-AC-001 and FAU_GEN.2.1-AC-001. Live ORM registration,
+  request paths and initiating identity beyond the thread remain open.
+* FAU_STG.4.1-AC-001 maps to InfrastructureAudit.drain and
+  fullStoragePreservesAndRecoversWithoutConcurrentDuplication. STOP to BUFFER
+  to STOP at full quota preserves the event until recovery. All five Python
+  producer tests passed. test_thread_contention_and_retry_at_capacity exercises
+  audit_event.publication_lock, contention rejection, retry and the queue limit.
+  The process lock serializes threads before they open the POSIX lock file.
+  Separate processes continue to use POSIX locks. Busy producers must retry.
+
+## December 16
 
 The first eight worksheet columns were reviewed as source context. The 79 IDs
 and acceptance values in A:G agreed before the new controls. The local register

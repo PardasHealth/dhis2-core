@@ -167,6 +167,16 @@ jobs:
                       f"Invalid test result for {name}: "
                       f"tests={tests}, skipped={skipped}, failures={failures}, errors={errors}"
                   )
+              if name == "org.hisp.dhis.audit.AuditLogManagementPostgresTest":
+                  passed = [case.get("name", "") for case in root.findall("testcase")
+                            if case.find("skipped") is None]
+                  for method, minimum in {
+                      "metadataCallbacksReachFileAndDatabase": 8,
+                      "metadataTransferReportsReachFileAndDatabase": 1,
+                      "fullStoragePreservesAndRecoversWithoutConcurrentDuplication": 1,
+                  }.items():
+                      if sum(case.startswith(method) for case in passed) < minimum:
+                          raise SystemExit(f"Missing audit coverage for {method}")
               seen[name] = (tests, skipped)
           missing = expected - seen.keys()
           if missing:
