@@ -81,6 +81,14 @@ public interface DhisConfigurationProvider {
     return DhisConfigurationProvider.isOn(getProperty(key));
   }
 
+  /** Reject malformed security switches without echoing configuration values. */
+  default boolean isEnabledStrict(ConfigurationKey key) {
+    String value = getProperty(key);
+    if (isOn(value)) return true;
+    if ("off".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) return false;
+    throw new IllegalArgumentException(key.getKey() + " must be on, off, true or false");
+  }
+
   /**
    * Indicates whether a value for the given key is equal to "off".
    *

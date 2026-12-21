@@ -62,7 +62,7 @@ public class HibernateEncryptionConfig {
   @PostConstruct
   public void init() {
     String configured = config.getProperty(ConfigurationKey.ENCRYPTION_PASSWORD);
-    if (config.isEnabled(ConfigurationKey.ENCRYPTION_REQUIRE_EXPLICIT_PASSWORD)
+    if (config.isEnabledStrict(ConfigurationKey.ENCRYPTION_REQUIRE_EXPLICIT_PASSWORD)
         && (StringUtils.isBlank(configured) || LEGACY_PASSWORD.equals(configured))) {
       throw new IllegalStateException(
           "Explicit non-default encryption.password is required; preserve existing keys and"

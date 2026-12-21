@@ -45,7 +45,7 @@ final class ExternalArtemisConnectionFactory {
 
   static ActiveMQJMSConnectionFactory create(
       ArtemisConfigData broker, DhisConfigurationProvider configuration) {
-    boolean tls = configuration.isEnabled(ConfigurationKey.ARTEMIS_SSL_ENABLED);
+    boolean tls = configuration.isEnabledStrict(ConfigurationKey.ARTEMIS_SSL_ENABLED);
     String trustStore = configuration.getProperty(ConfigurationKey.ARTEMIS_SSL_TRUSTSTORE_PATH);
     String password = configuration.getProperty(ConfigurationKey.ARTEMIS_SSL_TRUSTSTORE_PASSWORD);
     if (!tls && (StringUtils.isNotBlank(trustStore) || StringUtils.isNotBlank(password))) {

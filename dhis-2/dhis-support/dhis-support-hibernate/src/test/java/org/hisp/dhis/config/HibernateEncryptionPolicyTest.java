@@ -95,6 +95,17 @@ class HibernateEncryptionPolicyTest {
   }
 
   @Test
+  void malformedPolicyCannotSelectCompatibilityMode() throws Exception {
+    var config = provider(false, null);
+    when(config.getProperty(ConfigurationKey.ENCRYPTION_REQUIRE_EXPLICIT_PASSWORD))
+        .thenReturn("invalid-fixture");
+    var encryption = bean(config);
+    var error = assertThrows(IllegalArgumentException.class, encryption::init);
+    assertEquals(
+        "encryption.require_explicit_password must be on, off, true or false", error.getMessage());
+  }
+
+  @Test
   void strictFailureAbortsSpringContextStartup() {
     try (var context = new AnnotationConfigApplicationContext()) {
       context.registerBean(DhisConfigurationProvider.class, () -> provider(true, null));

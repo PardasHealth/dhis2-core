@@ -75,6 +75,18 @@ class ExternalArtemisConnectionFactoryTest {
   }
 
   @Test
+  void malformedTlsSwitchCannotSelectPlaintext() {
+    for (String value : new String[] {"", " ", "onn", "true "}) {
+      var config = configuration(Map.of(ConfigurationKey.ARTEMIS_SSL_ENABLED, value));
+      var error =
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> ExternalArtemisConnectionFactory.create(new ArtemisConfigData(), config));
+      assertEquals("artemis.ssl.enabled must be on, off, true or false", error.getMessage());
+    }
+  }
+
+  @Test
   void plaintextDefaultRemainsExplicitlyNonTls() {
     try (var factory =
         ExternalArtemisConnectionFactory.create(new ArtemisConfigData(), configuration(Map.of()))) {
