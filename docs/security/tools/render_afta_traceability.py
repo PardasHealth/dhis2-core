@@ -178,10 +178,14 @@ def criterion_pages(rows):
             for cid in check['related_criteria'].split():
                 checks.setdefault(cid, []).append(check['class'].split('.')[-1])
     # New bounded controls must be discoverable in both implementation and tests.
-    for record in (OUTPUT / 'evidence').glob('afta-*.json'):
+    local_runs = {}
+    for record in sorted((OUTPUT / 'evidence').glob('afta-*.json')):
         detail = json.loads(record.read_text())
         paths = detail['source_sha256']
         for cid in detail.get('criteria', []):
+            if cid in by_id:
+                local_runs.setdefault(cid, []).append(
+                    f"[{record.stem.removeprefix('afta-')}](../evidence/{record.name})")
             require(any(c['id'] == cid and c['priority'] == 'HIGH' for c in criteria),
                     f'Unknown or deferred implemented criterion {cid}')
             for tree in ('/src/main/java/', '/src/test/java/'):
@@ -226,6 +230,8 @@ def criterion_pages(rows):
             lines.extend([f"### {cid} · {priority} · {status}", '', c['criterion'], '',
                           c['rationale'], '', trace.replace('](', '](../'), ''])
             if cid in by_id:
+                if cid in local_runs:
+                    lines.extend(['Local source and test evidence — ' + ', '.join(local_runs[cid]), ''])
                 detail = by_id[cid]
                 require(all(value and value.strip() for value in detail.values()), cid)
                 require((status == 'Implemented') == detail['remaining_code'].startswith('None identified'),
@@ -251,7 +257,10 @@ def criterion_pages(rows):
             commit = follow.get('implementation_commit') or follow['verification_commit']
             lines.append(f"- [`{commit[:10]}`](https://github.com/PardasHealth/dhis2-core/commit/{commit}) "
                          f"[{follow['trace']}](../{follow['trace']})")
-        lines.extend(['', row['evidence_currency'] + '. See the [matrix](../afta-requirement-traceability.md) '
+        currency = row['evidence_currency']
+        if key.startswith('FAU_') and currency == 'No item-specific execution record linked':
+            currency = 'The baseline checklist has no linked run. See the criterion evidence above'
+        lines.extend(['', currency + '. See the [matrix](../afta-requirement-traceability.md) '
                       'for exact test paths and dated evidence. No current CI pass or PR inferred.', ''])
         pages[name] = '\n'.join(lines)
     require(set(checks) <= seen, 'Unknown regression criterion')

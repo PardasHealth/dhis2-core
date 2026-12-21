@@ -20,6 +20,8 @@ Selected Select events to audit control. The remaining acceptance evidence is es
 
 [Subject and object selectors](../FAU_VERIFICATION.md#optional-read-selection) [Selection validation](../afta-fau-selection-2026-12-18.md) One read per scope and explicit disablement with sanitized diagnostics.
 
+Local source and test evidence — [fau-selection-2026-12-18](../evidence/afta-fau-selection-2026-12-18.json), [selection-2026-12-19](../evidence/afta-selection-2026-12-19.json)
+
 - **Existing control** — AuditMatrix scope, event type and optional READ subject and object selectors.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for the selected READ filters and security bypass.
@@ -36,4 +38,4 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+The baseline checklist has no linked run. See the criterion evidence above. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

@@ -38,8 +38,15 @@ import org.springframework.context.ApplicationEvent;
 public class JobStartEvent extends ApplicationEvent {
   private final String subjectUid;
 
+  private final String executorUid;
+
   public JobStartEvent(Object owner, String subjectUid) {
+    this(owner, subjectUid, null);
+  }
+
+  public JobStartEvent(Object owner, String subjectUid, String executorUid) {
     super(owner);
+    this.executorUid = executorUid;
     this.subjectUid = Objects.requireNonNull(subjectUid);
   }
 }

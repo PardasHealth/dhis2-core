@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-21",
+  "criteria": [
+    "FAU_GEN.2.1-AC-001",
+    "FAU_STG.4.1-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/scheduling/DefaultJobSchedulerLoopService.java": "57d094d2106e4518a6b7aea2025ade64d915c8d21b89a13aca0262d460d53d48",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "24ab089cbf949ce5f15ab081a37e0a93f44c3ed47f53458e69577a4086cd3825",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartAuditListener.java": "c3cc36a82b8b647942d77f4ec5a0da97a85c34693171ed0439aa813ee12571a4",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartEvent.java": "2563a8381305c2f7a968cd2c5909e114e3ac9220a382850a3290bfc6041b7ae2",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "c3c7fc7f171771f876d8c5f3f4bbe3dfa30bccc5fe222d12bb35959e0d8677ae",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/JobStartAuditTest.java": "e7ac4cd4a643c0c44094808aa4d41ea13b9f1234ea68750fcf60cc39aa635292",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "e63b42de27637acf9ab81c9a7fad594381408f87c192721a257f21c959452786"
+  },
+  "suites": [
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.security.JobStartAuditTest"
+    },
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.security.JobFinishAuditTest"
+    },
+    {
+      "tests": 38,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest"
+    },
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.security.AuditLifecycleRecordTest"
+    },
+    {
+      "tests": 16,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.audit.AuditLifecyclePostgresTest"
+    },
+    {
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.audit.LoginLockoutPostgresTest"
+    },
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.audit.AuditConsumerFailureDiagnosticsTest"
+    },
+    {
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "65a2deb355e632dd55d69aca2a2263dbddc4a8c05bdd0468d853ec599ee08aa7",
+      "class": "org.hisp.dhis.audit.AuditMessageValidationTest"
+    }
+  ],
+  "environment": "Direct JUnit Platform, Java 21 release 17, controlled local fixtures."
+}

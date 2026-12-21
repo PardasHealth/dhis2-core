@@ -12,7 +12,7 @@ Selected authentication events and audit data carry user identity. Known local O
 
 Demonstrate attribution for every required event, including failed authentication, jobs and service accounts.
 
-### FAU_GEN.2.1-AC-001 · HIGH · Partially Implemented
+### FAU_GEN.2.1-AC-001 · HIGH · Implemented
 
 Demonstrate attribution for every required event, including failed authentication, jobs and service accounts.
 
@@ -20,12 +20,14 @@ Selected Link events to users control. The remaining acceptance evidence is esse
 
 [Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
-- **Existing control** — Native UID snapshots, recorder distinction and signed source identity
-- **Remaining code** — Propagate available initiating identities across unresolved asynchronous boundaries.
-- **Missing local tests** — Verify every automated and failed event identity.
+Local source and test evidence — [executor-storage-2026-12-21](../evidence/afta-executor-storage-2026-12-21.json), [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
+- **Existing control** — Native UID snapshots, signed identities and DefaultJobSchedulerLoopService.startRun with JobStartAuditListener authenticated executor records.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — JobStartAuditTest covers separate executor and requester fields. Live scheduler identity binding remains unverified.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Confirm identity bindings for job, automation and external sources.
-- **Implementation blocker** — A thread identity alone cannot establish the initiating operator.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_GEN.2.1-AC-002 · HIGH · Implemented
 
@@ -34,6 +36,8 @@ Record emergency access using the current user UID, separate from the system rec
 Emergency grants must be attributable and distinguish rollback from commit.
 
 [Emergency grant](../afta-emergency-2026-12-14.md)
+
+Local source and test evidence — [emergency-2026-12-14](../evidence/afta-emergency-2026-12-14.json)
 
 - **Existing control** — Emergency grant time, outcome and actor UID separate from recorder
 - **Remaining code** — None identified for the selected application path.
@@ -49,6 +53,8 @@ Reject non-text JMS actor values before collection and preserve text usernames.
 Numeric or Boolean coercion can assign a false identity.
 
 [Actor validation](../afta-actor-2026-12-14.md)
+
+Local source and test evidence — [actor-2026-12-14](../evidence/afta-actor-2026-12-14.json)
 
 - **Existing control** — Typed JMS actor deserialization preserves numeric-looking usernames
 - **Remaining code** — None identified for the selected application path.

@@ -789,8 +789,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java",
       "symbol": "public void persist(Audit audit)",
-      "line": 50,
-      "source_sha256": "04f7ac4f7987ee418c34f470536c4321f0110e657d889134e00a64c3087fed89"
+      "line": 65,
+      "source_sha256": "c3c7fc7f171771f876d8c5f3f4bbe3dfa30bccc5fe222d12bb35959e0d8677ae"
     },
     "authauditwiring": {
       "repository": "core",
@@ -1245,7 +1245,7 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/JobStartAuditListener.java",
       "symbol": "public void onApplicationEvent(",
       "line": 66,
-      "source_sha256": "9c79dbeb2b4964cbfa2beb349fbe0af6d64b8c2fcab390ac346dc9b805bc5951"
+      "source_sha256": "c3cc36a82b8b647942d77f4ec5a0da97a85c34693171ed0439aa813ee12571a4"
     },
     "jobstartnative": {
       "repository": "core",

@@ -89,6 +89,20 @@ class JobStartAuditTest {
     capture.stop();
   }
 
+  // FAU_GEN.2.1-AC-001
+  @Test
+  void executorIsDistinctFromUnverifiedRequester() throws Exception {
+    listener().onApplicationEvent(new JobStartEvent(owner, "JobStart001", "Executor001"));
+    var audit = record();
+    var fields = mapper.readTree(audit.getData());
+    assertEquals("Executor001", audit.getCreatedBy());
+    assertEquals("Executor001", audit.getAttributes().get("actorUid"));
+    assertEquals("Executor001", fields.get("actorUid").asText());
+    assertEquals("JOB_EXECUTION", fields.get("operation").asText());
+    assertFalse(fields.get("initiatorVerified").asBoolean());
+    assertEquals(List.of("SECURITY_AUDIT_RECORD " + audit.getData()), capture.messages);
+  }
+
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
   void committedStartCollectsImmediatelyRegardlessOfAmbientTransaction(boolean ambient)

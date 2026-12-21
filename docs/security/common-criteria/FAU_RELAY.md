@@ -166,7 +166,7 @@ independently. A crash before the retry marker may repeat a log UUID.
 AuditLogManagementPostgresTest.fullStoragePreservesAndRecoversWithoutConcurrentDuplication
 and unavailableDatabaseAndPersistentRejectionKeepDurableEvidence verify one
 matching file and database record per cause after recovery. These tests cover
-the relay. Independent JMS and other producers still need paired incident delivery.
+the relay. Application processing incidents use the same recovery path below.
 
 ### Application incident sources
 
@@ -177,3 +177,24 @@ Supply signed operator stages for changes outside this observation window.
 Consumer validation, processing and security write incidents coalesce by cause
 until recovery. Rejected envelopes and replays use AE-062 with UNKNOWN identity.
 Route CRITICAL alerts outside the audit database and monitor held retry files.
+
+### Synchronous security records
+
+After the relay initializes, SecurityAuditPersistence applies its latest quota
+decision and handles failed independent transactions, including connection and
+commit errors. BUFFER permits continuation after a successful local write.
+STOP reports failure even when buffered. Callers must honor that failure before
+a guarded operation. Previously committed scheduler transitions cannot be rolled
+back. New configuration requests and administrative starts remain guarded.
+Before initialization or without a relay, database errors propagate to the caller.
+JMS redelivery remains broker-owned.
+
+Protect the collector-owned security directory on the independent volume like
+the audit database. Provisional limits are 1,024 entries of at most 64 KiB each
+and 32 replay attempts per writable poll. Overflow or spool errors fail the
+write and alert. Inspect orphaned temporary files after an interruption.
+A record remains queued after three failed attempts. Preserve evidence, correct
+the fault and reset only its matching retry counter while paused. Recovery checks
+the original class and record UID before inserting and removes the local copy
+only after successful transaction completion. Verify volume durability, quotas,
+alert routing and access controls in the target environment.

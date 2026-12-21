@@ -20,6 +20,8 @@ Selected Restrict audit review control. The remaining acceptance evidence is ess
 
 [Common security review](../FAU_VERIFICATION.md#common-security-review) [Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
+Local source and test evidence — [fau-local-2026-12-16](../evidence/afta-fau-local-2026-12-16.json), [fau-paging-2026-12-18](../evidence/afta-fau-paging-2026-12-18.json), [levels-2026-12-14](../evidence/afta-levels-2026-12-14.json), [local-review-2026-12-16](../evidence/afta-local-review-2026-12-16.json), [security-review-2026-12-19](../evidence/afta-security-review-2026-12-19.json)
+
 - **Existing control** — Controller and service enforce ALL before querying the common trail.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise the deployed interceptor and database grants.
@@ -34,6 +36,8 @@ Restrict audit counts and returned records to readable tracked entities.
 Pager totals can disclose restricted activity.
 
 [Implementation and local tests](../afta-review-2026-12-14.md)
+
+Local source and test evidence — [review-2026-12-14](../evidence/afta-review-2026-12-14.json)
 
 - **Existing control** — Shared readableQuery applies visibility before paging and count
 - **Remaining code** — None identified for the selected application path.

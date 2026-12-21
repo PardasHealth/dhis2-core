@@ -69,9 +69,11 @@ public class InfrastructureAudit implements AuditFailureReporter {
   private final JdbcTemplate jdbc;
   private final ObjectMapper mapper;
   private final TransactionTemplate tx;
-  private String state = "UNKNOWN";
+  private volatile String state = "UNKNOWN";
   private int consecutiveFailures;
   private volatile boolean stopped;
+  private volatile boolean stopPolicy;
+  private final Object spoolLock = new Object();
   private volatile Path incidentDirectory;
   private final Object incidentLock = new Object();
   private java.util.Map<Change, String> activePolicy;
@@ -150,7 +152,8 @@ public class InfrastructureAudit implements AuditFailureReporter {
       incidentDirectory = root;
       boolean writable = available(config);
       Path stop = root.resolve("STOP");
-      stopped = !writable && "STOP".equals(config.getProperty("fullResponse"));
+      stopPolicy = "STOP".equals(config.getProperty("fullResponse"));
+      stopped = !writable && stopPolicy;
       if (stopped) {
         Files.writeString(stop, "STOP");
       } else {
@@ -159,6 +162,7 @@ public class InfrastructureAudit implements AuditFailureReporter {
       if (observeReload && !state.equals("UNKNOWN")) observePolicy(config, root, writable);
       if (writable) {
         for (Failure reason : Failure.values()) failureRecord(root, reason, true);
+        recoverSecurity(root);
         processQueue(root, "buffered", config, true);
       } else {
         failureRecord(root, state.equals("FULL") ? Failure.FULL : Failure.UNAVAILABLE, false);
@@ -405,8 +409,13 @@ public class InfrastructureAudit implements AuditFailureReporter {
       String payload = mapper.writeValueAsString(fields);
       if (!log.isInfoEnabled()) throw new IllegalStateException();
       log.info("SECURITY_AUDIT_RECORD {}", payload);
-      if (!writable) throw new IllegalStateException();
-      persist(fields, payload);
+      Audit audit = infrastructureRecord(fields, payload);
+      try {
+        if (!writable || deferWrites()) throw new IllegalStateException();
+        persistRecord(audit);
+      } catch (RuntimeException failure) {
+        if (!buffer(audit) || stopPolicy) throw failure;
+      }
     } catch (Exception failure) {
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=CONFIG_AUDIT_FAILED");
       throw new IllegalStateException("Audit configuration record not confirmed");
@@ -414,20 +423,95 @@ public class InfrastructureAudit implements AuditFailureReporter {
   }
 
   private void persist(AuditAttributes fields, String payload) {
-    String id = (String) fields.get("recordId");
+    persistRecord(infrastructureRecord(fields, payload));
+  }
+
+  private Audit infrastructureRecord(AuditAttributes fields, String payload) {
+    return Audit.builder().auditType(AuditType.SECURITY).auditScope(AuditScope.API)
+        .klass(InfrastructureAudit.class.getName()).uid((String) fields.get("recordId"))
+        .code((String) fields.get("eventId")).createdBy((String) fields.get("actor"))
+        .attributes(fields).data(payload)
+        .createdAt(LocalDateTime.ofInstant(Instant.parse((String) fields.get("occurredAt")),
+            ZoneOffset.UTC)).build();
+  }
+
+  private void persistRecord(Audit audit) {
     tx.executeWithoutResult(status -> {
-        jdbc.queryForList("select pg_advisory_xact_lock(hashtextextended(?, 0))", id);
-        Boolean exists = jdbc.queryForObject(
-            "select exists(select 1 from audit where klass=? and uid=?)", Boolean.class,
-            InfrastructureAudit.class.getName(), id);
-        if (Boolean.FALSE.equals(exists)) {
-          service.addAudit(Audit.builder().auditType(AuditType.SECURITY).auditScope(AuditScope.API)
-              .klass(InfrastructureAudit.class.getName()).uid(id).code((String) fields.get("eventId"))
-              .createdBy((String) fields.get("actor")).attributes(fields).data(payload)
-              .createdAt(LocalDateTime.ofInstant(Instant.parse((String) fields.get("occurredAt")),
-                  ZoneOffset.UTC)).build());
+      jdbc.queryForList("select pg_advisory_xact_lock(hashtextextended(?, 0))", audit.getUid());
+      Boolean exists = jdbc.queryForObject(
+          "select exists(select 1 from audit where klass=? and uid=?)", Boolean.class,
+          audit.getKlass(), audit.getUid());
+      if (Boolean.FALSE.equals(exists)) service.addAudit(audit);
+    });
+  }
+
+  // FAU_STG.4.1-AC-001. Only application-owned canonical records enter this private queue.
+  boolean deferWrites() {
+    return incidentDirectory != null && ("FULL".equals(state) || "UNKNOWN".equals(state));
+  }
+
+  boolean stopWrites() {
+    return stopPolicy;
+  }
+
+  private record Pending(String uid, String code, String klass, String actor, String created,
+      AuditScope scope, AuditAttributes attributes, String data) {
+    Audit restore() {
+      return Audit.builder().auditType(AuditType.SECURITY).auditScope(scope).klass(klass)
+          .uid(uid).code(code).createdBy(actor).createdAt(LocalDateTime.parse(created))
+          .attributes(attributes).data(data).build();
+    }
+  }
+
+  boolean buffer(Audit audit) {
+    Path root = incidentDirectory;
+    if (root == null) return false;
+    try {
+      require(audit.getAuditType() == AuditType.SECURITY && audit.getUid() != null
+          && audit.getKlass() != null && audit.getData() != null && audit.getData().length() <= 65536);
+      var pending = new Pending(audit.getUid(), audit.getCode(), audit.getKlass(),
+          audit.getCreatedBy(), audit.getCreatedAt().toString(), audit.getAuditScope(),
+          audit.getAttributes(), audit.getData());
+      byte[] data = mapper.writeValueAsBytes(pending);
+      require(data.length <= 65536);
+      synchronized (spoolLock) {
+        Path queue = Files.createDirectories(root.resolve("security"));
+        try (var entries = Files.list(queue)) {
+          require(entries.limit(1024).count() < 1024);
         }
-      });
+        Path tmp = Files.createTempFile(queue, "pending-", ".tmp");
+        Files.write(tmp, data, StandardOpenOption.SYNC, StandardOpenOption.WRITE);
+        Files.move(tmp, queue.resolve(UUID.randomUUID() + ".json"),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+      }
+      return true;
+    } catch (Exception failure) {
+      log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=SECURITY_BUFFER_FAILED");
+      return false;
+    }
+  }
+
+  private void recoverSecurity(Path root) throws Exception {
+    Path queue = root.resolve("security");
+    if (!Files.isDirectory(queue, LinkOption.NOFOLLOW_LINKS)) return;
+    try (var entries = Files.newDirectoryStream(queue, "*.json")) {
+      int budget = 32;
+      for (Path file : entries) {
+        Path attempts = root.resolve("retry").resolve(file.getFileName());
+        if (Files.exists(attempts) && Files.size(attempts) >= 3) continue;
+        if (budget-- == 0) break;
+        try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+          byte[] bytes = input.readNBytes(65537);
+          require(bytes.length <= 65536);
+          persistRecord(mapper.readValue(bytes, Pending.class).restore());
+          Files.delete(file);
+          Files.deleteIfExists(attempts);
+        } catch (Exception failure) {
+          Files.writeString(attempts, "1", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+          log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=SECURITY_RECOVERY_FAILED");
+        }
+      }
+    }
   }
 
   private static void require(boolean valid) {

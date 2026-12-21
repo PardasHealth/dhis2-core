@@ -83,6 +83,9 @@ public class DefaultJobSchedulerLoopService implements JobSchedulerLoopService {
   private final AuthenticationService authenticationService;
   private final ObjectMapper jsonMapper;
 
+  @org.springframework.beans.factory.annotation.Autowired
+  private org.springframework.context.ApplicationContext applicationContext;
+
   /**
    * Set of currently running jobs on this node. We use a map to use CAS operation {@link
    * Map#putIfAbsent(Object, Object)} to "atomically" start or abort execution.
@@ -177,6 +180,20 @@ public class DefaultJobSchedulerLoopService implements JobSchedulerLoopService {
     }
     JobEntry job = jobConfigurationStore.getJobById(jobId);
     if (job == null) return JobProgress.noop();
+    // FAU_GEN.2.1-AC-001. Bind only the authenticated execution account, never infer a requester.
+    if (user != null) {
+      try {
+        String uid = org.hisp.dhis.user.CurrentUserUtil.getCurrentUserDetails().getUid();
+        if (user.getValue().equals(uid)) {
+          applicationContext.publishEvent(
+              new org.hisp.dhis.security.JobStartEvent(applicationContext, jobId.getValue(), uid));
+        } else {
+          log.error("SECURITY_AUDIT_COLLECTION_FAILURE eventId=AE-056 phase=EXECUTOR_MISMATCH");
+        }
+      } catch (RuntimeException unavailable) {
+        log.error("SECURITY_AUDIT_COLLECTION_FAILURE eventId=AE-056 phase=EXECUTOR");
+      }
+    }
     return startRecording(job, observer);
   }
 

@@ -3,8 +3,9 @@
 ## FAU implementation review · 21 December 2026
 
 [Incident recovery and policy changes](FAU_VERIFICATION.md#incident-recovery) passed 53 tests on 21 December.
-77 of 79 HIGH criteria have an implemented application control. Two have code
-gaps. [Acceptance](acceptance.csv) records implementation separately from
+79 of 79 HIGH criteria have an implemented application control.
+[Executor and storage regression](FAU_VERIFICATION.md#executor-and-storage) passed 101 cases.
+Hosted CI and operational evaluation remain open. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.
 [AE-006 recovery](FAU_RELAY.md#ae-006-incident-recovery) shipped in 07360a8935.

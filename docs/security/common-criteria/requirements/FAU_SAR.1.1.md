@@ -20,6 +20,8 @@ Selected Read audit records control. The remaining acceptance evidence is essent
 
 [Common security review](../FAU_VERIFICATION.md#common-security-review) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
+Local source and test evidence — [fau-local-2026-12-16](../evidence/afta-fau-local-2026-12-16.json), [levels-2026-12-14](../evidence/afta-levels-2026-12-14.json), [local-review-2026-12-16](../evidence/afta-local-review-2026-12-16.json), [security-review-2026-12-19](../evidence/afta-security-review-2026-12-19.json)
+
 - **Existing control** — SecurityAuditReview restricts the 62-code trail to ALL and audits the read.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify all producer formats in a full application HTTP run.
@@ -34,6 +36,8 @@ Apply paging to readable tracked-entity audit records.
 Hidden entries must not displace authorized records.
 
 [Implementation and local tests](../afta-review-2026-12-14.md)
+
+Local source and test evidence — [review-2026-12-14](../evidence/afta-review-2026-12-14.json)
 
 - **Existing control** — Shared readableQuery applies visibility before paging and count
 - **Remaining code** — None identified for the selected application path.

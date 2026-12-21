@@ -38,4 +38,4 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+The baseline checklist has no linked run. See the criterion evidence above. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

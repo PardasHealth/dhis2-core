@@ -20,6 +20,8 @@ Selected Understand audit records control. The remaining acceptance evidence is 
 
 [Common security review](../FAU_VERIFICATION.md#common-security-review) [Review projection](../afta-audit-review-paging.md)
 
+Local source and test evidence — [security-review-2026-12-19](../evidence/afta-security-review-2026-12-19.json)
+
 - **Existing control** — Entry projects UTC time, event, recorder, actor and subject UIDs, operation, outcome and record ID.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Confirm delivered UI rendering with actual reviewer roles.

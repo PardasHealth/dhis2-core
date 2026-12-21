@@ -3,8 +3,9 @@
 ## FAU implementation review · 21 December 2026
 
 [Incident recovery and policy changes](FAU_VERIFICATION.md#incident-recovery) passed 53 tests on 21 December.
-77 of 79 HIGH criteria have an implemented application control. Two have code
-gaps. [Acceptance](acceptance.csv) records implementation separately from
+79 of 79 HIGH criteria have an implemented application control.
+[Executor and storage regression](FAU_VERIFICATION.md#executor-and-storage) passed 101 cases.
+Hosted CI and operational evaluation remain open. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.
 [AE-006 recovery](FAU_RELAY.md#ae-006-incident-recovery) shipped in 07360a8935.
@@ -27,8 +28,7 @@ Review [legacy receipts](FAU_RELAY.md#upgrading-timestamp-only-receipts) before 
 
 [Selection validation](afta-fau-selection-2026-12-18.md) passed 28 cases. The [16 December regression](FAU_VERIFICATION.md) remains the baseline for generation and storage. GitHub returned no runs for bc30c0452c. Continue authorized review and readable filtering. Preserve the original checklist and open criteria.
 
-FAU is the exclusive implementation scope. Continue with generation before moving
-to the dependent controls. Do not start another class on completion. The selected
+FAU is the exclusive implementation scope. Do not start another class on completion. The selected
 checklist has 12 FAU requirements across nine components. The register contains
 79 HIGH criteria. The table separates implemented controls from code gaps.
 There are no selected MEDIUM or LOW FAU criteria to defer. Reclassifying missing
@@ -38,7 +38,7 @@ evidence would leave mandatory behavior unverified.
 | --- | --- | --- | --- |
 | 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 62 / 0 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
 | 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 3 / 0 | Verify time, type, subject and result against each generated record. |
-| 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 2 / 1 | Verify failed, automated and service identities independently of the recorder. |
+| 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 3 / 0 | Verify failed, automated and service identities independently of the recorder. |
 | 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 1 / 0 | Confirm attribute assignments and deployment policy. |
 | 4 | [FAU_SAR.1.1](requirements/FAU_SAR.1.1.md) Authorized review | 2 / 0 | Verify reviewer roles and retrieval for all selected records. |
 | 4 | [FAU_SAR.1.2](requirements/FAU_SAR.1.2.md) Readability | 1 / 0 | Verify field interpretation in the selected review interface. |
@@ -47,14 +47,14 @@ evidence would leave mandatory behavior unverified.
 | 5 | [FAU_STG.1.1](requirements/FAU_STG.1.1.md) Storage | 1 / 0 | Confirm location versus the checklist deletion mapping. |
 | 5 | [FAU_STG.1.2](requirements/FAU_STG.1.2.md) Storage | 1 / 0 | No literal 2026 element. Confirm the mapping and protection mode. |
 | 5 | [FAU_STG.3.1](requirements/FAU_STG.3.1.md) Storage | 1 / 0 | Resolve literal deletion versus checklist threshold response. |
-| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 0 / 1 | Resolve literal threshold versus checklist full-store policy. |
+| 5 | [FAU_STG.4.1](requirements/FAU_STG.4.1.md) Storage | 1 / 0 | Resolve literal threshold versus checklist full-store policy. |
 
 The [ISO/AFTA cross-reference](FAU_ISO_AFTA.md) distinguishes the literal 2026
 clauses from proposed interpretations. The AFTA numbering and assignments
 remain unresolved. See [provenance](afta-source-provenance.md)
 and [storage evidence](audit-storage-failure-verification.md).
 
-## Latest verification
+## Earlier verification
 
 [Relay and capacity policy](FAU_RELAY.md) · [Local test matrix](FAU_VERIFICATION.md).
 The owner supplied provisional decisions after worksheet verification. Seven
@@ -63,17 +63,17 @@ the historical baseline. No priority changed. The STG source rows still have
 unresolved formal mapping in the selection inventory.
 
 [Aggregate creation and modification](FAU_VERIFICATION.md) advanced two
-more HIGH criteria to partial. The latest non-overlapping Java regression
+more HIGH criteria to partial. The earlier non-overlapping Java regression
 set comprises 49 unit and 62 PostgreSQL tests. Prior dated records are
 preserved. Formal source decisions, live triggers and operational evidence
 remain open even where a local control passed.
 
-## Outstanding implementation
+## Verification still open
 
-GEN.2.1 AC-001 needs asynchronous actor mapping. STG.4.1 needs full-store handling beyond the relay.
+No selected FAU code gaps remain under the provisional project policy.
 Use the requirement links above for individual code and test gaps.
 
-## Resume generation
+## Operational checks
 
 Use [acceptance.csv](acceptance.csv) for stable IDs and [the trace register](afta-requirement-traceability.csv)
 for source paths, tests, dated evidence and source drift. Partial means a bounded

@@ -29,29 +29,52 @@
  */
 package org.hisp.dhis.security;
 
-import lombok.RequiredArgsConstructor;
+import java.util.Optional;
 import org.hisp.dhis.audit.Audit;
 import org.hisp.dhis.audit.AuditService;
 import org.hisp.dhis.audit.AuditFailureReporter;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Keeps security-event records independent of the operation's transaction outcome. */
 @Service
-@RequiredArgsConstructor
 public class SecurityAuditPersistence {
   private final AuditService auditService;
 
-  @org.springframework.beans.factory.annotation.Autowired(required = false)
-  private AuditFailureReporter incidentReporter;
+  private final InfrastructureAudit relay;
+  private final TransactionTemplate transaction;
 
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  public SecurityAuditPersistence(AuditService auditService) {
+    this.auditService = auditService;
+    this.relay = null;
+    this.transaction = null;
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public SecurityAuditPersistence(
+      AuditService auditService, PlatformTransactionManager manager, Optional<InfrastructureAudit> collector) {
+    this.auditService = auditService;
+    relay = collector.orElse(null);
+    transaction = new TransactionTemplate(manager);
+    transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+  }
+
+  // FAU_STG.4.1-AC-001. Include transaction acquisition and commit failures in recovery.
   public void persist(Audit audit) {
+    if (relay != null && relay.deferWrites()) {
+      if (relay.buffer(audit) && !relay.stopWrites()) return;
+      throw new IllegalStateException("Security audit destination unavailable");
+    }
     try {
-      auditService.addAudit(audit);
+      if (transaction == null) auditService.addAudit(audit);
+      else transaction.executeWithoutResult(status -> auditService.addAudit(audit));
     } catch (RuntimeException failure) {
-      if (incidentReporter != null) incidentReporter.report(AuditFailureReporter.Cause.SECURITY_WRITE);
+      if (relay != null) {
+        relay.report(AuditFailureReporter.Cause.SECURITY_WRITE);
+        if (relay.buffer(audit) && !relay.stopWrites()) return;
+      }
       throw failure;
     }
   }

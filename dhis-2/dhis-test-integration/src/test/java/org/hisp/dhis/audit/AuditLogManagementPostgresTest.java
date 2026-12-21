@@ -520,6 +520,47 @@ class AuditLogManagementPostgresTest {
 
   @Tag("relay")
   @Test
+  void synchronousSecurityWritesRespectStopAndBufferAcrossRestart() throws Exception {
+    // FAU_STG.4.1-AC-001
+    var p = relayConfig();
+    var collector = relay();
+    var writer = new SecurityAuditPersistence(context.getBean(AuditService.class),
+        context.getBean(PlatformTransactionManager.class), java.util.Optional.of(collector));
+    seed();
+    p.setProperty("capacityBytes", "1");
+    p.setProperty("fullResponse", "STOP");
+    collector.drain(p);
+    var audit = Audit.builder().auditType(AuditType.SECURITY).auditScope(AuditScope.API)
+        .createdAt(java.time.LocalDateTime.now()).createdBy("SYSTEM").klass("fixture")
+        .uid(java.util.UUID.randomUUID().toString()).code("AE-056").data("{}").build();
+    assertThrows(IllegalStateException.class, () -> writer.persist(audit));
+    p.setProperty("fullResponse", "BUFFER");
+    collector.drain(p);
+    writer.persist(audit);
+    var query = AuditQuery.builder().code(Set.of("AE-056")).build();
+    assertEquals(0, repository.count(query));
+    assertEquals(1, repository.count(seedQuery()));
+    p.setProperty("capacityBytes", "100000000");
+    relay().drain(p);
+    relay().drain(p);
+    assertEquals(1, repository.count(query));
+    assertEquals(audit.getUid(), repository.query(query).get(0).getUid());
+    collector.drain(p);
+    var unavailable = mock(PlatformTransactionManager.class);
+    when(unavailable.getTransaction(any())).thenThrow(
+        new org.springframework.transaction.CannotCreateTransactionException("offline"));
+    var offline = new SecurityAuditPersistence(context.getBean(AuditService.class),
+        unavailable, java.util.Optional.of(collector));
+    audit.setUid(java.util.UUID.randomUUID().toString());
+    offline.persist(audit);
+    assertEquals(1, repository.count(query));
+    relay().drain(p);
+    assertEquals(2, repository.count(query));
+    assertEquals(1, repository.count(seedQuery()));
+  }
+
+  @Tag("relay")
+  @Test
   void fullStoragePreservesAndRecoversWithoutConcurrentDuplication() throws Exception {
     var p = relayConfig();
     var collector = relay();

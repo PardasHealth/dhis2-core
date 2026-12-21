@@ -81,16 +81,20 @@ public class JobStartAuditListener implements ApplicationListener<JobStartEvent>
     fields.put("recordId", recordId);
     fields.put("occurredAt", occurredAt.toString());
     fields.put("stagedAt", Instant.ofEpochMilli(event.getTimestamp()).toString());
-    fields.put("actor", "SYSTEM");
+    // FAU_GEN.2.1-AC-001. Execution identity is separate from the scheduler transition.
+    boolean execution = event.getExecutorUid() != null;
+    String actor = execution ? event.getExecutorUid() : "SYSTEM";
+    fields.put("actor", actor);
+    if (execution) fields.put("actorUid", actor);
     fields.put("initiatorVerified", false);
-    fields.put("operation", "JOB_START");
-    fields.put("stateScope", "SQL_START_COMMITTED");
-    fields.put("actorSource", "SCHEDULER_START_NO_REQUESTER_ATTRIBUTION");
+    fields.put("operation", execution ? "JOB_EXECUTION" : "JOB_START");
+    fields.put("stateScope", execution ? "EXECUTOR_AUTHENTICATED" : "SQL_START_COMMITTED");
+    fields.put("actorSource", execution ? "AUTHENTICATED_EXECUTOR" : "SCHEDULER_START_NO_REQUESTER_ATTRIBUTION");
     fields.put(
         "targetSource", knownTarget ? "JOB_CONFIGURATION_UID" : "UNRESOLVED_JOB_CONFIGURATION_UID");
     if (knownTarget) fields.put("subjectUid", event.getSubjectUid());
-    fields.put("outcome", "START_ACCEPTED");
-    fields.put("completionScope", "STORE_OWNED_STATELESS_TRANSACTION");
+    fields.put("outcome", execution ? "AUTHENTICATED" : "START_ACCEPTED");
+    fields.put("completionScope", execution ? "BEFORE_JOB_BODY" : "STORE_OWNED_STATELESS_TRANSACTION");
     String payload;
     try {
       payload = objectMapper.writeValueAsString(fields);
@@ -101,18 +105,19 @@ public class JobStartAuditListener implements ApplicationListener<JobStartEvent>
     if (logEnabled) log.info("SECURITY_AUDIT_RECORD {}", payload);
     if (databaseEnabled) {
       AuditAttributes attributes = new AuditAttributes();
+      if (execution) attributes.put("actorUid", actor);
       attributes.put("eventId", eventId);
       attributes.put("recordId", recordId);
-      attributes.put("outcome", "START_ACCEPTED");
-      attributes.put("operation", "JOB_START");
-      attributes.put("stateScope", "SQL_START_COMMITTED");
+      attributes.put("outcome", execution ? "AUTHENTICATED" : "START_ACCEPTED");
+      attributes.put("operation", execution ? "JOB_EXECUTION" : "JOB_START");
+      attributes.put("stateScope", execution ? "EXECUTOR_AUTHENTICATED" : "SQL_START_COMMITTED");
       if (knownTarget) attributes.put("subjectUid", event.getSubjectUid());
       Audit audit =
           Audit.builder()
               .auditScope(AuditScope.API)
               .auditType(AuditType.SECURITY)
               .createdAt(LocalDateTime.ofInstant(occurredAt, ZoneOffset.UTC))
-              .createdBy("SYSTEM")
+              .createdBy(actor)
               .klass(JobStartAuditListener.class.getName())
               .uid(recordId)
               .code(eventId)

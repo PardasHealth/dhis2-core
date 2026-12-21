@@ -20,6 +20,8 @@ Selected Audit record fields control. The remaining acceptance evidence is essen
 
 [Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [incidents-2026-12-21](../evidence/afta-incidents-2026-12-21.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
 - **Existing control** — InfrastructureAudit.failureRecord adds structured UTC incident fields to the existing event mappings.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for selected recovery and denial fields.
@@ -35,6 +37,8 @@ Emergency grants must be attributable and distinguish rollback from commit.
 
 [Emergency grant](../afta-emergency-2026-12-14.md)
 
+Local source and test evidence — [emergency-2026-12-14](../evidence/afta-emergency-2026-12-14.json)
+
 - **Existing control** — Emergency grant time, outcome and actor UID separate from recorder
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for grant commit and rollback.
@@ -49,6 +53,8 @@ Reject non-text JMS actor values before collection and preserve text usernames.
 Numeric or Boolean coercion can assign a false identity.
 
 [Actor validation](../afta-actor-2026-12-14.md)
+
+Local source and test evidence — [actor-2026-12-14](../evidence/afta-actor-2026-12-14.json)
 
 - **Existing control** — Typed JMS actor deserialization preserves numeric-looking usernames
 - **Remaining code** — None identified for the selected application path.

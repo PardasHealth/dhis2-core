@@ -211,3 +211,20 @@ FAU_GEN.1.2-AC-001 field recovery for three causes. AuditConsumerFailureDiagnost
 and AuditMessageValidationTest cover consumer diagnostics and validation.
 rejectsTamperingWrongSourceUnsafeFieldsAndReplay checks AE-062 policy rejection.
 These fixtures do not establish live broker redelivery or independent log retention.
+
+## Executor and storage
+
+[21 December local results](evidence/afta-executor-storage-2026-12-21.json)
+record 101 passing tests across eight suites, including 63 PostgreSQL cases.
+The register separates application implementation from test coverage, hosted
+runs and operational evidence. The original worksheet combined those questions.
+
+* FAU_GEN.2.1-AC-001 maps DefaultJobSchedulerLoopService.startRun to JobStartEvent
+  and JobStartAuditListener. JobStartAuditTest.executorIsDistinctFromUnverifiedRequester
+  checks the log, attributes and recorder after authenticated executor selection.
+  The scheduler transition remains SYSTEM. The executor UID must match the
+  principal after authentication and does not prove a human requester.
+* FAU_STG.4.1-AC-001 maps SecurityAuditPersistence.persist to InfrastructureAudit.buffer
+  and recoverSecurity. AuditLogManagementPostgresTest.synchronousSecurityWritesRespectStopAndBufferAcrossRestart
+  covers policy switching, preservation, duplicate recovery and failure to acquire
+  a transaction. See the [operating limits](FAU_RELAY.md#synchronous-security-records).

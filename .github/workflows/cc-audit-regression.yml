@@ -181,6 +181,7 @@ jobs:
                       "preservesObservedIdentityAndSelectionAcrossRetries": 1,
                       "legacyReceiptRequiresOriginalLogForRecovery": 1,
                       "fullStoragePreservesAndRecoversWithoutConcurrentDuplication": 1,
+                      "synchronousSecurityWritesRespectStopAndBufferAcrossRestart": 1,
                       "detectsEffectivePolicyReloadWithoutAttributingPollThread": 1,
                       "processingFailuresSurviveRestartWithoutRecursiveCollection": 1,
                       "unavailableDatabaseAndPersistentRejectionKeepDurableEvidence": 1,

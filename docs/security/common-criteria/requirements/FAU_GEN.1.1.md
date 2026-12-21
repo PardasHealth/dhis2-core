@@ -54,6 +54,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
 
+Local source and test evidence — [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json), [incidents-2026-12-21](../evidence/afta-incidents-2026-12-21.json)
+
 - **Existing control** — InfrastructureAudit.observePolicy and signed configuration stages.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for observable relay policy reloads.
@@ -88,6 +90,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Deletion checks](../afta-fau-storage-2026-12-16.md) [Central audit-table management records](../afta-audit-log-management.md) have real PostgreSQL/file-log evidence for access, bounded deletion, commit/rollback and synchronous collection without recursion.
 
+Local source and test evidence — [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
+
 - **Existing control** — Central audit query, count and bounded deletion listener
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify direct SQL activity outside the repository.
@@ -102,6 +106,8 @@ AE-006 Audit storage or processing failure. Verify the trigger and matching log 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Storage incidents](../FAU_RELAY.md#ae-006-incident-recovery) [Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [incidents-2026-12-21](../evidence/afta-incidents-2026-12-21.json)
 
 - **Existing control** — AbstractAuditConsumer and SecurityAuditPersistence report through InfrastructureAudit.failureRecord.
 - **Remaining code** — None identified for the selected application path.
@@ -204,6 +210,8 @@ AE-012 Password change or reset. Verify the trigger and matching log and audit d
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Change routes](../FAU_VERIFICATION.md#password-changes) [Internal restore transaction collection](../afta-password-restore-dual-sink.md) has controlled commit/rollback/savepoint PostgreSQL/file evidence and production-Hibernate rollback collection; the earlier outcome safeguard remains in place.
+
+Local source and test evidence — [password-changes-2026-12-19](../evidence/afta-password-changes-2026-12-19.json)
 
 - **Existing control** — Restore, expired password, self-service and metadata change events
 - **Remaining code** — None identified for the selected application path.
@@ -424,6 +432,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
+
 - **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify all import adapters and attribute deletion paths.
@@ -438,6 +448,8 @@ AE-026 Tracked entity modification. Verify the trigger and matching log and audi
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
+
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
 
 - **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
 - **Remaining code** — None identified for the selected application path.
@@ -454,6 +466,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. See also [committed deletion](../afta-flush-2026-12-14.md). Full coverage and CI remain open.
 
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json), [tracker-2026-12-14](../evidence/afta-tracker-2026-12-14.json)
+
 - **Existing control** — Tracker service deletion, read and search events
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify all API entry points reach the tested service.
@@ -468,6 +482,8 @@ AE-028 Tracked entity read. Verify the trigger and matching log and audit databa
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
+
+Local source and test evidence — [tracker-2026-12-14](../evidence/afta-tracker-2026-12-14.json)
 
 - **Existing control** — Tracker service deletion, read and search events
 - **Remaining code** — None identified for the selected application path.
@@ -484,6 +500,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker access](../afta-tracker-2026-12-14.md) verifies both destinations at the service boundary. Full trigger coverage and CI remain open.
 
+Local source and test evidence — [tracker-2026-12-14](../evidence/afta-tracker-2026-12-14.json)
+
 - **Existing control** — Tracker service deletion, read and search events
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify all API entry points reach the tested service.
@@ -498,6 +516,8 @@ AE-030 Tracked entity attribute modification. Verify the trigger and matching lo
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
+
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
 
 - **Existing control** — TrackerAccessAudit committed write counts and tracker import fixtures
 - **Remaining code** — None identified for the selected application path.
@@ -514,6 +534,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
+
 - **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
@@ -528,6 +550,8 @@ AE-032 Program enrollment modification or deletion. Verify the trigger and match
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
+
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
 
 - **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
 - **Remaining code** — None identified for the selected application path.
@@ -544,6 +568,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
+
 - **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
@@ -559,6 +585,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Tracker writes](../afta-flush-2026-12-14.md) verifies delivery after commit. Full trigger coverage and CI remain open.
 
+Local source and test evidence — [flush-2026-12-14](../evidence/afta-flush-2026-12-14.json)
+
 - **Existing control** — TrackerAccessAudit enrollment and event commit callbacks
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise native imports and deletions beyond persistence reports.
@@ -573,6 +601,8 @@ AE-035 Emergency access (break the glass). Verify the trigger and matching log a
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Emergency grant](../afta-emergency-2026-12-14.md)
+
+Local source and test evidence — [emergency-2026-12-14](../evidence/afta-emergency-2026-12-14.json)
 
 - **Existing control** — Ownership grant and transfer transaction listener with separate recorder
 - **Remaining code** — None identified for the selected application path.
@@ -604,6 +634,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-export-2026-12-14.md) Tracked entity CSV writer completion across collection, archive and single-record routes. Controller and destination unit checks. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
+Local source and test evidence — [export-2026-12-14](../evidence/afta-export-2026-12-14.json), [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json)
+
 - **Existing control** — TrackerAccessAudit CSV export writer completion
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise live CSV and archive requests through both sinks.
@@ -618,6 +650,8 @@ AE-038 Aggregate data value creation. Verify the trigger and matching log and au
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
+
+Local source and test evidence — [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
 
 - **Existing control** — Transaction-local insert and conflict update counters with after-commit delivery
 - **Remaining code** — None identified for the selected application path.
@@ -634,6 +668,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Transaction-local counts](../FAU_VERIFICATION.md) Mixed inserts and updates plus paired after-commit readback. Requires PostgreSQL transaction statistics.
 
+Local source and test evidence — [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
+
 - **Existing control** — Transaction-local insert and conflict update counters with after-commit delivery
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify mixed counts with site triggers.
@@ -648,6 +684,8 @@ AE-040 Aggregate data value deletion. Verify the trigger and matching log and au
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
+
+Local source and test evidence — [aggregate-2026-12-14](../evidence/afta-aggregate-2026-12-14.json), [fau-paired-2026-12-16](../evidence/afta-fau-paired-2026-12-16.json)
 
 - **Existing control** — AggregateDataAudit deletion, keyed reads and streamed reads
 - **Remaining code** — None identified for the selected application path.
@@ -664,6 +702,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
+Local source and test evidence — [aggregate-2026-12-14](../evidence/afta-aggregate-2026-12-14.json), [fau-local-2026-12-16](../evidence/afta-fau-local-2026-12-16.json), [fau-paired-2026-12-16](../evidence/afta-fau-paired-2026-12-16.json), [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
+
 - **Existing control** — AggregateDataAudit deletion, keyed reads and streamed reads
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Pair live request and stream completion with sink readback.
@@ -678,6 +718,8 @@ AE-042 Data approval or rejection. Verify the trigger and matching log and audit
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
+
+Local source and test evidence — [aggregate-2026-12-14](../evidence/afta-aggregate-2026-12-14.json), [fau-paired-2026-12-16](../evidence/afta-fau-paired-2026-12-16.json)
 
 - **Existing control** — Approval, acceptance and reversal callbacks
 - **Remaining code** — None identified for the selected application path.
@@ -694,6 +736,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Paired readback](../afta-fau-paired-2026-12-16.md) [Producer review](../afta-aggregate-2026-12-14.md) Committed activity verified in PostgreSQL and file. Live producer and deployment evidence remain open.
 
+Local source and test evidence — [aggregate-2026-12-14](../evidence/afta-aggregate-2026-12-14.json), [fau-paired-2026-12-16](../evidence/afta-fau-paired-2026-12-16.json)
+
 - **Existing control** — Approval, acceptance and reversal callbacks
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Exercise each live workflow transition against both sinks.
@@ -708,6 +752,8 @@ AE-044 Bulk data import. Verify the trigger and matching log and audit database 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
+
+Local source and test evidence — [bulk-2026-12-14](../evidence/afta-bulk-2026-12-14.json), [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json)
 
 - **Existing control** — Aggregate import reports and export writer completion
 - **Remaining code** — None identified for the selected application path.
@@ -724,6 +770,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-bulk-2026-12-14.md) Import summary and writer completion with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
+Local source and test evidence — [bulk-2026-12-14](../evidence/afta-bulk-2026-12-14.json), [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json)
+
 - **Existing control** — Aggregate import reports and export writer completion
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify live parser and writer completion beyond callbacks.
@@ -738,6 +786,8 @@ AE-046 Data element creation, modification or deletion. Verify the trigger and m
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
 
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
@@ -754,6 +804,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify listener registration through live ORM mutations.
@@ -768,6 +820,8 @@ AE-048 Data set creation, modification or deletion. Verify the trigger and match
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
 
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
@@ -784,6 +838,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify listener registration through live ORM mutations.
@@ -798,6 +854,8 @@ AE-050 Indicator creation, modification or deletion. Verify the trigger and matc
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
 
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
@@ -814,6 +872,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify listener registration through live ORM mutations.
@@ -829,6 +889,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-metadata-2026-12-14.md) Selected metadata completion, actor UID and event field verification in callback tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [metadata-2026-12-14](../evidence/afta-metadata-2026-12-14.json)
+
 - **Existing control** — MetadataChangeAudit post-commit entity listeners
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify listener registration through live ORM mutations.
@@ -843,6 +905,8 @@ AE-053 Metadata import or export. Verify the trigger and matching log and audit 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-transfer-2026-12-14.md) Import reports and successful JSON output in log and mock persistence tests. [Paired file and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed. Live trigger and hosted CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [transfer-2026-12-14](../evidence/afta-transfer-2026-12-14.json)
 
 - **Existing control** — Metadata import status and JSON export completion
 - **Remaining code** — None identified for the selected application path.
@@ -910,6 +974,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [operations-2026-12-14](../evidence/afta-operations-2026-12-14.json)
+
 - **Existing control** — OperationalAudit sync outcomes and application manager callbacks
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify real orchestration calls beyond supplied outcomes.
@@ -924,6 +990,8 @@ AE-058 Application installation or removal. Verify the trigger and matching log 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [operations-2026-12-14](../evidence/afta-operations-2026-12-14.json)
 
 - **Existing control** — OperationalAudit sync outcomes and application manager callbacks
 - **Remaining code** — None identified for the selected application path.
@@ -940,6 +1008,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
+Local source and test evidence — [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
+
 - **Existing control** — Signed infrastructure relay with source binding, replay checks and recovery
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for controlled relay fixtures.
@@ -954,6 +1024,8 @@ AE-060 System startup or shutdown. Verify the trigger and matching log and audit
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-operations-2026-12-14.md) App status, synchronization reports and owning root context notifications. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [operations-2026-12-14](../evidence/afta-operations-2026-12-14.json)
 
 - **Existing control** — Root context refresh and close observation
 - **Remaining code** — None identified for the selected application path.
@@ -970,6 +1042,8 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Failed corrections and bounds](../FAU_VERIFICATION.md#december-19) [Deployment event sources](../afta-operations-2026-12-14.md) and paired production collection still required.
 
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [fau-regression-2026-12-16](../evidence/afta-fau-regression-2026-12-16.json)
+
 - **Existing control** — Signed infrastructure relay with source binding, replay checks and recovery
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — None for controlled relay fixtures.
@@ -984,6 +1058,8 @@ AE-062 Security policy violation. Verify the trigger and matching log and audit 
 Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-policy-2026-12-14.md) Password policy rejection with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
+
+Local source and test evidence — [fau-2026-12-19](../evidence/afta-fau-2026-12-19.json), [incidents-2026-12-21](../evidence/afta-incidents-2026-12-21.json), [policy-2026-12-14](../evidence/afta-policy-2026-12-14.json)
 
 - **Existing control** — OperationalAudit password policy and InfrastructureAudit source denial and replay records.
 - **Remaining code** — None identified for the selected application path.

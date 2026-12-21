@@ -20,6 +20,8 @@ Selected Search/filter audit records control. The remaining acceptance evidence 
 
 [Common security review](../FAU_VERIFICATION.md#common-security-review) [Stable paging](../afta-fau-paging-2026-12-18.md) [Local review](../afta-fau-local-2026-12-16.md) [Levels review](../afta-levels-2026-12-14.md) Bound approval audit review to permitted levels before executing the query.
 
+Local source and test evidence — [fau-local-2026-12-16](../evidence/afta-fau-local-2026-12-16.json), [fau-paging-2026-12-18](../evidence/afta-fau-paging-2026-12-18.json), [levels-2026-12-14](../evidence/afta-levels-2026-12-14.json), [local-review-2026-12-16](../evidence/afta-local-review-2026-12-16.json), [security-review-2026-12-19](../evidence/afta-security-review-2026-12-19.json)
+
 - **Existing control** — Bounded descending ID cursor plus event, recorder and half-open UTC filters.
 - **Remaining code** — None identified for the selected application path.
 - **Missing local tests** — Verify site-specific filter combinations in a full application HTTP run.
