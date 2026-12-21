@@ -92,6 +92,10 @@ public class CacheInvalidationConfig {
 
   @Bean(destroyMethod = "shutdown", name = "redisClient")
   RedisClient redisClient(ClientResources clientResources) {
+    return RedisClient.create(clientResources, redisUri());
+  }
+
+  RedisURI redisUri() {
     Object hostProperty = redisHost().getObject();
     Object portProperty = redisPort().getObject();
 
@@ -111,11 +115,11 @@ public class CacheInvalidationConfig {
       builder.withPassword(((String) passwordProperty).toCharArray());
     }
 
-    if (sslEnabledProperty != null) {
-      builder.withSsl(DhisConfigurationProvider.isOn((String) sslEnabledProperty));
-    }
+    builder.withSsl(
+        DhisConfigurationProvider.parseSecuritySwitch(
+            ConfigurationKey.REDIS_USE_SSL, (String) sslEnabledProperty));
 
-    return RedisClient.create(clientResources, builder.build());
+    return builder.build();
   }
 
   @Bean(destroyMethod = "close", name = "redisConnection")

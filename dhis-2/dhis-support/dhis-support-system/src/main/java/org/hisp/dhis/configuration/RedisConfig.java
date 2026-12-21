@@ -57,7 +57,8 @@ public class RedisConfig {
   @Bean
   public LettuceConnectionFactory lettuceConnectionFactory() {
     LettuceClientConfigurationBuilder builder = LettuceClientConfiguration.builder();
-    if (DhisConfigurationProvider.isOn((String) redisSslEnabled().getObject())) {
+    if (DhisConfigurationProvider.parseSecuritySwitch(
+        ConfigurationKey.REDIS_USE_SSL, (String) redisSslEnabled().getObject())) {
       builder.useSsl();
     }
     LettuceClientConfiguration clientConfiguration = builder.build();

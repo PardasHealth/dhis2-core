@@ -83,7 +83,11 @@ public interface DhisConfigurationProvider {
 
   /** Reject malformed security switches without echoing configuration values. */
   default boolean isEnabledStrict(ConfigurationKey key) {
-    String value = getProperty(key);
+    return parseSecuritySwitch(key, getProperty(key));
+  }
+
+  /** For security switches supplied by Spring configuration property beans. */
+  static boolean parseSecuritySwitch(ConfigurationKey key, String value) {
     if (isOn(value)) return true;
     if ("off".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) return false;
     throw new IllegalArgumentException(key.getKey() + " must be on, off, true or false");

@@ -32,6 +32,7 @@ package org.hisp.dhis.external.conf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -54,6 +55,26 @@ class DhisConfigurationProviderTest {
     locationManager.init();
     configProvider = new DefaultDhisConfigurationProvider(locationManager);
     configProvider.init();
+  }
+
+  @Test
+  void redisTlsDefaultAndBooleanAliasesArePreserved() {
+    var key = ConfigurationKey.REDIS_USE_SSL;
+    assertFalse(DhisConfigurationProvider.parseSecuritySwitch(key, key.getDefaultValue()));
+    assertFalse(DhisConfigurationProvider.parseSecuritySwitch(key, "FALSE"));
+    assertTrue(DhisConfigurationProvider.parseSecuritySwitch(key, "True"));
+    assertTrue(DhisConfigurationProvider.parseSecuritySwitch(key, "ON"));
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @ValueSource(strings = {"", " ", "true ", "onn", "fixture-only"})
+  void malformedRedisTlsSettingIsRejectedWithoutEchoingTheValue(String value) {
+    var error =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> DhisConfigurationProvider.parseSecuritySwitch(ConfigurationKey.REDIS_USE_SSL, value));
+    assertEquals("redis.use.ssl must be on, off, true or false", error.getMessage());
   }
 
   @Test
