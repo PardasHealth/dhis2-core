@@ -138,6 +138,34 @@ class UserRoleSessionInvalidationListenerTest {
     verify(userService).invalidateUserSessions("member");
   }
 
+  // FIA_USB.1.3-AC-001
+  @Test
+  void skipsRemovedMemberWhoNoLongerExists() {
+    listener.onGroupMembershipChanged(
+        new GroupMembershipMutationEvent(
+            this, "MemberUid01", "GroupUid001", "ActorUid001", Operation.REMOVE_MEMBER, 1));
+
+    verify(userService).getUser("MemberUid01");
+    org.mockito.Mockito.verifyNoMoreInteractions(userService);
+  }
+
+  @Test
+  void repeatedBulkRemovalsInvalidateOnlyTheSubject() {
+    var member = new User();
+    member.setUsername("member");
+    when(userService.getUser("MemberUid01")).thenReturn(member);
+
+    for (String group : List.of("GroupUid001", "GroupUid002")) {
+      listener.onGroupMembershipChanged(
+          new GroupMembershipMutationEvent(
+              this, "MemberUid01", group, "ActorUid001", Operation.REMOVE_ALL_MEMBERSHIPS, 1));
+    }
+
+    verify(userService, times(2)).getUser("MemberUid01");
+    verify(userService, times(2)).invalidateUserSessions("member");
+    org.mockito.Mockito.verifyNoMoreInteractions(userService);
+  }
+
   @Test
   void invalidatesNothingWhenRoleHasNoMembers() {
     when(userService.getUsernamesByUserRole(ROLE_UID)).thenReturn(List.of());

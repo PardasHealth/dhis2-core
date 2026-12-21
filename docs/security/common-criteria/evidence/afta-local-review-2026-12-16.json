@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-16",
+  "criteria": [
+    "FAU_SAR.1.1-AC-001",
+    "FAU_SAR.2.1-AC-001",
+    "FAU_SAR.3.1-AC-001",
+    "FDP_ACC.1.1-AC-001",
+    "FDP_ACF.1.2-AC-001",
+    "FIA_USB.1.3-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataValueChangelogStore.java": "3293eeb7d47e7aff10f424158ad46fe0bfff08194f73fe18970531a80f9844aa",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/datavalue/hibernate/HibernateDataExportStore.java": "658fb358454c16e443545d2608409860bd19a85282036491474f1a16e38677ad",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/user/UserRoleSessionInvalidationListener.java": "65847ade92c927d6c5ce29524cf4d33455a8b89ce947a2fcffa705489972ac3c",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/security/GroupMembershipMutationStoreTest.java": "7e217f0965a395dde0ea847deb3e19763e6d796ae73f7f3993d619f08f08b87b",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/UserSessionInvalidationTest.java": "be77ee80676613b96e909d842d8fe2994618c61da10226d25007f6b4020398c5",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/user/UserRoleSessionInvalidationListenerTest.java": "2f6ce32bf08175bf7812b16d9759d17f0d18840a53cd7af42ff79bc99ecbad23",
+    "dhis-2/dhis-services/dhis-service-core/src/test/java/org/hisp/dhis/datavalue/hibernate/DataValueChangelogQueryBuilderTest.java": "b82245eefb176ace0b024ee037871041140070a3446cf7944d8561132ae2d1f8",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/datavalue/DataValueChangelogStoreTest.java": "1771f0855c465de9e82bb89c7ef29e469fa3d6b3ef995a41da605b15fbf3af1d"
+  },
+  "suites": [
+    {
+      "tests": 19,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.security.GroupMembershipMutationStoreTest",
+      "report_sha256": "88c53633bad3a9ddc3da42358698de049140673cba73d0e9bcc68363733e9b13",
+      "cases": [
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[1]",
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[2]",
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[3]",
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[4]",
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[5]",
+        "onlyPositiveSqlChangesPublishOneSafePair(boolean, int)[6]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[1]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[2]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[3]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[4]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[5]",
+        "bulkDeletionPublishesOnlyReturnedPairRows(int, boolean)[6]",
+        "bulkSqlFailureDoesNotPublishCandidateMemberships",
+        "sqlFailureDoesNotPublishAChange(boolean)[1]",
+        "sqlFailureDoesNotPublishAChange(boolean)[2]",
+        "timestampFailureStillHasTheAlreadyObservedSqlChange(boolean)[1]",
+        "timestampFailureStillHasTheAlreadyObservedSqlChange(boolean)[2]",
+        "cacheFailureStillHasTheAlreadyObservedSqlChange(boolean)[1]",
+        "cacheFailureStillHasTheAlreadyObservedSqlChange(boolean)[2]"
+      ]
+    },
+    {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.user.UserSessionInvalidationTest",
+      "report_sha256": "fb40b793d9f455168797c5f10bc226760d84fe804f74dde6e913835cddfd8926",
+      "cases": [
+        "invalidateAllSessionsRetainsExpiredMarkersForEveryUser",
+        "invalidateUserSessionsExpiresSessionsWithoutLoadingUser",
+        "repeatedGlobalInvalidationAndEmptyRegistryAreSafe",
+        "invalidatedSessionIsRejectedByTheRealSessionFilter",
+        "invalidateUserSessionsToleratesUnknownAndNullUsernames",
+        "invalidateUserSessionsLeavesSessionsOfOtherUsersAlone",
+        "globalInvalidationRetainsExpirationInUsernameLookupFallback"
+      ]
+    },
+    {
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.user.UserRoleSessionInvalidationListenerTest",
+      "report_sha256": "80c6dbc86c34601b00a4f517e4dc6520cf30383671279ef7cdf420b545e2ede3",
+      "cases": [
+        "removalOfAllGroupsUsesSubjectInsteadOfCaller",
+        "skipsRemovedMemberWhoNoLongerExists",
+        "invalidatesSessionsOfAllRoleMembersAcrossBatches",
+        "expiresOnlyTheRemovedMemberAfterCommit",
+        "invalidatesSessionsOfAllRoleMembersInOrder",
+        "repeatedBulkRemovalsInvalidateOnlyTheSubject",
+        "invalidatesNothingWhenRoleHasNoMembers",
+        "membershipAdditionDoesNotExpireSessions"
+      ]
+    },
+    {
+      "tests": 15,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.hibernate.DataValueChangelogQueryBuilderTest",
+      "report_sha256": "f4d85d0720b04eaf24132e692c64cbc0448dcb501b6a33c1f6b97d40f368f95d",
+      "cases": [
+        "testFilterByOrgUnits",
+        "testFilterByPeriods",
+        "testCountByTypes",
+        "testFilterByPeriods_Single",
+        "testFilterByAttributeOptionCombo",
+        "testFilterByDataSets",
+        "testFilterByCategoryOptionCombo",
+        "testFilterByTypes_Single",
+        "testCountByTypes_Single",
+        "testFilterByDataElements",
+        "testFilterByOrgUnits_Single",
+        "testFilterByDataSets_Single",
+        "testFilterByMixed",
+        "testFilterByTypes",
+        "testFilterByDataElements_Single"
+      ]
+    },
+    {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "class": "org.hisp.dhis.datavalue.DataValueChangelogStoreTest",
+      "report_sha256": "16032d0abbf9a612f48fef1ef51ae44345ed26f9d68ed83d4612dfa3120012ef",
+      "cases": [
+        "testAddGetDataValueAuditFromDataValue",
+        "deniesAllChangelogQueriesWithoutOrganisationUnits",
+        "testAuditRowIdComesFromDedicatedSequence",
+        "restrictsAuditRowsAndCountsToReadableData"
+      ]
+    }
+  ],
+  "command": [
+    "mvn -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=DataValueChangelogQueryBuilderTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -pl dhis-test-integration -am -Pintegration-test -Dtest=DataValueChangelogStoreTest -Dsurefire.failIfNoSpecifiedTests=false test",
+    "mvn -pl dhis-services/dhis-service-core -am -Punit-test -Dtest=UserRoleSessionInvalidationListenerTest,UserSessionInvalidationTest,GroupMembershipMutationStoreTest -Dsurefire.failIfNoSpecifiedTests=false test"
+  ],
+  "environment": "Maven 3.9.12, JDK 17 unit tests and JDK 21 integration tests targeting Java 17. See local review for JVM options."
+}

@@ -1777,43 +1777,43 @@
     },
     "FTA_SSL.4.1": {
       "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java",
-      "line": 436,
+      "line": 442,
       "observation": "The security chain configures logout and removal of session cookies, providing a candidate path for user-initiated session termination.",
       "limit": "A browser logout test must verify server-side invalidation, replay rejection, CSRF handling and all configured session backends. Configuration alone is incomplete evidence.",
-      "source_sha256": "8f7f5d63dce2f6bdc10a559e2966cd2bb1580a1437163e10aeacdb23b268318a"
+      "source_sha256": "20ea4076241495b8a162ac43ffe8c55b8faeee5292ab58b5aef80bd555ef44ba"
     },
     "FIA_UAU.5.2": {
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/spring2fa/TwoFactorAuthenticationProvider.java",
       "line": 171,
-      "source_sha256": "d04d077df3b6ec1fbd76cf13f5a52a71ad3189d45b04dffe69b7de7c1ef23d8b",
+      "source_sha256": "206f36f19ec16a502f95c8d3f5019dc865139a8ea454da81723f35f96af6c77b",
       "observation": "The provider rejects unavailable/malformed enrolled factor types. Enabled login factors delegate to database-backed single-use validation before authentication can return. The delegated guard directly locks the primary user row and rejects a stale secret/type snapshot or deleted user at proof consumption. The consumption guard additionally requires a current matching password hash, enabled/local-login account state and non-expired account.",
       "limit": "Login-scoped provider correction only. Full AFTA provider-combination policy, other verification purposes, trusted clocks, recovery and deployed multi-node acceptance remain open. See ../afta-login-replay-protection.md. The 11 November freshness follow-up is traced in ../afta-factor-state-freshness.md. See ../afta-account-state-freshness.md for the bounded account-state follow-up."
     },
     "FPT_FLS.1.1": {
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/twofa/TwoFactorReplayService.java",
       "line": 69,
-      "source_sha256": "84ec2e1776204de49a88271b2a3a4968219bc0e2a6fc8c7e6adaf16a4797eece",
+      "source_sha256": "52c0ccca95c5edc90cb682aa875adf653ce93d474d9ff1c846098a249d4230e2",
       "observation": "Login factor acceptance requires a successful durable replay reservation; duplicate keys reject and storage exceptions propagate before authentication returns. Targeted H2 and PostgreSQL tests exercise this failure boundary. Authoritative user-row read/lock failure also prevents acceptance; secret/type mismatch or a deleted user rejects the proof.",
       "limit": "One identified failure case, not the complete selected AFTA failure list or whole-application secure-state proof. Reliable time, restore and broader fault tolerance remain open."
     },
     "FPT_ITT.1.1": {
       "path": "dhis-2/dhis-support/dhis-support-artemis/src/main/java/org/hisp/dhis/artemis/config/ExternalArtemisConnectionFactory.java",
       "line": 46,
-      "source_sha256": "7c0ddbb2ba3262b0b0ba10d4aaf9c4764ccc235633817c0db2417176fb6a1410",
+      "source_sha256": "4237f0a547fb9a39ce9a6343ece5f9eb54653127846616ff24f8181d737afdfd",
       "observation": "NATIVE broker configuration can require server-authenticated TLS 1.2/1.3, certificate chain and hostname validation without plaintext fallback. Local JMS tests exercise negotiated TLS message transfer and certificate/credential/transport rejection.",
       "limit": "Optional broker path only, conditional on the TOE boundary. TLS is opt-in; embedded transport is unchanged. Other internal links, deployed configuration, rotation/recovery and exact AFTA selections remain open. See ../afta-external-broker-tls.md."
     },
     "FAU_GEN.1.2": {
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java",
-      "line": 80,
-      "source_sha256": "d57aad478a9a52ff6b42d164291dc9f2e35f14ec6c2b4d4f541333e2b9a68585",
+      "line": 81,
+      "source_sha256": "648fd0e7dc8648cb89c5a5bcf57da84b684446c6442495e10c0f98d0610a899f",
       "observation": "Authentication messages retain event class, available identity/address and failure reason; field escaping prevents raw line/semicolon boundary injection and retains Unicode values.",
       "limit": "Selected authentication-message paths only. Timestamp layout/trusted time, full event and identity coverage, destinations/retention and actual AFTA operations remain open. Forwarded addresses depend on a trusted ingress policy. See ../afta-authentication-audit-records.md."
     },
     "FAU_GEN.2.1": {
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java",
-      "line": 80,
-      "source_sha256": "d57aad478a9a52ff6b42d164291dc9f2e35f14ec6c2b4d4f541333e2b9a68585",
+      "line": 81,
+      "source_sha256": "648fd0e7dc8648cb89c5a5bcf57da84b684446c6442495e10c0f98d0610a899f",
       "observation": "Known local OIDC/PAT account names are selected independently of detail shape; attempted password/OIDC names are retained when local identity is unavailable. Credentials/token keys are not serialized.",
       "limit": "Selected authentication-message paths only. Timestamp layout/trusted time, full event and identity coverage, destinations/retention and actual AFTA operations remain open. Forwarded addresses depend on a trusted ingress policy. See ../afta-authentication-audit-records.md."
     }

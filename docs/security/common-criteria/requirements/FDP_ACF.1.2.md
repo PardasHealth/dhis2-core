@@ -18,7 +18,7 @@ Write the selected allow/deny policy and prove its enforcement for metadata, dat
 
 Selected Access-control decision rules control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Local review](../afta-local-review-2026-12-16.md)
 
 ## Source and verification
 

@@ -27,7 +27,7 @@ Identifiers below inventory the obligations; consult the licensed standard for t
 
 ### FAU_GEN.1.2
 
-**Partial source mapping.** [AuthenticationLoggerListener.java:80](../../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java#L80): Authentication messages retain event class, available identity/address and failure reason; field escaping prevents raw line/semicolon boundary injection and retains Unicode values.
+**Partial source mapping.** [AuthenticationLoggerListener.java:81](../../../../dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/AuthenticationLoggerListener.java#L81): Authentication messages retain event class, available identity/address and failure reason; field escaping prevents raw line/semicolon boundary injection and retains Unicode values.
 
 **Open:** Selected authentication-message paths only. Timestamp layout/trusted time, full event and identity coverage, destinations/retention and actual AFTA operations remain open. Forwarded addresses depend on a trusted ingress policy. See ../afta-authentication-audit-records.md.
 

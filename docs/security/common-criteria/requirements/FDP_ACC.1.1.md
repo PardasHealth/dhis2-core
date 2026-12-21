@@ -18,7 +18,7 @@ Enumerate AFTA subjects, objects and operations; map all entry points and denied
 
 Selected Access-control policy boundary control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Local review](../afta-local-review-2026-12-16.md)
 
 ## Source and verification
 

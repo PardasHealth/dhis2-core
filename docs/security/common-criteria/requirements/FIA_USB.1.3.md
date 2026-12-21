@@ -20,7 +20,7 @@ Demonstrate the selected update/revocation timing for browser/SSO subjects, back
 
 Selected Changes to subject attributes control. The remaining acceptance evidence is essential to verify enforcement.
 
-
+[Local review](../afta-local-review-2026-12-16.md)
 
 ## Source and verification
 

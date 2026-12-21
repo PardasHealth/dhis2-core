@@ -24,7 +24,7 @@ Identifiers below inventory the obligations; consult the licensed standard for t
 
 ### FTA_SSL.4.1
 
-**Partial source mapping.** [DhisWebApiWebSecurityConfig.java:436](../../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java#L436): The security chain configures logout and removal of session cookies, providing a candidate path for user-initiated session termination.
+**Partial source mapping.** [DhisWebApiWebSecurityConfig.java:442](../../../../dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/DhisWebApiWebSecurityConfig.java#L442): The security chain configures logout and removal of session cookies, providing a candidate path for user-initiated session termination.
 
 **Open:** A browser logout test must verify server-side invalidation, replay rejection, CSRF handling and all configured session backends. Configuration alone is incomplete evidence.
 
