@@ -1,6 +1,13 @@
-# Resume on work · 19 December 2026
+# Resume on work · 21 December 2026
 
 ## FAU implementation review · 21 December 2026
+
+Local verification of `953d8c2b67` matched all 79 HIGH IDs across the committed
+register, evidence and 12 requirement pages. All six assessment fields were
+present per criterion. Both generators passed their checks and 12 traceability
+tests passed. The [101-test run](evidence/afta-executor-storage-2026-12-21.json)
+was reused after matching the report and seven source hashes. See the
+[hosted CI check](ci-2026-12-14.md#21-december-follow-up).
 
 [Incident recovery and policy changes](FAU_VERIFICATION.md#incident-recovery) passed 53 tests on 21 December.
 79 of 79 HIGH criteria have an implemented application control.
