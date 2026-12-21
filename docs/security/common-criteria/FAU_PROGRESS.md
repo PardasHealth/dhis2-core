@@ -1,8 +1,9 @@
-# Security audit progress · 19 December 2026
+# Security audit progress · 21 December 2026
 
-## FAU implementation review · 19 December 2026
+## FAU implementation review · 21 December 2026
 
-73 of 79 HIGH criteria have an implemented application control. Six have code
+[Incident recovery and policy changes](FAU_VERIFICATION.md#incident-recovery) passed 53 tests on 21 December.
+77 of 79 HIGH criteria have an implemented application control. Two have code
 gaps. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.
@@ -35,8 +36,8 @@ evidence would leave mandatory behavior unverified.
 
 | Order | Selected requirement | Implemented / code gaps | Next evidence needed |
 | --- | --- | --- | --- |
-| 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 59 / 3 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
-| 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 2 / 1 | Verify time, type, subject and result against each generated record. |
+| 1 | [FAU_GEN.1.1](requirements/FAU_GEN.1.1.md) Generate audit events | 62 / 0 | [62 event definitions](afta-fau-gen-1-1-approved-events.md), [stream and review tests](afta-fau-local-2026-12-16.md). Pair each actual producer with both destinations. |
+| 2 | [FAU_GEN.1.2](requirements/FAU_GEN.1.2.md) Record fields | 3 / 0 | Verify time, type, subject and result against each generated record. |
 | 2 | [FAU_GEN.2.1](requirements/FAU_GEN.2.1.md) Attribution | 2 / 1 | Verify failed, automated and service identities independently of the recorder. |
 | 3 | [FAU_SEL.1.1](requirements/FAU_SEL.1.1.md) Event selection | 1 / 0 | Confirm attribute assignments and deployment policy. |
 | 4 | [FAU_SAR.1.1](requirements/FAU_SAR.1.1.md) Authorized review | 2 / 0 | Verify reviewer roles and retrieval for all selected records. |
@@ -69,8 +70,7 @@ remain open even where a local control passed.
 
 ## Outstanding implementation
 
-AE-003, AE-006 and AE-062 have incomplete producer coverage. GEN.1.2 and GEN.2.1
-AC-001 need failure and asynchronous actor mappings. STG.4.1 needs full-store handling beyond the relay.
+GEN.2.1 AC-001 needs asynchronous actor mapping. STG.4.1 needs full-store handling beyond the relay.
 Use the requirement links above for individual code and test gaps.
 
 ## Resume generation

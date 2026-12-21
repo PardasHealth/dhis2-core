@@ -1,8 +1,9 @@
 # AFTA remediation implementation progress
 
-## FAU implementation review · 19 December 2026
+## FAU implementation review · 21 December 2026
 
-73 of 79 HIGH criteria have an implemented application control. Six have code
+[Incident recovery and policy changes](FAU_VERIFICATION.md#incident-recovery) passed 53 tests on 21 December.
+77 of 79 HIGH criteria have an implemented application control. Two have code
 gaps. [Acceptance](acceptance.csv) records implementation separately from
 [verification gaps](evidence/fau-verification.csv). Requirement pages join
 both by permanent ID. The original worksheet assessment is unchanged.

@@ -43,6 +43,19 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractAuditConsumer implements AuditConsumer {
   protected AuditService auditService;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  AuditFailureReporter incidentReporter;
+
+  // FAU_GEN.1.1-AC-006. Preserve the original JMS retry path even if reporting fails.
+  private void incident(AuditFailureReporter.Cause cause) {
+    if (incidentReporter == null) return;
+    try {
+      incidentReporter.report(cause);
+    } catch (RuntimeException unavailable) {
+      log.error("SECURITY_AUDIT_ALERT reason=INCIDENT_SPOOL_FAILED");
+    }
+  }
+
   protected ObjectMapper objectMapper;
 
   protected boolean isAuditLogEnabled;
@@ -84,6 +97,7 @@ public abstract class AbstractAuditConsumer implements AuditConsumer {
       // Parser diagnostics may contain audited values. Keep them out of logs and
       // the exception handed to JMS retry/dead-letter handling.
       log.error("AUDIT_MESSAGE_REJECTED reason=INVALID_PAYLOAD action=FAIL_DELIVERY");
+      incident(AuditFailureReporter.Cause.INVALID_MESSAGE);
       throw new IllegalArgumentException("Invalid audit message payload");
     } catch (Exception e) {
       // Storage/provider diagnostics can contain SQL, audited values or credentials.
@@ -91,6 +105,7 @@ public abstract class AbstractAuditConsumer implements AuditConsumer {
       log.error(
           "AUDIT_DELIVERY_FAILURE eventId=AE-006 scope={} reason=PROCESSING_FAILURE action=FAIL_DELIVERY",
           expectedScope);
+      incident(AuditFailureReporter.Cause.PROCESSING);
       throw new IllegalStateException("Audit message processing failed");
     }
   }

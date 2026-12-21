@@ -188,7 +188,7 @@
       "path": "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java",
       "line": 43,
       "symbol": "class AbstractAuditConsumer",
-      "source_sha256": "a56965670719cfc42a68ec76a7cad33943fee42d558f407d2bfd017aa377cd48"
+      "source_sha256": "67c08cc976fd1a5a71e849713e2fa180f111d2ecbfd20a8cf7c85a1cbe112003"
     },
     "auditbuffer": {
       "repository": "core",
@@ -551,15 +551,15 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java",
       "symbol": "protected void _consume(",
-      "line": 52,
-      "source_sha256": "a56965670719cfc42a68ec76a7cad33943fee42d558f407d2bfd017aa377cd48"
+      "line": 65,
+      "source_sha256": "67c08cc976fd1a5a71e849713e2fa180f111d2ecbfd20a8cf7c85a1cbe112003"
     },
     "auditdestinationscope": {
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java",
       "symbol": "protected void _consume(",
-      "line": 52,
-      "source_sha256": "a56965670719cfc42a68ec76a7cad33943fee42d558f407d2bfd017aa377cd48"
+      "line": 65,
+      "source_sha256": "67c08cc976fd1a5a71e849713e2fa180f111d2ecbfd20a8cf7c85a1cbe112003"
     },
     "totpvalidationbuffer": {
       "repository": "core",
@@ -789,8 +789,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java",
       "symbol": "public void persist(Audit audit)",
-      "line": 46,
-      "source_sha256": "73ed5a4f447f8e353a77c768cbc8b27b8bde1da5d5d302d2b14611063f1e8b99"
+      "line": 50,
+      "source_sha256": "04f7ac4f7987ee418c34f470536c4321f0110e657d889134e00a64c3087fed89"
     },
     "authauditwiring": {
       "repository": "core",
@@ -852,8 +852,8 @@
       "repository": "core",
       "path": "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java",
       "symbol": "AUDIT_DELIVERY_FAILURE eventId=AE-006",
-      "line": 92,
-      "source_sha256": "a56965670719cfc42a68ec76a7cad33943fee42d558f407d2bfd017aa377cd48"
+      "line": 106,
+      "source_sha256": "67c08cc976fd1a5a71e849713e2fa180f111d2ecbfd20a8cf7c85a1cbe112003"
     },
     "authauditsync": {
       "repository": "core",

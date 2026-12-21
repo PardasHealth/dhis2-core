@@ -12,7 +12,7 @@ Audit repository and authentication listener expose event/identity/time informat
 
 Map each required date/time, type, subject and outcome field; test success/failure, background and administrative events.
 
-### FAU_GEN.1.2-AC-001 · HIGH · Partially Implemented
+### FAU_GEN.1.2-AC-001 · HIGH · Implemented
 
 Map each required date/time, type, subject and outcome field; test success/failure, background and administrative events.
 
@@ -20,12 +20,12 @@ Selected Audit record fields control. The remaining acceptance evidence is essen
 
 [Recovery attribution](../FAU_VERIFICATION.md#december-19) [Metadata action fields and attribution](../afta-metadata-2026-12-14.md) cover a subset of events.
 
-- **Existing control** — Structured event fields and UTC outcomes across collectors
-- **Remaining code** — Fill missing failure record mappings with AE-006 integration.
-- **Missing local tests** — Complete the field-by-event matrix for background, failure and administrative paths.
+- **Existing control** — InfrastructureAudit.failureRecord adds structured UTC incident fields to the existing event mappings.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for selected recovery and denial fields.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Confirm selected event-specific subject fields.
-- **Implementation blocker** — Non-relay incidents lack paired structured records.
+- **Implementation blocker** — None for implementation.
 
 ### FAU_GEN.1.2-AC-002 · HIGH · Implemented
 

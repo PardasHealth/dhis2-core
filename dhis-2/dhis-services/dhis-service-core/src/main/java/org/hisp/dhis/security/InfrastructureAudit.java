@@ -51,6 +51,7 @@ import org.hisp.dhis.audit.Audit;
 import org.hisp.dhis.audit.AuditAttributes;
 import org.hisp.dhis.audit.AuditScope;
 import org.hisp.dhis.audit.AuditService;
+import org.hisp.dhis.audit.AuditFailureReporter;
 import org.hisp.dhis.audit.AuditType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +63,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** Signed local relay. Only the collector can write its queue, receipts and configuration. */
 @Component
-public class InfrastructureAudit {
+public class InfrastructureAudit implements AuditFailureReporter {
   private static final Logger log = LoggerFactory.getLogger(InfrastructureAudit.class);
   private final AuditService service;
   private final JdbcTemplate jdbc;
@@ -71,6 +72,9 @@ public class InfrastructureAudit {
   private String state = "UNKNOWN";
   private int consecutiveFailures;
   private volatile boolean stopped;
+  private volatile Path incidentDirectory;
+  private final Object incidentLock = new Object();
+  private java.util.Map<Change, String> activePolicy;
 
   public InfrastructureAudit(
       AuditService service, JdbcTemplate jdbc, ObjectMapper mapper, PlatformTransactionManager manager) {
@@ -90,7 +94,7 @@ public class InfrastructureAudit {
       try (InputStream input = Files.newInputStream(Path.of(file))) {
         settings.load(input);
       }
-      drain(settings);
+      drain(settings, true);
     } catch (Exception failure) {
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=RELAY_UNAVAILABLE");
     }
@@ -133,12 +137,17 @@ public class InfrastructureAudit {
     return !next.equals("FULL") && !next.equals("UNKNOWN");
   }
 
-  public synchronized void drain(Properties config) throws Exception {
+  public void drain(Properties config) throws Exception {
+    drain(config, false);
+  }
+
+  private synchronized void drain(Properties config, boolean observeReload) throws Exception {
     Path root = Path.of(config.getProperty("directory"));
     try (var channel = FileChannel.open(root.resolve("lock"), StandardOpenOption.CREATE,
              StandardOpenOption.WRITE);
         var lock = channel.tryLock()) {
       if (lock == null) return;
+      incidentDirectory = root;
       boolean writable = available(config);
       Path stop = root.resolve("STOP");
       stopped = !writable && "STOP".equals(config.getProperty("fullResponse"));
@@ -147,6 +156,7 @@ public class InfrastructureAudit {
       } else {
         Files.deleteIfExists(stop);
       }
+      if (observeReload && !state.equals("UNKNOWN")) observePolicy(config, root, writable);
       if (writable) {
         for (Failure reason : Failure.values()) failureRecord(root, reason, true);
         processQueue(root, "buffered", config, true);
@@ -157,38 +167,89 @@ public class InfrastructureAudit {
     }
   }
 
+  // FAU_GEN.1.1-AC-003. Snapshot only effective settings, never source keys or credentials.
+  private void observePolicy(Properties config, Path root, boolean writable) {
+    var next = java.util.Map.of(
+        Change.STORAGE, root.toAbsolutePath().normalize() + ":" + config.getProperty("capacityBytes"),
+        Change.THRESHOLDS, config.getProperty("warning", "80") + "/" + config.getProperty("critical", "95"),
+        Change.SELECTION, config.getProperty("clockMinimumMillis", "1000"),
+        Change.FAILURE_POLICY, config.getProperty("fullResponse", "BUFFER"));
+    var previous = activePolicy;
+    activePolicy = next;
+    if (previous == null || previous.equals(next)) return;
+    var correlation = UUID.randomUUID();
+    for (var change : Change.values()) {
+      if (!next.containsKey(change) || next.get(change).equals(previous.get(change))) continue;
+      try {
+        writeConfiguration(change, Stage.EFFECTIVE, correlation, "UNKNOWN", writable);
+      } catch (IllegalStateException unavailable) {
+        failureRecord(root, Failure.SECURITY_WRITE, false);
+      }
+    }
+  }
+
   // FAU_GEN.1.1-AC-006. One outstanding incident per cause under the relay lock.
-  private enum Failure { FULL, UNAVAILABLE, WRITE }
+  private enum Failure {
+    FULL, UNAVAILABLE, WRITE, PROCESSING, INVALID_MESSAGE, SECURITY_WRITE, SOURCE_DENIED, REPLAY
+  }
+
+  // FAU_GEN.1.1-AC-006, FAU_GEN.1.2-AC-001. Do not call the failing destination here.
+  @Override
+  public void report(Cause cause) {
+    try {
+      Path root = incidentDirectory;
+      if (root == null) {
+        String file = System.getProperty("dhis.audit.relay");
+        if (file == null) return;
+        var config = new Properties();
+        try (var in = Files.newInputStream(Path.of(file))) {
+          config.load(in);
+        }
+        root = Path.of(config.getProperty("directory"));
+      }
+      failureRecord(root, Failure.valueOf(cause.name()), false);
+    } catch (Exception unavailable) {
+      log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INCIDENT_SPOOL_FAILED");
+    }
+  }
 
   private void failureRecord(Path root, Failure reason, boolean recover) {
     Path incident = root.resolve("failure-" + reason);
     Path attempts = root.resolve("retry").resolve("failure-" + reason);
     try {
-      if (!Files.exists(incident, LinkOption.NOFOLLOW_LINKS)) {
-        if (recover) return;
-        Files.deleteIfExists(attempts);
-        Files.writeString(incident, UUID.randomUUID() + " " + Instant.now(),
-            StandardOpenOption.CREATE_NEW, StandardOpenOption.SYNC);
-      }
-      if (Files.exists(attempts) && Files.size(attempts) >= 3) return;
-      String[] parts;
-      try (var input = Files.newInputStream(incident, LinkOption.NOFOLLOW_LINKS)) {
-        parts = new String(input.readNBytes(81), StandardCharsets.US_ASCII).split(" ", -1);
-        require(parts.length == 2 && input.read() == -1);
-      }
-      var fields = new AuditAttributes();
-      fields.put("recordId", UUID.fromString(parts[0]).toString());
-      fields.put("occurredAt", Instant.parse(parts[1]).toString());
-      fields.put("eventId", "AE-006");
-      fields.put("actor", "SYSTEM");
-      fields.put("operation", "AUDIT_STORAGE");
-      fields.put("target", "AUDIT_DATABASE");
-      fields.put("outcome", "FAILED");
-      fields.put("failureCategory", reason.name());
-      String payload = mapper.writeValueAsString(fields);
-      if (!Files.exists(attempts)) {
-        log.error("SECURITY_AUDIT_RECORD {}", payload);
-        Files.createFile(attempts);
+      AuditAttributes fields;
+      String payload;
+      // A reporting thread must never wait behind database recovery holding a transaction.
+      synchronized (incidentLock) {
+        if (!Files.exists(incident, LinkOption.NOFOLLOW_LINKS)) {
+          if (recover) return;
+          Files.deleteIfExists(attempts);
+          Files.writeString(incident, UUID.randomUUID() + " " + Instant.now(),
+              StandardOpenOption.CREATE_NEW, StandardOpenOption.SYNC);
+        }
+        if (Files.exists(attempts) && Files.size(attempts) >= 3) return;
+        String[] parts;
+        try (var input = Files.newInputStream(incident, LinkOption.NOFOLLOW_LINKS)) {
+          parts = new String(input.readNBytes(81), StandardCharsets.US_ASCII).split(" ", -1);
+          require(parts.length == 2 && input.read() == -1);
+        }
+        fields = new AuditAttributes();
+        fields.put("recordId", UUID.fromString(parts[0]).toString());
+        fields.put("occurredAt", Instant.parse(parts[1]).toString());
+        // FAU_GEN.1.1-AC-062. Rejected identities are not trusted actor evidence.
+        boolean policy = reason == Failure.SOURCE_DENIED || reason == Failure.REPLAY;
+        boolean processing = reason == Failure.INVALID_MESSAGE || reason == Failure.PROCESSING;
+        fields.put("eventId", policy ? "AE-062" : "AE-006");
+        fields.put("actor", policy ? "UNKNOWN" : "SYSTEM");
+        fields.put("operation", policy ? "SOURCE_POLICY" : processing ? "AUDIT_PROCESSING" : "AUDIT_STORAGE");
+        fields.put("target", policy ? "AUDIT_RELAY" : processing ? "AUDIT_CONSUMER" : "AUDIT_DATABASE");
+        fields.put("outcome", policy ? "DENIED" : "FAILED");
+        fields.put("failureCategory", reason.name());
+        payload = mapper.writeValueAsString(fields);
+        if (!Files.exists(attempts)) {
+          log.error("SECURITY_AUDIT_RECORD {}", payload);
+          Files.createFile(attempts);
+        }
       }
       if (!recover) return;
       try {
@@ -201,8 +262,10 @@ public class InfrastructureAudit {
         }
         return;
       }
-      Files.delete(incident);
-      Files.deleteIfExists(attempts);
+      synchronized (incidentLock) {
+        Files.delete(incident);
+        Files.deleteIfExists(attempts);
+      }
     } catch (Exception unavailable) {
       // Never enter ordinary event failure handling from this path.
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INCIDENT_SPOOL_FAILED");
@@ -233,6 +296,7 @@ public class InfrastructureAudit {
       require(name.equals(fields.get("recordId") + ".event"));
     } catch (Exception invalid) {
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=INVALID_ENVELOPE");
+      failureRecord(root, Failure.SOURCE_DENIED, false);
       Files.move(file, root.resolve("rejected").resolve(UUID.randomUUID().toString()));
       return;
     }
@@ -248,6 +312,7 @@ public class InfrastructureAudit {
         || (file.getParent().equals(root.resolve("pending"))
             && Files.exists(root.resolve("buffered").resolve(name)))) {
       log.warn("SECURITY_AUDIT_ALERT reason=REPLAY_REJECTED");
+      failureRecord(root, Failure.REPLAY, false);
       Files.move(file, root.resolve("rejected").resolve(UUID.randomUUID().toString()));
       return;
     }
@@ -322,6 +387,11 @@ public class InfrastructureAudit {
         && user.getUid() != null && !user.getUid().isBlank()) {
       actor = label(user.getUid());
     }
+    writeConfiguration(change, stage, correlation, actor, true);
+  }
+
+  private void writeConfiguration(Change change, Stage stage, UUID correlation, String actor,
+      boolean writable) {
     var fields = new AuditAttributes();
     fields.put("actor", actor);
     fields.put("source", "DHIS2");
@@ -335,6 +405,7 @@ public class InfrastructureAudit {
       String payload = mapper.writeValueAsString(fields);
       if (!log.isInfoEnabled()) throw new IllegalStateException();
       log.info("SECURITY_AUDIT_RECORD {}", payload);
+      if (!writable) throw new IllegalStateException();
       persist(fields, payload);
     } catch (Exception failure) {
       log.error("SECURITY_AUDIT_ALERT severity=CRITICAL reason=CONFIG_AUDIT_FAILED");

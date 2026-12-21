@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-21",
+  "criteria": [
+    "FAU_GEN.1.1-AC-003",
+    "FAU_GEN.1.1-AC-006",
+    "FAU_GEN.1.1-AC-062",
+    "FAU_GEN.1.2-AC-001"
+  ],
+  "source_sha256": {
+    "dhis-2/dhis-api/src/main/java/org/hisp/dhis/audit/AuditFailureReporter.java": "100dbe5aa010d94419a3bbfc760e2a5454ebd106564e1fafcf43d8b40e264ba0",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/main/java/org/hisp/dhis/audit/AbstractAuditConsumer.java": "67c08cc976fd1a5a71e849713e2fa180f111d2ecbfd20a8cf7c85a1cbe112003",
+    "dhis-2/dhis-services/dhis-service-audit-consumer/src/test/java/org/hisp/dhis/audit/AuditConsumerFailureDiagnosticsTest.java": "095f5e836c8777063383ef230643da065e4b8bae8623de6cf92ce8fe3b8698aa",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/InfrastructureAudit.java": "661e7b19490260c348e7dcc6999e1df69d2d69303beeb4e84887710181f67811",
+    "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/SecurityAuditPersistence.java": "04f7ac4f7987ee418c34f470536c4321f0110e657d889134e00a64c3087fed89",
+    "dhis-2/dhis-test-integration/src/test/java/org/hisp/dhis/audit/AuditLogManagementPostgresTest.java": "7fb0917b9a816c408d97c8c08a1f1cd1f737409ee362508197d0b8da5eadbfbc"
+  },
+  "suites": [
+    {
+      "tests": 2,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "c8549afcf654da62147f6321d6cf894294b452c51eb5a6a653d7e0e217588cb2",
+      "class": "org.hisp.dhis.audit.AuditConsumerFailureDiagnosticsTest"
+    },
+    {
+      "tests": 14,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "c8549afcf654da62147f6321d6cf894294b452c51eb5a6a653d7e0e217588cb2",
+      "class": "org.hisp.dhis.audit.AuditMessageValidationTest"
+    },
+    {
+      "tests": 37,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "report_sha256": "c8549afcf654da62147f6321d6cf894294b452c51eb5a6a653d7e0e217588cb2",
+      "class": "org.hisp.dhis.audit.AuditLogManagementPostgresTest"
+    }
+  ],
+  "environment": "Direct JUnit Platform, Java 21 release 17, controlled local fixtures."
+}

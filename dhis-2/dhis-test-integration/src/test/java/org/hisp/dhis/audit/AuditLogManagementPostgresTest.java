@@ -336,6 +336,48 @@ class AuditLogManagementPostgresTest {
 
   @Tag("relay")
   @Test
+  @org.junit.jupiter.api.parallel.ResourceLock("java.lang.System.properties")
+  void detectsEffectivePolicyReloadWithoutAttributingPollThread() throws Exception {
+    var config = relayConfig();
+    var settings = logDirectory.resolve("relay.properties");
+    String previous = System.getProperty("dhis.audit.relay");
+    try {
+      System.setProperty("dhis.audit.relay", settings.toString());
+      var collector = relay();
+      actor();
+      try (var out = Files.newOutputStream(settings)) { config.store(out, null); }
+      collector.poll();
+      assertEquals(0, repository.count(AuditQuery.builder().build()));
+      config.setProperty("warning", "70");
+      config.setProperty("fullResponse", "STOP");
+      config.setProperty("clockMinimumMillis", "2000");
+      config.setProperty("capacityBytes", "200000000");
+      try (var out = Files.newOutputStream(settings)) { config.store(out, null); }
+      collector.poll();
+      collector.poll();
+      var expected = new java.util.HashSet<>(Set.of("THRESHOLDS", "STORAGE", "FAILURE_POLICY", "SELECTION"));
+      var correlations = new java.util.HashSet<String>();
+      var lines = Files.readAllLines(logFile);
+      for (var row : repository.query(AuditQuery.builder().build())) {
+        assertEquals("AE-003", row.getCode());
+        assertEquals("UNKNOWN", row.getCreatedBy());
+        var fields = mapper.readTree(row.getData());
+        assertEquals("EFFECTIVE", fields.get("outcome").asText());
+        assertTrue(expected.remove(fields.get("operation").asText()));
+        correlations.add(fields.get("correlationId").asText());
+        assertTrue(lines.contains("SECURITY_AUDIT_RECORD " + row.getData()));
+        assertFalse(row.getData().contains(config.getProperty("source.agent059.key")));
+      }
+      assertTrue(expected.isEmpty());
+      assertEquals(1, correlations.size());
+    } finally {
+      if (previous == null) System.clearProperty("dhis.audit.relay");
+      else System.setProperty("dhis.audit.relay", previous);
+    }
+  }
+
+  @Tag("relay")
+  @Test
   void reportsCapacityTransitionsUsingConfiguredQuota() throws Exception {
     var p = relayConfig();
     seed();
@@ -440,12 +482,40 @@ class AuditLogManagementPostgresTest {
     collector.drain(p);
     Files.writeString(good, copy);
     collector.drain(p);
-    assertEquals(1, repository.count(AuditQuery.builder().build()));
-    assertEquals(1, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
+    collector.drain(p);
+    assertEquals(1, repository.count(AuditQuery.builder().code(Set.of("AE-059")).build()));
+    var policy = repository.query(AuditQuery.builder().code(Set.of("AE-062")).build());
+    assertEquals(2, policy.size());
+    var causes = new java.util.HashSet<>(Set.of("SOURCE_DENIED", "REPLAY"));
+    for (var row : policy) {
+      var data = mapper.readTree(row.getData());
+      assertEquals("UNKNOWN", row.getCreatedBy());
+      assertEquals("DENIED", data.get("outcome").asText());
+      assertTrue(causes.remove(data.get("failureCategory").asText()));
+      assertTrue(Files.readAllLines(logFile).contains("SECURITY_AUDIT_RECORD " + row.getData()));
+    }
+    assertEquals(3, capture.messages.stream().filter(x -> x.startsWith("SECURITY_AUDIT_RECORD")).count());
     assertFalse(Files.readString(logFile).contains("sensitive-value"));
     try (var rejected = Files.list(logDirectory.resolve("rejected"))) {
       assertEquals(5, rejected.count());
     }
+  }
+
+  @Tag("relay")
+  @Test
+  void processingFailuresSurviveRestartWithoutRecursiveCollection() throws Exception {
+    var p = relayConfig();
+    var collector = relay();
+    collector.drain(p);
+    for (var cause : AuditFailureReporter.Cause.values()) {
+      collector.report(cause);
+      collector.report(cause);
+    }
+    assertEquals(0, repository.count(AuditQuery.builder().build()));
+    relay().drain(p);
+    relay().drain(p);
+    assertEquals(3, repository.count(AuditQuery.builder().build()));
+    for (var cause : AuditFailureReporter.Cause.values()) assertIncident(cause.name());
   }
 
   @Tag("relay")

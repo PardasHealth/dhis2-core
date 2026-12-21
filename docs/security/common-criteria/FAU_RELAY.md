@@ -167,3 +167,13 @@ AuditLogManagementPostgresTest.fullStoragePreservesAndRecoversWithoutConcurrentD
 and unavailableDatabaseAndPersistentRejectionKeepDurableEvidence verify one
 matching file and database record per cause after recovery. These tests cover
 the relay. Independent JMS and other producers still need paired incident delivery.
+
+### Application incident sources
+
+Enable the relay on each writer with its own protected directory. The first
+successful poll establishes the policy baseline. Subsequent effective changes
+to storage, thresholds, failure response or clock sensitivity produce AE-003.
+Supply signed operator stages for changes outside this observation window.
+Consumer validation, processing and security write incidents coalesce by cause
+until recovery. Rejected envelopes and replays use AE-062 with UNKNOWN identity.
+Route CRITICAL alerts outside the audit database and monitor held retry files.

@@ -46,7 +46,7 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 - **External evidence** — Validate retained startup and graceful shutdown logs on the target host.
 - **Implementation blocker** — None for implementation.
 
-### FAU_GEN.1.1-AC-003 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-003 · HIGH · Implemented
 
 AE-003 Audit configuration modification. Verify the trigger and matching log and audit database records.
 
@@ -54,12 +54,12 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Trusted relay](../FAU_RELAY.md) [Test evidence](../FAU_VERIFICATION.md) [Configuration-source review](../afta-audit-consumer-failure-diagnostics.md#related-ae-003-configuration-review) identifies file/environment initialization and cached reader paths. [Detailed modification-boundary review](../afta-audit-configuration-change-review.md) separates requested, loaded and effective settings, mutable internal properties, sink disablement, integrity and log routing without claiming modification-event acceptance.
 
-- **Existing control** — Configuration stages and signed deployment changes via InfrastructureAudit
-- **Remaining code** — Connect observable application configuration reloads to the stage recorder.
-- **Missing local tests** — Exercise deployment writer to effective runtime change.
+- **Existing control** — InfrastructureAudit.observePolicy and signed configuration stages.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for observable relay policy reloads.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Bind trusted configuration tools and operator identities.
-- **Implementation blocker** — The current Java stage hook has no production caller.
+- **Implementation blocker** — None for implementation.
 
 [Local regression evidence](../ci-2026-12-14.md) — AuditLogRecordTest
 
@@ -95,7 +95,7 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 - **External evidence** — Database audit policy and restricted reviewer and retention grants.
 - **Implementation blocker** — None for implementation.
 
-### FAU_GEN.1.1-AC-006 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-006 · HIGH · Implemented
 
 AE-006 Audit storage or processing failure. Verify the trigger and matching log and audit database records.
 
@@ -103,12 +103,12 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Storage incidents](../FAU_RELAY.md#ae-006-incident-recovery) [Sanitized processing-failure diagnostics](../afta-audit-consumer-failure-diagnostics.md) add privacy and real PostgreSQL/JMS recovery checks. [Payload failures](../afta-audit-payload-failure.md), [delivery failures](../afta-audit-destination-failure.md) and [buffer retry](../afta-audit-buffer-capacity.md) have separate bounded tests.
 
-- **Existing control** — Relay incidents with bounded recovery plus JMS failure diagnostics
-- **Remaining code** — Pair non-relay processing failures with recovered database records.
-- **Missing local tests** — Prove processing failure readback after JMS recovery.
+- **Existing control** — AbstractAuditConsumer and SecurityAuditPersistence report through InfrastructureAudit.failureRecord.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — Broker redelivery under live outage remains operational.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Verify the independent destination survives database loss.
-- **Implementation blocker** — Other consumers currently emit diagnostics without paired incident persistence.
+- **Implementation blocker** — None for implementation.
 
 [Local regression evidence](../ci-2026-12-14.md) — AuthenticationAuditRecordTest, AuthenticationDualAuditTest, AuthenticationSwitchAuditTargetTest
 
@@ -977,7 +977,7 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 - **External evidence** — Run trusted backup, restore or OS agent with verified identities and independent retention.
 - **Implementation blocker** — None for implementation.
 
-### FAU_GEN.1.1-AC-062 · HIGH · Partially Implemented
+### FAU_GEN.1.1-AC-062 · HIGH · Implemented
 
 AE-062 Security policy violation. Verify the trigger and matching log and audit database records.
 
@@ -985,12 +985,12 @@ Approved event. Missing either destination leaves an incomplete audit trail.
 
 [Local evidence](../afta-policy-2026-12-14.md) Password policy rejection with log and mock persistence. [File and PostgreSQL readback](../FAU_VERIFICATION.md#december-19) passed at the collector boundary. Deployment paths and CI remain open.
 
-- **Existing control** — OperationalAudit password policy rejection
-- **Remaining code** — Connect remaining selected policy rejection handlers.
-- **Missing local tests** — Test non-password policy violations.
+- **Existing control** — OperationalAudit password policy and InfrastructureAudit source denial and replay records.
+- **Remaining code** — None identified for the selected application path.
+- **Missing local tests** — None for selected rejection paths.
 - **Hosted CI** — No verified security workflow run on the delivery SHA. [Access limitation](../ci-2026-12-14.md).
 - **External evidence** — Approve the policy violation inventory.
-- **Implementation blocker** — Only the password policy producer is established.
+- **Implementation blocker** — None for implementation.
 
 ## Source and verification
 

@@ -84,6 +84,8 @@ class AuditConsumerFailureDiagnosticsTest {
     var consumer = new TestConsumer();
     consumer.objectMapper = new ObjectMapper();
     consumer.isAuditDatabaseEnabled = true;
+    var incidents = new ArrayList<AuditFailureReporter.Cause>();
+    consumer.incidentReporter = incidents::add;
     consumer.auditService =
         (AuditService)
             Proxy.newProxyInstance(
@@ -96,6 +98,7 @@ class AuditConsumerFailureDiagnosticsTest {
         assertThrows(
             IllegalStateException.class,
             () -> consumer._consume(message(false), AuditScope.METADATA)));
+    assertEquals(List.of(AuditFailureReporter.Cause.PROCESSING), incidents);
   }
 
   @Test

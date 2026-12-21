@@ -200,3 +200,14 @@ The integration-test profile for dhis-test-integration and dependencies passed
 AuditIntegrityPostgresTest 21, AuditRepositoryTest 26 and PasswordRestorePostgresTest
 11. The two pre-existing disabled 200k insertion benchmarks were skipped.
 These results overlap the direct launcher runs above. No hosted run is implied.
+
+## Incident recovery
+
+[21 December local results](evidence/afta-incidents-2026-12-21.json) cover 53 passes.
+AuditLogManagementPostgresTest.detectsEffectivePolicyReloadWithoutAttributingPollThread
+pairs AE-003 policy changes with UNKNOWN attribution. Its
+processingFailuresSurviveRestartWithoutRecursiveCollection checks AE-006 and
+FAU_GEN.1.2-AC-001 field recovery for three causes. AuditConsumerFailureDiagnosticsTest
+and AuditMessageValidationTest cover consumer diagnostics and validation.
+rejectsTamperingWrongSourceUnsafeFieldsAndReplay checks AE-062 policy rejection.
+These fixtures do not establish live broker redelivery or independent log retention.
