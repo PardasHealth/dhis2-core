@@ -106,7 +106,7 @@
     <!-- Security -->
     <spring-security.version>7.1.1</spring-security.version>
     <spring-authorization-server.version>7.1.1</spring-authorization-server.version>
-    <bcprov-jdk15on.version>1.70</bcprov-jdk15on.version>
+    <bcprov-jdk18on.version>1.87</bcprov-jdk18on.version>
     <jasypt.version>1.9.3</jasypt.version>
     <nimbus.jose.jwt.version>10.10</nimbus.jose.jwt.version>
     <com.google.zxing.core.version>3.5.4</com.google.zxing.core.version>
@@ -1749,8 +1749,8 @@
       </dependency>
       <dependency>
         <groupId>org.bouncycastle</groupId>
-        <artifactId>bcprov-jdk15on</artifactId>
-        <version>${bcprov-jdk15on.version}</version>
+        <artifactId>bcprov-jdk18on</artifactId>
+        <version>${bcprov-jdk18on.version}</version>
       </dependency>
       <dependency>
         <groupId>xerces</groupId>

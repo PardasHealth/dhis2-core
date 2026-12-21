@@ -88,6 +88,18 @@ class HibernateEncryptionPolicyTest {
   }
 
   @Test
+  void readsSettingWrittenByBouncyCastle170() throws Exception {
+    // Captured with Jasypt 1.9.3 and bcprov-jdk15on 1.70 before replacing the provider.
+    String ciphertext = "CwqLv1spD+SAD6X9HD8fiUXSXGkugL33udn/XKleGezGM8whul9Kj79QOXxjGR8M";
+    var reader = encryptor(initialized(true, "fixture-1.70-only"), "aes");
+    assertEquals("historical-setting", reader.decrypt(ciphertext));
+    var other = encryptor(initialized(true, "unrelated-fixture"), "aes");
+    assertThrows(
+        org.jasypt.exceptions.EncryptionOperationNotPossibleException.class,
+        () -> other.decrypt(ciphertext));
+  }
+
+  @Test
   void legacyFallbackCiphertextRemainsReadableInCompatibilityMode() throws Exception {
     var old = encryptor(initialized(false, null), "legacy");
     var compatible = encryptor(initialized(false, ""), "legacy");
