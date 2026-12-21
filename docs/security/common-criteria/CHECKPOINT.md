@@ -165,3 +165,7 @@ Next FAU_SAR.2.1-AC-001 with FDP_ACC.1.1-AC-001 and FDP_ACF.1.2-AC-001.
 Apply organisation hierarchy and attribute combo access at HibernateDataValueChangelogStore
 before retrieving or counting entries. Test filtered and unfiltered queries with
 DataValueChangelogStoreTest and DataValueChangelogQueryBuilderTest.
+
+## FCS · 21 December 2026
+
+[Resume checklist](FCS-remediation-report.md) and [19 FCS entries](FCS-traceability-matrix.csv). All 16 primary decisions await normative selections.
