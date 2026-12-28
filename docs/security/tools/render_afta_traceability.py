@@ -151,6 +151,52 @@ def link(path):
     return f'[{label}]({target})'
 
 
+def fcs_evidence(criteria, entries):
+    expected = {c['id']: c for c in criteria if c['requirement'].startswith('FCS_')}
+    by_id = {e['criterion_id']: e for e in entries}
+    require(len(entries) == len(by_id) and by_id.keys() == expected.keys(),
+            'Missing or duplicate FCS criterion')
+    with (OUTPUT / 'afta-selected-requirements-review.csv').open() as source:
+        supplied = {r['row']: r['supplied_line'] for r in csv.DictReader(source)}
+    require(len({e['selected_id'] for e in entries}) == 16, 'Unexpected FCS scope')
+    for cid, c in expected.items():
+        e = by_id[cid]
+        require(all(e.get(k) == c[k] for k in ('row', 'requirement', 'priority'))
+                and e['acceptance'] == c['criterion']
+                and e['requirement_page'] == f"requirements/{c['requirement']}.md",
+                f'FCS selection mismatch for {cid}')
+        require(e['status'] in ('BLOCKED', 'PARTIALLY_IMPLEMENTED')
+                and all(v and v.strip() for v in e.values()), f'Unsupported FCS evidence for {cid}')
+        require(e['selected_id'] == c['requirement'].split('(')[0]
+                and e['supplied_text'] == supplied[c['row']], f'Changed source wording for {cid}')
+        require(e['verification_status'] == 'BLOCKED'
+                and e['implementation_status'] in ('PARTIALLY_IMPLEMENTED', 'EXTERNALLY_IMPLEMENTED'),
+                f'Unsupported disposition for {cid}')
+        ranges = e['source_ranges'].split(' | ')
+        symbols = e['symbols'].split(' | ')
+        modules = e['modules'].split(' | ')
+        core = [v for v in ranges if v.startswith('dhis-2/')]
+        require(len(core) == len(symbols) == len(modules) > 0, f'Source count for {cid}')
+        for location, symbol, module in zip(core, symbols, modules):
+            path, span = location.rsplit(':', 1)
+            start, end = map(int, span.split('-'))
+            lines = local(path).read_text().splitlines()
+            clazz, method = symbol.rsplit('.', 1)
+            require(path.endswith('/' + module + '/src/main/java/' + clazz.replace('.', '/') + '.java')
+                    and 0 < start < end <= len(lines) and method + '(' in lines[start-1]
+                    and lines[end-1] == '  }', f'Invalid source binding for {cid}')
+        for target in e['test_sources'].split(' | '):
+            path, _, symbol = target.partition('#')
+            contents = local(path).read_text()
+            if symbol:
+                clazz, method = symbol.rsplit('.', 1)
+                require(path.endswith('/' + clazz + '.java') and ' ' + method + '(' in contents,
+                        f'Invalid test binding for {cid}')
+        for field in ('configuration', 'verification'):
+            local((OUTPUT / e[field]).relative_to(ROOT))
+    return by_id
+
+
 def criterion_pages(rows):
     """Join stable criterion IDs to the existing selection, retaining row 81 as an alias."""
     data = json.loads(CHECKLIST.read_text())
@@ -161,6 +207,8 @@ def criterion_pages(rows):
                 'Missing evidence does not establish that functionality is absent.', '']
     with (OUTPUT / 'acceptance.csv').open() as source:
         criteria = list(csv.DictReader(source))
+    with (OUTPUT / 'FCS-traceability-matrix.csv').open() as source:
+        fcs = fcs_evidence(criteria, list(csv.DictReader(source)))
     fau = [c for c in criteria if c['requirement'].startswith('FAU_')]
     with (OUTPUT / 'evidence/fau-verification.csv').open() as source:
         coverage = list(csv.DictReader(source))
@@ -229,6 +277,16 @@ def criterion_pages(rows):
                 local((OUTPUT / target).relative_to(ROOT))
             lines.extend([f"### {cid} · {priority} · {status}", '', c['criterion'], '',
                           c['rationale'], '', trace.replace('](', '](../'), ''])
+            if cid in fcs:
+                entry = fcs[cid]
+                lines.extend([
+                    f"**{entry['implementation_status']} · {entry['verification_status']}** · {entry['local_result']}.",
+                    '', f"- Supplied wording — {entry['supplied_text']}",
+                    f"- [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — {cid}",
+                    '', f"- Boundary — {entry['implementation']}",
+                    f"- [Configuration](../{entry['configuration']}) — {entry['properties']}",
+                    f"- [Verification](../{entry['verification']}) — {entry['tests']}",
+                    f"- Remaining — {entry['remaining']}", ''])
             if cid in by_id:
                 if cid in local_runs:
                     lines.extend(['Local source and test evidence — ' + ', '.join(local_runs[cid]), ''])
@@ -258,7 +316,7 @@ def criterion_pages(rows):
             lines.append(f"- [`{commit[:10]}`](https://github.com/PardasHealth/dhis2-core/commit/{commit}) "
                          f"[{follow['trace']}](../{follow['trace']})")
         currency = row['evidence_currency']
-        if key.startswith('FAU_') and currency == 'No item-specific execution record linked':
+        if key.startswith(('FAU_', 'FCS_')) and currency == 'No item-specific execution record linked':
             currency = 'The baseline checklist has no linked run. See the criterion evidence above'
         lines.extend(['', currency + '. See the [matrix](../afta-requirement-traceability.md) '
                       'for exact test paths and dated evidence. No current CI pass or PR inferred.', ''])

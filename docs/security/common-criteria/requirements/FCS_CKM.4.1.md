@@ -20,6 +20,16 @@ Explicitly optional key lifecycle scope. Retain for evaluation and check depende
 
 
 
+**PARTIALLY_IMPLEMENTED · BLOCKED** · Owned PIN cleanup passed on both paths. Retention passed. Destruction untested.
+
+- Supplied wording — 64.		FCS_CKM.4.1 تخریب کلید رمزنگاری (اختیاری)
+- [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_CKM.4.1-AC-001
+
+- Boundary — AuthorizationServerConfig.jwkSource and KeyStoreUtil.readKeyStore. Temporary PIN copies cleared on success and failure. Signing store retained. No approved key destruction demonstrated
+- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.{path,alias,password,key-password,generate-if-missing}, DHIS2_HOME/keys/signing.p12
+- [Verification](../FCS-test-evidence.md) — AuthorizationServerKeyPasswordBufferTest and test-fcs-signing.sh
+- Remaining — Resolve edition and material scope. Test destruction on disposable media and backups.
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
@@ -30,4 +40,4 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+The baseline checklist has no linked run. See the criterion evidence above. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

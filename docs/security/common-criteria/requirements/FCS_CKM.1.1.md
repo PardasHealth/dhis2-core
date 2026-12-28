@@ -20,6 +20,16 @@ Explicitly optional key lifecycle scope. Retain for evaluation and check depende
 
 
 
+**PARTIALLY_IMPLEMENTED · BLOCKED** · RSA-3072 reload and explicit RSA-2048 generation passed. Invalid policy, key size, alias and password rejected.
+
+- Supplied wording — 63.		FCS_CKM.1.1  تولید کلیدرمزنگاری 1( اختیاری)
+- [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_CKM.1.1-AC-001
+
+- Boundary — AuthorizationServerConfig.jwkSource and KeyStoreUtil.readKeyStore. Explicit signing policy, JCA ephemeral key or retained PKCS12
+- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.{path,alias,password,key-password,generate-if-missing}, DHIS2_HOME/keys/signing.p12
+- [Verification](../FCS-test-evidence.md) — AuthorizationServerKeyPasswordBufferTest and test-fcs-signing.sh
+- Remaining — Approve generation, custody and rotation. Verify actual backup and restore.
+
 ## Source and verification
 
 The following references are candidates or boundaries until verified. Unlinked methods, tests, configuration and deployment evidence remain open.
@@ -30,4 +40,4 @@ The following references are candidates or boundaries until verified. Unlinked m
 ### Changes and checks
 
 
-No item-specific execution record linked. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.
+The baseline checklist has no linked run. See the criterion evidence above. See the [matrix](../afta-requirement-traceability.md) for exact test paths and dated evidence. No current CI pass or PR inferred.

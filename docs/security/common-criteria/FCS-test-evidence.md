@@ -59,3 +59,126 @@ python3 -B -m unittest discover -s docs/security/tools passed 12 tests.
 
 * dhis-2/dhis-support/dhis-support-artemis/src/test/java/org/hisp/dhis/artemis/config/ArtemisAuditRedeliveryTest.java (1)
   retriesAreBoundedOnlyForAuditTopics
+
+## Follow-up verification from a0d7feee5e
+
+The earlier 54 cases above belong to 829d3cedc2. Do not add them to rerun totals.
+Use Maven 3.9.12 with JDK 17 from dhis-2. The reactor minimum and compiler release
+are 17. An independent Jasypt 1.9.3 fixture generated on Java 11 with the old
+provider decrypted with 1.87 on Java 11. This proves that narrow library path
+only. HibernateEncryptionPolicyTest.readsSettingWrittenByBouncyCastle170
+checks the captured setting on Java 17 and rejects an unrelated key.
+
+The first offline verify lacked Maven dependency plugin artifacts. Fetching
+with certificate verification enabled resolved that issue. A separate copy of
+a0d7feee5e reproduced dependency analysis failures in dhis-support-artemis,
+dhis-support-audit and dhis-service-setting. Other declarations surfaced as
+later modules became reachable. No earlier successful build is inferred.
+The initial offline test reactor had unavailable web dependencies and a
+forked JVM exit 134. A later Maven compiler process reported SIGSEGV in JDK 17
+C2. The retries use JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=4".
+The crash origin is unresolved. The workaround is limited to verification.
+
+### Infrastructure fixtures
+
+Both scripts in [deployment checks](FCS-deployment-configuration.md) passed.
+The platform checkout was 5d2490b with operator edits to compose.yaml left
+untouched. No production service or certificate was changed.
+
+* checks/test-fcs-edge.sh exercised container/nginx-entrypoint.sh with
+  container/nginx/https.conf.template on nginx:1.28-alpine (1.28.3,
+  sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236)
+  and local nginx:alpine (1.31.4). Both passed redirect target, real TLS
+  1.2/1.3, forwarded scheme, HSTS, untrusted chain and wrong hostname checks.
+  Reload was accepted. This does not demonstrate real CA renewal or revocation.
+* checks/test-fcs-signing.sh ran container/entrypoint.sh on Temurin 21.0.13+9.
+  The fixture checked the RSA-3072 alias, private modes, unchanged store and
+  configuration after restart, and refusal to start without encryption_password.
+  The Java application launch was stubbed. Tomcat, database and provider order
+  are separate boundaries.
+
+### Application follow-up
+
+[Suite ledger](evidence/fcs-test-runs.csv) gives test classes, source paths,
+method names, counts and SHA-256 values for test sources and local Surefire
+reports. The report hashes identify the run. XML files can include local
+environment data and are intentionally excluded. Repeated runs differ in
+timestamps and timings.
+
+* c5cbb2c457 changes dhis-2/pom.xml and
+  dhis-2/dhis-support/dhis-support-hibernate/pom.xml. The fixture and
+  configuration tests are in HibernateEncryptionPolicyTest.
+* 65fd2aff28 covers DhisConfigurationProvider.isEnabledStrict() and
+  parseSecuritySwitch() in dhis-2/dhis-support/dhis-support-external/src/main/java/org/hisp/dhis/external/conf/DhisConfigurationProvider.java.
+  The two Redis consumers are listed in [assessment](FCS-assessment.md).
+  RedisConfigTlsTest and CacheInvalidationConfigTlsTest exercise
+  honorsExplicitTlsChoice and invalidTlsSwitchStopsClientSetup. Spring's
+  client reports FULL verification. No Redis server handshake was performed.
+  The isolated system test initially lacked Lettuce and Netty TLS classes.
+  Adding the managed test dependency and retaining Lettuce's BOM-aligned
+  Netty dependencies resolved both class-loading errors.
+* e05714ab81 adds both container scripts. The broker tests exercise
+  ExternalArtemisConnectionFactory.create() with the direct Artemis client
+  and transitive HTTP and SOCKS codecs. All 51 cases in the six focused
+  suites passed, including eight broker handshake cases.
+
+Run the selected suites separately. Totals overlap with the unit profile.
+
+```sh
+export JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=4"
+mvn -pl dhis-support/dhis-support-cache-invalidation,dhis-support/dhis-support-artemis -am -Dtest=RedisConfigTlsTest,CacheInvalidationConfigTlsTest,ArtemisExternalTlsIntegrationTest,ExternalArtemisConnectionFactoryTest,DhisConfigurationProviderTest,HibernateEncryptionPolicyTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -pl dhis-test-integration,dhis-test-web-api -am -Pintegration-test -Dtest=PasswordManagerTest,AuditIntegrityPostgresTest,AuditLifecyclePostgresTest,AuthenticationAuditPostgresTest,CsrfAccessDeniedPostgresTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=SessionControllerTest,ApiTokenAuthenticationTest,ApiTokenStateAuthenticationTest,JwtBearerTokenTest,OidcLinkedLogoutIdentityH2Test -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+## Targeted verification
+
+On 27 December 2026 the work checkout included six existing local Maven
+declaration changes outside the targeted commits. Maven 3.9.12 used JDK 17,
+the reactor release, with the JAVA_TOOL_OPTIONS above. From dhis-2 run
+
+```sh
+mvn -B -o -Punit-test -Dtest=AuthorizationServerKeyPasswordBufferTest,OidcKeystorePasswordBufferTest,HibernateEncryptionPolicyTest,ArtemisExternalTlsIntegrationTest,ExternalArtemisConnectionFactoryTest,RedisConfigTlsTest,CacheInvalidationConfigTlsTest,DhisConfigurationProviderTest -Dsurefire.failIfNoSpecifiedTests=false verify
+```
+
+All eight suites passed (71 cases, no skips). The subsequent dependency
+analysis at dhis-web-api failed on dhis-support-audit and Log4j API/core
+declarations and scopes. This was not a test failure. No clean baseline result
+for that module is available. The changed signing code introduces no new
+imports of those libraries. No analysis exclusions were added to dhis-web-api.
+
+The 9 authorization-server cases in 36e22e5070 cover explicit RSA generation,
+independent public fingerprints, retained PKCS12 identity, wrong alias and
+password, public-only and undersized entries, malformed policy, disabled
+generation, null PIN and PIN clearing. The 11 OIDC cases include real signing,
+verification and cleanup. Tests establish key use and owned-buffer handling,
+not physical destruction or provider validation.
+
+Run both scripts as shown in [deployment](FCS-deployment-configuration.md).
+The isolated signing check passed under Temurin 21.0.13. Nginx 1.28.3 at
+platform 5d2490b passed TLS 1.2 and 1.3, HTTP redirect, HSTS, forwarded
+scheme, unknown CA, wrong name, certificate expiry with verifier time advanced
+two days, and reload. A local policy initially prevented a legacy ClientHello.
+The final probe observed incoming server alerts for TLS 1.0 and 1.1 and
+negotiated ECDHE-RSA-AES128-GCM-SHA256 on TLS 1.2. No client certificate
+was needed. No revocation, production endpoint or mutual TLS pass is claimed.
+
+The additional e6ca59c0ba run received a server handshake_failure alert for
+an ECDHE-ECDSA-AES128-GCM-SHA256-only offer to the RSA fixture. This is a
+certificate and cipher incompatibility check. It says nothing about whether
+the project permits ECDSA. Both generator checks and all 13 documentation
+tests passed. Missing criteria, changed wording, unsupported status, wrong
+symbols and broken test bindings are rejected.
+
+The integration-h2-test command above completed across 34 modules. All 62
+cases passed without skips (11 API token, 38 JWT bearer, 2 API token state,
+7 linked logout and 4 session controller). The 2026-12-27 ledger entries
+identify the 71 targeted cases and 62 H2 cases by source and report digest.
+The earlier PostgreSQL results are historical. H2 does not validate production
+database settings, TLS transport or external identity providers.
+
+For a clean packaging check, export dhis-2 at 36e22e5070 with git archive.
+Run `mvn -B -nsu -pl dhis-web-server -am -Dskip.bundle.apps=true -DskipTests package`
+from that export's dhis-2 directory. This omits frontend downloads and tests.
+The first offline attempt lacked exec-maven-plugin 3.6.4. Check WEB-INF/lib
+in the resulting WAR for the intended provider and both Netty codecs.

@@ -1,5 +1,6 @@
 """Negative checks for evidence links used to assess the selected AFTA list."""
 import copy
+import csv
 import json
 import hashlib
 import tempfile
@@ -16,6 +17,22 @@ class AftaTraceabilityTest(unittest.TestCase):
     def setUpClass(cls):
         cls.data = json.loads(trace.CHECKLIST.read_text())
         cls.records = trace.evidence_index()
+
+    def test_fcs_evidence_rejects_missing_duplicate_changed_and_unapproved_rows(self):
+        with (trace.OUTPUT / 'acceptance.csv').open() as source:
+            criteria = list(csv.DictReader(source))
+        with (trace.OUTPUT / 'FCS-traceability-matrix.csv').open() as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual(19, len(trace.fcs_evidence(criteria, rows)))
+        for field in ('supplied_text', 'selected_id', 'verification_status', 'symbols', 'test_sources'):
+            changed = dict(rows[0])
+            changed[field] = changed[field] + 'changed'
+            with self.assertRaises(ValueError):
+                trace.fcs_evidence(criteria, [changed] + rows[1:])
+        for invalid in (rows[1:], rows + rows[:1], [dict(rows[0], acceptance='changed')] + rows[1:],
+                        [dict(rows[0], status='IMPLEMENTED')] + rows[1:]):
+            with self.assertRaises(ValueError):
+                trace.fcs_evidence(criteria, invalid)
 
     def test_original_rows_optional_and_duplicate_are_preserved(self):
         rows = trace.build(self.data, self.records)
