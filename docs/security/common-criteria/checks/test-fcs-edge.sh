@@ -49,5 +49,23 @@ reject_cert() {
 }
 reject_cert "$url"
 reject_cert --cacert "$cert" "https://$https/api/me"
+# Test the actual listener. A local cipher error or refused socket cannot count as rejection.
+probe=(timeout 8 openssl s_client -brief -connect "$https" -servername localhost
+  -verify_hostname localhost -verify_return_error -CAfile "$cert")
+"${probe[@]}" -tls1_2 -cipher ECDHE-RSA-AES128-GCM-SHA256 </dev/null >"$tmp/session" 2>&1
+grep -q 'Ciphersuite: ECDHE-RSA-AES128-GCM-SHA256' "$tmp/session"
+grep -q 'Verification: OK' "$tmp/session"
+# Move only the verifier's clock past this one-day certificate's expiration.
+if "${probe[@]}" -tls1_3 -attime "$(( $(date +%s) + 172800 ))" </dev/null >"$tmp/expiry" 2>&1; then
+  exit 1
+fi
+grep -qi 'certificate has expired' "$tmp/expiry"
+# Only the disposable negative probe may offer legacy versions. Keep certificate verification on.
+for legacy in -tls1 -tls1_1; do
+  if "${probe[@]}" "$legacy" -cipher "DEFAULT:@SECLEVEL=0" -msg </dev/null >"$tmp/legacy" 2>&1; then exit 1; fi
+  grep -Eiq '^<<< .*Alert .*fatal protocol_version' "$tmp/legacy" || { tail -12 "$tmp/legacy" >&2; exit 1; }
+done
+# The shipped template accepts a connection without a client certificate.
+# Record this boundary independently of any unresolved client-authentication clauses.
 docker exec "$edge" /opt/platform/nginx-entrypoint.sh --reload
-echo 'PASS redirect, TLS 1.2/1.3, HSTS, forwarded scheme, unknown CA, hostname mismatch and reload'
+echo 'PASS redirect, TLS 1.2/1.3, HSTS, forwarded scheme, unknown CA, hostname mismatch, expiry, TLS 1.0/1.1 rejection, TLS 1.2 cipher and reload'
