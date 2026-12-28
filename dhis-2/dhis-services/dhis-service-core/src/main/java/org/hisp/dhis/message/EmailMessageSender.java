@@ -287,13 +287,19 @@ public class EmailMessageSender implements MessageSender {
     email.setHostName(hostName);
     email.setFrom(sender, getEmailName());
     email.setSmtpPort(port);
-    email.setStartTLSEnabled(tls);
+    configureTransport(email, tls);
 
     if (username != null && password != null) {
       email.setAuthenticator(new DefaultAuthenticator(username, password));
     }
 
     return email;
+  }
+
+  static void configureTransport(HtmlEmail email, boolean tls) {
+    email.setStartTLSEnabled(tls);
+    email.setStartTLSRequired(tls);
+    email.setSSLCheckServerIdentity(tls);
   }
 
   private String renderPlainContent(String text, User sender) {

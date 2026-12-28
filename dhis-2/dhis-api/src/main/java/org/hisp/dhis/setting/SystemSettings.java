@@ -204,7 +204,9 @@ public non-sealed interface SystemSettings extends Settings {
   }
 
   default boolean getEmailTls() {
-    return asBoolean("keyEmailTls", true);
+    // Boolean.valueOf also maps malformed persisted values to false. Require explicit opt-out.
+    return asBoolean("keyEmailTls", true)
+        || !"false".equalsIgnoreCase(asString("keyEmailTls", "true"));
   }
 
   default String getEmailSender() {

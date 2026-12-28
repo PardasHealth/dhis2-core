@@ -44,6 +44,7 @@ import org.hisp.dhis.eventhook.Event;
 import org.hisp.dhis.eventhook.EventHook;
 import org.hisp.dhis.eventhook.Handler;
 import org.hisp.dhis.eventhook.targets.WebhookTarget;
+import org.hisp.dhis.system.util.HttpClientUtils;
 import org.hisp.dhis.system.util.HttpUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpEntity;
@@ -135,6 +136,7 @@ public class WebhookHandler implements Handler {
 
     HttpClient httpClient =
         HttpClientBuilder.create()
+            .setRedirectStrategy(HttpClientUtils.SECURE_REDIRECTS)
             .setConnectionManager(connectionManager)
             .setDefaultRequestConfig(requestConfig)
             .build();

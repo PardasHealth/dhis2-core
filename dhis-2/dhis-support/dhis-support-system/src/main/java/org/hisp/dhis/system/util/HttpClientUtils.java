@@ -31,13 +31,31 @@ package org.hisp.dhis.system.util;
 
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.DefaultRedirectStrategy;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.HttpRequest;
 import org.apache.hc.core5.http.io.SocketConfig;
+import org.apache.hc.core5.http.protocol.HttpContext;
 import org.apache.hc.core5.util.Timeout;
 
 public class HttpClientUtils {
+
+  /** Preserve Apache's cross-authority header checks and reject any downgrade from HTTPS. */
+  public static final DefaultRedirectStrategy SECURE_REDIRECTS =
+      new DefaultRedirectStrategy() {
+        @Override
+        public boolean isRedirectAllowed(
+            HttpHost current, HttpHost target, HttpRequest request, HttpContext context) {
+          if ("https".equalsIgnoreCase(current.getSchemeName())
+              && !"https".equalsIgnoreCase(target.getSchemeName())) {
+            return false;
+          }
+          return super.isRedirectAllowed(current, target, request, context);
+        }
+      };
 
   public static CloseableHttpClient createCloseableHttpClient(Timeout connectionTimeout) {
     // Connect timeout
@@ -55,6 +73,7 @@ public class HttpClientUtils {
     connectionManager.setDefaultConnectionConfig(connectionConfig);
 
     return HttpClientBuilder.create()
+        .setRedirectStrategy(SECURE_REDIRECTS)
         .setConnectionManager(connectionManager)
         .setDefaultRequestConfig(requestConfig)
         .setUserAgent("")
