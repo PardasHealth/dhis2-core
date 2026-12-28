@@ -182,3 +182,24 @@ Run `mvn -B -nsu -pl dhis-web-server -am -Dskip.bundle.apps=true -DskipTests pac
 from that export's dhis-2 directory. This omits frontend downloads and tests.
 The first offline attempt lacked exec-maven-plugin 3.6.4. Check WEB-INF/lib
 in the resulting WAR for the intended provider and both Netty codecs.
+
+### Packaging and publication · 28 December 2026
+
+The first online retry crashed in OpenLogic JDK 17.0.17 during web-api
+testCompile (SIGSEGV). The same isolated export then completed all 34
+backend packaging modules with the following command, reusing compiled
+production classes. This is an incremental packaging result, not a clean
+full verify or a bundled UI release.
+
+```sh
+mvn -B -nsu -pl dhis-web-server -am -Dskip.bundle.apps=true -Dmaven.test.skip=true -Dmaven.compiler.useIncrementalCompilation=false package
+unzip -Z1 dhis-web-server/target/dhis.war | grep -E '/(bcprov|netty-codec-(socks|http)-|artemis-core-client)'
+```
+
+The WAR SHA-256 was
+`2ffa53a495db38c018519f1229c8223773bddbcee8f20098e2ab5bdab403542b`.
+WEB-INF/lib contained bcprov-jdk18on 1.87 only, artemis-core-client 2.57.0
+and netty-codec-http and netty-codec-socks 4.2.19.Final. This verifies
+packaging, not loaded provider order or an installed deployment. GitHub
+confirmed work at 8e9a456a74. Actions and check-run queries returned no
+runs for that SHA. No settings were changed.

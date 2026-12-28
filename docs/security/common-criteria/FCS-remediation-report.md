@@ -44,3 +44,13 @@ Original baseline 24e6b4bcab. Resumed from 829d3cedc2 and a0d7feee5e. See [asses
 The two reviewed source hashes in the existing selected checklist track current
 code. Historical evidence stays unchanged. Regeneration also updates historical
 hash comparisons for shared sources in FDP_RIP.2.1.
+
+### Resume checkpoint · 28 December 2026
+
+- [x] Published the scoped matrix and test ledger in 8e9a456a74.
+- [x] Passed 71 targeted tests and 62 H2 integration tests. Packaged the
+  backend and inspected the four expected JARs in an isolated export.
+- [ ] Resolve the web-api audit and logging declarations separately before
+  crediting a full Maven verify. Six earlier local POM edits remain unstaged.
+- [ ] Obtain hosted results and the outstanding target and operator evidence.
+  Keep all 16 verification statuses blocked pending the required clauses.
