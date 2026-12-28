@@ -65,17 +65,11 @@
       <groupId>io.netty</groupId>
       <artifactId>netty-handler</artifactId>
     </dependency>
-    <!-- NettyConnector loads HTTP types even for direct TLS connections. -->
+    <!-- Direct API use. Keep the client's HTTP and SOCKS codecs on its runtime path. -->
     <dependency>
-      <groupId>io.netty</groupId>
-      <artifactId>netty-codec-http</artifactId>
-      <scope>runtime</scope>
-    </dependency>
-    <!-- Artemis TransportConstants initializes SocksVersion even without a proxy. -->
-    <dependency>
-      <groupId>io.netty</groupId>
-      <artifactId>netty-codec-socks</artifactId>
-      <scope>runtime</scope>
+      <groupId>org.apache.artemis</groupId>
+      <artifactId>artemis-core-client</artifactId>
+      <version>${artemis-jakarta.version}</version>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
@@ -146,7 +140,22 @@
       <artifactId>guava</artifactId>
     </dependency>
 
+    <!-- The logging bridge requires both at runtime. Audit tests also use their APIs. -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+    </dependency>
+
     <!-- Test -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -163,4 +172,21 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <configuration>
+          <!-- Artemis and the logging bridge load these outside the test JVM too. -->
+          <ignoredNonTestScopedDependencies combine.children="append">
+            <ignoredNonTestScopedDependency>io.netty:netty-handler</ignoredNonTestScopedDependency>
+            <ignoredNonTestScopedDependency>io.netty:netty-transport</ignoredNonTestScopedDependency>
+            <ignoredNonTestScopedDependency>org.apache.logging.log4j:log4j-api</ignoredNonTestScopedDependency>
+            <ignoredNonTestScopedDependency>org.apache.logging.log4j:log4j-core</ignoredNonTestScopedDependency>
+          </ignoredNonTestScopedDependencies>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>
