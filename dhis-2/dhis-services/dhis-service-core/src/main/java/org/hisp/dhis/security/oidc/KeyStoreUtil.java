@@ -103,6 +103,7 @@ public class KeyStoreUtil {
       throws KeyStoreException, JOSEException {
     java.security.cert.Certificate cert = keyStore.getCertificate(alias);
 
+    if (cert == null) throw new KeyStoreException("No certificate for the configured alias");
     if (cert.getPublicKey() instanceof RSAPublicKey) {
       return RSAKey.load(keyStore, alias, pin);
     }

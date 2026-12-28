@@ -323,20 +323,20 @@ public class AuthorizationServerConfig {
   public JWKSource<SecurityContext> jwkSource(DhisConfigurationProvider config) {
     String keystorePath = config.getProperty(ConfigurationKey.OAUTH2_JWT_KEYSTORE_PATH);
     boolean generateIfMissing =
-        config.isEnabled(ConfigurationKey.OAUTH2_JWT_KEYSTORE_GENERATE_IF_MISSING);
+        config.isEnabledStrict(ConfigurationKey.OAUTH2_JWT_KEYSTORE_GENERATE_IF_MISSING);
     if (keystorePath != null && !keystorePath.isEmpty()) {
-      log.info("Attempting to load JWK from keystore: {}", keystorePath);
+      log.info("Loading the configured JWT signing key");
       try {
         // Try to load key from keystore if configured
         KeyStore keyStore =
             KeyStoreUtil.readKeyStore(
                 keystorePath, config.getProperty(ConfigurationKey.OAUTH2_JWT_KEYSTORE_PASSWORD));
 
-        // Use the keystore alias or fallback to the first alias in the keystore
+        // Require the configured alias even when only one entry exists
         String alias = config.getProperty(ConfigurationKey.OAUTH2_JWT_KEYSTORE_ALIAS);
         if (alias == null || alias.isEmpty()) {
           String errorMsg =
-              "Keystore alias is not configured but required: oauth2.jwt.keystore.alias";
+              "Keystore alias is not configured but required: oauth2.server.jwt.keystore.alias";
           log.error(errorMsg);
           throw new IllegalStateException(errorMsg);
         }
@@ -354,15 +354,14 @@ public class AuthorizationServerConfig {
           | IOException
           | NoSuchAlgorithmException
           | CertificateException e) {
-        String errorMessage = "Failed to load keystore: " + e.getMessage();
-        log.error(errorMessage, e);
+        String errorMessage = "Failed to load keystore";
         throw new IllegalStateException(errorMessage, e);
       }
     } else {
       if (!generateIfMissing) {
         String errorMsg =
             "Keystore configuration is missing and generation of keys is disabled. Configure"
-                + " oauth2.jwt.keystore.path or enable oauth2.jwt.keystore.generate-if-missing.";
+                + " oauth2.server.jwt.keystore.path or enable oauth2.server.jwt.keystore.generate-if-missing.";
         log.error(errorMsg);
         throw new IllegalStateException(errorMsg);
       }
@@ -377,11 +376,12 @@ public class AuthorizationServerConfig {
     RSAKey rsaKey;
     try {
       rsaKey = KeyStoreUtil.loadRSAPublicKey(keyStore, alias, pin);
-      log.info("Successfully loaded JWK from keystore with key ID: {}", rsaKey.getKeyID());
+      if (!rsaKey.isPrivate() || rsaKey.size() < 2048) {
+        throw new IllegalStateException("JWT signing requires a private RSA key of at least 2048 bits");
+      }
       return new ImmutableJWKSet<>(new JWKSet(rsaKey));
     } catch (KeyStoreException | JOSEException e) {
-      String errorMessage = "Failed to load RSA key from keystore: " + e.getMessage();
-      log.error(errorMessage, e);
+      String errorMessage = "Failed to load RSA key from keystore";
       throw new IllegalStateException(errorMessage, e);
     }
   }

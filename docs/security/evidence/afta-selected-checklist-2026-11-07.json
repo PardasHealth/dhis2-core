@@ -230,7 +230,7 @@
       "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthorizationServerConfig.java",
       "line": 390,
       "symbol": "private static @Nonnull RSAKey generateEphemeralKey(",
-      "source_sha256": "b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a"
+      "source_sha256": "0dab9eafbca2f5ab2f586ec5fee4247004ffffdb5fde94fbba568a8f75e8d3a6"
     },
     "tls": {
       "repository": "platform",
@@ -706,7 +706,7 @@
       "path": "dhis-2/dhis-services/dhis-service-core/src/main/java/org/hisp/dhis/security/oidc/KeyStoreUtil.java",
       "symbol": "char[] password = keystorePassword.toCharArray();",
       "line": 79,
-      "source_sha256": "166cb23c943db6e0dc9a0f67d81f4df6666c7856943f767b7e0be6e15470f8d1"
+      "source_sha256": "915c5d927b47e7faaafb5507d0a0ff3e77da3fd569825c8e7b7a0b9b43e08dd3"
     },
     "oidcpublickeypassword": {
       "repository": "core",
@@ -727,7 +727,7 @@
       "path": "dhis-2/dhis-web-api/src/main/java/org/hisp/dhis/webapi/security/config/AuthorizationServerConfig.java",
       "symbol": "return loadJWKSetFromKeystore(keyStore, alias, pin);",
       "line": 348,
-      "source_sha256": "b4923076ad513d33a885f11f4403bf375cdf33682df127be1854f9cab75cb65a"
+      "source_sha256": "0dab9eafbca2f5ab2f586ec5fee4247004ffffdb5fde94fbba568a8f75e8d3a6"
     },
     "linkedlogoutuid": {
       "repository": "core",
