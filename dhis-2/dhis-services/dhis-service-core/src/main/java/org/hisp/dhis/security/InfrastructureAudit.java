@@ -41,6 +41,7 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Properties;
 import java.util.Set;
@@ -523,6 +524,18 @@ public class InfrastructureAudit implements AuditFailureReporter {
     return value;
   }
 
+  /** Takes ownership of the decoded temporary key, including on validation failure. */
+  static Mac initializeMacAndClear(byte[] key) throws java.security.GeneralSecurityException {
+    try {
+      require(key.length == 32);
+      Mac mac = Mac.getInstance("HmacSHA256");
+      mac.init(new SecretKeySpec(key, "HmacSHA256"));
+      return mac;
+    } finally {
+      Arrays.fill(key, (byte) 0);
+    }
+  }
+
   // FAU_GEN.1.1-AC-003, FAU_GEN.1.1-AC-059, FAU_GEN.1.1-AC-061.
   static AuditAttributes verify(String line, Properties config) throws Exception {
     String[] f = line.split("\\|", -1);
@@ -530,10 +543,7 @@ public class InfrastructureAudit implements AuditFailureReporter {
     require(UUID.fromString(f[2]).toString().equals(f[2]));
     require(UUID.fromString(f[3]).toString().equals(f[3]));
     String prefix = "source." + label(f[1]) + ".";
-    byte[] key = HexFormat.of().parseHex(config.getProperty(prefix + "key", ""));
-    require(key.length == 32);
-    Mac mac = Mac.getInstance("HmacSHA256");
-    mac.init(new SecretKeySpec(key, "HmacSHA256"));
+    Mac mac = initializeMacAndClear(HexFormat.of().parseHex(config.getProperty(prefix + "key", "")));
     require(MessageDigest.isEqual(HexFormat.of().parseHex(f[10]),
         mac.doFinal(line.substring(0, line.lastIndexOf('|')).getBytes(StandardCharsets.UTF_8))));
     String code = config.getProperty(prefix + "event");
