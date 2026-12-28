@@ -20,13 +20,14 @@ Selected Extended TLS client control. Normative definition needed before securit
 
 
 
-**PARTIALLY_IMPLEMENTED · BLOCKED** · Broker trusted and rejected peers, Redis configuration only.
+**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Broker trusted and rejected peers, Redis configuration only.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_tlsc_ext12) · Formal approval pending · Deployment unverified
 - Supplied wording — 71.		FCS_TLSC_EXT.1.2 ( الزام شماره8-  کلاس کانال ها/مسیرهای مورد اعتماد/TLS-Client)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_TLSC_EXT.1.2-AC-001
 
 - Boundary — ExternalArtemisConnectionFactory.create, RedisConfig.lettuceConnectionFactory, CacheInvalidationConfig.redisUri
-- [Configuration](../FCS-deployment-configuration.md) — artemis.ssl.enabled, artemis.ssl.truststore.path, redis.use.ssl
+- [Configuration](../FCS-deployment-configuration.md) — artemis.ssl.enabled, artemis.ssl.truststore.path, redis.use.ssl, artemis.ssl.truststore.type, artemis.ssl.truststore.password
 - [Verification](../FCS-test-evidence.md) — ArtemisExternalTlsIntegrationTest.trustedHostExchangesMessagesOverNegotiatedTls and wrongHostnameRejectsTrustedCertificate, RedisConfigTlsTest and CacheInvalidationConfigTlsTest
 - Remaining — Obtain clause and client inventory. Verify negotiated ciphers and identity checks for each deployed endpoint.
 

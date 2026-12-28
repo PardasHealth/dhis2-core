@@ -1,4 +1,4 @@
-# Targeted FCS review · 27 December 2026
+# Targeted FCS review · 28 December 2026
 
 The current scope contains **16 distinct IDs**. The [matrix](FCS-traceability-matrix.csv)
 groups rows 13, 14, 65 and 66 under FCS_COP.1.1 and retains all four source
@@ -14,9 +14,13 @@ provisional criterion. No unrelated protection profile was used.
 Seven IDs have partial application controls (COP, both CKM and four TLSC).
 Nine depend on the external edge (three HTTPS and six TLSS). This describes
 responsibility for the observed behavior. In particular, no client-certificate
-enforcement was observed for rows 77–79. All 16 verification decisions remain
-blocked. All 16 have source or deployment references and none has complete
-normative verification. Filter **selected_id** to follow a requirement or
+enforcement was observed for rows 77–79. The [pending register](FCS-security-target-pending.md) separates proposals
+from current behavior. Technical evidence is partial for 12 IDs. Destruction
+and the three unassigned client-authentication clauses have no direct
+acceptance result. All 16 have validated code or infrastructure references.
+No formal approval or production verification is recorded. The matrix status
+field tracks formal disposition only. The implementation_status and
+verification_status columns describe technical work independently. Filter **selected_id** to follow a requirement or
 **source_ranges**, **symbols** and **configuration_path** for reverse lookup.
 Shared observations are not assignments of a behavior to an unknown clause.
 

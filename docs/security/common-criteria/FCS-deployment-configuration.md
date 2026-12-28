@@ -97,3 +97,15 @@ incoming protocol_version alert. A local unsupported-protocol error is inconclus
 For every approved client-authentication route, record the authority, expected
 identity, trust source and outcomes for absent, valid, expired, untrusted and
 revoked certificates. Keep these tests pending until the exact clauses arrive.
+
+## Validate the referenced deployment files
+
+From core run `python3 -B docs/security/tools/render_afta_traceability.py --check --platform ../dhis2-platform`.
+The sibling checkout used for this record is 5d2490b. Validation reads the
+listed Compose overlay, bootstrap and Nginx files. It never reads an operator
+secret file. The core-only check omits sibling file validation. Run the edge
+script with both the temporary certificate and its separate certificate-free
+container as provided. Confirm 503 on /api/me without certificates, 200 on
+/healthz, 404 on a missing challenge, and a Secure cookie and HTTPS scheme
+on the proxied fixture. Repeat the route checks with disposable accounts on
+an approved staging environment before asserting external verification.

@@ -203,3 +203,28 @@ and netty-codec-http and netty-codec-socks 4.2.19.Final. This verifies
 packaging, not loaded provider order or an installed deployment. GitHub
 confirmed work at 8e9a456a74. Actions and check-run queries returned no
 runs for that SHA. No settings were changed.
+
+## Final technical evidence · 28 December 2026
+
+The focused command in [targeted verification](#targeted-verification) passed
+71 test cases before dependency analysis failed. The separate command was
+
+```sh
+mvn -B -o -pl dhis-test-web-api -am -Pintegration-h2-test -Dtest=SessionControllerTest,ApiTokenAuthenticationTest,ApiTokenStateAuthenticationTest,JwtBearerTokenTest,OidcLinkedLogoutIdentityH2Test -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+It passed 62 cases. Together these are 133 executed cases with zero failures,
+errors or skips. The separate 34-module WAR retry used the command and digest
+under [packaging](#packaging-and-publication--28-december-2026). The 133
+cases were not run by that retry.
+
+In 3927bb945b the edge check passed bootstrap 503, health, ACME isolation,
+scheme override and Secure cookie checks alongside all previous handshake
+checks. Both 8e9a456a74 and 51481bf52b were confirmed remotely. Actions and
+check-run lookups returned empty results. No hosted pass was credited.
+
+The platform-aware generator check validated all 19 mappings, including the
+configuration ranges and properties. All 12 distinct commit references
+resolved in their respective repositories. The 13 targeted suite source
+digests and all 13 Surefire report digests matched the ledger for 133 cases.
+The selected-review check and 13 Python documentation tests passed.

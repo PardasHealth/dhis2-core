@@ -44,3 +44,15 @@ check is counted as a missing control without an agreed definition.
 
 No critical finding was established. No production policy, live key, password
 hash, retained ciphertext or default algorithm was changed.
+
+## Provisional review · 28 December 2026
+
+The [selection register](FCS-security-target-pending.md) tracks all 16 IDs
+including the four historical COP iterations. The HIGH evidence gap for
+certificate bootstrap and proxy behavior now has a repeatable fixture check
+(3927bb945b). A missing certificate produced HTTP 503 for an application path,
+not a plaintext proxy response. Secure cookie rewriting and scheme replacement
+were observed. Production isolation, client certificates and media destruction
+remain unverified. No client-authentication behavior is assigned to an unknown
+clause. No additional application change follows from the available provisional
+criteria without choosing a new policy or changing stored data formats.

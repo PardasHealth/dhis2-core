@@ -20,13 +20,14 @@ Explicitly optional key lifecycle scope. Retain for evaluation and check depende
 
 
 
-**PARTIALLY_IMPLEMENTED · BLOCKED** · Owned PIN cleanup passed on both paths. Retention passed. Destruction untested.
+**PARTIALLY_IMPLEMENTED · NOT_VERIFIED** · Owned PIN cleanup passed on both paths. Retention passed. Destruction untested.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_ckm41) · Formal approval pending · Deployment unverified
 - Supplied wording — 64.		FCS_CKM.4.1 تخریب کلید رمزنگاری (اختیاری)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_CKM.4.1-AC-001
 
 - Boundary — AuthorizationServerConfig.jwkSource and KeyStoreUtil.readKeyStore. Temporary PIN copies cleared on success and failure. Signing store retained. No approved key destruction demonstrated
-- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.{path,alias,password,key-password,generate-if-missing}, DHIS2_HOME/keys/signing.p12
+- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.path, oauth2.server.jwt.keystore.alias, oauth2.server.jwt.keystore.password, oauth2.server.jwt.keystore.key-password, oauth2.server.jwt.keystore.generate-if-missing, DHIS2_HOME, signing.p12
 - [Verification](../FCS-test-evidence.md) — AuthorizationServerKeyPasswordBufferTest and test-fcs-signing.sh
 - Remaining — Resolve edition and material scope. Test destruction on disposable media and backups.
 

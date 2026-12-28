@@ -151,6 +151,39 @@ def link(path):
     return f'[{label}]({target})'
 
 
+def fcs_locations(entry, platform=None):
+    """Check core references everywhere and platform references when explicitly supplied."""
+    external = 'dhis2-platform/'
+    config = []
+    for field in ('configuration_path', 'source_ranges'):
+        for spec in entry[field].split(' | '):
+            path, span = spec.rsplit(':', 1)
+            first, last = map(int, span.split('-'))
+            if path.startswith(external):
+                if platform is None:
+                    continue
+                target = (platform / path[len(external):]).resolve()
+                require(target.is_relative_to(platform.resolve()) and target.is_file(), spec)
+            else:
+                target = local(path)
+            lines = target.read_text().splitlines()
+            require(0 < first <= last <= len(lines), f'Invalid range {spec}')
+            if field == 'configuration_path':
+                config.extend(lines[first-1:last])
+    if platform is not None or external not in entry['configuration_path']:
+        for key in entry['properties'].split(', '):
+            require(any(re.search(r'(?<![\w.])' + re.escape(key) + r'(?![\w.])', line)
+                        for line in config), f'Unbound property {key}')
+    for field in ('pending_selection', 'evidence'):
+        filename, anchor = entry[field].split('#', 1)
+        doc = local((OUTPUT / filename).relative_to(ROOT)).read_text()
+        anchors = {re.sub(r'[^a-z0-9_ -]', '', h.lower()).replace(' ', '-')
+                   for h in re.findall(r'^#+ (.+)$', doc, re.M)}
+        require(anchor in anchors, f'Unknown evidence anchor {anchor}')
+    require(entry['pending_selection'].endswith('#' + entry['selected_id'].lower().replace('.', '')),
+            'Selection anchor mismatch')
+
+
 def fcs_evidence(criteria, entries):
     expected = {c['id']: c for c in criteria if c['requirement'].startswith('FCS_')}
     by_id = {e['criterion_id']: e for e in entries}
@@ -165,11 +198,14 @@ def fcs_evidence(criteria, entries):
                 and e['acceptance'] == c['criterion']
                 and e['requirement_page'] == f"requirements/{c['requirement']}.md",
                 f'FCS selection mismatch for {cid}')
-        require(e['status'] in ('BLOCKED', 'PARTIALLY_IMPLEMENTED')
+        require(e['status'] == 'FORMAL_APPROVAL_PENDING'
                 and all(v and v.strip() for v in e.values()), f'Unsupported FCS evidence for {cid}')
         require(e['selected_id'] == c['requirement'].split('(')[0]
                 and e['supplied_text'] == supplied[c['row']], f'Changed source wording for {cid}')
-        require(e['verification_status'] == 'BLOCKED'
+        fcs_locations(e)
+        technical = 'NOT_VERIFIED' if int(c['row']) in (64, 77, 78, 79) else 'PARTIALLY_VERIFIED'
+        require(e['verification_status'] == technical and e['formal_approval'] == 'PENDING'
+                and e['external_verification'] == 'NOT_VERIFIED' and e['traceability'] == 'MAPPED'
                 and e['implementation_status'] in ('PARTIALLY_IMPLEMENTED', 'EXTERNALLY_IMPLEMENTED'),
                 f'Unsupported disposition for {cid}')
         ranges = e['source_ranges'].split(' | ')
@@ -281,7 +317,8 @@ def criterion_pages(rows):
                 entry = fcs[cid]
                 lines.extend([
                     f"**{entry['implementation_status']} · {entry['verification_status']}** · {entry['local_result']}.",
-                    '', f"- Supplied wording — {entry['supplied_text']}",
+                    '', f"- [Provisional selection](../{entry['pending_selection']}) · Formal approval pending · Deployment unverified",
+                    f"- Supplied wording — {entry['supplied_text']}",
                     f"- [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — {cid}",
                     '', f"- Boundary — {entry['implementation']}",
                     f"- [Configuration](../{entry['configuration']}) — {entry['properties']}",
@@ -378,7 +415,13 @@ def render(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--platform', type=Path, help='Validate FCS bindings against a sibling platform checkout')
     args = parser.parse_args()
+    if args.platform:
+        with (OUTPUT / 'FCS-traceability-matrix.csv').open() as source:
+            for entry in csv.DictReader(source):
+                fcs_locations(entry, args.platform)
+        print('Checked FCS core and platform references')
     rows = build(json.loads(CHECKLIST.read_text()), evidence_index())
     for name, content in render(rows).items():
         path = OUTPUT / name

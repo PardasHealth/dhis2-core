@@ -20,8 +20,9 @@ Selected Extended TLS server control. Normative definition needed before securit
 
 
 
-**EXTERNALLY_IMPLEMENTED · BLOCKED** · Redirect, HSTS, TLS 1.2/1.3, TLS 1.0/1.1 rejection, expiry, trust and hostname checks passed.
+**EXTERNALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Redirect, HSTS, TLS 1.2/1.3, TLS 1.0/1.1 rejection, expiry, trust and hostname checks passed.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_tlss_ext11) · Formal approval pending · Deployment unverified
 - Supplied wording — 74.		FCS_TLSS_EXT.1.1 ( الزام شماره5 -  کلاس کانال ها/مسیرهای مورد اعتماد/TLS-Server)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_TLSS_EXT.1.1-AC-001
 

@@ -24,7 +24,8 @@ class AftaTraceabilityTest(unittest.TestCase):
         with (trace.OUTPUT / 'FCS-traceability-matrix.csv').open() as source:
             rows = list(csv.DictReader(source))
         self.assertEqual(19, len(trace.fcs_evidence(criteria, rows)))
-        for field in ('supplied_text', 'selected_id', 'verification_status', 'symbols', 'test_sources'):
+        for field in ('supplied_text', 'selected_id', 'verification_status', 'symbols', 'test_sources',
+                      'formal_approval', 'external_verification', 'pending_selection', 'properties'):
             changed = dict(rows[0])
             changed[field] = changed[field] + 'changed'
             with self.assertRaises(ValueError):

@@ -20,8 +20,9 @@ Selected Extended HTTPS control. Normative definition needed before security beh
 
 
 
-**EXTERNALLY_IMPLEMENTED · BLOCKED** · Redirect, HSTS, TLS 1.2/1.3, TLS 1.0/1.1 rejection, expiry, trust and hostname checks passed.
+**EXTERNALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Bootstrap 503, ACME isolation, health, redirect, secure cookies, HSTS, scheme override, certificate rejection and TLS checks passed.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_https_ext12) · Formal approval pending · Deployment unverified
 - Supplied wording — 68.		FCS_HTTPS_EXT.1.2 ( الزام شماره5-  کلاس کانال ها/مسیرهای مورد اعتماد/HTPS)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_HTTPS_EXT.1.2-AC-001
 

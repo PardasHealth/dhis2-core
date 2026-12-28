@@ -53,4 +53,20 @@ hash comparisons for shared sources in FDP_RIP.2.1.
 - [ ] Resolve the web-api audit and logging declarations separately before
   crediting a full Maven verify. Six earlier local POM edits remain unstaged.
 - [ ] Obtain hosted results and the outstanding target and operator evidence.
-  Keep all 16 verification statuses blocked pending the required clauses.
+  Formal approval is pending independently of technical results.
+
+## Current technical checkpoint · 28 December 2026
+
+- [x] Recorded the 133 test results and separate 34-module incremental WAR
+  build, command options, artifact digest, contents and earlier failed attempts.
+- [x] Preserved all 19 source rows and grouped exactly 16 IDs. Checked core
+  and sibling platform references and linked the [pending register](FCS-security-target-pending.md).
+- [x] Added bootstrap, cookie and forwarded-scheme coverage in 3927bb945b.
+- [x] Confirmed 51481bf52b on work. GitHub reported no hosted runs or checks.
+- [ ] Repeat the deployment checklist against authorized endpoints and
+  record the resulting infrastructure evidence. Formal approval stays separate.
+
+The status fields above supersede historical wording. Twelve IDs have partial
+technical verification. Four have no direct technical acceptance result.
+The technical changes address two IDs directly and the shared TLSC transport
+boundary for four more. HTTPS and TLS server changes improve verification only.

@@ -20,13 +20,14 @@ Explicitly optional key lifecycle scope. Retain for evaluation and check depende
 
 
 
-**PARTIALLY_IMPLEMENTED · BLOCKED** · RSA-3072 reload and explicit RSA-2048 generation passed. Invalid policy, key size, alias and password rejected.
+**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · RSA-3072 reload and explicit RSA-2048 generation passed. Invalid policy, key size, alias and password rejected.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_ckm11) · Formal approval pending · Deployment unverified
 - Supplied wording — 63.		FCS_CKM.1.1  تولید کلیدرمزنگاری 1( اختیاری)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_CKM.1.1-AC-001
 
 - Boundary — AuthorizationServerConfig.jwkSource and KeyStoreUtil.readKeyStore. Explicit signing policy, JCA ephemeral key or retained PKCS12
-- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.{path,alias,password,key-password,generate-if-missing}, DHIS2_HOME/keys/signing.p12
+- [Configuration](../FCS-deployment-configuration.md) — oauth2.server.jwt.keystore.path, oauth2.server.jwt.keystore.alias, oauth2.server.jwt.keystore.password, oauth2.server.jwt.keystore.key-password, oauth2.server.jwt.keystore.generate-if-missing, DHIS2_HOME, signing.p12
 - [Verification](../FCS-test-evidence.md) — AuthorizationServerKeyPasswordBufferTest and test-fcs-signing.sh
 - Remaining — Approve generation, custody and rotation. Verify actual backup and restore.
 

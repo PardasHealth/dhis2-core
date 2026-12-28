@@ -20,13 +20,14 @@ Explicitly optional cryptographic iteration without an assigned operation.
 
 
 
-**PARTIALLY_IMPLEMENTED · BLOCKED** · Retained setting and wrong-key checks passed. PKCS12 reload passed. Token and password evidence historical.
+**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Retained setting and wrong-key checks passed. PKCS12 reload passed. Token and password evidence historical.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_cop11) · Formal approval pending · Deployment unverified
 - Supplied wording — 66.		FCS_COP.1.1(4) عملیات رمزنگاری 4 (اختیاری)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_COP.1.1(4)-AC-001
 
 - Boundary — HibernateEncryptionConfig.aes128StringEncryptor and addProvider
-- [Configuration](../FCS-deployment-configuration.md) — encryption.password, encryption.require_explicit_password
+- [Configuration](../FCS-deployment-configuration.md) — encryption.password, encryption.require_explicit_password, oauth2.server.jwt.keystore.path
 - [Verification](../FCS-test-evidence.md) — HibernateEncryptionPolicyTest.readsSettingWrittenByBouncyCastle170
 - Remaining — Obtain operation, mode, algorithm, size, standard and provider per iteration. No assignment inferred.
 

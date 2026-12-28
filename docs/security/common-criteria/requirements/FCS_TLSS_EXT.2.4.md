@@ -20,8 +20,9 @@ Selected Extended TLS server/client-certificate requirements control. Normative 
 
 
 
-**EXTERNALLY_IMPLEMENTED · BLOCKED** · No client certificate required by fixture. No approved client-authentication test.
+**EXTERNALLY_IMPLEMENTED · NOT_VERIFIED** · No client certificate required by fixture. No approved client-authentication test.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_tlss_ext24) · Formal approval pending · Deployment unverified
 - Supplied wording — 77.		FCS_TLSS_EXT.2.4 ( الزام شماره 1-  کلاس پروتکل TLS مشترک کلاینت سرور/ X509 )
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_TLSS_EXT.2.4-AC-001
 

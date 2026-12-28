@@ -20,8 +20,9 @@ Selected Extended TLS server/client-certificate requirements control. Normative 
 
 
 
-**EXTERNALLY_IMPLEMENTED · BLOCKED** · No client certificate required by fixture. No approved client-authentication test.
+**EXTERNALLY_IMPLEMENTED · NOT_VERIFIED** · No client certificate required by fixture. No approved client-authentication test.
 
+- [Provisional selection](../FCS-security-target-pending.md#fcs_tlss_ext25) · Formal approval pending · Deployment unverified
 - Supplied wording — 78.		FCS_TLSS_EXT.2.5
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_TLSS_EXT.2.5-AC-001
 
