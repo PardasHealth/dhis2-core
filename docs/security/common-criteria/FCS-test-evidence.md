@@ -228,3 +228,78 @@ configuration ranges and properties. All 12 distinct commit references
 resolved in their respective repositories. The 13 targeted suite source
 digests and all 13 Surefire report digests matched the ledger for 133 cases.
 The selected-review check and 13 Python documentation tests passed.
+
+## Client closure command · 28 December 2026
+
+A separate export contained the committed dhis-2 sources plus the current
+changes, with the six unrelated worktree POM edits excluded. All nine changed
+implementation, build and test files matched e144604720 byte for byte. From
+dhis-2 with Maven 3.9.12 and Microsoft JDK 17.0.21, the final command was
+
+```sh
+export JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=2"
+taskset -c 10,11 mvn -e -o -B -pl dhis-services/dhis-service-setting,dhis-services/dhis-service-event-hook,dhis-services/dhis-service-core -am -Punit-test -Dmaven.compiler.useIncrementalCompilation=false -Dtest=InfrastructureAuditKeyTest,AuditIntegrityGuardTest,AuditIntegrityConfigTest,SystemSettingsTest,EmailTransportTlsTest,HttpRedirectTlsTest,DhisAuthorizationCodeTokenResponseClientTest,S3BlobStoreServiceTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+The CPU affinity is host-specific. Select available CPUs or omit taskset.
+All 23 reactor modules succeeded. The [ledger](evidence/fcs-test-runs.csv)
+profile client-closure-2026-12-28 records 78 passing cases and zero skipped,
+failed or errored. Counts are SMTP 4, HTTP redirect 1, relay key 2, audit
+integrity 29, audit configuration 3, OIDC 3, S3 10 and system settings 26.
+No rerun is counted twice or added to historical totals. Earlier attempts
+encountered a Mockito retransformation VerifyError, JVM crashes, an invalid
+compiler classpath diagnostic and a Maven reflection error. The later
+successful run used unchanged assertions. The separate SMTP JUnit run overlaps.
+
+EmailTransportTlsTest uses a temporary PKCS12 certificate and loopback SMTP
+listeners. The matching trusted peer completed a second EHLO over TLS.
+The missing capability, wrong identity and untrusted peer cases terminated
+without proceeding to message delivery. HttpRedirectTlsTest checks upgrade,
+same-origin, secure cross-origin, downgrade and sensitive-header decisions.
+InfrastructureAuditKeyTest compares the resulting HMAC against JCA and
+checks zeroed input after both initialization and length rejection.
+The S3 and OIDC suites exercise functional behavior, not deployed trust.
+The earlier Redis, Artemis, HTTPS and signing evidence remains historical.
+
+### Runtime graph comparison
+
+Resolve from dhis-2 at ed5d43876a and again after 03508be6a6 using
+`mvn -B -o dependency:tree -Dscope=runtime -DoutputFile=target/fcs-runtime.txt`
+after the dependencies are cached. Both graphs included 37 modules.
+Group external JARs by Maven group, artifact and version. Direct nodes are
+the first tree depth. Retain every module containing a deeper occurrence.
+The [inventory](evidence/fcs-dependencies.csv) includes the selected client,
+provider and adjacent transport packages. The historical OSV column is unchanged
+for old entries. The new column uses GitHub-reviewed Maven records from
+13a0c5c739b662161d82a8145a32fec6de9c2dbc (7,266 records after withdrawal
+filtering). Compare exact listed versions and ECOSYSTEM intervals using
+Maven 3.9.12 ComparableVersion. Introduced is inclusive, fixed and limit
+are exclusive, last_affected is inclusive. The archived source SHA-256 was
+9db73d9c2fb5da4b7fb28d2d59fa84e9e5665d4dde72780344d8e9f633177ad6.
+No live secret or internal source file was submitted for matching.
+
+### Updated transport WAR · e144604720
+
+Packaging was repeated because the transport dependencies changed. Several
+attempts on this host terminated inside the JVM, including an interpreted
+run during coverage report generation. The successful incremental run used
+OpenLogic 17.0.17 with class-data sharing disabled. The previous exploded
+WAR and archive were moved aside in the disposable export. Tests were run
+separately above. No code, trust or compiler release changes were used to
+work around the JVM faults.
+
+```sh
+export JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=4 -Xshare:off"
+mvn -o -B -pl dhis-web-server -am -Dmaven.compiler.useIncrementalCompilation=false -Dmaven.test.skip=true -Dskip.bundle.apps=true package
+unzip -Z1 dhis-web-server/target/dhis.war | grep -E '/(httpcore5|jakarta.mail|bcprov|netty-codec-(socks|http)-|artemis-core-client)'
+sha256sum dhis-web-server/target/dhis.war
+```
+
+All 34 modules succeeded. WEB-INF/lib contained only Jakarta Mail 1.6.8,
+HTTP Core and HTTP Core H2 5.4.4 in their respective lines. BC 1.87,
+Artemis core client 2.57.0 and the HTTP and SOCKS codecs 4.2.19.Final
+remained present. The updated WAR digest was
+`d2cb930c39b1c6dc578cd28f4176f68b763277863de2ad3610386f6a25d92b0e`.
+This packaging check excludes frontend bundling and does not supersede the
+earlier dependency-analysis result from verify. Both traceability checks,
+including --platform ../dhis2-platform, and 13 documentation tests passed.

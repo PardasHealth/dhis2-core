@@ -79,7 +79,7 @@ Module paths and dependency scopes can change even when versions do not.
 The OSV Maven querybatch check on 21 December covered 67 public package/version
 pairs including the removed provider, Netty classifiers grouped by artifact,
 Jasypt, Nimbus, OTP, PEM, Spring Security, Redis, sessions, Tomcat, Artemis,
-JDBC and logging. Only the old provider returned matches. A no-match result
+JDBC and logging. Only the old provider returned matches in that historical OSV sample. A no-match result
 describes the database response that day. It does not cover all third-party
 software, container packages, deployed overrides or future advisories.
 
@@ -114,3 +114,66 @@ dhis-2/dhis-support/dhis-support-cache-invalidation/src/main/java/org/hisp/dhis/
 redisClient() and redisUri(). Both use DhisConfigurationProvider.parseSecuritySwitch().
 See [operator checks](FCS-deployment-configuration.md) before asserting any
 deployed protocol, trust or certificate behavior.
+
+## Repository closure · 28 December 2026
+
+The current [dependency inventory](evidence/fcs-dependencies.csv) distinguishes
+the dated OSV responses from a new [GitHub-reviewed advisory snapshot](https://github.com/github/advisory-database/tree/13a0c5c739b662161d82a8145a32fec6de9c2dbc).
+All 37 runtime trees were resolved in a separate export without the six
+operator POM edits. Public JAR group/artifact/version pairs fell from 446
+to 445 after the two transport corrections. Of the final pairs, 154 were
+direct somewhere and 434 transitive somewhere. These sets overlap. The
+inventory retains the 109 relevant current pairs and three historical
+entries. Direct and transitive module names are recorded separately.
+
+The historical BC 1.70 control matched five reviewed advisories. The actual
+BC 1.87, Jasypt, Nimbus, JSSE-facing Netty and managed crypto library versions
+had no matching reviewed cryptographic advisory in that snapshot. This is a
+version comparison, not a statement that the entire product is vulnerability-free.
+
+| Coordinate | Applicability and decision |
+|---|---|
+| com.sun.mail:jakarta.mail 1.6.7 | EmailMessageSender uses the SMTP implementation through Commons Email. [GHSA-9342-92gg-6v29](https://github.com/advisories/GHSA-9342-92gg-6v29) applies to the version. Moved to 1.6.8 without changing the javax.mail namespace. |
+| org.apache.httpcomponents.core5:httpcore5-h2 5.3.4 | [GHSA-v3jc-474w-2wm6](https://github.com/advisories/GHSA-v3jc-474w-2wm6) affects HTTP/2 header decoding. The application builders use the classic client. Runtime exposure via other consumers was not established. Aligned the transitive artifact with existing httpcore5 5.4.4. |
+| org.apache.tomcat.embed:tomcat-embed-core 11.0.27 | [GHSA-hjgg-fgrg-v37h](https://github.com/advisories/GHSA-hjgg-fgrg-v37h) concerns RewriteValve processing. No application registration located. Keep affected rules out of external overrides and evaluate 11.0.29 or newer separately. |
+| org.springframework.security:spring-security-web 7.1.1 | [GHSA-jvvm-h938-83p5](https://github.com/advisories/GHSA-jvvm-h938-83p5) concerns ELRequestMatcher. No application use located. Avoid external expression-based matcher configuration and evaluate the aligned 7.1.3 line separately. |
+
+Other version matches concerned LZ4, Aircompressor, Snappy, JasperReports,
+Reactor buffering and Jackson processing. Those operations fall outside the
+16 selected controls. No general framework or compression upgrade was made.
+No assertion is made about non-Maven dependencies, vendor overrides, runtime
+JDK patches, shaded components without coordinates or later advisories.
+
+### Client boundaries
+
+The matrix identifies the source ranges for the following client paths.
+Inspection and behavioral testing are distinguished here.
+
+- SMTP now enables and requires STARTTLS and identity checking together.
+  Only a persisted case-insensitive false opts out. Omission defaults to TLS.
+  The fixture tested trusted and rejected peers and missing STARTTLS.
+- Apache HttpClientUtils and WebhookHandler share a redirect strategy which
+  rejects a move from HTTPS to a different scheme while retaining Apache's
+  sensitive-header checks. There is no custom trust manager. Unit tests
+  exercise the actual policy, not every remote integration.
+- The OIDC token exchange uses the JDK client with its default no-redirect
+  policy. Spring RestTemplate, data exchange and SMS use the JDK-backed
+  simple request factory on the reviewed paths. RouteService uses Spring's
+  Reactor connector with no application opt-in to following redirects.
+  URL configuration and operating environment trust remain deployment inputs.
+  See the [additional HTTP inventory](evidence/fcs-http-clients.txt).
+- Both Lettuce factories retain their verified configuration behavior.
+  Artemis uses JSSE TLS 1.2/1.3, explicit host verification and no trust-all.
+  Earlier broker handshake evidence still applies. Redis live handshakes
+  remain an operator check.
+- S3BlobStoreService passes the selected endpoint to both AWS SDK v2 client
+  and presigner. No retry to a plaintext endpoint is implemented here.
+  Explicit HTTP overrides remain possible for compatibility. The existing
+  storage suite uses mocks, not a remote HTTPS service. Filesystem and
+  transient stores have no external transport.
+
+Signing generation, PKCS12 retention and OIDC PIN cleanup were reviewed
+against their existing tests. AuditIntegrityGuard already clears its decoded
+key. InfrastructureAudit now clears its own decoded per-message copy on both
+success and failure. Provider-held key material, configuration strings,
+retained stores and media are separate lifecycle boundaries.

@@ -109,3 +109,27 @@ container as provided. Confirm 503 on /api/me without certificates, 200 on
 /healthz, 404 on a missing challenge, and a Secure cookie and HTTPS scheme
 on the proxied fixture. Repeat the route checks with disposable accounts on
 an approved staging environment before asserting external verification.
+
+## Client rollout · e144604720
+
+- For SMTP use the certificate's DNS name, an approved JVM trust root and
+  keyEmailTls=true. A relay without STARTTLS or with an invalid certificate
+  now fails delivery. Repair the relay or trust configuration instead of
+  turning TLS off. Inventory intentionally plaintext profiles separately.
+- Check all webhook and integration redirect chains. Replace HTTPS-to-HTTP
+  targets with their final HTTPS URLs. Preserve destination identity checks.
+- Require HTTPS endpoint configuration for OIDC discovery, tokens, user info,
+  JWKS, SMS, data exchange, app downloads, webhooks and filestore.endpoint.
+  Verify both SDK operations and generated S3 signed URL schemes without
+  recording query parameters. Review route.remote_servers_allowed and avoid
+  broad plaintext entries. Check proxy and JVM overrides separately.
+- For each approved endpoint in staging record route, configured scheme,
+  provider, expected identity, chain and negotiated protocol. Check a matching
+  trusted peer, wrong name, unknown issuer, expiry, connection failure and
+  attempted downgrade. Confirm no follow-up request reaches an HTTP sink.
+  Include Lettuce cache and invalidation paths, broker reconnects, SMTP and
+  external storage. No live credentials are needed in repository tests.
+- Retain current audit source keys and replay history. The relay still reads
+  source.<id>.key from the protected properties file. Only its decoded working
+  copy is cleared. No signing store, database or encrypted data migration is
+  required for this increment.

@@ -20,15 +20,15 @@ Selected Extended TLS client control. Normative definition needed before securit
 
 
 
-**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Broker trusted and rejected peers, Redis configuration only.
+**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Broker trusted and rejected peers, Redis configuration only. SMTP trusted peer passed, absent STARTTLS, wrong name and untrusted chain rejected. Redirect policy passed. OIDC and S3 tests are functional only.
 
 - [Provisional selection](../FCS-security-target-pending.md#fcs_tlsc_ext13) · Formal approval pending · Deployment unverified
 - Supplied wording — 72.		FCS_TLSC_EXT.1.3 ( الزام شماره9-  کلاس کانال ها/مسیرهای مورد اعتماد/TLS-Client)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_TLSC_EXT.1.3-AC-001
 
-- Boundary — ExternalArtemisConnectionFactory.create, RedisConfig.lettuceConnectionFactory, CacheInvalidationConfig.redisUri
-- [Configuration](../FCS-deployment-configuration.md) — artemis.ssl.enabled, artemis.ssl.truststore.path, redis.use.ssl, artemis.ssl.truststore.type, artemis.ssl.truststore.password
-- [Verification](../FCS-test-evidence.md) — ArtemisExternalTlsIntegrationTest.trustedHostExchangesMessagesOverNegotiatedTls and wrongHostnameRejectsTrustedCertificate, RedisConfigTlsTest and CacheInvalidationConfigTlsTest
+- Boundary — ExternalArtemisConnectionFactory.create, RedisConfig.lettuceConnectionFactory, CacheInvalidationConfig.redisUri, EmailMessageSender.configureTransport, HttpClientUtils.SECURE_REDIRECTS and WebhookHandler.configure. Additional clients listed under symbols
+- [Configuration](../FCS-deployment-configuration.md) — artemis.ssl.enabled, artemis.ssl.truststore.path, redis.use.ssl, artemis.ssl.truststore.type, artemis.ssl.truststore.password, keyEmailTls, filestore.endpoint, route.remote_servers_allowed, jakarta-email.version, httpcomponents-core.version
+- [Verification](../FCS-test-evidence.md) — ArtemisExternalTlsIntegrationTest.trustedHostExchangesMessagesOverNegotiatedTls and wrongHostnameRejectsTrustedCertificate, RedisConfigTlsTest and CacheInvalidationConfigTlsTest plus EmailTransportTlsTest and HttpRedirectTlsTest
 - Remaining — Obtain clause and client inventory. Verify negotiated ciphers and identity checks for each deployed endpoint.
 
 ## Source and verification

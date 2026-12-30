@@ -56,3 +56,17 @@ were observed. Production isolation, client certificates and media destruction
 remain unverified. No client-authentication behavior is assigned to an unknown
 clause. No additional application change follows from the available provisional
 criteria without choosing a new policy or changing stored data formats.
+
+## Final repository fixes · 28 December 2026
+
+| Priority | Requirement boundary | Root cause and disposition |
+|---|---|---|
+| HIGH | TLSC 1.1–1.4 | SMTP requested STARTTLS without requiring it or checking the peer name. e144604720 couples all three settings and prevents malformed stored values from disabling TLS. |
+| HIGH | TLSC 1.1–1.4 | Apache redirect defaults did not reject all HTTPS downgrades. Both application builders now share the scheme guard in e144604720. |
+| HIGH | TLSC transport dependencies | 03508be6a6 patches the SMTP artifact and resolves the stale transitive HTTP/2 version. See the assessment for applicability. |
+| MEDIUM | CKM.4.1 and COP candidates | 36bf77b4cb bounds the lifetime of the decoded relay HMAC input while retaining the existing provider and MAC representation. |
+
+The earlier provisional review preceded these checks. No further confirmed,
+independently implementable in-scope application defect remains from this
+review. Deployment policy, actual remote trust behavior and formal assignment
+are separate open items. No inference of secure media destruction is made.

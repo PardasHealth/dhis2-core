@@ -70,3 +70,15 @@ The status fields above supersede historical wording. Twelve IDs have partial
 technical verification. Four have no direct technical acceptance result.
 The technical changes address two IDs directly and the shared TLSC transport
 boundary for four more. HTTPS and TLS server changes improve verification only.
+
+## Final repository checkpoint · 28 December 2026
+
+- [x] 03508be6a6 — compare both runtime graphs and correct mail and HTTP/2 versions.
+- [x] 36bf77b4cb — clear decoded HMAC bytes on all initialization paths.
+- [x] e144604720 — enforce requested STARTTLS and identity verification,
+  preserve explicit opt-out and prevent Apache HTTPS redirect downgrades.
+- [x] Record the isolated 23-module test run with 78 passing cases.
+- [x] Reconcile the 16 IDs and 19 source rows with new controls and test paths.
+- [ ] Retain the previously recorded operator, formal and unrelated Maven
+  dependency-analysis follow-ups. No additional confirmed in-scope repository
+  implementation fix is outstanding from this review.

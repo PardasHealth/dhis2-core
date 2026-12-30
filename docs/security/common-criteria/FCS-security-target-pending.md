@@ -32,7 +32,7 @@ rotation across nodes. Distinct generated public keys do not measure entropy.
 
 ## FCS_CKM.4.1
 
-Current code clears owned temporary password arrays in finally blocks.
+Current code clears owned temporary password arrays and decoded relay HMAC inputs in finally blocks.
 The retained signing store, settings password, JVM private-key objects,
 snapshots and backups have separate owners. The precise edition, covered
 materials, destruction triggers, methods, replicas and retention exceptions
@@ -89,7 +89,7 @@ both approved and excluded offers after policy selection.
 
 ## FCS_TLSC_EXT.1.4
 
-The external broker rejects plaintext fallback. Both Redis configuration
+SMTP requires STARTTLS and identity checking when enabled. The Apache clients reject HTTPS downgrades. The external broker rejects plaintext fallback. Both Redis configuration
 paths reject malformed switches. Provisionally fail closed on required TLS
 errors and prohibit downgrade on redirects or retry. Test timeouts, redirect
 policy, client credential requirements, failed trust and recovery per route.

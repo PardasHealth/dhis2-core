@@ -20,15 +20,15 @@ Selected Cryptographic operation iteration control. Normative definition needed 
 
 
 
-**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Retained setting and wrong-key checks passed. PKCS12 reload passed. Token and password evidence historical.
+**PARTIALLY_IMPLEMENTED · PARTIALLY_VERIFIED** · Retained setting and wrong-key checks passed. PKCS12 reload passed. Token and password evidence historical. Temporary HMAC bytes cleared after initialization and rejection.
 
 - [Provisional selection](../FCS-security-target-pending.md#fcs_cop11) · Formal approval pending · Deployment unverified
 - Supplied wording — 14.		FCS_COP.1.1(2)  عملیات رمزنگاری 1 (2) (الزام 1  کلاس رمزنگاری)
 - [Source ranges, tests and commits](../FCS-traceability-matrix.csv) — FCS_COP.1.1(2)-AC-001
 
 - Boundary — HibernateEncryptionConfig.aes128StringEncryptor and addProvider
-- [Configuration](../FCS-deployment-configuration.md) — encryption.password, encryption.require_explicit_password, oauth2.server.jwt.keystore.path
-- [Verification](../FCS-test-evidence.md) — HibernateEncryptionPolicyTest.readsSettingWrittenByBouncyCastle170
+- [Configuration](../FCS-deployment-configuration.md) — encryption.password, encryption.require_explicit_password, oauth2.server.jwt.keystore.path, source.pg1.key
+- [Verification](../FCS-test-evidence.md) — HibernateEncryptionPolicyTest.readsSettingWrittenByBouncyCastle170 and InfrastructureAuditKeyTest
 - Remaining — Obtain operation, mode, algorithm, size, standard and provider per iteration. No assignment inferred.
 
 ## Source and verification
